@@ -23,6 +23,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Skymu\Skymu.csproj" />
     <ProjectReference Include="..\Yggdrasil\Yggdrasil.csproj" />
+    <ProjectReference Include="..\Plugins\Stub\Stub.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\Plugins\Stub\WebiWabo.mp3" Link="WebiWabo.mp3" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

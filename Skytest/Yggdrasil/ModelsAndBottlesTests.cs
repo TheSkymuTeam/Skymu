@@ -1,0 +1,228 @@
+/*==========================================================*/
+// Copyright © The Skymu Team and other contributors.
+// For any inquiries or concerns, email contact@skymu.app.
+/*==========================================================*/
+// Modification or redistribution of this code is governed
+// by the terms set out in the project license agreement.
+// If you do not comply with those terms, you may not
+// modify or distribute any original code from the project.
+/*==========================================================*/
+// License: https://skymu.app/legal/license
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*==========================================================*/
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using Xunit;
+using Yggdrasil.Bottles;
+using Yggdrasil.Enumerations;
+using Yggdrasil.Models;
+
+namespace Skytest.YggdrasilTests
+{
+    public class ModelsAndBottlesTests
+    {
+        [Fact]
+        public void User_PropertyChanges_AreRaised()
+        {
+            var user = Make.User();
+            var changed = new List<string>();
+            ((INotifyPropertyChanged)user).PropertyChanged += (sender, e) => changed.Add(e.PropertyName);
+            user.DisplayName = "Alice Updated";
+            user.Status = "busy";
+            user.ConnectionStatus = PresenceStatus.Online;
+            Assert.Equal(
+                new[] { nameof(Metadata.DisplayName), nameof(User.Status), nameof(User.ConnectionStatus) },
+                changed
+            );
+        }
+
+        [Fact]
+        public void User_SettingSameValue_DoesNotRaiseChange()
+        {
+            var user = Make.User();
+            var count = 0;
+            user.PropertyChanged += (sender, e) => count++;
+            user.DisplayName = user.DisplayName;
+            Assert.Equal(0, count);
+        }
+
+        [Fact]
+        public void DirectMessage_DerivesMetadataFromPartner()
+        {
+            var partner = Make.User("mario", display: "Mario");
+            var dm = new DirectMessage(partner, 3, "dm-1", new DateTime(2025, 1, 2));
+            Assert.Same(partner, dm.Partner);
+            Assert.Equal("Mario", dm.DisplayName);
+            Assert.Equal(3, dm.UnreadCount);
+            Assert.Equal(new DateTime(2025, 1, 2), dm.LastMessageTime);
+        }
+
+        [Fact]
+        public void Group_DefaultsLastMessageTime()
+        {
+            var group = new Group("group", "g1", 0, new[] { Make.User() });
+            Assert.Single(group.Members);
+            Assert.NotEqual(default, group.LastMessageTime);
+        }
+
+        [Fact]
+        public void Server_UsesMemberCountWhenNotSupplied()
+        {
+            var server = new Server(
+                "server",
+                "s1",
+                new List<ServerMember> { new ServerMember(Make.User()) },
+                new List<Role>(),
+                new List<ServerChannel>()
+            );
+            Assert.Equal(1, server.MemberCount);
+            Assert.Empty(server.GroupedChannels);
+            Assert.Empty(server.CategoryMap);
+        }
+
+        [Fact]
+        public void ServerChannel_ExposesTypeAndParent()
+        {
+            var channel = new ServerChannel("general", "c1", "s1", 2, ChannelType.Voice, position: 3);
+            Assert.Equal("s1", channel.ParentServerID);
+            Assert.Equal(ChannelType.Voice, channel.ChannelType);
+            Assert.Equal(3, channel.Position);
+        }
+
+        [Fact]
+        public void Attachments_PreserveKindAndPayload()
+        {
+            var bytes = new byte[] { 1, 2, 3 };
+            var file = new Attachment(bytes, "file.bin");
+            var remote = new Attachment("https://example.invalid/a.png", "remote.png");
+            Assert.Equal(AttachmentType.File, file.Type);
+            Assert.Equal(bytes, file.File);
+            Assert.Equal("remote.png", remote.Name);
+            Assert.Equal("https://example.invalid/a.png", remote.Url);
+        }
+
+        [Fact]
+        public void SavedCredential_DefaultsToAutoLogin()
+        {
+            var credential = new SavedCredential(Make.User(), "token", AuthenticationMethod.Token, "stub");
+            Assert.True(credential.AutoLogin);
+            Assert.Equal("token", credential.PasswordOrToken);
+        }
+
+        [Fact]
+        public void Messages_ExposeParentAndForwarding()
+        {
+            var parent = Make.TextMessage("parent");
+            var reply = new Message(
+                "reply",
+                Make.User(),
+                DateTime.UtcNow,
+                "reply text",
+                parent_message: parent,
+                is_forwarded: true
+            );
+            Assert.Same(parent, reply.ParentMessage);
+            Assert.True(reply.IsForwarded);
+            Assert.IsType<ActionMessage>(
+                new ActionMessage("action", Make.User(), DateTime.UtcNow, "acted")
+            );
+        }
+
+        [Fact]
+        public void CallNotices_CarryMetadata()
+        {
+            var started = Make.CallStarted();
+            var ended = Make.CallEnded(durationSecs: 90, video: true);
+            Assert.False(started.IsVideoCall);
+            Assert.Equal(TimeSpan.FromSeconds(90), ended.Duration);
+            Assert.True(ended.IsVideoCall);
+        }
+
+        [Fact]
+        public void DialogBottle_Overloads_PreserveArguments()
+        {
+            Func<bool, object> action = result => result;
+            var simple = new DialogBottle(DialogType.Warning, "message");
+            var copyable = new DialogBottle(DialogType.Information, "message", "copied");
+            var actionable = new DialogBottle(DialogType.Choice, "message", action);
+            Assert.Equal(DialogType.Warning, simple.Type);
+            Assert.Null(simple.CopyToClipboardText);
+            Assert.Equal("copied", copyable.CopyToClipboardText);
+            Assert.Same(action, actionable.Action);
+        }
+
+        [Fact]
+        public void MessageBottles_ExposeIdentifiers()
+        {
+            var item = Make.TextMessage("m1");
+            var received = new MessageRecievedBottle("c1", item, true);
+            var edited = new MessageEditedBottle("c1", "old", item);
+            var deleted = new MessageDeletedBottle("c1", "m1");
+            Assert.Equal("c1", received.ConversationId);
+            Assert.Same(item, received.Item);
+            Assert.True(received.SentInServerChannel);
+            Assert.Equal("old", edited.OldItemId);
+            Assert.Equal("m1", deleted.DeletedItemId);
+        }
+
+        [Fact]
+        public void ListBottles_ExposeListAndItem()
+        {
+            var dm = Make.DM();
+            var updated = new ListItemUpdatedBottle(ListType.Contacts, dm);
+            var removed = new ListItemRemovedBottle(ListType.Conversations, "c1");
+            Assert.Equal(ListType.Contacts, updated.List);
+            Assert.Same(dm, updated.Item);
+            Assert.Equal("c1", removed.Identifier);
+        }
+
+        [Fact]
+        public void CallBottle_ExposeStateAndFailure()
+        {
+            var dm = Make.DM();
+            var ringing = new CallBottle(dm, CallState.Ringing);
+            var failed = new CallBottle(dm, CallState.Failed, "no device");
+            Assert.Equal(CallState.Ringing, ringing.State);
+            Assert.Null(ringing.FailReason);
+            Assert.Equal("no device", failed.FailReason);
+        }
+
+        [Fact]
+        public void ActiveCall_HasInitialState()
+        {
+            var conversation = Make.DM();
+            var call = new ActiveCall("id", conversation, true, new[] { Make.User() });
+            Assert.Equal("id", call.CallId);
+            Assert.Same(conversation, call.Conversation);
+            Assert.True(call.IsVideo);
+            Assert.Equal(CallState.Ringing, call.State);
+            Assert.NotEqual(default, call.StartedAt);
+        }
+
+        [Fact]
+        public void ClickableConfiguration_PreservesDelimiters()
+        {
+            var config = new ClickableConfiguration(ClickableItemType.User, "<@", ">");
+            Assert.Equal("<@", config.DelimiterLeft);
+            Assert.Equal(">", config.DelimiterRight);
+            Assert.Equal(ClickableItemType.User, config.Type);
+        }
+
+        [Fact]
+        public void AuthTypeInfo_PreservesCustomLabels()
+        {
+            var info = new AuthTypeInfo(
+                AuthenticationMethod.Password,
+                "username",
+                "password kind",
+                "secret"
+            );
+            Assert.Equal("username", info.CustomTextUsername);
+            Assert.Equal("password kind", info.CustomTextAuthType);
+            Assert.Equal("secret", info.CustomTextPassword);
+        }
+    }
+}
