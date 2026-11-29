@@ -143,6 +143,8 @@ namespace Skymu.Theming
         private bool IsLoadingConversation => vmodel?.IsLoadingConversation ?? false;
         protected WindowType current_window = WindowType.Chat;
         private string PlaceholderTextMTB = string.Empty;
+        private SliceControl _activeSidebarTab;
+        private string _searchQuery = string.Empty;
         public event EventHandler Ready;
 
         protected enum WindowType
@@ -608,6 +610,7 @@ namespace Skymu.Theming
                     if (ProfileGrid != null)
                         ProfileGrid.DataContext = Universal.CurrentUser;
                     await RefreshSidebarAfterDataLoad();
+                    SubscribeSidebarCollectionChanges();
                     try
                     {
                         await GenerateHome();
@@ -687,9 +690,19 @@ namespace Skymu.Theming
                 foreach (var item in ConversationList.Items)
                     if (item is Conversation c && c.Identifier == sc.Identifier)
                     { ConversationList.SelectedItem = item as Conversation; found = true; break; }
+                if (!found && !string.IsNullOrEmpty(_searchQuery))
+                {
+                    SearchBox.Text = string.Empty;
+                    SearchBox.Tag = null;
+                    _searchQuery = string.Empty;
+                    await ApplySearchFilter();
+                    foreach (var item in ConversationList.Items)
+                        if (item is Conversation c && c.Identifier == sc.Identifier)
+                        { ConversationList.SelectedItem = item as Conversation; found = true; break; }
+                }
                 if (!found)
                 {
-                    if (ConversationList.ItemsSource == vmodel.ContactList)
+                    if (_activeSidebarTab?.Name == "btnContacts")
                         await SelectTab(btnRecents);
                     else
                         await SelectTab(btnContacts);
@@ -709,6 +722,12 @@ namespace Skymu.Theming
                     item.IsEnabled = false;
                     item.Focusable = false;
                 }
+            };
+
+            ServersList.ContainerPrepared += (s, e) =>
+            {
+                if (e.Container is TreeViewItem item)
+                    item.IsExpanded = !string.IsNullOrEmpty(_searchQuery);
             };
 
             vmodel.SpeedTestIconUpdated += uri =>
@@ -925,9 +944,91 @@ namespace Skymu.Theming
             Trace.WriteLine(line);
         }
 
+        private void SubscribeSidebarCollectionChanges()
+        {
+            vmodel.ContactList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnContacts);
+            vmodel.ConversationList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnRecents);
+            vmodel.ServerList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnServers);
+        }
+
+        private void RefreshFilteredSidebar(SliceControl tab)
+        {
+            if (string.IsNullOrEmpty(_searchQuery) || _activeSidebarTab != tab)
+                return;
+            _ = ApplySearchFilter();
+        }
+
+        private static string ConversationSearchName(Conversation conversation)
+        {
+            if (conversation is DirectMessage dm && !string.IsNullOrEmpty(dm.Partner?.DisplayName))
+                return dm.Partner.DisplayName;
+            return conversation?.DisplayName;
+        }
+
+        private static int SearchRank(string value, string query)
+        {
+            if (string.IsNullOrEmpty(value) || string.IsNullOrEmpty(query))
+                return int.MaxValue;
+
+            int index = value.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+            if (index < 0)
+                return int.MaxValue;
+
+            return index == 0 ? 0 : 1;
+        }
+
+        private static List<T> RankSearchResults<T>(
+            IEnumerable<T> items,
+            Func<T, string> nameSelector,
+            string query
+        )
+        {
+            return items
+                .Select(item => new { Item = item, Rank = SearchRank(nameSelector(item), query) })
+                .Where(x => x.Rank != int.MaxValue)
+                .OrderBy(x => x.Rank)
+                .Select(x => x.Item)
+                .ToList();
+        }
+
+        private IList<Server> FilterServers(IList<Server> servers)
+        {
+            if (servers == null)
+                return new List<Server>();
+
+            if (string.IsNullOrEmpty(_searchQuery))
+                return servers;
+
+            var matches = new List<KeyValuePair<Server, int>>();
+            foreach (var server in servers)
+            {
+                int serverRank = SearchRank(server.DisplayName, _searchQuery);
+                var channels = server.Channels ?? new List<ServerChannel>();
+                var rankedChannels = RankSearchResults(channels, c => c.DisplayName, _searchQuery);
+                if (serverRank == int.MaxValue && rankedChannels.Count == 0)
+                    continue;
+
+                var visibleChannels = serverRank == int.MaxValue
+                    ? rankedChannels
+                    : channels.OrderBy(c => SearchRank(c.DisplayName, _searchQuery)).ToList();
+                int bestRank = Math.Min(
+                    serverRank,
+                    visibleChannels.Count == 0
+                        ? int.MaxValue
+                        : visibleChannels.Min(c => SearchRank(c.DisplayName, _searchQuery))
+                );
+                server.GroupedChannels = ServerChannelHelper.GroupByCategory(
+                    visibleChannels,
+                    server.CategoryMap
+                );
+                matches.Add(new KeyValuePair<Server, int>(server, bestRank));
+            }
+
+            return matches.OrderBy(x => x.Value).Select(x => x.Key).ToList();
+        }
+
         private void ConfigureCompactRecentsList()
         {
-            var grouped = CompactRecentsHelper.GroupByDate(vmodel.ConversationList);
             var selector = new CompactRecentsTemplateSelector
             {
                 DateHeaderTemplate = (IDataTemplate)this.FindResource("DateHeaderTemplate"),
@@ -937,11 +1038,54 @@ namespace Skymu.Theming
                 CompactGroupTemplate = (IDataTemplate)this.FindResource("CompactGroupTemplate"),
             };
             ConversationList.ItemTemplate = selector;
-            ConversationList.ItemsSource = grouped;
+
+            if (string.IsNullOrEmpty(_searchQuery))
+            {
+                ConversationList.ItemsSource = CompactRecentsHelper.GroupByDate(vmodel.ConversationList);
+                return;
+            }
+
+            ConversationList.ItemsSource = RankSearchResults(
+                vmodel.ConversationList,
+                ConversationSearchName,
+                _searchQuery
+            )
+                .Cast<object>()
+                .ToList();
+        }
+
+        private async Task ApplySearchFilter()
+        {
+            if (vmodel == null || ConversationList == null || ServersList == null)
+                return;
+
+            if (_activeSidebarTab?.Name == "btnServers")
+            {
+                ServersList.ItemsSource = FilterServers(await vmodel.GetServerList());
+                return;
+            }
+
+            if (_activeSidebarTab?.Name == "btnContacts")
+            {
+                var contacts = vmodel.ContactList;
+                if (contacts == null)
+                {
+                    ConversationList.ItemsSource = null;
+                    return;
+                }
+
+                ConversationList.ItemsSource = string.IsNullOrEmpty(_searchQuery)
+                    ? (IEnumerable<DirectMessage>)contacts
+                    : RankSearchResults(contacts, ConversationSearchName, _searchQuery);
+                return;
+            }
+
+            ConfigureCompactRecentsList();
         }
 
         protected async Task SelectTab(SliceControl tab_to_select)
         {
+            _activeSidebarTab = tab_to_select;
             OnTabSelecting(tab_to_select);
             if (tab_to_select.Name == "btnServers")
             {
@@ -978,12 +1122,14 @@ namespace Skymu.Theming
             switch (tab_to_select.Name)
             {
                 case "btnServers":
-                    ServersList.ItemsSource = await vmodel.GetServerList();
+                    ServersList.ItemsSource = FilterServers(await vmodel.GetServerList());
                     break;
                 case "btnContacts":
-                    // WPF: ItemTemplateSelector = null ? Window.DataTemplates render DirectMessage/Group rows.
                     ConversationList.ClearValue(ListBox.ItemTemplateProperty);
-                    ConversationList.ItemsSource = vmodel.ContactList;
+                    var contacts = vmodel.ContactList;
+                    ConversationList.ItemsSource = string.IsNullOrEmpty(_searchQuery) || contacts == null
+                        ? (IEnumerable<DirectMessage>)contacts
+                        : RankSearchResults(contacts, ConversationSearchName, _searchQuery);
                     {
                         var msg = $"[Skymu.Sidebar] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
                         Debug.WriteLine(msg);
@@ -1316,6 +1462,27 @@ namespace Skymu.Theming
             HandleConversationItems();
         }
 
+
+        protected void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (SearchBox == null)
+                return;
+
+            bool addContactOpen = Part<Control>("AddContactGrid")?.IsVisible == true;
+            if (SearchBox.Tag as string == TAG_PLACEHOLDER)
+            {
+                _searchQuery = string.Empty;
+                if (!addContactOpen)
+                    _ = ApplySearchFilter();
+                return;
+            }
+
+            if (addContactOpen)
+                return;
+
+            _searchQuery = (SearchBox.Text ?? string.Empty).Trim();
+            _ = ApplySearchFilter();
+        }
 
         protected virtual void SearchBox_Focused(object sender, GotFocusEventArgs e)
         {

@@ -1180,7 +1180,8 @@
                                                 BorderThickness="0"
                                                 Cursor="IBeam"
                                                 GotFocus="SearchBox_Focused"
-                                                LostFocus="SearchBox_Unfocused">
+                                                LostFocus="SearchBox_Unfocused"
+                                                TextChanged="SearchBox_TextChanged">
                                                 <TextBox.Template>
                                                     <ControlTemplate TargetType="TextBox">
                                                         <Border Padding="{TemplateBinding Padding}" Background="Transparent">
