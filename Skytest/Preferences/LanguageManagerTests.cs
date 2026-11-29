@@ -97,5 +97,16 @@ namespace Skytest.Preferences
                 Assert.NotNull(manager.Languages);
             });
         }
+
+        [Fact]
+        public void Scan_FindsDeployedLanguagesFolder()
+        {
+            Sta.Run(() =>
+            {
+                var manager = new LanguageManager();
+                Assert.True(manager.Scan());
+                Assert.True(manager.Languages.ContainsKey("English"));
+            });
+        }
     }
 }

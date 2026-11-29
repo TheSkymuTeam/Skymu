@@ -51,7 +51,7 @@ namespace Skymu
             if (!Scan())
             {
                 Debug.WriteLine(
-                    "[LanguageManager] No *.lang files in \"languages\" under: "
+                    "[LanguageManager] No *.lang files in \"Languages\" under: "
                         + AppDomain.CurrentDomain.BaseDirectory);
             }
 
@@ -117,9 +117,9 @@ namespace Skymu
 
         public bool Scan()
         {
-            string directoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "languages");
+            string directoryPath = ResolveLanguagesDirectory(AppDomain.CurrentDomain.BaseDirectory);
 
-            if (!Directory.Exists(directoryPath))
+            if (directoryPath == null)
                 return false;
 
             llist.Clear();
@@ -151,6 +151,34 @@ namespace Skymu
                 }
             }
             return true;
+        }
+
+        private static string ResolveLanguagesDirectory(string baseDirectory)
+        {
+            string exact = Path.Combine(baseDirectory, "Languages");
+            if (Directory.Exists(exact))
+                return exact;
+
+            string legacy = Path.Combine(baseDirectory, "languages");
+            if (Directory.Exists(legacy))
+                return legacy;
+
+            if (!Directory.Exists(baseDirectory))
+                return null;
+
+            foreach (string directory in Directory.EnumerateDirectories(baseDirectory))
+            {
+                if (string.Equals(
+                    Path.GetFileName(directory),
+                    "languages",
+                    StringComparison.OrdinalIgnoreCase
+                ))
+                {
+                    return directory;
+                }
+            }
+
+            return null;
         }
 
         public string Format(string key, params object[] args)

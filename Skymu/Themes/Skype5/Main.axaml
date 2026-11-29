@@ -84,6 +84,27 @@ mc:Ignorable="d">
 				</Setter.Value>
 			</Setter>
 		</ControlTheme>
+		<ControlTheme x:Key="NoInsetItemsControl" TargetType="ItemsControl">
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="ItemsControl">
+						<ScrollViewer
+						x:Name="ScrollViewer"
+						Margin="0"
+						Padding="0"
+						VerticalContentAlignment="Bottom"
+						Background="{DynamicResource Card.Background}"
+
+						Focusable="false">
+							<ItemsPresenter Name="PART_ItemsPresenter"
+											ItemsPanel="{TemplateBinding ItemsPanel}" />
+						</ScrollViewer>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</ControlTheme>
 		<ControlTheme x:Key="TextBlockViewerStyle" TargetType="TextBlock">
 			<Setter Property="HorizontalAlignment" Value="Left" />
 			<Setter Property="VerticalAlignment" Value="Top" />
@@ -530,7 +551,7 @@ mc:Ignorable="d">
 		<!--  CONVERSATION ITEM TEMPLATES START  -->
 		<!--  MessageItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:ActionMessage}">
-			<Grid HorizontalAlignment="Stretch" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
+			<Grid HorizontalAlignment="Stretch">
 				<Grid
 				x:Name="ConversationGrid"
 				MaxWidth="626"
@@ -626,7 +647,7 @@ mc:Ignorable="d">
 			</Grid>
 		</DataTemplate>
 		<DataTemplate DataType="{x:Type yggdrasil:Message}">
-			<Grid HorizontalAlignment="Stretch" Tag="{DynamicResource Lang}" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
+			<Grid HorizontalAlignment="Stretch" Tag="{DynamicResource Lang}">
 				<Grid
 				x:Name="ConversationGrid"
 				MaxWidth="626"
@@ -792,7 +813,7 @@ mc:Ignorable="d">
 		</DataTemplate>
 		<!--  CallStartedItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-			<Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
+			<Grid Margin="0,9.5,0,0">
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="114" />
 					<ColumnDefinition Width="430" />
@@ -816,7 +837,7 @@ mc:Ignorable="d">
 		</DataTemplate>
 		<!--  CallEndedItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-			<Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
+			<Grid Margin="0,9.5,0,0">
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="114" />
 					<ColumnDefinition Width="430" />
@@ -1943,44 +1964,21 @@ mc:Ignorable="d">
 										Source="Assets/Universal/Animations/spinner.png"
 										IsVisible="True">
 										</Image>
-										<ListBox
-										x:Name="ConversationItemsList" Focusable="False" SelectionChanged="ConversationItemsList_SelectionChanged"
+										<ItemsControl
+										x:Name="ConversationItemsList"
 										Grid.Row="2"
 										Margin="0,0,0,0"
 										VerticalAlignment="Bottom"
-										BorderThickness="0"
 										Loaded="ConversationItemsList_Loaded"
 										ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-										Theme="{StaticResource NoInsetListBox}"										mc:Ignorable="d">
-											<ListBox.ItemsPanel>
+										Theme="{StaticResource NoInsetItemsControl}">
+											<ItemsControl.ItemsPanel>
 												<ItemsPanelTemplate>
 													<VirtualizingStackPanel />
 												</ItemsPanelTemplate>
-											</ListBox.ItemsPanel>
-											<ListBox.Styles>
-												<Style Selector="ListBoxItem">
-													<Setter Property="Focusable" Value="False" />
-													<Setter Property="HorizontalAlignment" Value="Stretch" />
-													<Setter Property="Padding" Value="0" />
-													<Setter Property="Template">
-														<Setter.Value>
-															<ControlTemplate TargetType="ListBoxItem">
-																<Border x:Name="ItemBorder"
-																		Background="{Binding IsSelected,
-																		RelativeSource={RelativeSource TemplatedParent},
-																		Converter={StaticResource SelectedToSelectionBrush}}">
-																	<ContentPresenter Name="PART_ContentPresenter"
-																					  Content="{TemplateBinding Content}"
-																					  ContentTemplate="{TemplateBinding ContentTemplate}"
-																					  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-																					  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-																</Border>
-															</ControlTemplate>
-														</Setter.Value>
-													</Setter>
-												</Style>
-											</ListBox.Styles>
-										</ListBox>
+											</ItemsControl.ItemsPanel>
+											
+										</ItemsControl>
 										<Grid
 										Grid.Row="4"
 										Margin="0,0,0,5"

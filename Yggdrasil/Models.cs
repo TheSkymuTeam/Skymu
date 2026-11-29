@@ -36,10 +36,6 @@ namespace Yggdrasil.Models
             set => Set(ref _avatar, value, nameof(Avatar));
         }
 
-        /// <summary>
-        /// Hash of the image behind Avatar. Null or empty means the image must not be
-        /// refreshed or reset by the host's avatar hydrator.
-        /// </summary>
         public string AvatarHash
         {
             get => _avatarHash;

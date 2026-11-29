@@ -88,7 +88,7 @@ namespace Skymu.Theming
         protected global::Avalonia.Controls.Shapes.Rectangle ContentBgTop => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgTop));
         protected global::Avalonia.Controls.Shapes.Rectangle ContentBgBottom => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgBottom));
         protected global::Avalonia.Controls.Shapes.Rectangle MenuBarDivider => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(MenuBarDivider));
-        protected global::Avalonia.Controls.ListBox ConversationItemsList => Part<global::Avalonia.Controls.ListBox>(nameof(ConversationItemsList));
+        protected global::Avalonia.Controls.ItemsControl ConversationItemsList => Part<global::Avalonia.Controls.ItemsControl>(nameof(ConversationItemsList));
         protected global::Avalonia.Controls.ListBox ConversationList => Part<global::Avalonia.Controls.ListBox>(nameof(ConversationList));
         protected global::Avalonia.Controls.TreeView ServersList => Part<global::Avalonia.Controls.TreeView>(nameof(ServersList));
         protected global::Avalonia.Controls.Primitives.Popup EmojiFlyout => Part<global::Avalonia.Controls.Primitives.Popup>(nameof(EmojiFlyout));
@@ -133,7 +133,6 @@ namespace Skymu.Theming
         private bool noCloseEvent;
         private ScrollViewer _conversationScrollViewer;
         private int _conversationScrollResolveAttempts;
-        private bool _clearingMessageSelection;
         private bool _userScrolledUp = false;
         private Bitmap img_maximize,
             img_restore,
@@ -743,8 +742,9 @@ namespace Skymu.Theming
     (object s, PointerReleasedEventArgs e) =>
     {
         if (e.InitialPressMouseButton != MouseButton.Left) return;
-        if (e.Source is TreeViewItem item)
-            _ = HandleServerItemSelectionPublic(item.DataContext);
+        TreeViewItem item = FindServerTreeViewItem(e.Source);
+        if (item == null) return;
+        _ = HandleServerItemSelectionPublic(item.DataContext);
     },
     RoutingStrategies.Bubble
 );
@@ -816,7 +816,43 @@ namespace Skymu.Theming
         }
 
 
-        private Task HandleServerItemSelectionPublic(object data) => HandleServerItemSelection(data);
+        private static TreeViewItem FindServerTreeViewItem(object source)
+        {
+            if (source is TreeViewItem item)
+                return item;
+
+            if (source is Visual visual)
+            {
+                item = visual.GetVisualAncestors().OfType<TreeViewItem>().FirstOrDefault();
+                if (item != null)
+                    return item;
+            }
+
+            if (source is StyledElement element)
+            {
+                while (element != null)
+                {
+                    if (element is TreeViewItem treeItem)
+                        return treeItem;
+                    element = element.Parent;
+                }
+            }
+
+            return null;
+        }
+
+        private async Task HandleServerItemSelectionPublic(object data)
+        {
+            try
+            {
+                await HandleServerItemSelection(data);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Skymu] Server item selection failed: " + ex);
+                Dispatcher.UIThread.Post(() => Universal.ExceptionHandler(ex));
+            }
+        }
 
         #endregion
 
@@ -1130,12 +1166,16 @@ namespace Skymu.Theming
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            var item = (TreeViewItem)sender;
-            var data = item.DataContext;
+
+            TreeViewItem item =
+                FindServerTreeViewItem(e.Source)
+                ?? sender as TreeViewItem;
+            if (item == null)
+                return;
 
             SelectedContact = null;
 
-            await HandleServerItemSelection(data);
+            await HandleServerItemSelectionPublic(item.DataContext);
         }
 
         protected void ConversationList_ItemClicked(object sender, PointerReleasedEventArgs e)
@@ -1276,26 +1316,6 @@ namespace Skymu.Theming
             HandleConversationItems();
         }
 
-        protected void MessageItem_PointerPressed(object sender, PointerPressedEventArgs e) => e.Handled = true;
-
-        protected void MessageItem_PointerReleased(object sender, PointerReleasedEventArgs e) => e.Handled = true;
-
-        protected void ConversationItemsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (_clearingMessageSelection || e.AddedItems.Count == 0)
-                return;
-
-            _clearingMessageSelection = true;
-            try
-            {
-                if (sender is ListBox listBox)
-                    listBox.SelectedItem = null;
-            }
-            finally
-            {
-                _clearingMessageSelection = false;
-            }
-        }
 
         protected virtual void SearchBox_Focused(object sender, GotFocusEventArgs e)
         {
