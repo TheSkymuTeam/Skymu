@@ -25,6 +25,7 @@ using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls;
 using Skymu.Controls;
+using Skymu.ViewModels;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Yggdrasil;
@@ -231,7 +232,11 @@ namespace Skymu.Skype6
 
         protected override Task GenerateHome()
         {
-            AttachHome(new Home(Universal.CurrentUser, vmodel.ContactList.Reverse().ToList()));
+            AttachHome(new Home(
+                Universal.CurrentUser,
+                vmodel.ContactList.Reverse().ToList(),
+                dm => vmodel.EnsureDirectMessageAvatarHydrated(dm)
+            ));
             return Task.CompletedTask;
         }
 
@@ -250,11 +255,11 @@ namespace Skymu.Skype6
             new Login().Show();
         }
 
-        public Main()
+        public Main(SkymuSession session)
         {
 
             InitializeComponent();
-            InitializeMainWindow();
+            InitializeMainWindow(session);
 
             if (Universal.CallPlugin != null)
             {

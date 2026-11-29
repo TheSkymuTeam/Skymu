@@ -11,15 +11,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
-using System;
-using System.Threading.Tasks;
-
 namespace Skymu.ViewModels
 {
     public interface IMainWindowHolder
     {
         void Show();
-        Task BeginLoading();
-        event EventHandler Ready;
     }
 }

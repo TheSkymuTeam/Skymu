@@ -148,7 +148,6 @@ namespace Skymu.Theming
         private SliceControl _activeSidebarTab;
         private readonly Dictionary<string, string> _lastConversationByTab = new Dictionary<string, string>();
         private string _searchQuery = string.Empty;
-        public event EventHandler Ready;
 
         protected enum WindowType
         {
@@ -574,6 +573,7 @@ namespace Skymu.Theming
             if (_home == null) return;
 
             _home.ContactClicked -= Home_ContactClicked;
+            _home.Dispose();
             _home = null;
         }
 
@@ -597,7 +597,7 @@ namespace Skymu.Theming
 
 
 
-        protected void InitializeMainWindow()
+        protected void InitializeMainWindow(SkymuSession session)
         {
             noCloseEvent = false;
 
@@ -609,64 +609,12 @@ namespace Skymu.Theming
             vmodel = new MainViewModel();
             this.DataContext = vmodel;
 
-            vmodel.Ready += async (s, e) =>
-            {
-                try
-                {
-                    ShowOwnName(Universal.CurrentUser.DisplayName);
-                    if (StatusIcon != null)
-                        StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(
-                            Universal.CurrentUser.ConnectionStatus
-                        );
-                    if (ProfileGrid != null)
-                        ProfileGrid.DataContext = Universal.CurrentUser;
-                    await RefreshSidebarAfterDataLoad();
-                    SubscribeSidebarCollectionChanges();
-                    try
-                    {
-                        await GenerateHome();
-                    }
-                    catch (Exception homeEx)
-                    {
-                        Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
-                    }
-                    SetWindow(WindowType.Home);
-                    WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
-                    this.Title = WindowTitle;
-                    if (Settings.CheckSpeedOnStartup)
-                        vmodel.RunSpeedTestCommand.Execute(null);
-                    _currentUserHandler = (ss, ee) =>
-                    {
-                        if (ee.PropertyName == nameof(User.ConnectionStatus) && StatusIcon != null)
-                            Dispatcher.UIThread.Invoke(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
-                    };
-                    Universal.CurrentUser.PropertyChanged += _currentUserHandler;
-                    if (ExtrasMenu != null && Universal.Plugin is IExtras iep)
-                    {
-                        iep.ExtraConfigurations.CollectionChanged += (ss, ee) => RefreshExtras();
-                        RefreshExtras();
-                    }
-                    Main_SizeChanged(null, null);
-                    if (Dispatcher.UIThread.CheckAccess())
-                        Ready?.Invoke(this, EventArgs.Empty);
-                    else
-                        await Dispatcher.UIThread.InvokeAsync(() =>
-                            Ready?.Invoke(this, EventArgs.Empty));
-                }
-                catch (Exception ex)
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        Universal.RequestLoginSpinnerOff?.Invoke();
-                        Universal.ExceptionHandler(ex);
-                    });
-                }
-            };
-
             vmodel.UserCountUpdated += text =>
             {
                 Dispatcher.UIThread.Invoke(() => OnUserCountUpdated(text));
             };
+
+            vmodel.ApplySession(session);
 
             vmodel.SignOutRequested += (s, e) =>
             {
@@ -730,17 +678,34 @@ namespace Skymu.Theming
 
             ConversationList.ContainerPrepared += (s, e) =>
             {
-                if (e.Container is ListBoxItem item && item.DataContext is DateHeaderItem)
+                if (e.Container is ListBoxItem item)
                 {
-                    item.IsEnabled = false;
-                    item.Focusable = false;
+                    if (item.DataContext is DateHeaderItem)
+                    {
+                        item.IsEnabled = false;
+                        item.Focusable = false;
+                    }
+                    else if (item.DataContext is DirectMessage dm)
+                        vmodel.EnsureDirectMessageAvatarHydrated(dm);
+                    else if (item.DataContext is Group group)
+                        vmodel.EnsureAvatarHydrated(group);
                 }
             };
 
             ServersList.ContainerPrepared += (s, e) =>
             {
                 if (e.Container is TreeViewItem item)
+                {
                     item.IsExpanded = !string.IsNullOrEmpty(_searchQuery);
+                    if (item.DataContext is Server server)
+                        vmodel.EnsureAvatarHydrated(server);
+                    else if (item.DataContext is ServerChannel channel)
+                    {
+                        Server parent = vmodel.ServerList?.FirstOrDefault(s => s.Identifier == channel.ParentServerID);
+                        if (parent != null)
+                            vmodel.EnsureAvatarHydrated(parent);
+                    }
+                }
             };
 
             vmodel.SpeedTestIconUpdated += uri =>
@@ -827,9 +792,58 @@ namespace Skymu.Theming
                 }
                 OnSidebarResized();
             };
+
+            _ = FinalizeSessionUiAsync();
         }
 
-
+        private async Task FinalizeSessionUiAsync()
+        {
+            try
+            {
+                ShowOwnName(Universal.CurrentUser.DisplayName);
+                if (StatusIcon != null)
+                    StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(
+                        Universal.CurrentUser.ConnectionStatus
+                    );
+                if (ProfileGrid != null)
+                    ProfileGrid.DataContext = Universal.CurrentUser;
+                await RefreshSidebarAfterDataLoad();
+                SubscribeSidebarCollectionChanges();
+                try
+                {
+                    await GenerateHome();
+                }
+                catch (Exception homeEx)
+                {
+                    Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
+                }
+                SetWindow(WindowType.Home);
+                WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
+                Title = WindowTitle;
+                if (Settings.CheckSpeedOnStartup)
+                    vmodel.RunSpeedTestCommand.Execute(null);
+                _currentUserHandler = (ss, ee) =>
+                {
+                    if (ee.PropertyName == nameof(User.ConnectionStatus) && StatusIcon != null)
+                        Dispatcher.UIThread.Invoke(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
+                };
+                Universal.CurrentUser.PropertyChanged += _currentUserHandler;
+                if (ExtrasMenu != null && Universal.Plugin is IExtras iep)
+                {
+                    iep.ExtraConfigurations.CollectionChanged += (ss, ee) => RefreshExtras();
+                    RefreshExtras();
+                }
+                Main_SizeChanged(null, null);
+            }
+            catch (Exception ex)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    Universal.RequestLoginSpinnerOff?.Invoke();
+                    Universal.ExceptionHandler(ex);
+                });
+            }
+        }
 
         private void StartSpinnerAnimation()
         {
@@ -897,9 +911,7 @@ namespace Skymu.Theming
         protected virtual void OnSidebarResized() { }
 
         #region Sidebar tab selection and population
-        internal async Task InitSidebar() => await vmodel.InitSidebar();
 
-        public Task BeginLoading() => vmodel.InitSidebar();
 
         protected void OpenImage_Click(object sender, PointerReleasedEventArgs e)
         {

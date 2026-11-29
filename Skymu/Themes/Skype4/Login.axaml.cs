@@ -22,7 +22,7 @@ namespace Skymu.Skype4
         public Login() 
         {
             InitializeComponent();
-            InitializeLoginWindow(new LoginViewModel(() => new Main()));
+            InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
         }
     }
 }

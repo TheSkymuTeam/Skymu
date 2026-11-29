@@ -38,7 +38,7 @@ namespace Skytest.ViewModels
         }
 
         private static LoginViewModel NewViewModel()
-            => new LoginViewModel(() => null);
+            => new LoginViewModel(_ => null);
 
         private static LoginViewModel.PluginListing Listing(
             string name,

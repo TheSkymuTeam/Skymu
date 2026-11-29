@@ -15,6 +15,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Skymu.Preferences;
 using System;
 using System.Collections.Generic;
@@ -27,13 +28,15 @@ using Yggdrasil.Models;
 namespace Skymu.Forms
 {
     // Native recreation of the Skype Home page, which was formerly an incredibly messy, bloated COM-controlled ActiveX web applet from Skype
-    public partial class Home : UserControl
+    public partial class Home : UserControl, IDisposable
     {
         private const int MaxTopContacts = 10;
 
         private readonly User _user;
         private readonly List<DirectMessage> _contacts;
         private readonly List<TopContactItem> _topContacts = new List<TopContactItem>();
+        private readonly Action<DirectMessage> _avatarRequested;
+        private PropertyChangedEventHandler _userAvatarHandler;
 
         // EVENTS TO HOOK INTO TODO(omega): Hook into these in MainWindow base class
 
@@ -45,25 +48,59 @@ namespace Skymu.Forms
         /// <summary>Avalonia previewer constructor.</summary>
         public Home() : this(null, null) { }
 
-        public Home(User user, List<DirectMessage> contacts)
+        public Home(User user, List<DirectMessage> contacts, Action<DirectMessage> avatarRequested = null)
         {
             InitializeComponent();
 
             _user = user;
             _contacts = contacts ?? new List<DirectMessage>();
+            _avatarRequested = avatarRequested;
 
             // me
             MoodBox.Text = user?.Status ?? string.Empty;
-            MyAvatar.Source = Helpers.ImageHelper.GenerateAvatarImageFromArray(user?.Avatar);
+            RefreshMyAvatar();
 
             // Top contacts. For now, we don't have any priority in Yggdrasil, so it's just most recent.
             foreach (DirectMessage dm in _contacts.Where(c => c?.Partner != null).Take(MaxTopContacts))
+            {
                 _topContacts.Add(new TopContactItem(dm));
+                _avatarRequested?.Invoke(dm);
+            }
             TopContactsList.ItemsSource = _topContacts;
+
+            if (user != null)
+            {
+                _userAvatarHandler = (s, e) =>
+                {
+                    if (e.PropertyName == nameof(Metadata.Avatar) || string.IsNullOrEmpty(e.PropertyName))
+                    {
+                        if (Dispatcher.UIThread.CheckAccess())
+                            RefreshMyAvatar();
+                        else
+                            Dispatcher.UIThread.Post(RefreshMyAvatar);
+                    }
+                };
+                user.PropertyChanged += _userAvatarHandler;
+            }
 
             Universal.Lang.PropertyChanged += RefreshText;
             RefreshText(null, null);
             UpdateContactsToggle();
+        }
+
+        public void Dispose()
+        {
+            if (_user != null && _userAvatarHandler != null)
+                _user.PropertyChanged -= _userAvatarHandler;
+            Universal.Lang.PropertyChanged -= RefreshText;
+            foreach (TopContactItem item in _topContacts)
+                item.Dispose();
+        }
+
+        private void RefreshMyAvatar()
+        {
+            if (_user != null)
+                MyAvatar.Source = Helpers.ImageHelper.GenerateAvatarImageFromArray(_user.Avatar);
         }
 
         #region Public API
@@ -128,9 +165,10 @@ namespace Skymu.Forms
 
     }
 
-    public class TopContactItem : INotifyPropertyChanged
+    public sealed class TopContactItem : INotifyPropertyChanged, IDisposable
     {
         private Bitmap _avatar;
+        private readonly PropertyChangedEventHandler _partnerHandler;
 
         public DirectMessage Source { get; }
 
@@ -152,8 +190,32 @@ namespace Skymu.Forms
         public TopContactItem(DirectMessage dm)
         {
             Source = dm;
-            Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(dm.Partner.Avatar);
+            Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(dm?.Partner?.Avatar);
+
+            if (dm.Partner != null)
+            {
+                _partnerHandler = (s, e) =>
+                {
+                    if (e.PropertyName == nameof(Metadata.Avatar) || string.IsNullOrEmpty(e.PropertyName))
+                    {
+                        if (Dispatcher.UIThread.CheckAccess())
+                            RefreshAvatar();
+                        else
+                            Dispatcher.UIThread.Post(RefreshAvatar);
+                    }
+                };
+                dm.Partner.PropertyChanged += _partnerHandler;
+            }
         }
+
+        public void Dispose()
+        {
+            if (_partnerHandler != null && Source?.Partner != null)
+                Source.Partner.PropertyChanged -= _partnerHandler;
+        }
+
+        private void RefreshAvatar() =>
+            Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(Source?.Partner?.Avatar);
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

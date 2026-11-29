@@ -23,7 +23,7 @@ namespace Skymu.Skype6
         {
             InitializeComponent();
             //ThemeManager.Load("default"); // TODO themes login
-            InitializeLoginWindow(new LoginViewModel(() => new Main()));
+            InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
         }
 
         protected override void OnLoginButtonUpdated(bool enabled)

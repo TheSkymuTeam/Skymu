@@ -12,9 +12,11 @@
 /*==========================================================*/
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.Generic;
 using System.Linq;
 using QRCoder;
 using Skymu.Credentials;
+using Skymu.Databases;
 using Skymu.Helpers;
 using Skymu.Plugins;
 using Skymu.Preferences;
@@ -40,7 +42,7 @@ namespace Skymu.ViewModels
     public partial class LoginViewModel : ObservableObject
     {
         private PluginListing _selectedListing;
-        private readonly Func<IMainWindowHolder> _createMainWindow;
+        private readonly Func<SkymuSession, IMainWindowHolder> _createMainWindow;
 
         public event Action<bool> AnimationToggleRequested;
         public event Action<string> HeaderTextRequested;
@@ -75,7 +77,7 @@ namespace Skymu.ViewModels
         internal static SavedCredential ForcedLogin { get; set; }
         private bool _forcedLoginPending;
 
-        public LoginViewModel(Func<IMainWindowHolder> createMainWindow)
+        public LoginViewModel(Func<SkymuSession, IMainWindowHolder> createMainWindow)
         {
             _createMainWindow = createMainWindow;
             _pluginItems = new ObservableCollection<PluginListing>();
@@ -419,8 +421,6 @@ namespace Skymu.ViewModels
             });
         }
 
-        private void SetLoginHeader(string text) =>
-            Dispatcher.UIThread.Post(() => HeaderTextRequested?.Invoke(text));
 
         public async Task TryAutoLogin()
         {
@@ -592,6 +592,40 @@ namespace Skymu.ViewModels
             HeaderTextRequested?.Invoke(Universal.Lang["sF_USERENTRY_ERROR_1101"]);
         }
 
+        private async Task<SkymuSession> BootstrapAsync()
+        {
+            User user = await Universal.Plugin.GetUserInfo();
+            if (user == null || string.IsNullOrEmpty(user.Identifier))
+                throw new InvalidOperationException(
+                    "Plugin did not return a valid user object to initialize the database."
+                );
+
+            Universal.CurrentUser = user;
+
+            var database = new DatabaseManager(user);
+            database.Accounts.Write(user);
+
+            List<Conversation> conversations =
+                await Universal.Plugin.FetchConversations() ?? new List<Conversation>();
+            List<DirectMessage> contacts =
+                await Universal.Plugin.FetchContacts() ?? new List<DirectMessage>();
+
+            database.Conversations.Write(conversations);
+            database.Contacts.Write(contacts);
+
+            AvatarHydrator.HydrateCached(
+                database,
+                new[] { (Metadata)user }
+                    .Concat(conversations.Where(c => c is Group).Cast<Metadata>())
+            );
+            AvatarHydrator.HydrateCachedDirectMessages(
+                database,
+                contacts.Concat(conversations.OfType<DirectMessage>())
+            );
+
+            return new SkymuSession(user, database, contacts, conversations);
+        }
+
         private async Task InitiateMain()
         {
             Debug.WriteLine($"[SKYMU] Login success. Initiating main window...");
@@ -603,54 +637,29 @@ namespace Skymu.ViewModels
                     CredentialManager.Save(cred);
             }
 
-            SetLoginHeader("Loading user data");
-
-            IMainWindowHolder mainWindow = null;
-            var readyTcs = new TaskCompletionSource<bool>(
-                TaskCreationOptions.RunContinuationsAsynchronously);
+            SkymuSession session;
+            try
+            {
+                session = await BootstrapAsync();
+            }
+            catch (Exception ex)
+            {
+                PendingAutoLogin = null;
+                ResetLoginUi(Universal.Lang["sF_LOGIN_WELCOME"]);
+                await Dispatcher.UIThread.InvokeAsync(() => Universal.ExceptionHandler(ex));
+                return;
+            }
 
             void AttachMainWindow()
             {
-                mainWindow = _createMainWindow();
-                EventHandler onReady = null;
-                onReady = (s, e) =>
-                {
-                    mainWindow.Ready -= onReady;
-                    readyTcs.TrySetResult(true);
-                    MainWindowReady?.Invoke(mainWindow);
-                };
-                mainWindow.Ready += onReady;
-                _ = mainWindow.BeginLoading();
+                IMainWindowHolder mainWindow = _createMainWindow(session);
+                MainWindowReady?.Invoke(mainWindow);
             }
 
             if (Dispatcher.UIThread.CheckAccess())
                 AttachMainWindow();
             else
                 await Dispatcher.UIThread.InvokeAsync(AttachMainWindow);
-
-            try
-            {
-                await WithTimeout(
-                    readyTcs.Task,
-                    TimeSpan.FromSeconds(90),
-                    "Loading the main window timed out."
-                );
-            }
-            catch (Exception ex)
-            {
-                PendingAutoLogin = null;
-                ResetLoginUi(Universal.Lang["sF_LOGIN_WELCOME"]);
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    if (ex is TimeoutException)
-                        Universal.ShowMessage(
-                            ex.Message
-                                + " Try the Stub plugin to verify the client, or pick a different account in the protocol list.",
-                            "Loading timed out");
-                    else
-                        Universal.ExceptionHandler(ex);
-                });
-            }
         }
 
         public class PluginListing

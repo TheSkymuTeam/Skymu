@@ -123,6 +123,41 @@ namespace Skytest
         }
 
         [Fact]
+        public void HydrateCached_MatchingHash_LoadsCachedImage()
+        {
+            using var db = new TempDatabase();
+            byte[] image = Png(75);
+            db.Db.Avatars.Write(AvatarKind.User, "grace-cached", "cached-hash", image);
+
+            var user = new User(
+                "Grace",
+                "grace-cached_u",
+                "grace-cached",
+                avatar_hash: "cached-hash"
+            );
+
+            Assert.True(AvatarHydrator.HydrateCached(db.Db, user));
+            Assert.Equal(image, user.Avatar);
+        }
+
+        [Fact]
+        public void HydrateCachedDirectMessages_CopiesPartnerAvatarIntoConversation()
+        {
+            using var db = new TempDatabase();
+            byte[] image = Png(95);
+            db.Db.Avatars.Write(AvatarKind.User, "ivan-cached", "ivan-hash", image);
+
+            var partner = new User("Ivan", "ivan-cached_u", "ivan-cached", avatar_hash: "ivan-hash");
+            var dm = new DirectMessage(partner, 0, "dm-ivan-cached", DateTime.UtcNow);
+
+            AvatarHydrator.HydrateCachedDirectMessages(db.Db, new[] { dm });
+
+            Assert.Equal(image, partner.Avatar);
+            Assert.Equal(image, dm.Avatar);
+            Assert.Equal("ivan-hash", dm.AvatarHash);
+        }
+
+        [Fact]
         public async Task HydrateDirectMessages_CopiesPartnerAvatarIntoConversation()
         {
             using var db = new TempDatabase();

@@ -20,6 +20,7 @@ using Avalonia;
 using Avalonia.Interactivity;
 using Avalonia.Controls;
 using Skymu.Controls;
+using Skymu.ViewModels;
 using Avalonia.Input;
 
 namespace Skymu.Skype4
@@ -153,10 +154,10 @@ namespace Skymu.Skype4
             new Login().Show();
         }
 
-        public Main()
+        public Main(SkymuSession session)
         {
             InitializeComponent();
-            InitializeMainWindow();
+            InitializeMainWindow(session);
 
             if (Universal.CallPlugin != null)
             {

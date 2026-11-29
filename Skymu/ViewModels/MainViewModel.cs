@@ -130,8 +130,6 @@ namespace Skymu.ViewModels
 
         #region Events for the View
 
-        public event EventHandler Ready;
-
         public event EventHandler ConversationLoaded;
 
         public event EventHandler ConversationOpened;
@@ -205,6 +203,8 @@ namespace Skymu.ViewModels
 
         private DatabaseManager _database;
         private readonly object _backgroundGate = new object();
+        private readonly object _avatarGate = new object();
+        private readonly HashSet<string> _hydratedAvatars = new HashSet<string>(StringComparer.Ordinal);
         private Action<int> _userCountHandler;
         private PropertyChangedEventHandler _currentUserHandler;
         private EventHandler<ListBottle> _listTubeHandler;
@@ -515,59 +515,34 @@ namespace Skymu.ViewModels
             DisplayConversation.Add(item);
         }
 
-        public async Task InitSidebar()
+        public void ApplySession(SkymuSession session)
         {
-            var currentUser = await Universal.Plugin.GetUserInfo();
-            if (_disposed)
-                return;
-            Universal.CurrentUser = currentUser;
-            if (string.IsNullOrEmpty(Universal.CurrentUser?.Identifier))
-            {
-                Universal.ExceptionHandler(
-                    new InvalidOperationException(
-                        "Plugin did not return a valid user object to initialize the database."
-                    )
-                );
-                return;
-            }
-            _database = new DatabaseManager(Universal.CurrentUser);
-            if (_disposed)
-                return;
-            _database.Accounts.Write(Universal.CurrentUser);
-
-            var conversations = await Universal.Plugin.FetchConversations();
-            if (_disposed)
-                return;
-            ConversationList = new ObservableCollection<Conversation>(conversations);
-            _database.Conversations.Write(ConversationList);
-
-            var contacts = await Universal.Plugin.FetchContacts();
-            if (_disposed)
-                return;
-            ContactList = new ObservableCollection<DirectMessage>(contacts);
-            _database?.Contacts.Write(ContactList);
-
-            await AvatarHydrator.HydrateMany(
-                _database,
-                new[] { (Metadata)Universal.CurrentUser }
-                    .Concat(ConversationList.Where(c => c is Group).Cast<Metadata>())
-            );
-            if (_disposed)
-                return;
-            await AvatarHydrator.HydrateDirectMessages(
-                _database,
-                ContactList.Concat(ConversationList.OfType<DirectMessage>())
-            );
-            if (_disposed)
+            if (session == null)
                 return;
 
-            _ = LoadAndCacheServers();
+            Universal.CurrentUser = session.User;
+            _database = session.Database;
+            EnsureAvatarHydrated(session.User);
+
+            ContactList.Clear();
+            foreach (DirectMessage contact in session.Contacts)
+                ContactList.Add(contact);
+
+            ConversationList.Clear();
+            foreach (Conversation conversation in session.Conversations)
+                ConversationList.Add(conversation);
+
+            SubscribePluginListeners();
 
             UserCountText = Universal.Lang["sCALLPHONES_RATES_LOADING"];
             UserCountUpdated?.Invoke(UserCountText);
 
+            _ = LoadAndCacheServers();
             _ = SkymuApiStatusHandler();
+        }
 
+        private void SubscribePluginListeners()
+        {
             var curContext = SynchronizationContext.Current;
             lock (_backgroundGate)
             {
@@ -633,8 +608,55 @@ namespace Skymu.ViewModels
                 };
                 listPlugin.ListTube += _listTubeHandler;
             }
+        }
 
-            Ready?.Invoke(this, EventArgs.Empty);
+        public void EnsureAvatarHydrated(Metadata owner)
+        {
+            if (_disposed || owner == null || string.IsNullOrEmpty(owner.AvatarHash))
+                return;
+
+            string key = owner.GetType().Name + ":" + owner.Identifier;
+            lock (_avatarGate)
+            {
+                if (!_hydratedAvatars.Add(key))
+                    return;
+            }
+
+            _ = HydrateAvatar(owner);
+        }
+
+        public void EnsureDirectMessageAvatarHydrated(DirectMessage conversation)
+        {
+            User partner = conversation?.Partner;
+            if (_disposed || partner == null || string.IsNullOrEmpty(partner.AvatarHash))
+                return;
+
+            string key = nameof(User) + ":" + partner.Identifier;
+            lock (_avatarGate)
+            {
+                if (!_hydratedAvatars.Add(key))
+                    return;
+            }
+
+            _ = HydrateDirectMessageAvatar(conversation);
+        }
+
+        private async Task HydrateAvatar(Metadata owner)
+        {
+            try
+            {
+                await AvatarHydrator.Hydrate(_database, owner);
+            }
+            catch { }
+        }
+
+        private async Task HydrateDirectMessageAvatar(DirectMessage conversation)
+        {
+            try
+            {
+                await AvatarHydrator.HydrateDirectMessages(_database, new[] { conversation });
+            }
+            catch { }
         }
 
         private async Task LoadAndCacheServers()
@@ -645,7 +667,6 @@ namespace Skymu.ViewModels
                 if (_disposed)
                     return;
                 _database?.Servers.Write(servers);
-                await AvatarHydrator.HydrateServers(_database, servers);
                 if (_disposed)
                     return;
                 ServerList = new ObservableCollection<Server>(servers);
@@ -685,6 +706,17 @@ namespace Skymu.ViewModels
         {
             if (SelectedConversation == null)
                 return;
+
+            if (SelectedConversation is DirectMessage dm)
+                EnsureDirectMessageAvatarHydrated(dm);
+            else if (SelectedConversation is Group group)
+                EnsureAvatarHydrated(group);
+            else if (SelectedConversation is ServerChannel channel)
+            {
+                Server server = ServerList?.FirstOrDefault(s => s.Identifier == channel.ParentServerID);
+                if (server != null)
+                    EnsureAvatarHydrated(server);
+            }
 
             ClearActiveConversation();
             ConversationOpened?.Invoke(this, EventArgs.Empty);

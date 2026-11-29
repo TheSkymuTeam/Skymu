@@ -23,6 +23,82 @@ namespace Skymu.Helpers
 {
     public static class AvatarHydrator
     {
+        public static bool HydrateCached(DatabaseManager database, Metadata owner)
+        {
+            if (database?.Avatars == null || owner == null)
+                return false;
+
+            AvatarKind? kind = GetKind(owner);
+            if (kind == null || string.IsNullOrEmpty(owner.Identifier) || string.IsNullOrEmpty(owner.AvatarHash))
+                return false;
+
+            try
+            {
+                AvatarRecord cached = database.Avatars.Read(kind.Value, owner.Identifier);
+                if (cached == null || cached.Hash != owner.AvatarHash || cached.Image == null || cached.Image.Length == 0)
+                    return false;
+
+                owner.Avatar = cached.Image;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Cached avatar hydration failed for {kind} {owner.Identifier}: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static void HydrateCached(DatabaseManager database, IEnumerable<Metadata> owners)
+        {
+            if (owners == null)
+                return;
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Metadata owner in owners.Where(o => o != null))
+            {
+                AvatarKind? kind = GetKind(owner);
+                if (kind == null || string.IsNullOrEmpty(owner.Identifier))
+                    continue;
+
+                string key = kind.Value + ":" + owner.Identifier;
+                if (!seen.Add(key))
+                    continue;
+
+                HydrateCached(database, owner);
+            }
+        }
+
+        public static void HydrateCachedDirectMessages(
+            DatabaseManager database,
+            IEnumerable<DirectMessage> conversations
+        )
+        {
+            if (conversations == null)
+                return;
+
+            foreach (
+                var group in conversations
+                    .Where(dm => dm?.Partner != null)
+                    .GroupBy(dm => dm.Partner.Identifier, StringComparer.Ordinal)
+            )
+            {
+                User partner = group.First().Partner;
+                HydrateCached(database, partner);
+
+                foreach (DirectMessage dm in group)
+                {
+                    if (dm.Partner != partner)
+                    {
+                        dm.Partner.AvatarHash = partner.AvatarHash;
+                        dm.Partner.Avatar = partner.Avatar;
+                    }
+
+                    dm.AvatarHash = partner.AvatarHash;
+                    dm.Avatar = partner.Avatar;
+                }
+            }
+        }
+
         public static async Task Hydrate(DatabaseManager database, Metadata owner)
         {
             if (database?.Avatars == null || owner == null)
@@ -30,6 +106,9 @@ namespace Skymu.Helpers
 
             AvatarKind? kind = GetKind(owner);
             if (kind == null || string.IsNullOrEmpty(owner.Identifier))
+                return;
+
+            if (HydrateCached(database, owner))
                 return;
 
             if (string.IsNullOrEmpty(owner.AvatarHash))
@@ -40,13 +119,6 @@ namespace Skymu.Helpers
 
             try
             {
-                AvatarRecord cached = database.Avatars.Read(kind.Value, identity);
-                if (cached != null && cached.Hash == hash && cached.Image != null && cached.Image.Length > 0)
-                {
-                    owner.Avatar = cached.Image;
-                    return;
-                }
-
                 if (Universal.Plugin == null)
                     return;
 
