@@ -102,6 +102,9 @@ namespace Yggdrasil.Models
             _hex_color = hex_color;
             _hoist = hoist;
             _mentionable = mentionable;
+        /// supplied roles defines a color. Ties are broken by taking the later role in
+        /// the supplied order (server APIs normally list roles in ascending priority).
+        /// </summary>
         }
     }
 
