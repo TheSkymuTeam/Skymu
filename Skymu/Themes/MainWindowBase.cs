@@ -1045,13 +1045,14 @@ namespace Skymu.Theming
                 return;
             }
 
-            ConversationList.ItemsSource = RankSearchResults(
-                vmodel.ConversationList,
-                ConversationSearchName,
-                _searchQuery
-            )
-                .Cast<object>()
-                .ToList();
+            ConversationList.ItemsSource = CompactRecentsHelper.GroupByDate(
+                RankSearchResults(
+                    vmodel.ConversationList,
+                    ConversationSearchName,
+                    _searchQuery
+                ),
+                true
+            );
         }
 
         private async Task ApplySearchFilter()

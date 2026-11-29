@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using Skymu;
 using Xunit;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
@@ -255,6 +256,28 @@ namespace Skytest.YggdrasilTests
             Assert.Equal("username", info.CustomTextUsername);
             Assert.Equal("password kind", info.CustomTextAuthType);
             Assert.Equal("secret", info.CustomTextPassword);
+        }
+
+        [Fact]
+        public void GroupByDate_PreservesFilteredOrderWithinHeaders()
+        {
+            var today = DateTime.Today.AddHours(12);
+            var yesterday = DateTime.Today.AddDays(-1).AddHours(12);
+            var conversations = new[]
+            {
+                new DirectMessage(Make.User("bob", display: "Bob"), 0, "dm-bob", yesterday),
+                new DirectMessage(Make.User("alice", display: "Alice"), 0, "dm-alice", today),
+                new DirectMessage(Make.User("alicia", display: "Alicia"), 0, "dm-alicia", today)
+            };
+
+            var grouped = CompactRecentsHelper.GroupByDate(conversations, true);
+
+            Assert.Equal(5, grouped.Count);
+            Assert.IsType<DateHeaderItem>(grouped[0]);
+            Assert.Same(conversations[1], grouped[1]);
+            Assert.Same(conversations[2], grouped[2]);
+            Assert.IsType<DateHeaderItem>(grouped[3]);
+            Assert.Same(conversations[0], grouped[4]);
         }
     }
 }

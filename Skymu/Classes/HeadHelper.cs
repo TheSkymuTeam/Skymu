@@ -33,20 +33,28 @@ namespace Skymu
     public class CompactRecentsHelper
     {
         public static ObservableCollection<object> GroupByDate(
-            ObservableCollection<Conversation> conversations
+            IEnumerable<Conversation> conversations,
+            bool preserveOrder = false
         )
         {
             var result = new ObservableCollection<object>();
-            if (conversations == null || conversations.Count == 0)
+            if (conversations == null)
                 return result;
 
-            var sorted = conversations.OrderByDescending(c => c.LastMessageTime).ToList();
+            var list = conversations.ToList();
+            if (list.Count == 0)
+                return result;
+
+            var sorted = preserveOrder
+                ? list
+                : list.OrderByDescending(c => c.LastMessageTime).ToList();
             var groups = sorted
                 .GroupBy(c => GetDateKey(c.LastMessageTime))
                 .ToDictionary(g => g.Key, g => g.ToList());
 
+            var reference = list.Max(c => c.LastMessageTime);
             var sortedKeys = groups
-                .Keys.OrderByDescending(k => ParseDateKey(k, sorted[0].LastMessageTime))
+                .Keys.OrderByDescending(k => ParseDateKey(k, reference))
                 .ToList();
 
             foreach (var key in sortedKeys)
