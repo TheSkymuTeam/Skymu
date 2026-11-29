@@ -164,6 +164,20 @@ namespace Skymu.Forms
 
         private Notification() { }
 
+        public static void Clear()
+        {
+            var notification = _activeNotification;
+            if (notification == null)
+                return;
+
+            _activeNotification = null;
+            notification._closeTimer?.Stop();
+            if (Dispatcher.UIThread.CheckAccess())
+                notification.Close();
+            else
+                Dispatcher.UIThread.Post(notification.Close);
+        }
+
         private void AddMessage(Message message, MessageRecievedBottle e)
         {
             Conversation conversation =

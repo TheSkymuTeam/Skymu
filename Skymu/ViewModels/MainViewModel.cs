@@ -905,6 +905,7 @@ namespace Skymu.ViewModels
                 CredentialManager.Purge(Universal.CurrentUser, Universal.Plugin.InternalName);
             SoundManager.Play("LOGOUT");
             Universal.SignedIn = false;
+            Notification.Clear();
             SignOutRequested?.Invoke(this, new EventArgs());
             _ = UserServerAPI.StopPolling();
         }
