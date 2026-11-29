@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright Â© The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -96,9 +96,7 @@ namespace Skymu.ViewModels
                 type: SkinnedWindow.IconType.Question,
                 content:
                     Universal.NAME + " can connect to its web services to show the user count at the bottom of the sidebar, to make the updater function, and to optionally display community content in the main window. "
-                    + "Choosing No leads to loss of client functionality."
-                    + "\n\nWe do store minimal connection information, such as your IP and connection time, "
-                    + "to prevent DDoS attacks and vandalism.",
+                    + "Choosing No leads to loss of some client functionality.",
                 header: "Connect to Skymu Web Services?",
                 title: $"{Universal.NAME} web service manager",
                 brAction: () => // no
