@@ -29,26 +29,50 @@
 /*==========================================================*/
 
 using Microsoft.Data.Sqlite;
+using Skymu.Forms;
+using Skymu.Forms.Pages;
 using Skymu.Helpers;
 using Skymu.Preferences;
-using Skymu.Forms;
 using System;
-using Skymu.Forms.Pages;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Yggdrasil.Models;
 using Yggdrasil.Enumerations;
+using Yggdrasil.Models;
 
 namespace Skymu.Databases
 {
+    public enum AvatarKind
+    {
+        User,
+        Group,
+        Server,
+    }
+
+    public sealed class AvatarRecord
+    {
+        public AvatarKind Kind { get; }
+        public string Identity { get; }
+        public string Hash { get; }
+        public byte[] Image { get; }
+
+        public AvatarRecord(AvatarKind kind, string identity, string hash, byte[] image)
+        {
+            Kind = kind;
+            Identity = identity;
+            Hash = hash;
+            Image = image;
+        }
+    }
+
     public partial class DatabaseManager
     {
         #region Definitions
 
         // WHOEVER IS READING THIS: bump this number whenever a breaking schema change is made
         // or just when you feel like your changes could cause incompatibilities with old databases.
-        // Increment this number liberally. DO NOT use migration functions etc as an alternative to
+        // Increment this number cautiously. DO NOT use migration functions etc as an alternative to
         // incrementing the number. Originally started at: 1.
 
         // bumped to 2
@@ -65,8 +89,8 @@ namespace Skymu.Databases
         public ConversationsTable Conversations { get; private set; }
         public ParticipantsTable Participants { get; private set; }
         public MessagesTable Messages { get; private set; }
-
         public ServersTable Servers { get; private set; }
+        public AvatarsTable Avatars { get; private set; }
 
         internal Dictionary<string, User> _contactMap;
 
@@ -77,11 +101,11 @@ namespace Skymu.Databases
             if (String.IsNullOrEmpty(custom_db_folder))
             {
                 folderPath = Path.Combine(
-Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-Universal.NAME,
-Universal.Plugin.InternalName,
-SanitizeFolderName(user.Identifier)
-);
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    Universal.NAME,
+                    Universal.Plugin.InternalName,
+                    SanitizeFolderName(user.Identifier)
+                );
             }
             else
             {
@@ -274,9 +298,24 @@ SanitizeFolderName(user.Identifier)
             );
         }
 
-        private static User StubUser(string identifier)
+        private User WithCachedAvatar(User user)
         {
-            return new User(identifier, identifier, identifier);
+            if (user == null || string.IsNullOrEmpty(user.Identifier))
+                return user;
+
+            AvatarRecord cached = Avatars?.Read(AvatarKind.User, user.Identifier);
+            if (cached != null)
+            {
+                if (cached.Image != null && cached.Image.Length > 0)
+                    user.Avatar = cached.Image;
+                user.AvatarHash = cached.Hash;
+            }
+            return user;
+        }
+
+        private User StubUser(string identifier)
+        {
+            return WithCachedAvatar(new User(identifier, identifier, identifier));
         }
 
         #endregion
@@ -1213,6 +1252,259 @@ SanitizeFolderName(user.Identifier)
         }
         #endregion
 
+        #region Avatars
+
+        public class AvatarsTable
+        {
+            private readonly DatabaseManager _db;
+            private readonly object _backfillGate = new object();
+            private bool _legacyBackfilled;
+
+            public AvatarsTable(DatabaseManager db)
+            {
+                _db = db;
+            }
+
+            private void EnsureLegacyBackfill()
+            {
+                lock (_backfillGate)
+                {
+                    if (_legacyBackfilled)
+                        return;
+                    _legacyBackfilled = true;
+                    BackfillLegacy();
+                }
+            }
+
+            public AvatarRecord Read(AvatarKind kind, string identity)
+            {
+                if (string.IsNullOrEmpty(identity))
+                    return null;
+
+                EnsureLegacyBackfill();
+
+                using (SqliteConnection connection = _db.CreateConnection())
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "SELECT hash, image FROM Avatars WHERE kind = @kind AND identity = @identity LIMIT 1;";
+                    cmd.Parameters.Add("@kind", SqliteType.Text).Value = kind.ToString();
+                    cmd.Parameters.Add("@identity", SqliteType.Text).Value = identity;
+
+                    using (SqliteDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (!reader.Read())
+                            return null;
+
+                        string hash = reader.IsDBNull(0) ? null : reader.GetString(0);
+                        byte[] image = reader.IsDBNull(1) ? null : (byte[])reader[1];
+                        return new AvatarRecord(kind, identity, hash, image);
+                    }
+                }
+            }
+
+            public bool Write(AvatarKind kind, string identity, string hash, byte[] image)
+            {
+                if (string.IsNullOrEmpty(identity))
+                    return false;
+
+                using (SqliteConnection connection = _db.CreateConnection())
+                {
+                    SqliteTransaction transaction = connection.BeginTransaction();
+                    try
+                    {
+                        using (SqliteCommand cmd = connection.CreateCommand())
+                        {
+                            cmd.Transaction = transaction;
+                            cmd.CommandText =
+                                @"
+                                INSERT INTO Avatars (kind, identity, hash, image)
+                                VALUES (@kind, @identity, @hash, @image)
+                                ON CONFLICT(kind, identity) DO UPDATE SET
+                                    hash  = excluded.hash,
+                                    image = excluded.image;";
+                            cmd.Parameters.Add("@kind", SqliteType.Text).Value = kind.ToString();
+                            cmd.Parameters.Add("@identity", SqliteType.Text).Value = identity;
+                            cmd.Parameters.Add("@hash", SqliteType.Text).Value =
+                                (object)hash ?? DBNull.Value;
+                            cmd.Parameters.Add("@image", SqliteType.Blob).Value =
+                                (object)image ?? DBNull.Value;
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        if (image != null && image.Length > 0)
+                            MirrorToLegacyColumns(connection, transaction, kind, identity, image);
+
+                        transaction.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+
+                return true;
+            }
+
+            public void BackfillLegacy()
+            {
+                try
+                {
+                    using (SqliteConnection connection = _db.CreateConnection())
+                    {
+                        ImportLegacyColumns(connection);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Avatar cache backfill failed: " + ex.Message);
+                }
+            }
+
+            private void ImportLegacyColumns(SqliteConnection connection)
+            {
+                ImportLegacyAvatarColumn(connection, "Accounts", "skypename", "avatar_image", AvatarKind.User, true);
+                ImportLegacyAvatarColumn(connection, "Contacts", "skypename", "avatar_image", AvatarKind.User, true);
+                ImportLegacyAvatarColumn(connection, "Conversations", "conversation_id", "meta_picture", AvatarKind.Group, true, "type = 2");
+                ImportLegacyAvatarColumn(connection, "Servers", "identity", "icon", AvatarKind.Server, false);
+            }
+
+            private void ImportLegacyAvatarColumn(
+                SqliteConnection connection,
+                string table,
+                string identityColumn,
+                string imageColumn,
+                AvatarKind kind,
+                bool convertIdentity,
+                string where = null
+            )
+            {
+                string sql =
+                    $"SELECT {identityColumn}, {imageColumn} FROM {table} " +
+                    $"WHERE {imageColumn} IS NOT NULL AND length({imageColumn}) > 0";
+                if (!string.IsNullOrEmpty(where))
+                    sql += " AND " + where;
+
+                var rows = new List<(string Identity, byte[] Image)>();
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText = sql;
+                    using (SqliteDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.IsDBNull(0) || reader.IsDBNull(1))
+                                continue;
+
+                            string identity = reader.GetString(0);
+                            if (convertIdentity)
+                                identity = UnconvertIdentifier(identity);
+                            byte[] image = StripLegacyPrefix((byte[])reader[1]);
+                            if (image.Length == 0)
+                                continue;
+
+                            rows.Add((identity, image));
+                        }
+                    }
+                }
+
+                foreach (var row in rows)
+                    InsertIfMissing(connection, kind, row.Identity, null, row.Image);
+            }
+
+            private static void InsertIfMissing(
+                SqliteConnection connection,
+                AvatarKind kind,
+                string identity,
+                string hash,
+                byte[] image
+            )
+            {
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        @"
+                        INSERT INTO Avatars (kind, identity, hash, image)
+                        VALUES (@kind, @identity, @hash, @image)
+                        ON CONFLICT(kind, identity) DO UPDATE SET
+                            hash  = CASE WHEN Avatars.hash IS NULL OR Avatars.hash = ''
+                                         THEN excluded.hash ELSE Avatars.hash END,
+                            image = CASE WHEN Avatars.image IS NULL OR length(Avatars.image) = 0
+                                         THEN excluded.image ELSE Avatars.image END;";
+                    cmd.Parameters.Add("@kind", SqliteType.Text).Value = kind.ToString();
+                    cmd.Parameters.Add("@identity", SqliteType.Text).Value = identity;
+                    cmd.Parameters.Add("@hash", SqliteType.Text).Value = (object)hash ?? DBNull.Value;
+                    cmd.Parameters.Add("@image", SqliteType.Blob).Value = image;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            private static byte[] StripLegacyPrefix(byte[] image)
+            {
+                if (image == null || image.Length == 0 || image[0] != 0x00)
+                    return image;
+                return image.Skip(1).ToArray();
+            }
+
+            private void MirrorToLegacyColumns(
+                SqliteConnection connection,
+                SqliteTransaction transaction,
+                AvatarKind kind,
+                string identity,
+                byte[] image
+            )
+            {
+                byte[] legacyImage = PrepareAvatarBytes(image);
+                string converted = ConvertIdentifier(identity);
+
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.Transaction = transaction;
+                    cmd.Parameters.Add("@image", SqliteType.Blob).Value = legacyImage;
+                    cmd.Parameters.Add("@identity", SqliteType.Text).Value = converted;
+                    cmd.Parameters.Add("@rawIdentity", SqliteType.Text).Value = identity;
+
+                    switch (kind)
+                    {
+                        case AvatarKind.User:
+                            cmd.CommandText =
+                                @"
+                                UPDATE Accounts
+                                SET avatar_image = COALESCE(@image, avatar_image)
+                                WHERE skypename = @identity;
+                                UPDATE Contacts
+                                SET avatar_image = COALESCE(@image, avatar_image)
+                                WHERE skypename = @identity;
+                                UPDATE Conversations
+                                SET meta_picture = COALESCE(@image, meta_picture)
+                                WHERE dialog_partner = @identity AND type = 1;";
+                            break;
+                        case AvatarKind.Group:
+                            cmd.CommandText =
+                                @"
+                                UPDATE Conversations
+                                SET meta_picture = COALESCE(@image, meta_picture)
+                                WHERE conversation_id = @identity AND type = 2;";
+                            break;
+                        case AvatarKind.Server:
+                            cmd.CommandText =
+                                @"
+                                UPDATE Servers
+                                SET icon = COALESCE(@image, icon)
+                                WHERE identity = @rawIdentity;";
+                            break;
+                        default:
+                            return;
+                    }
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        #endregion Avatars
+
         #region Accounts
 
         public class AccountsTable
@@ -1639,7 +1931,7 @@ SanitizeFolderName(user.Identifier)
                 return map;
             }
 
-            private static DirectMessage BuildDM(
+            private DirectMessage BuildDM(
                 string skymuConvoId,
                 string dialogPartner,
                 int unread,
@@ -1650,7 +1942,7 @@ SanitizeFolderName(user.Identifier)
                 string partnerId = dialogPartner ?? skymuConvoId;
                 contactMap.TryGetValue(partnerId, out User partner);
                 return new DirectMessage(
-                    partner ?? StubUser(partnerId),
+                    partner ?? _db.StubUser(partnerId),
                     unread,
                     skymuConvoId,
                     lastTime
@@ -1671,7 +1963,7 @@ SanitizeFolderName(user.Identifier)
                     foreach (string mid in memberIds)
                     {
                         contactMap.TryGetValue(mid, out User m);
-                        members.Add(m ?? StubUser(mid));
+                        members.Add(m ?? _db.StubUser(mid));
                     }
 
                 AvatarRecord cached = _db.Avatars?.Read(AvatarKind.Group, skymuConvoId);
@@ -2308,14 +2600,22 @@ SanitizeFolderName(user.Identifier)
 
                     var attachmentMap = ReadImageAttachments(convoId, messageIds, connection);
 
+                    // Non-contact authors are looked up once per read, not once per message.
+                    var nonContactAuthors = new Dictionary<string, User>(StringComparer.Ordinal);
+
                     foreach (MessageRow row in rows)
                     {
                         User sender = null;
                         if (row.AuthorId != null)
                         {
                             _db._contactMap.TryGetValue(row.AuthorId, out sender);
-                            if (sender == null)
-                                sender = new User(row.AuthorDisplay, row.AuthorUser, row.AuthorId);
+                            if (sender == null && !nonContactAuthors.TryGetValue(row.AuthorId, out sender))
+                            {
+                                sender = _db.WithCachedAvatar(
+                                    new User(row.AuthorDisplay, row.AuthorUser, row.AuthorId)
+                                );
+                                nonContactAuthors[row.AuthorId] = sender;
+                            }
                         }
 
                         DateTime time =
@@ -2413,7 +2713,9 @@ SanitizeFolderName(user.Identifier)
 
                             contactMap.TryGetValue(authorId ?? string.Empty, out User sender);
                             if (sender == null && authorId != null)
-                                sender = new User(authorDisp, authorUser, authorId);
+                                sender = _db.WithCachedAvatar(
+                                    new User(authorDisp, authorUser, authorId)
+                                );
 
                             DateTime time =
                                 tsMs != 0
