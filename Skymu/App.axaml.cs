@@ -112,6 +112,8 @@ namespace Skymu
         /// <summary>Registered by the login window so startup failures can return to the login form.</summary>
         public static Action RequestLoginSpinnerOff;
         private static Mutex mutex;
+        private static CancellationTokenSource _pipeCts;
+        private static bool _cleanedUp;
         internal static bool ConfigResetOnStartup = false;
         /// <summary>Suppress restart prompts while colorways / migrator touch settings at startup.</summary>
         internal static bool SuppressSettingsRestartPrompt = true;
@@ -265,6 +267,52 @@ namespace Skymu
             };
         }
 
+        private static void Cleanup()
+        {
+            lock (typeof(Universal))
+            {
+                if (_cleanedUp)
+                    return;
+                _cleanedUp = true;
+            }
+
+            _pipeCts?.Cancel();
+
+            try
+            {
+                ActiveViewModel?.Dispose();
+            }
+            catch { }
+            try
+            {
+                Tray.DisposeIcon();
+            }
+            catch { }
+            try
+            {
+                PluginManager.DisposeAll();
+            }
+            catch { }
+            try
+            {
+                _ = UserServerAPI.StopPolling();
+            }
+            catch { }
+            try
+            {
+                ImageHelper.Clear();
+                Skymu.Formatting.AnimatedGifCache.ClearDefault();
+                NativeTheme.Invalidate();
+                Settings.Save();
+            }
+            catch { }
+
+            _pipeCts?.Dispose();
+            _pipeCts = null;
+            mutex?.Dispose();
+            mutex = null;
+        }
+
         public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
         private Bitmap GenerateAvatarImage(string avatar)
@@ -285,18 +333,9 @@ namespace Skymu
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 desktop.Exit += (s, e) =>
                 {
-                    try
-                    {
-                        Tray.DisposeIcon();
-                        PluginManager.DisposeAll();
-                        _ = UserServerAPI.StopPolling();
-                    }
-                    catch { } // If it doesn't work, too bad.
+                    Cleanup();
                     if (SignedIn)
-                    {
-                        PluginManager.DisposeAll();
                         SoundManager.PlaySynchronous("LOGOUT");
-                    }
                 };
             }
             Dispatcher.UIThread.UnhandledException += App_DispatcherUnhandledException;
@@ -386,35 +425,47 @@ namespace Skymu
                 );
             }
 
-            Task.Run(() =>
+            _pipeCts = new CancellationTokenSource();
+            CancellationToken pipeToken = _pipeCts.Token;
+
+            Task.Run(async () =>
             {
-                while (true)
+                try
                 {
-                    var pipe = new NamedPipeServerStream($"{NAME}Pipe", PipeDirection.In);
-
-                    pipe.WaitForConnection();
-
-                    var reader = new StreamReader(pipe);
-
-                    string msg = reader.ReadLine();
-
-                    if (msg == "WINDOW_ACTIVATE")
-                        Dispatcher.UIThread.Invoke(() =>
-                        {
-                            if (AvaloniaHelpers.GetMainWindow()?.WindowState == WindowState.Minimized)
-                                AvaloniaHelpers.GetMainWindow().WindowState = WindowState.Normal;
-                            AvaloniaHelpers.GetMainWindow()?.Show();
-                            AvaloniaHelpers.GetMainWindow()?.Activate();
-                        });
-                    else if (msg.StartsWith("URI:"))
+                    while (!pipeToken.IsCancellationRequested)
                     {
-                        msg = msg.Substring(msg.IndexOf(":") + 1);
-                        Debug.WriteLine($"[Universal] Got skymu URI: {msg}");
-                        URIHandler(msg);
-                    }
+                        using (var pipe = new NamedPipeServerStream($"{NAME}Pipe", PipeDirection.In))
+                        {
+                            await pipe.WaitForConnectionAsync(pipeToken).ConfigureAwait(false);
+                            using (var reader = new StreamReader(pipe))
+                            {
+                                string msg = await reader.ReadLineAsync().ConfigureAwait(false);
+                                if (string.IsNullOrEmpty(msg))
+                                    continue;
 
-                    reader.Dispose();
-                    pipe.Dispose();
+                                if (msg == "WINDOW_ACTIVATE")
+                                    Dispatcher.UIThread.Invoke(() =>
+                                    {
+                                        if (AvaloniaHelpers.GetMainWindow()?.WindowState == WindowState.Minimized)
+                                            AvaloniaHelpers.GetMainWindow().WindowState = WindowState.Normal;
+                                        AvaloniaHelpers.GetMainWindow()?.Show();
+                                        AvaloniaHelpers.GetMainWindow()?.Activate();
+                                    });
+                                else if (msg.StartsWith("URI:"))
+                                {
+                                    msg = msg.Substring(msg.IndexOf(":") + 1);
+                                    Debug.WriteLine($"[Universal] Got skymu URI: {msg}");
+                                    URIHandler(msg);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (IOException) when (pipeToken.IsCancellationRequested)
+                {
                 }
             });
             base.OnFrameworkInitializationCompleted();
@@ -477,11 +528,10 @@ namespace Skymu
 
         public static void Restart()
         {
-            mutex?.Dispose();
-            mutex = null;
+            Cleanup();
             string exePath = Process.GetCurrentProcess().MainModule.FileName;
             Process.Start(exePath);
-            Universal.Terminate();
+            AvaloniaHelpers.ShutdownApp();
         }
 
         internal static readonly HttpClient SkymuHttpClient = new HttpClient()
@@ -578,15 +628,8 @@ namespace Skymu
 
         public static void Terminate()
         {
-            try
-            {
-                Tray.DisposeIcon();
-            }
-            catch { } // in case app is already too dead to clear icon by the time this is called
-            finally
-            {
-                AvaloniaHelpers.ShutdownApp();
-            }
+            Cleanup();
+            AvaloniaHelpers.ShutdownApp();
         }
 
         public static void ExceptionHandler(Exception ex)

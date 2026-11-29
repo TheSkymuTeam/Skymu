@@ -31,6 +31,7 @@ namespace Skymu.Controls
         private MemoryStream _gifStream;
         private byte[] _loadedBytes;
         private CancellationTokenSource _loadCts;
+        private bool _isAttached;
 
         public InlineGifControl(string url, string label, bool useSafetyPrompt = false)
         {
@@ -108,6 +109,7 @@ namespace Skymu.Controls
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
+            _isAttached = true;
 
             if (_spinner.Source == null)
                 _spinner.Source = ImageHelper.Load("Universal/Animations/spinner.png");
@@ -129,9 +131,16 @@ namespace Skymu.Controls
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            _isAttached = false;
             _loadCts?.Cancel();
             _loadCts?.Dispose();
             _loadCts = null;
+            _gif.Source = null;
+            _gifStream?.Dispose();
+            _gifStream = null;
+            _loadedBytes = null;
+            _gif.IsVisible = false;
+            _fallback.IsVisible = false;
             _spinner.IsVisible = false;
             base.OnDetachedFromVisualTree(e);
         }
@@ -161,6 +170,9 @@ namespace Skymu.Controls
 
         private void ShowGif(byte[] bytes)
         {
+            if (!_isAttached)
+                return;
+
             _loadedBytes = bytes;
 
             if (TryGetDisplaySize(bytes, out var size))

@@ -55,9 +55,11 @@ namespace Discord.Networking
 
         // Used in functions outside of WebSocket.cs to see if we can parse the data right now or not. (Changed to event OmegaAOL)
         internal event EventHandler Ready;
+        internal event EventHandler Disposed;
+        internal Task ShutdownTask => _shutdownTcs.Task;
 
-        internal string _privateChannelsJson;
-        internal string _guildsJson;
+        internal JsonArray PrivateChannels { get; private set; } = new JsonArray();
+        internal JsonArray Guilds { get; private set; } = new JsonArray();
 
         // Used for sending the first payload required
         private string identifyPayloadJson;
@@ -79,6 +81,35 @@ namespace Discord.Networking
         private readonly ArraySegment<byte> _identifyBuffer;
 
         private CancellationTokenSource _receiveCts;
+        private readonly CancellationTokenSource _shutdownCts = new CancellationTokenSource();
+        private readonly TaskCompletionSource<bool> _shutdownTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private volatile bool _isShutdown;
+
+        private CancellationToken ShutdownToken => _isShutdown ? new CancellationToken(true) : _shutdownCts.Token;
+
+        private void UnsubscribeAll()
+        {
+            Ready = null;
+            Disposed = null;
+            IncomingCall = null;
+            VoiceServerUpdateCompleted = null;
+            MessageReceived = null;
+        }
+
+        private void TrackMessageTask(Task task)
+        {
+            lock (_parseTaskGate)
+            {
+                _parseTasks.RemoveWhere(t => t.IsCompleted);
+                _parseTasks.Add(task);
+            }
+            _ = task.ContinueWith(t =>
+            {
+                var ignored = t.Exception;
+                lock (_parseTaskGate)
+                    _parseTasks.Remove(t);
+            }, TaskScheduler.Default);
+        }
 
         // Some portions originally ported from DiscordDAVECalling - omega
         public class VoiceServerUpdateEventArgs : EventArgs
@@ -107,9 +138,11 @@ namespace Discord.Networking
         public event EventHandler<JsonNode> GuildCreated;
         // Provides a method for asynchronous background processing of messages, makes the app smoother.
         private readonly Channel<HelperClasses.DiscordMessageReceivedEventArgs> _messageQueue =
-    Channel.CreateUnbounded<HelperClasses.DiscordMessageReceivedEventArgs>(
-        new UnboundedChannelOptions { SingleReader = true }
-    ); // fixed for net core - omega
+    Channel.CreateBounded<HelperClasses.DiscordMessageReceivedEventArgs>(
+        new BoundedChannelOptions(256) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true }
+    );
+        private readonly object _parseTaskGate = new object();
+        private readonly HashSet<Task> _parseTasks = new HashSet<Task>();
 
         public WebSocket(string token, Core core)
         {
@@ -154,25 +187,35 @@ namespace Discord.Networking
             _heartbeatBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(heartbeatPayloadJson));
             _identifyBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(identifyPayloadJson));
 
-            ConnectAsync();
+            _ = ConnectAsync();
             StartMessageProcessor();
         }
 
         public async Task ConnectAsync()
         {
-            await InitWS();
+            await InitWS().ConfigureAwait(false);
         }
 
         private async Task InitWS()
         {
+            var token = ShutdownToken;
+            token.ThrowIfCancellationRequested();
+            DisposeSocket();
             WSClient = new ClientWebSocket();
             _inflater = new Inflater();
             var uri = new Uri(gatewayUrl);
-            await WSClient.ConnectAsync(uri, CancellationToken.None);
+            try
+            {
+                await WSClient.ConnectAsync(uri, token).ConfigureAwait(false);
+                await SendPayload().ConfigureAwait(false);
+            }
+            catch
+            {
+                DisposeSocket();
+                throw;
+            }
 
-            await SendPayload();
-
-            _receiveCts = new CancellationTokenSource();
+            _receiveCts = CancellationTokenSource.CreateLinkedTokenSource(token);
             _ = Task.Run(() => ReceiveLoop(_receiveCts.Token));
         }
 
@@ -182,7 +225,7 @@ namespace Discord.Networking
 
             if (payload is null)
             {
-                await WSClient.SendAsync(_identifyBuffer, WebSocketMessageType.Text, true, CancellationToken.None);
+                await WSClient.SendAsync(_identifyBuffer, WebSocketMessageType.Text, true, ShutdownToken);
                 return;
             }
 
@@ -192,7 +235,7 @@ namespace Discord.Networking
             try
             {
                 int bytesWritten = Encoding.UTF8.GetBytes(payload, 0, payload.Length, buffer, 0);
-                await WSClient.SendAsync(new ArraySegment<byte>(buffer, 0, bytesWritten), WebSocketMessageType.Text, true, CancellationToken.None);
+                await WSClient.SendAsync(new ArraySegment<byte>(buffer, 0, bytesWritten), WebSocketMessageType.Text, true, ShutdownToken);
             }
             finally
             {
@@ -206,13 +249,13 @@ namespace Discord.Networking
             {
                 try
                 {
-                    while (WSClient.State == WebSocketState.Open)
+                    while (WSClient != null && WSClient.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
                     {
                         var result = await WSClient.ReceiveAsync(new ArraySegment<byte>(_receiveBuffer), cancellationToken);
                         if (result.MessageType == WebSocketMessageType.Close)
                         {
                             Debug.WriteLine($"Server closed connection: {result.CloseStatus}");
-                            await ReconnectWithDelay(1);
+                            await ReconnectWithDelay(1).ConfigureAwait(false);
                             return;
                         }
 
@@ -225,7 +268,8 @@ namespace Discord.Networking
                         {
                             string message = DecodeZStream(ms.ToArray());
                             ms.SetLength(0);
-                            HandleMessage(message);
+                            if (message != null)
+                                await HandleMessage(message).ConfigureAwait(false);
                         }
                     }
                 }
@@ -236,12 +280,14 @@ namespace Discord.Networking
                 catch (WebSocketException ex)
                 {
                     Debug.WriteLine($"WebSocket error: {ex.Message}");
-                    await ReconnectWithDelay();
+                    if (!cancellationToken.IsCancellationRequested)
+                        await ReconnectWithDelay().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"WebSocket error: {ex.Message}");
-                    await ReconnectWithDelay();
+                    if (!cancellationToken.IsCancellationRequested)
+                        await ReconnectWithDelay().ConfigureAwait(false);
                 }
             }
         }
@@ -251,7 +297,7 @@ namespace Discord.Networking
         public string DecodeZStream(byte[] data)
         {
 
-            if (!EndsWithFlushSuffix(data)) return null;
+            if (_inflater == null || !EndsWithFlushSuffix(data)) return null;
 
             _inflater.SetInput(data);
             using (var output = new MemoryStream())
@@ -293,7 +339,7 @@ namespace Discord.Networking
         }
 
 
-        private void HandleMessage(string data)
+        private async Task HandleMessage(string data)
         {
             try
             {
@@ -315,27 +361,24 @@ namespace Discord.Networking
 
                                 var readyData = json["d"];
 
-                                _privateChannelsJson = readyData["private_channels"]?.ToJsonString() ?? "[]"; // Store as strings to save memory
-                                _guildsJson = readyData["guilds"]?.ToJsonString() ?? "[]";
-                                //_recipientsJson = readyData["relationships"]?.ToJsonString() ?? "[]"; // unused in code as of yet. TODO: add friends list
-                                readyData = null;
-                                json = null;
+                                PrivateChannels = readyData?["private_channels"]?.DeepClone() as JsonArray ?? new JsonArray();
+                                Guilds = readyData?["guilds"]?.DeepClone() as JsonArray ?? new JsonArray();
                                 Ready?.Invoke(this, EventArgs.Empty);
                                 break;
                             case "READY_SUPPLEMENTAL":
                                 Debug.WriteLine($"[WebSocket] READY_SUPPLEMENTAL received: {json["d"]?.ToJsonString()}");
                                 break;
                             case "MESSAGE_CREATE":
-                                HandleMessageCreate(json["d"]);
+                                TrackMessageTask(HandleMessageCreate(json["d"]?.DeepClone(), ShutdownToken));
                                 break;
                             case "MESSAGE_UPDATE":
-                                HandleMessageUpdate(json["d"]);
+                                TrackMessageTask(HandleMessageUpdate(json["d"]?.DeepClone(), ShutdownToken));
                                 break;
                             case "MESSAGE_DELETE":
-                                HandleMessageDelete(json["d"]);
+                                await HandleMessageDelete(json["d"]).ConfigureAwait(false);
                                 break;
                             case "MESSAGE_DELETE_BULK":
-                                HandleMessageDeleteBulk(json["d"]);
+                                await HandleMessageDeleteBulk(json["d"]).ConfigureAwait(false);
                                 break;
                             case "TYPING_START":
                                 HandleTypingEvent(json["d"]);
@@ -373,12 +416,17 @@ namespace Discord.Networking
             }
         }
 
-        private async Task HandleMessageCreate(JsonNode messageData)
+        private async Task HandleMessageCreate(JsonNode messageData, CancellationToken cancellationToken)
         {
             if (messageData is null) return;
 
-            var messageItem = await MessageParser.ParseMessage(messageData);
-            if (messageItem is null) return;
+            var messageItem = (Yggdrasil.Models.Message)null;
+            try
+            {
+                messageItem = await MessageParser.ParseMessage(messageData, cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { return; }
+            if (messageItem is null || cancellationToken.IsCancellationRequested) return;
 
             string channelId = messageData["channel_id"]?.GetValue<string>() ?? "0";
 
@@ -395,14 +443,19 @@ namespace Discord.Networking
                 RoleColor = messageItem.RoleColor
             };
 
-            _ = _messageQueue.Writer.WriteAsync(args);
+            _messageQueue.Writer.TryWrite(args);
         }
 
-        private async Task HandleMessageUpdate(JsonNode messageData) // omega
+        private async Task HandleMessageUpdate(JsonNode messageData, CancellationToken cancellationToken)
         {
             if (messageData is null) return;
-            var messageItem = await MessageParser.ParseMessage(messageData);
-            if (messageItem is null) return;
+            var messageItem = (Yggdrasil.Models.Message)null;
+            try
+            {
+                messageItem = await MessageParser.ParseMessage(messageData, cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { return; }
+            if (messageItem is null || cancellationToken.IsCancellationRequested) return;
             string channelId = messageData["channel_id"]?.GetValue<string>() ?? "0";
             var args = new HelperClasses.DiscordMessageReceivedEventArgs
             {
@@ -416,7 +469,7 @@ namespace Discord.Networking
                 ParentMessage = messageItem.ParentMessage,
                 RoleColor = messageItem.RoleColor
             };
-            _ = _messageQueue.Writer.WriteAsync(args);
+            _messageQueue.Writer.TryWrite(args);
         }
 
         private Task HandleMessageDelete(JsonNode data) // omega
@@ -434,7 +487,7 @@ namespace Discord.Networking
                 Identifier = messageId
             };
 
-            _ = _messageQueue.Writer.WriteAsync(args);
+            _messageQueue.Writer.TryWrite(args);
 
             return Task.CompletedTask;
         }
@@ -457,7 +510,7 @@ namespace Discord.Networking
                     .ToList()
             };
 
-            _ = _messageQueue.Writer.WriteAsync(args);
+            _messageQueue.Writer.TryWrite(args);
 
             return Task.CompletedTask;
         }
@@ -468,14 +521,18 @@ namespace Discord.Networking
         {
             _ = Task.Run(async () =>
             {
-                while (await _messageQueue.Reader.WaitToReadAsync())
+                try
                 {
-                    while (_messageQueue.Reader.TryRead(out var msg))
+                    while (await _messageQueue.Reader.WaitToReadAsync(ShutdownToken).ConfigureAwait(false))
                     {
-                        try { MessageReceived?.Invoke(this, msg); }
-                        catch (Exception ex) { Debug.WriteLine(ex.Message); }
+                        while (_messageQueue.Reader.TryRead(out var msg))
+                        {
+                            try { MessageReceived?.Invoke(this, msg); }
+                            catch (Exception ex) { Debug.WriteLine(ex.Message); }
+                        }
                     }
                 }
+                catch (OperationCanceledException) { }
             });
         }
 
@@ -489,41 +546,44 @@ namespace Discord.Networking
             if (channelId != _core.GetActiveChannelID())
                 return;
 
+            var token = ShutdownToken;
             _ = Task.Run(async () =>
             {
-                string globalName = await HelperMethods.ReplaceIDWithNameForTyping(userId, DscToken);
-
-                var typingUser = UserStore.GetOrCreate(userId, globalName, globalName);
-
-                _core?._uiContext?.Post(_ =>
+                try
                 {
-                    if (!_core.TypingUsersList.Any(u => u.Identifier == typingUser.Identifier))
-                        _core.TypingUsersList.Add(typingUser);
+                    string globalName = await HelperMethods.ReplaceIDWithNameForTyping(userId, DscToken, token).ConfigureAwait(false);
+                    if (token.IsCancellationRequested) return;
 
-                    if (!_core._typingUsersPerChannel.TryGetValue(channelId, out var users))
+                    var typingUser = UserStore.GetOrCreate(userId, globalName, globalName);
+
+                    _core?._uiContext?.Post(_ =>
                     {
-                        users = new HashSet<string>();
-                        _core._typingUsersPerChannel[channelId] = users;
-                    }
-                    users.Add(userId);
-                }, null);
-            });
+                        if (!token.IsCancellationRequested)
+                            _core.AddTypingUser(channelId, userId, typingUser);
+                    }, null);
+                }
+                catch (OperationCanceledException) { }
+            }, token);
         }
 
         private void StartHeartbeat()
         {
             StopHeartbeat();
-            heartbeatCts = new CancellationTokenSource();
+            heartbeatCts = CancellationTokenSource.CreateLinkedTokenSource(ShutdownToken);
+            var token = heartbeatCts.Token;
             heartbeatTask = Task.Run(async () =>
             {
-                var token = heartbeatCts.Token;
-                while (!token.IsCancellationRequested && WSClient.State == WebSocketState.Open)
+                try
                 {
-                    await Task.Delay(heartbeatInterval, token);
-                    if (WSClient.State == WebSocketState.Open)
-                        await WSClient.SendAsync(_heartbeatBuffer, WebSocketMessageType.Text, true, CancellationToken.None);
+                    while (!token.IsCancellationRequested && WSClient != null && WSClient.State == WebSocketState.Open)
+                    {
+                        await Task.Delay(heartbeatInterval, token).ConfigureAwait(false);
+                        if (WSClient != null && WSClient.State == WebSocketState.Open)
+                            await WSClient.SendAsync(_heartbeatBuffer, WebSocketMessageType.Text, true, token).ConfigureAwait(false);
+                    }
                 }
-            });
+                catch (OperationCanceledException) { }
+            }, token);
         }
 
         private void StopHeartbeat()
@@ -533,34 +593,59 @@ namespace Discord.Networking
             heartbeatCts = null;
         }
 
-        private async Task ReconnectWithDelay(int attempt = 1)
-        {
-            WSDispose();
-
-            int delayMs = Math.Min(1000 * (int)Math.Pow(2, attempt), 30000);
-            await Task.Delay(delayMs);
-
-            try
-            {
-                await InitWS();
-            }
-            catch
-            {
-                _ = ReconnectWithDelay(attempt + 1);
-            }
-        }
-
-        public void WSDispose()
+        private void DisposeSocket()
         {
             StopHeartbeat();
             _receiveCts?.Cancel();
             _receiveCts?.Dispose();
+            _receiveCts = null;
             try
             {
                 WSClient?.Abort();
             }
             catch { /* This ignores any abort errors */ }
             WSClient?.Dispose();
+            WSClient = null;
+            _inflater = null;
+        }
+
+        private async Task ReconnectWithDelay(int attempt = 1)
+        {
+            var token = ShutdownToken;
+            DisposeSocket();
+
+            while (!token.IsCancellationRequested)
+            {
+                int delayMs = Math.Min(1000 * (int)Math.Pow(2, Math.Min(attempt, 5)), 30000);
+                try
+                {
+                    await Task.Delay(delayMs, token).ConfigureAwait(false);
+                    await InitWS().ConfigureAwait(false);
+                    return;
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch
+                {
+                    attempt++;
+                }
+            }
+        }
+
+        public void WSDispose()
+        {
+            if (_isShutdown) return;
+            _isShutdown = true;
+            _shutdownCts.Cancel();
+            DisposeSocket();
+            _messageQueue.Writer.TryComplete();
+            lock (_parseTaskGate)
+                _parseTasks.Clear();
+            Disposed?.Invoke(this, EventArgs.Empty);
+            UnsubscribeAll();
+            _shutdownTcs.TrySetResult(true);
         }
     }
 }

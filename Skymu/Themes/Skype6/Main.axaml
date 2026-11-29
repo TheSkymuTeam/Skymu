@@ -1138,7 +1138,12 @@
                                             IsVisible="False"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                             ScrollViewer.VerticalScrollBarVisibility="Visible">
-                                            <TreeView.Styles>
+                                                                                        <TreeView.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </TreeView.ItemsPanel>
+<TreeView.Styles>
                                                 <Style Selector="TreeViewItem">
                                                     <Setter Property="IsExpanded" Value="False" />
                                                     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -1424,7 +1429,7 @@
                                             <ItemsControl ItemsSource="{Binding Members}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
-                                                        <StackPanel
+                                                        <VirtualizingStackPanel
                                                             HorizontalAlignment="Center"
                                                             VerticalAlignment="Center"
                                                             Orientation="Horizontal" />

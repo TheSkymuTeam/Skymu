@@ -40,6 +40,25 @@ namespace Tox
         // TIMEstamp
         public static DateTime TIME() => DateTimeOffset.Now.DateTime;
 
+        public static void TrimDictionary<TKey, TValue>(IDictionary<TKey, TValue> dict, int maxEntries, TKey keepKey = default)
+        {
+            if (maxEntries <= 0)
+            {
+                dict.Clear();
+                return;
+            }
+            if (dict.Count <= maxEntries)
+                return;
+
+            int removeCount = dict.Count - maxEntries;
+            var comparer = EqualityComparer<TKey>.Default;
+            var keys = dict.Keys.Where(k => !comparer.Equals(k, keepKey)).Take(removeCount).ToList();
+            if (keys.Count < removeCount)
+                keys.AddRange(dict.Keys.Where(k => comparer.Equals(k, keepKey)).Take(removeCount - keys.Count));
+            foreach (var key in keys)
+                dict.Remove(key);
+        }
+
         public static byte[] FromHex(string hex) => FromHex(hex, 64);
         public static byte[] FromHex(string hex, int len)
         {

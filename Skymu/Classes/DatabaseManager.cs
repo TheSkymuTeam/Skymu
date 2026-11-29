@@ -105,14 +105,12 @@ SanitizeFolderName(user.Identifier)
             {
                 using (var cmd = connection.CreateCommand())
                 {
-                    cmd.CommandText = "PRAGMA journal_mode=DELETE;";
+                    cmd.CommandText = "PRAGMA journal_mode=WAL;";
                     cmd.ExecuteNonQuery();
                 }
 
                 EnsureTablesInternal(connection);
             }
-
-            Avatars.BackfillLegacy();
         }
         #endregion
 
@@ -2142,10 +2140,13 @@ SanitizeFolderName(user.Identifier)
 
             private static Dictionary<string, Attachment[]> ReadImageAttachments(
                 long convoId,
+                HashSet<string> messageIds,
                 SqliteConnection connection
             )
             {
                 var result = new Dictionary<string, List<Attachment>>();
+                if (messageIds == null || messageIds.Count == 0)
+                    return new Dictionary<string, Attachment[]>();
 
                 using (SqliteCommand cmd = connection.CreateCommand())
                 {
@@ -2161,6 +2162,8 @@ SanitizeFolderName(user.Identifier)
                         while (reader.Read())
                         {
                             string pkId = reader.IsDBNull(0) ? null : reader.GetInt64(0).ToString();
+                            if (pkId == null || !messageIds.Contains(pkId))
+                                continue;
                             string filePath = reader.IsDBNull(1) ? null : reader.GetString(1);
                             string fileName = reader.IsDBNull(2) ? null : reader.GetString(2);
                             string url = reader.IsDBNull(3) ? null : reader.GetString(3);
@@ -2201,6 +2204,19 @@ SanitizeFolderName(user.Identifier)
                 return result.ToDictionary(kv => kv.Key, kv => kv.Value.ToArray());
             }
 
+            private sealed class MessageRow
+            {
+                public int Type;
+                public string AuthorId;
+                public string AuthorUser;
+                public string AuthorDisplay;
+                public string Body;
+                public long TimestampMs;
+                public long Timestamp;
+                public string PkId;
+                public string ParentId;
+            }
+
             public List<ConversationItem> Read(Conversation conversation, int limit = 0)
             {
                 return Read(conversation, limit, beforeTimestampMs: null);
@@ -2230,7 +2246,8 @@ SanitizeFolderName(user.Identifier)
                         convoId = Convert.ToInt64(result);
                     }
 
-                    var attachmentMap = ReadImageAttachments(convoId, connection);
+                    var rows = new List<MessageRow>();
+                    var messageIds = new HashSet<string>(StringComparer.Ordinal);
 
                     using (SqliteCommand cmd = connection.CreateCommand())
                     {
@@ -2266,79 +2283,89 @@ SanitizeFolderName(user.Identifier)
                         {
                             while (reader.Read())
                             {
-                                int msgType = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
-                                string authorId = reader.IsDBNull(1)
-                                    ? null
-                                    : UnconvertIdentifier(reader.GetString(1));
-                                string authorUser = reader.IsDBNull(2) ? null : reader.GetString(2);
-                                string authorDisp = reader.IsDBNull(3) ? null : reader.GetString(3);
-                                string bodyXml = reader.IsDBNull(4) ? null : reader.GetString(4);
-                                long tsMs = reader.IsDBNull(5) ? 0 : reader.GetInt64(5);
-                                long tsSec = reader.IsDBNull(6) ? 0 : reader.GetInt64(6);
-                                string pkId = reader.IsDBNull(7)
-                                    ? null
-                                    : reader.GetInt64(7).ToString();
-                                string parentId = reader.IsDBNull(8) ? null : reader.GetString(8);
-
-                                User sender = null;
-                                if (authorId != null)
+                                var row = new MessageRow
                                 {
-                                    _db._contactMap.TryGetValue(authorId, out sender);
-                                    if (sender == null)
-                                        sender = new User(authorDisp, authorUser, authorId);
-                                }
-
-                                DateTime time =
-                                    tsMs != 0
-                                        ? DateTimeOffset
-                                            .FromUnixTimeMilliseconds(tsMs)
-                                            .LocalDateTime
-                                        : DateTimeOffset.FromUnixTimeSeconds(tsSec).LocalDateTime;
-
-                                switch (msgType)
-                                {
-                                    case 61: // Ordinary message
-                                    case 68: // File transfer, body present
-                                        var msg = new Message(pkId, sender, time, text: bodyXml);
-                                        if (attachmentMap.TryGetValue(pkId, out var attachments))
-                                            msg.Attachments = attachments;
-                                        if (parentId != null)
-                                            msg.ParentMessage =
-                                                ReadRow(
-                                                    parentId,
-                                                    convoId,
-                                                    _db._contactMap,
-                                                    connection
-                                                ) as Message;
-                                        items.Add(msg);
-                                        break;
-
-                                    case 30: // Call started
-                                        items.Add(
-                                            new CallStartedNotice(
-                                                sender,
-                                                is_video_call: false,
-                                                time
-                                            )
-                                        );
-                                        break;
-
-                                    case 39: // Call ended. I think body_xml stores duration in seconds (Which is how i write it to the DB anyway), but not sure if this is accurate
-                                        double secs = 0;
-                                        double.TryParse(bodyXml, out secs);
-                                        items.Add(
-                                            new CallEndedNotice(
-                                                sender,
-                                                TimeSpan.FromSeconds(secs),
-                                                is_video_call: false,
-                                                time
-                                            )
-                                        );
-                                        break;
-
-                                        // Other types (topic changes, joins, etc.) not in MM yet, skip for now. TODO add the things
-                                }
+                                    Type = reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
+                                    AuthorId = reader.IsDBNull(1)
+                                        ? null
+                                        : UnconvertIdentifier(reader.GetString(1)),
+                                    AuthorUser = reader.IsDBNull(2) ? null : reader.GetString(2),
+                                    AuthorDisplay = reader.IsDBNull(3) ? null : reader.GetString(3),
+                                    Body = reader.IsDBNull(4) ? null : reader.GetString(4),
+                                    TimestampMs = reader.IsDBNull(5) ? 0 : reader.GetInt64(5),
+                                    Timestamp = reader.IsDBNull(6) ? 0 : reader.GetInt64(6),
+                                    PkId = reader.IsDBNull(7)
+                                        ? null
+                                        : reader.GetInt64(7).ToString(),
+                                    ParentId = reader.IsDBNull(8) ? null : reader.GetString(8)
+                                };
+                                rows.Add(row);
+                                if (row.PkId != null)
+                                    messageIds.Add(row.PkId);
                             }
+                        }
+                    }
+
+                    var attachmentMap = ReadImageAttachments(convoId, messageIds, connection);
+
+                    foreach (MessageRow row in rows)
+                    {
+                        User sender = null;
+                        if (row.AuthorId != null)
+                        {
+                            _db._contactMap.TryGetValue(row.AuthorId, out sender);
+                            if (sender == null)
+                                sender = new User(row.AuthorDisplay, row.AuthorUser, row.AuthorId);
+                        }
+
+                        DateTime time =
+                            row.TimestampMs != 0
+                                ? DateTimeOffset
+                                    .FromUnixTimeMilliseconds(row.TimestampMs)
+                                    .LocalDateTime
+                                : DateTimeOffset.FromUnixTimeSeconds(row.Timestamp).LocalDateTime;
+
+                        switch (row.Type)
+                        {
+                            case 61:
+                            case 68:
+                                var msg = new Message(row.PkId, sender, time, text: row.Body);
+                                if (row.PkId != null && attachmentMap.TryGetValue(row.PkId, out var attachments))
+                                    msg.Attachments = attachments;
+                                if (row.ParentId != null)
+                                    msg.ParentMessage =
+                                        ReadRow(
+                                            row.ParentId,
+                                            convoId,
+                                            _db._contactMap,
+                                            connection
+                                        ) as Message;
+                                items.Add(msg);
+                                break;
+
+                            case 30:
+                                items.Add(
+                                    new CallStartedNotice(
+                                        sender,
+                                        is_video_call: false,
+                                        time
+                                    )
+                                );
+                                break;
+
+                            case 39:
+                                double secs = 0;
+                                double.TryParse(row.Body, out secs);
+                                items.Add(
+                                    new CallEndedNotice(
+                                        sender,
+                                        TimeSpan.FromSeconds(secs),
+                                        is_video_call: false,
+                                        time
+                                    )
+                                );
+                                break;
+
                         }
                     }
                 }

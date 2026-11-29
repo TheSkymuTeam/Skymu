@@ -13,9 +13,12 @@
 
 using Discord.Users;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Models;
 using Yggdrasil.Enumerations;
@@ -24,13 +27,13 @@ namespace Discord.Helpers
 {
     internal class MessageParser
     {
-        public static async Task<Message> ParseMessage(JsonNode message, bool isForwarded = false)
+        public static async Task<Message> ParseMessage(JsonNode message, bool isForwarded = false, CancellationToken cancellationToken = default)
         {
             if (message is null)
                 return null;
 
             if (message["message_snapshots"] != null)
-                return await ParseMessage(message["message_snapshots"][0]["message"], true);
+                return await ParseMessage(message["message_snapshots"][0]["message"], true, cancellationToken);
 
             string messageId = message["id"]?.GetValue<string>() ?? "0";
             string authorId = message["author"]?["id"]?.GetValue<string>() ?? "0";
@@ -40,7 +43,7 @@ namespace Discord.Helpers
             );
             DateTime timestamp = ParseTimestamp(message["timestamp"]?.GetValue<string>());
             uint roleColor = ResolveRoleColor(message, isForwarded);
-            var (url, data) = await ParseMessageMedia(message);
+            var (url, data) = await ParseMessageMedia(message, cancellationToken);
             Attachment[] media = new Attachment[1]
             {
                 new Attachment(
@@ -132,7 +135,7 @@ namespace Discord.Helpers
             return (displayName, username);
         }
 
-        public static async Task<(string Url, byte[] Data)> ParseMessageMedia(JsonNode message)
+        public static async Task<(string Url, byte[] Data)> ParseMessageMedia(JsonNode message, CancellationToken cancellationToken = default)
         {
             if (!(message["attachments"] is JsonArray attachments) || attachments.Count == 0)
                 return (null, null);
@@ -171,14 +174,34 @@ namespace Discord.Helpers
 
             try // skip double buffering and thusly extra RAM usage
             {
-                using (var stream = await Core.Client.InternalHttpClient.GetStreamAsync(url))
+                using (var response = await Core.Client.InternalHttpClient.GetAsync(
+                    url, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
                 {
+                    response.EnsureSuccessStatusCode();
+                    using (var stream = await response.Content.ReadAsStreamAsync())
                     using (var ms = new MemoryStream())
                     {
-                        await stream.CopyToAsync(ms);
-                        return (originalUrl, ms.ToArray());
+                        byte[] buffer = ArrayPool<byte>.Shared.Rent(81920);
+                        try
+                        {
+                            int read;
+                            while ((read = await stream.ReadAsync(
+                                buffer, 0, buffer.Length, cancellationToken)) > 0)
+                            {
+                                ms.Write(buffer, 0, read);
+                            }
+                            return (originalUrl, ms.ToArray());
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(buffer);
+                        }
                     }
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch
             {

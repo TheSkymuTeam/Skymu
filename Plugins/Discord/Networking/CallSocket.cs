@@ -30,7 +30,10 @@ namespace Discord.Networking
 {
     class CallSocket
     {
-        private CancellationTokenSource _receiveCts;
+        private CancellationTokenSource _shutdownCts = new CancellationTokenSource();
+        private volatile bool _isDisposed;
+
+        private CancellationToken ShutdownToken => _isDisposed ? new CancellationToken(true) : _shutdownCts.Token;
 
         // Discord's WebSocket / Gateway URL
         private string gatewayUrl;
@@ -94,8 +97,15 @@ namespace Discord.Networking
         private int _pendingEpochProtoVersion = 1;
         private byte[] _pendingExternalSender = null;
 
-        public CallSocket(string endpoint, string token, string session, string userId, string channelId, bool start_muted)
+        public CallSocket(string endpoint, string token, string session, string userId, string channelId, bool start_muted, CancellationToken cancellationToken = default)
         {
+            if (cancellationToken.CanBeCanceled)
+            {
+                var initial = _shutdownCts;
+                _shutdownCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                initial.Dispose();
+            }
+
             _isMuted = start_muted;
             _selfUserId = userId;
             _channelId = channelId;
@@ -137,19 +147,40 @@ namespace Discord.Networking
 
         public async Task ConnectAsync()
         {
-            await InitWS();
+            await InitWS().ConfigureAwait(false);
         }
 
         private async Task InitWS()
         {
-            WSClient = new ClientWebSocket();
+            var token = ShutdownToken;
+            token.ThrowIfCancellationRequested();
+            var client = new ClientWebSocket();
             var uri = new Uri(gatewayUrl);
+            try
+            {
+                await client.ConnectAsync(uri, token).ConfigureAwait(false);
+            }
+            catch
+            {
+                client.Dispose();
+                throw;
+            }
 
-            await WSClient.ConnectAsync(uri, CancellationToken.None);
-            await SendPayload();
-
-            _receiveCts = new CancellationTokenSource();
-            _ = Task.Run(() => ReceiveLoop(_receiveCts.Token));
+            WSClient = client;
+            try
+            {
+                await SendPayload().ConfigureAwait(false);
+                _ = Task.Run(() => ReceiveLoop(token));
+            }
+            catch
+            {
+                if (_isDisposed)
+                {
+                    WSClient = null;
+                    client.Dispose();
+                }
+                throw;
+            }
         }
 
         internal void SetMute(bool muted)
@@ -165,7 +196,7 @@ namespace Discord.Networking
 
             if (payload is null)
             {
-                await WSClient.SendAsync(_identifyBuffer, WebSocketMessageType.Text, true, CancellationToken.None);
+                await WSClient.SendAsync(_identifyBuffer, WebSocketMessageType.Text, true, ShutdownToken);
                 return;
             }
 
@@ -175,7 +206,7 @@ namespace Discord.Networking
             try
             {
                 int bytesWritten = Encoding.UTF8.GetBytes(payload, 0, payload.Length, buffer, 0);
-                await WSClient.SendAsync(new ArraySegment<byte>(buffer, 0, bytesWritten), WebSocketMessageType.Text, true, CancellationToken.None);
+                await WSClient.SendAsync(new ArraySegment<byte>(buffer, 0, bytesWritten), WebSocketMessageType.Text, true, ShutdownToken);
             }
             finally { ArrayPool<byte>.Shared.Return(buffer); }
         }
@@ -186,7 +217,7 @@ namespace Discord.Networking
             byte[] packet = new byte[1 + payload.Length];
             packet[0] = opcode;
             Buffer.BlockCopy(payload, 0, packet, 1, payload.Length);
-            await WSClient.SendAsync(new ArraySegment<byte>(packet), WebSocketMessageType.Binary, true, CancellationToken.None);
+            await WSClient.SendAsync(new ArraySegment<byte>(packet), WebSocketMessageType.Binary, true, ShutdownToken);
         }
 
         // op_code: 23, tell the voice gateway we're ready to execute a pending transition
@@ -215,7 +246,7 @@ namespace Discord.Networking
             {
                 try
                 {
-                    while (WSClient.State == WebSocketState.Open)
+                    while (WSClient != null && WSClient.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
                     {
                         var result = await WSClient.ReceiveAsync(new ArraySegment<byte>(_receiveBuffer), cancellationToken);
                         if (result.MessageType == WebSocketMessageType.Close)
@@ -236,12 +267,12 @@ namespace Discord.Networking
 
                             if (result.MessageType == WebSocketMessageType.Binary)
                             {
-                                HandleBinaryMessage(data);
+                                await HandleBinaryMessage(data).ConfigureAwait(false);
                                 continue;
                             }
 
                             string message = Encoding.UTF8.GetString(data);
-                            HandleMessage(message);
+                            await HandleMessage(message).ConfigureAwait(false);
                         }
                     }
                 }
@@ -256,6 +287,8 @@ namespace Discord.Networking
 
         private async Task<IpDiscoveryResult> PerformIpDiscovery(string serverIp, int serverPort, int ssrc)
         {
+            var token = ShutdownToken;
+            _udpClient?.Dispose();
             _udpClient = new UdpClient();
             _udpClient.Connect(serverIp, serverPort);
 
@@ -270,29 +303,34 @@ namespace Discord.Networking
             await _udpClient.SendAsync(packet, packet.Length);
 
             var receiveTask = _udpClient.ReceiveAsync();
-            var timeoutTask = Task.Delay(5000);
-            var completedTask = await Task.WhenAny(receiveTask, timeoutTask);
-
-            if (completedTask == timeoutTask)
+            var timeoutTask = Task.Delay(5000, token);
+            try
             {
-                Debug.WriteLine("IP discovery has timed out, something went wrong.");
-                return null;
+                var completedTask = await Task.WhenAny(receiveTask, timeoutTask).ConfigureAwait(false);
+                if (completedTask != receiveTask)
+                {
+                    _ = receiveTask.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                    if (!token.IsCancellationRequested)
+                        Debug.WriteLine("IP discovery has timed out, something went wrong.");
+                    return null;
+                }
+
+                var result = await receiveTask.ConfigureAwait(false);
+                byte[] data = result.Buffer;
+
+                string ip = System.Text.Encoding.ASCII.GetString(data, 8, 64).TrimEnd('\0');
+                int port = (data[72] << 8) | data[73];
+
+                return new IpDiscoveryResult
+                {
+                    Ip = ip,
+                    Port = port
+                };
             }
-
-            var result = await receiveTask;
-            byte[] data = result.Buffer;
-
-            string ip = System.Text.Encoding.ASCII.GetString(data, 8, 64).TrimEnd('\0');
-            int port = (data[72] << 8) | data[73];
-
-            return new IpDiscoveryResult
-            {
-                Ip = ip,
-                Port = port
-            };
+            catch (OperationCanceledException) { return null; }
         }
 
-        private async void HandleBinaryMessage(byte[] data)
+        private async Task HandleBinaryMessage(byte[] data)
         {
             try
             {
@@ -364,7 +402,7 @@ namespace Discord.Networking
             }
         }
 
-        private async void HandleMessage(string data)
+        private async Task HandleMessage(string data)
         {
             try
             {
@@ -595,17 +633,21 @@ namespace Discord.Networking
         private void StartHeartbeat()
         {
             StopHeartbeat();
-            heartbeatCts = new CancellationTokenSource();
+            heartbeatCts = CancellationTokenSource.CreateLinkedTokenSource(ShutdownToken);
+            var token = heartbeatCts.Token;
             heartbeatTask = Task.Run(async () =>
             {
-                var token = heartbeatCts.Token;
-                while (!token.IsCancellationRequested && WSClient.State == WebSocketState.Open)
+                try
                 {
-                    await Task.Delay(heartbeatInterval, token);
-                    if (WSClient.State == WebSocketState.Open)
-                        await SendPayload(BuildHeartbeatPayload());
+                    while (!token.IsCancellationRequested && WSClient != null && WSClient.State == WebSocketState.Open)
+                    {
+                        await Task.Delay(heartbeatInterval, token).ConfigureAwait(false);
+                        if (WSClient != null && WSClient.State == WebSocketState.Open)
+                            await SendPayload(BuildHeartbeatPayload()).ConfigureAwait(false);
+                    }
                 }
-            });
+                catch (OperationCanceledException) { }
+            }, token);
         }
 
         private void StopHeartbeat()
@@ -617,17 +659,30 @@ namespace Discord.Networking
 
         public void WSDispose()
         {
-            _callUDP?.Stop();
-            _daveSession?.Dispose();
+            if (_isDisposed) return;
+            _isDisposed = true;
+            _shutdownCts.Cancel();
             StopHeartbeat();
-            _receiveCts?.Cancel();
-            _receiveCts?.Dispose();
+            _callUDP?.Stop();
+            _callUDP = null;
+            _daveSession?.Dispose();
+            _daveSession = null;
+            _udpClient?.Dispose();
+            _udpClient = null;
+            _pendingSsrcMap.Clear();
+            _pendingExternalSender = null;
+            _secretKey = null;
+            _discovery = null;
             try
             {
                 WSClient?.Abort();
             }
             catch { /* This ignores any abort errors */ }
             WSClient?.Dispose();
+            WSClient = null;
+            OnCallEstablished = null;
+            OnCallFailed = null;
+            OnHangUp = null;
         }
 
         private async Task SendKeyPackage(int protoVersion)

@@ -32,6 +32,12 @@ namespace Discord.Networking
     internal class AuthSocket : IDisposable
     {
         private ClientWebSocket WSClient = null;
+        private CancellationTokenSource _receiveCts;
+        private ClientWebSocket _connectingClient;
+        private CancellationTokenSource _connectingCts;
+        private TaskCompletionSource<bool> _startTcs;
+        private readonly object _gate = new object();
+        private bool _disposed;
         internal event EventHandler<string> QRCodeGenerated;
         internal event EventHandler PendingMobileVerification;
         internal event EventHandler<string> TokenRecieved;
@@ -207,10 +213,84 @@ namespace Discord.Networking
             return Concat(new byte[] { 0x02 }, DerLength(content.Length), content);
         }
 
+        public bool IsDisposed
+        {
+            get { lock (_gate) return _disposed; }
+        }
+
+        public bool TrySubscribeQRCodeGenerated(EventHandler<string> handler)
+        {
+            lock (_gate)
+            {
+                if (_disposed)
+                    return false;
+                QRCodeGenerated += handler;
+                return true;
+            }
+        }
+
+        public void UnsubscribeQRCodeGenerated(EventHandler<string> handler)
+        {
+            lock (_gate)
+                QRCodeGenerated -= handler;
+        }
+
+        public bool TrySubscribeTokenRecieved(EventHandler<string> handler)
+        {
+            lock (_gate)
+            {
+                if (_disposed)
+                    return false;
+                TokenRecieved += handler;
+                return true;
+            }
+        }
+
+        public void UnsubscribeTokenRecieved(EventHandler<string> handler)
+        {
+            lock (_gate)
+                TokenRecieved -= handler;
+        }
+
         public void Dispose()
         {
-            WSClient?.Dispose();
-            WSClient = null;
+            CancellationTokenSource receiveCts;
+            CancellationTokenSource connectingCts;
+            ClientWebSocket socket;
+            ClientWebSocket connectingClient;
+            EventHandler<string> qrHandler;
+            EventHandler pendingHandler;
+            EventHandler<string> tokenHandler;
+
+            lock (_gate)
+            {
+                if (_disposed)
+                    return;
+                _disposed = true;
+                receiveCts = _receiveCts;
+                connectingCts = _connectingCts;
+                _receiveCts = null;
+                socket = WSClient;
+                connectingClient = _connectingClient;
+                WSClient = null;
+                qrHandler = QRCodeGenerated;
+                pendingHandler = PendingMobileVerification;
+                tokenHandler = TokenRecieved;
+                QRCodeGenerated = null;
+                PendingMobileVerification = null;
+                TokenRecieved = null;
+            }
+
+            receiveCts?.Cancel();
+            connectingCts?.Cancel();
+            try { socket?.Abort(); } catch { }
+            try { socket?.Dispose(); } catch { }
+            try { connectingClient?.Abort(); } catch { }
+            try { connectingClient?.Dispose(); } catch { }
+
+            try { qrHandler?.Invoke(this, "discord-shutdown"); } catch { }
+            try { pendingHandler?.Invoke(this, EventArgs.Empty); } catch { }
+            try { tokenHandler?.Invoke(this, null); } catch { }
         }
 
         private byte[] DerSequence(byte[] content) =>
@@ -268,47 +348,163 @@ namespace Discord.Networking
             return Encoding.UTF8.GetString(plainBytes);
         }
 
-        public async Task<bool> StartSocket()
+        public Task<bool> StartSocket()
         {
-            if (WSClient != null)
-                return true;
+            TaskCompletionSource<bool> startTcs;
+            lock (_gate)
+            {
+                if (_disposed)
+                    return Task.FromResult(false);
+                if (WSClient != null)
+                    return Task.FromResult(true);
+                if (_startTcs != null)
+                    return _startTcs.Task;
+                startTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                _startTcs = startTcs;
+            }
 
-            WSClient = new ClientWebSocket();
-            WSClient.Options.SetRequestHeader("Origin", "https://discord.com");
-
-            await WSClient.ConnectAsync(new Uri(gatewayUrl), CancellationToken.None);
-            _ = ReceiveMessages();
-            return true;
+            _ = ConnectSocket(startTcs);
+            return startTcs.Task;
         }
 
-        private async Task ReceiveMessages()
+        private async Task ConnectSocket(TaskCompletionSource<bool> startTcs)
+        {
+            var cts = new CancellationTokenSource();
+            var client = new ClientWebSocket();
+
+            lock (_gate)
+            {
+                if (_disposed)
+                {
+                    cts.Dispose();
+                    client.Dispose();
+                    startTcs.TrySetResult(false);
+                    return;
+                }
+                _connectingClient = client;
+                _connectingCts = cts;
+            }
+
+            bool adopted = false;
+            try
+            {
+                client.Options.SetRequestHeader("Origin", "https://discord.com");
+                await client.ConnectAsync(new Uri(gatewayUrl), cts.Token);
+
+                lock (_gate)
+                {
+                    if (_disposed || WSClient != null)
+                    {
+                        startTcs.TrySetResult(!_disposed && WSClient != null);
+                        return;
+                    }
+                    WSClient = client;
+                    _receiveCts = cts;
+                    adopted = true;
+                }
+
+                _ = ReceiveMessages(client, cts);
+                startTcs.TrySetResult(true);
+            }
+            catch (OperationCanceledException) when (IsDisposed || cts.IsCancellationRequested)
+            {
+                startTcs.TrySetResult(false);
+            }
+            catch (Exception ex)
+            {
+                startTcs.TrySetException(ex);
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    if (ReferenceEquals(_connectingClient, client))
+                        _connectingClient = null;
+                    if (ReferenceEquals(_connectingCts, cts))
+                        _connectingCts = null;
+                    if (ReferenceEquals(_startTcs, startTcs))
+                        _startTcs = null;
+                }
+
+                if (!adopted)
+                {
+                    cts.Cancel();
+                    cts.Dispose();
+                    client.Dispose();
+                }
+            }
+        }
+
+        private bool TryGetReceiveState(out ClientWebSocket socket, out CancellationToken token)
+        {
+            lock (_gate)
+            {
+                if (!_disposed && WSClient != null && _receiveCts != null)
+                {
+                    socket = WSClient;
+                    token = _receiveCts.Token;
+                    return true;
+                }
+            }
+
+            socket = null;
+            token = CancellationToken.None;
+            return false;
+        }
+
+        private async Task ReceiveMessages(ClientWebSocket socket, CancellationTokenSource cts)
         {
             var buffer = new byte[4096];
-            while (WSClient.State == WebSocketState.Open)
+            var cancellationToken = cts.Token;
+            bool closed = false;
+            try
             {
-                var result = await WSClient.ReceiveAsync(
-                    new ArraySegment<byte>(buffer),
-                    CancellationToken.None
-                );
-                if (result.MessageType == WebSocketMessageType.Close)
+                while (socket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
                 {
-                    QRCodeGenerated?.Invoke(this, "discord-close");
-                    await WSClient.CloseAsync(
-                        WebSocketCloseStatus.NormalClosure,
-                        string.Empty,
-                        CancellationToken.None
-                    );
-                }
-                else
-                {
+                    var result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                    if (result.MessageType == WebSocketMessageType.Close)
+                    {
+                        closed = true;
+                        try { await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty, CancellationToken.None); } catch { }
+                        break;
+                    }
+
                     string message = Encoding.UTF8.GetString(buffer, 0, result.Count);
                     HandleMessage(message);
                 }
+
+                if (!cancellationToken.IsCancellationRequested && socket.State != WebSocketState.Open)
+                    closed = true;
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { Debug.WriteLine($"AuthSocket receive error: {ex.Message}"); }
+            finally
+            {
+                EventHandler<string> qrHandler = null;
+                lock (_gate)
+                {
+                    if (ReferenceEquals(WSClient, socket))
+                    {
+                        WSClient = null;
+                        if (ReferenceEquals(_receiveCts, cts))
+                            _receiveCts = null;
+                    }
+                    if (closed && !_disposed)
+                        qrHandler = QRCodeGenerated;
+                }
+
+                if (!_disposed)
+                    cts.Cancel();
+                try { socket.Dispose(); } catch { }
+                try { qrHandler?.Invoke(this, "discord-close"); } catch { }
             }
         }
 
         public async Task SendAuthPayload()
         {
+            if (!TryGetReceiveState(out var socket, out var token))
+                return;
+
             string encodedKey = GenerateEncodedKey();
             Debug.WriteLine($"Sending public key: {encodedKey}");
 
@@ -317,32 +513,41 @@ namespace Discord.Networking
             Debug.WriteLine($"Full init payload: {json}");
 
             byte[] bytes = Encoding.UTF8.GetBytes(json);
-            await WSClient.SendAsync(
-                new ArraySegment<byte>(bytes),
-                WebSocketMessageType.Text,
-                true,
-                CancellationToken.None
-            );
+            try
+            {
+                await socket.SendAsync(
+                    new ArraySegment<byte>(bytes),
+                    WebSocketMessageType.Text,
+                    true,
+                    token
+                );
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { Debug.WriteLine("Auth payload failed: " + ex.Message); }
         }
 
         private async void HandleNonceProof(string data)
         {
-            var json = JsonObject.Parse(data);
-            // Find the encrypted_nonce Discord sends to us
-            string encryptedNonce = json["encrypted_nonce"]?.GetValue<string>();
-            // Decrypt the nonce using the private_key we generated earlier
-            string nonce = DecryptNonce(encryptedNonce);
-            // Send proof of the nonce that we decrypted to Discord
-            var payload = new { op = "nonce_proof", nonce = nonce };
-            string jpayload = JsonSerializer.Serialize(payload);
-            byte[] bytes = Encoding.UTF8.GetBytes(jpayload);
+            try
+            {
+                if (!TryGetReceiveState(out var socket, out var token))
+                    return;
 
-            await WSClient.SendAsync(
-                new ArraySegment<byte>(bytes),
-                WebSocketMessageType.Text,
-                true,
-                CancellationToken.None
-            );
+                var json = JsonObject.Parse(data);
+                string encryptedNonce = json["encrypted_nonce"]?.GetValue<string>();
+                string nonce = DecryptNonce(encryptedNonce);
+                var payload = new { op = "nonce_proof", nonce = nonce };
+                string jpayload = JsonSerializer.Serialize(payload);
+                byte[] bytes = Encoding.UTF8.GetBytes(jpayload);
+
+                await socket.SendAsync(
+                    new ArraySegment<byte>(bytes),
+                    WebSocketMessageType.Text,
+                    true,
+                    token
+                );
+            }
+            catch (Exception ex) { Debug.WriteLine("Nonce proof failed: " + ex); }
         }
 
         private void HandleQRCode(string data)
@@ -363,6 +568,12 @@ namespace Discord.Networking
         {
             try
             {
+                if (!TryGetReceiveState(out _, out var receiveToken))
+                {
+                    TokenRecieved?.Invoke(this, null);
+                    return;
+                }
+
                 var json = JsonNode.Parse(data);
                 string ticket = json["ticket"]?.GetValue<string>();
                 var ticketPayload = new { ticket };
@@ -375,7 +586,8 @@ namespace Discord.Networking
                         "users/@me/remote-auth/login",
                         HttpMethod.Post,
                         data: ticketPayload,
-                        headers: headers
+                        headers: headers,
+                        ctoken: receiveToken
                     );
 
                     JsonNode node = JsonNode.Parse(response);
@@ -413,6 +625,7 @@ namespace Discord.Networking
                     return;
                 }
             }
+            catch (OperationCanceledException) { }
             catch (Exception ex)
             {
                 Debug.WriteLine("QR login failed: " + ex);

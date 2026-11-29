@@ -126,6 +126,8 @@ namespace Skymu.Theming
 
         // ViewModel
         protected MainViewModel vmodel;
+        private PropertyChangedEventHandler _currentUserHandler;
+        private bool _emojiPickerInitialized;
 
         // Other file-level variables
         private Enumerations.WindowChrome _currentFrame = Settings.WindowChrome;
@@ -633,11 +635,12 @@ namespace Skymu.Theming
                     this.Title = WindowTitle;
                     if (Settings.CheckSpeedOnStartup)
                         vmodel.RunSpeedTestCommand.Execute(null);
-                    Universal.CurrentUser.PropertyChanged += (ss, ee) =>
+                    _currentUserHandler = (ss, ee) =>
                     {
                         if (ee.PropertyName == nameof(User.ConnectionStatus) && StatusIcon != null)
                             Dispatcher.UIThread.Invoke(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
                     };
+                    Universal.CurrentUser.PropertyChanged += _currentUserHandler;
                     if (ExtrasMenu != null && Universal.Plugin is IExtras iep)
                     {
                         iep.ExtraConfigurations.CollectionChanged += (ss, ee) => RefreshExtras();
@@ -760,7 +763,11 @@ namespace Skymu.Theming
             if (IsSkinned)
                 InitializeWindowFrame();
 
-            EmojiFlyout.Opened += (s, e) => SetEmojiPickerAnimation(true);
+            EmojiFlyout.Opened += (s, e) =>
+            {
+                InitializeEmojiPicker();
+                SetEmojiPickerAnimation(true);
+            };
             EmojiFlyout.Closed += (s, e) => SetEmojiPickerAnimation(false);
 
             MessageTextBox.AddHandler(KeyDownEvent, MessageTextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
@@ -787,7 +794,6 @@ namespace Skymu.Theming
             StartSpinnerAnimation();
             _ = SelectTab(btnRecents);
             SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"]);
-            InitializeEmojiPicker();
 
             if (!Universal.Plugin.SupportsServers)
             {
@@ -1526,7 +1532,14 @@ namespace Skymu.Theming
 
         protected override void OnClosed(EventArgs e)
         {
+            Settings.Default.PropertyChanged -= RefreshCreds;
+            Universal.Lang.PropertyChanged -= RefreshCreds;
+            if (_currentUserHandler != null && Universal.CurrentUser != null)
+                Universal.CurrentUser.PropertyChanged -= _currentUserHandler;
+            _currentUserHandler = null;
+            vmodel?.Dispose();
             SavePositioning(this, SidebarColumn);
+            base.OnClosed(e);
         }
 
         protected void OnClose(object sender, RoutedEventArgs e)
@@ -2202,6 +2215,10 @@ namespace Skymu.Theming
 
         private void InitializeEmojiPicker()
         {
+            if (_emojiPickerInitialized)
+                return;
+            _emojiPickerInitialized = true;
+
             foreach (var (emojiKey, emojiFilename) in vmodel.GetUniqueEmojiList())
             {
                 var border = new Border

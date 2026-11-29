@@ -67,15 +67,130 @@ namespace Stub
         private SynchronizationContext _uiContext;
         private Conversation _currentConversation;
         private User Me;
+        private CancellationTokenSource _backgroundCts = new CancellationTokenSource();
+        private readonly object _backgroundLock = new object();
+        private readonly List<Task> _backgroundTasks = new List<Task>();
+        private readonly object _audioLock = new object();
+        private readonly object _presenceLock = new object();
+        private volatile bool _disposed;
+        private readonly object _callLock = new object();
+        private readonly List<CallSession> _callStates = new List<CallSession>();
+
+        private sealed class CallSession
+        {
+            public readonly TaskCompletionSource<bool> Waiter = new TaskCompletionSource<bool>();
+            public Thread Thread;
+            public ActiveCall Call;
+            public FileStream Stream;
+            public ManagedMpegStream Reader;
+            public WaveOutEvent Output;
+        }
 
         #endregion
 
         // Also called on logout
         public void Dispose()
         {
-            _out?.Stop();
-            _out?.Dispose();
-            _out = null;
+            lock (_presenceLock)
+            {
+                if (_disposed)
+                    return;
+                _disposed = true;
+                presenceTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                presenceTimer?.Dispose();
+                presenceTimer = null;
+            }
+
+            _backgroundCts?.Cancel();
+            List<Task> tasks;
+            lock (_backgroundLock)
+            {
+                tasks = _backgroundTasks.ToList();
+                _backgroundTasks.Clear();
+            }
+            foreach (var task in tasks)
+            {
+                try { task.Wait(TimeSpan.FromSeconds(1)); } catch { }
+            }
+            _backgroundCts?.Dispose();
+            _backgroundCts = null;
+
+            List<Thread> threads;
+            lock (_callLock)
+            {
+                threads = _callStates.Select(s => s.Thread).Where(t => t != null).ToList();
+            }
+
+            CleanupAudio();
+
+            foreach (var thread in threads)
+            {
+                try { thread.Join(TimeSpan.FromSeconds(2)); } catch { }
+            }
+
+            _currentConversation = null;
+            _uiContext = null;
+        }
+
+        private void CleanupCall(CallSession state)
+        {
+            if (state == null)
+                return;
+            lock (_audioLock)
+            {
+                var output = state.Output;
+                state.Output = null;
+                if (output != null)
+                {
+                    try { output.Stop(); } catch { }
+                    try { output.Dispose(); } catch { }
+                }
+
+                var reader = state.Reader;
+                state.Reader = null;
+                try { reader?.Dispose(); } catch { }
+
+                var stream = state.Stream;
+                state.Stream = null;
+                try { stream?.Dispose(); } catch { }
+            }
+        }
+
+        private void RemoveCallSession(CallSession state)
+        {
+            lock (_callLock)
+            {
+                _callStates.Remove(state);
+            }
+        }
+
+        private void CleanupAudio()
+        {
+            List<CallSession> states;
+            lock (_callLock)
+            {
+                states = _callStates.ToList();
+                _callStates.Clear();
+            }
+            foreach (var state in states)
+            {
+                state.Waiter.TrySetResult(false);
+                CleanupCall(state);
+            }
+        }
+
+        private void TrackBackgroundTask(Task task)
+        {
+            lock (_backgroundLock)
+            {
+                if (_disposed)
+                {
+                    _backgroundCts?.Cancel();
+                    return;
+                }
+                _backgroundTasks.RemoveAll(t => t.IsCompleted);
+                _backgroundTasks.Add(task);
+            }
         }
 
         public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
@@ -124,6 +239,9 @@ namespace Stub
             bool action
         )
         {
+            if (_disposed)
+                return Task.FromResult(false);
+
             // Invoke a call
             if (text == "Call me!")
             {
@@ -161,17 +279,31 @@ namespace Stub
             TypingUsersList.Add(new User("coni", "20200", "20200"));
             TypingUsersList.Add(new User("HUBAXE", "20205", "20205"));
 
-            Task.Run(async () =>
+            var token = _backgroundCts?.Token ?? default;
+            if (token.IsCancellationRequested)
+                return Task.FromResult(false);
+
+            var task = Task.Run(async () =>
             {
-                await Task.Delay(3000);
-                // Make the UI recognize that the message was sent, adding the timestamp and removing the Spinner (loading wheel)
+                try
+                {
+                    await Task.Delay(3000, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                if (token.IsCancellationRequested || _disposed)
+                    return;
+
                 MessageTube?.Invoke(this, new MessageRecievedBottle(conversation.Identifier,
                     action
                     ? new ActionMessage(conversation.Identifier, Me, DateTimeOffset.UtcNow.DateTime, text)
                     : new Message(conversation.Identifier, Me, DateTimeOffset.UtcNow.DateTime, text)
                     , false)
                 );
-            });
+            }, token);
+            TrackBackgroundTask(task);
 
             return Task.FromResult(true);
         }
@@ -364,7 +496,11 @@ namespace Stub
 
         public Task<User> GetUserInfo()
         {
-            _uiContext = SynchronizationContext.Current;
+            lock (_presenceLock)
+            {
+                if (!_disposed)
+                    _uiContext = SynchronizationContext.Current;
+            }
             Me.Status = "Need an Attorney? Better Call Saul! (505) 503-4455";
             Me.ConnectionStatus = PresenceStatus.Online;
             return Task.FromResult(Me);
@@ -438,8 +574,11 @@ namespace Stub
                 )
             );
 
-            if (presenceTimer == null)
-                presenceTimer = new Timer(UpdatePresence, null, 0, 500);
+            lock (_presenceLock)
+            {
+                if (!_disposed && presenceTimer == null)
+                    presenceTimer = new Timer(UpdatePresence, null, 0, 500);
+            }
 
             return Task.FromResult(conversations);
         }
@@ -479,14 +618,10 @@ namespace Stub
         #region Calls
         // remove this entire region and remove ICall among some others to disable
 
-        private WaveOutEvent _out;
-
         private WaveOutEvent WaveDispenser()
         {
             return new WaveOutEvent();
         }
-
-        private TaskCompletionSource<bool> _waiter;
 
         // Call will be picked up as soon as something is returned
         public async Task<ActiveCall> StartCall(
@@ -495,65 +630,171 @@ namespace Stub
             bool start_muted
         )
         {
-            _out?.Dispose();
+            if (_disposed)
+                return null;
 
-            // Audio stuff (decent amount of this will be moved later)
-            // Modified by omega lol
+            var state = new CallSession();
+            lock (_callLock)
+            {
+                if (_disposed)
+                    return null;
+                _callStates.Add(state);
+            }
+
+            var token = _backgroundCts?.Token ?? default;
+
             string dir = Path.GetDirectoryName(
                 Assembly.GetExecutingAssembly().Location);
 
             string path = Path.Combine(dir, "WebiWabo.mp3");
 
-            FileStream fs = File.OpenRead(path);
-
-            ManagedMpegStream reader =
-                new ManagedMpegStream(fs);
-
-            _out = WaveDispenser();
-
-            var silence = new SilenceProvider(
-                new WaveFormat(48000, 16, 2));
-
-            _out.Init(silence);
-            _out.Play();
-
-            _waiter =
-                new TaskCompletionSource<bool>();
-
-            Thread thread = new Thread(_ =>
+            try
             {
-                Thread.Sleep(3200);
-                _waiter?.TrySetResult(true);
-            });
+                state.Stream = File.OpenRead(path);
+                state.Reader = new ManagedMpegStream(state.Stream);
+                state.Output = WaveDispenser();
 
+                var silence = new SilenceProvider(
+                    new WaveFormat(48000, 16, 2));
+
+                state.Output.Init(silence);
+                state.Output.Play();
+            }
+            catch
+            {
+                state.Waiter.TrySetResult(false);
+                RemoveCallSession(state);
+                CleanupCall(state);
+                return null;
+            }
+
+            if (_disposed)
+            {
+                state.Waiter.TrySetResult(false);
+                RemoveCallSession(state);
+                CleanupCall(state);
+                return null;
+            }
+
+            var thread = new Thread(_ =>
+            {
+                try
+                {
+                    Thread.Sleep(3200);
+                    state.Waiter.TrySetResult(true);
+                }
+                catch { }
+            })
+            { IsBackground = true };
+            lock (_callLock)
+            {
+                state.Thread = thread;
+            }
             thread.Start();
 
-            bool cont = await _waiter.Task;
+            try
+            {
+                if (await Task.WhenAny(state.Waiter.Task, Task.Delay(TimeSpan.FromSeconds(5), token)) != state.Waiter.Task)
+                {
+                    RemoveCallSession(state);
+                    CleanupCall(state);
+                    return null;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                RemoveCallSession(state);
+                CleanupCall(state);
+                return null;
+            }
 
-            if (!cont) return null;
+            bool cont = await state.Waiter.Task;
+            if (!cont || _disposed)
+            {
+                RemoveCallSession(state);
+                CleanupCall(state);
+                return null;
+            }
 
-            _out.Stop();
-            _out.Dispose();
+            bool failed = false;
+            try
+            {
+                lock (_audioLock)
+                {
+                    if (_disposed || state.Reader == null)
+                    {
+                        failed = true;
+                    }
+                    else
+                    {
+                        var oldOutput = state.Output;
+                        state.Output = null;
+                        try { oldOutput?.Stop(); } catch { }
+                        try { oldOutput?.Dispose(); } catch { }
 
-            _out = WaveDispenser();
+                        var nextOutput = WaveDispenser();
+                        nextOutput.Init(state.Reader);
+                        nextOutput.Play();
+                        state.Output = nextOutput;
+                    }
+                }
+            }
+            catch
+            {
+                failed = true;
+            }
 
-            _out.Init(reader);
-            _out.Play();
+            if (failed)
+            {
+                RemoveCallSession(state);
+                CleanupCall(state);
+                return null;
+            }
 
-            return new ActiveCall(
+            var activeCall = new ActiveCall(
                 "STUBCALL",
                 conversation,
                 is_video_call,
                 new User[0]
             );
+
+            bool disposed;
+            lock (_callLock)
+            {
+                disposed = _disposed;
+                if (!disposed)
+                    state.Call = activeCall;
+            }
+            if (disposed)
+            {
+                CleanupCall(state);
+                return null;
+            }
+
+            return activeCall;
         }
 
         public Task<bool> EndCall(ActiveCall call)
         {
-            _waiter?.TrySetResult(false);
-            _out?.Stop();
-            _out?.Dispose();
-            _out = null;
+            CallSession state = null;
+            lock (_callLock)
+            {
+                foreach (var candidate in _callStates)
+                {
+                    if (candidate.Call == call)
+                    {
+                        state = candidate;
+                        break;
+                    }
+                }
+                if (state != null)
+                    _callStates.Remove(state);
+            }
+            if (state != null)
+            {
+                state.Waiter.TrySetResult(false);
+                CleanupCall(state);
+            }
             return Task.FromResult(true);
         }
 
@@ -663,6 +904,11 @@ namespace Stub
 
         private void UpdatePresence(object state)
         {
+            lock (_presenceLock)
+            {
+                if (_disposed)
+                    return;
+            }
             foreach (var user in users)
                 RandomizeUser(user);
         }
@@ -673,9 +919,20 @@ namespace Stub
             var newStatus = (PresenceStatus)values.GetValue(rand.Next(values.Length));
             var newText = randomTexts[rand.Next(randomTexts.Length)];
 
+            lock (_presenceLock)
+            {
+                if (_disposed)
+                    return;
+            }
+
             _uiContext?.Post(
                 _ =>
                 {
+                    lock (_presenceLock)
+                    {
+                        if (_disposed)
+                            return;
+                    }
                     user.ConnectionStatus = newStatus;
                     user.Status = newText;
                 },

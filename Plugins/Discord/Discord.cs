@@ -42,6 +42,9 @@ namespace Discord
         public event EventHandler<CallBottle> IncomingCallTube;
         public event EventHandler<CallBottle> CallStateChangedTube;
         private CallSocket _callSocket = null;
+        private readonly object _callSocketGate = new object();
+        private EventHandler<JsonNode> _incomingCallHandler;
+        private volatile bool _disposed;
 
         // Plugin details
         public bool SupportsVideoCalls => false; // not yet
@@ -85,6 +88,7 @@ namespace Discord
 
         // Magic numbers used for some stuff...
         private const int WARNING_WS_MS = 5000;
+        private const int CACHE_LIMIT = 1000;
         private const int DM_CHANNEL_TYPE = 1;
         private const int GROUP_CHANNEL_TYPE = 3;
         internal const int API_VERSION = 9;
@@ -117,6 +121,20 @@ namespace Discord
             Contacts,
             Recents,
             Servers
+        }
+
+        private static void TrimMap<TKey, TValue>(Dictionary<TKey, TValue> map, TKey keepKey = default)
+        {
+            while (map.Count > CACHE_LIMIT)
+            {
+                foreach (var key in map.Keys)
+                {
+                    if (EqualityComparer<TKey>.Default.Equals(key, keepKey))
+                        continue;
+                    map.Remove(key);
+                    break;
+                }
+            }
         }
 
         #endregion
@@ -166,26 +184,41 @@ namespace Discord
 
         public Task<LoginResult> AuthenticateTwoFA(string code)
         {
+            if (_disposed)
+                return Task.FromResult(LoginResult.Failure);
             if (!string.IsNullOrEmpty(_pendingTicket))
                 return PasswordTwoFA(code);
 
-            var tcs = new TaskCompletionSource<LoginResult>();
+            var tcs = new TaskCompletionSource<LoginResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            async void completedHandler(object sender, string message)
+            async Task Complete(string message)
             {
-                authSocket.TokenRecieved -= completedHandler;
-
-                if (message == null)
+                if (message == null || _disposed || authSocket.IsDisposed)
                 {
-                    tcs.SetResult(LoginResult.Failure);
+                    tcs.TrySetResult(LoginResult.Failure);
                     return;
                 }
 
-                DiscordToken = message;
-                tcs.SetResult(await StartClient());
+                try
+                {
+                    DiscordToken = message;
+                    tcs.TrySetResult(await StartClient().ConfigureAwait(false));
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("2FA completion failed: " + ex.Message);
+                    tcs.TrySetResult(LoginResult.Failure);
+                }
             }
 
-            authSocket.TokenRecieved += completedHandler;
+            void completedHandler(object sender, string message)
+            {
+                authSocket.UnsubscribeTokenRecieved(completedHandler);
+                _ = Complete(message);
+            }
+
+            if (!authSocket.TrySubscribeTokenRecieved(completedHandler))
+                tcs.TrySetResult(LoginResult.Failure);
 
             return tcs.Task;
         }
@@ -361,16 +394,33 @@ namespace Discord
 
         public async Task<string> GetQRCode()
         {
+            if (_disposed)
+                return null;
+
             var tcs = new TaskCompletionSource<string>();
             void handler(object sender, string message)
             {
-                authSocket.QRCodeGenerated -= handler;
-                tcs.SetResult(message);
+                authSocket.UnsubscribeQRCodeGenerated(handler);
+                tcs.TrySetResult(message ?? "discord-shutdown");
             }
 
-            authSocket.QRCodeGenerated += handler;
-            await authSocket.StartSocket();
-            string qr = await tcs.Task;
+            if (!authSocket.TrySubscribeQRCodeGenerated(handler))
+                tcs.TrySetResult("discord-shutdown");
+            bool started;
+            try
+            {
+                started = await authSocket.StartSocket().ConfigureAwait(false);
+            }
+            catch
+            {
+                authSocket.UnsubscribeQRCodeGenerated(handler);
+                throw;
+            }
+            if (!started)
+                tcs.TrySetResult("discord-shutdown");
+            string qr = await tcs.Task.ConfigureAwait(false);
+            if (_disposed || authSocket.IsDisposed || qr == "discord-shutdown")
+                return null;
             if (qr == "discord-close")
             {
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Discord cancelled this QR login session. This can happen because:\n\n- You might be taking too long to scan the code" +
@@ -435,14 +485,16 @@ namespace Discord
             try
             {
                 WebSocketManager.EnsureConnected(DiscordToken, OnWebSocketMessageReceived, this); // fixes the websocket bug YEAAAAAAAAA
-                WebSocketManager.SubscribeIncomingCall((sender, data) =>
+                WebSocketManager.UnsubscribeIncomingCall(_incomingCallHandler);
+                _incomingCallHandler = (sender, data) =>
                 {
-                    string channelId = data["channel_id"]?.GetValue<string>(); // Discord doesn't seem to give us the user ID of the person doing the ringing, oh well
-                    if (string.IsNullOrEmpty(channelId)) return; // no channel ID - private, or some server side error? just in case, return
-                    if (((JsonArray)data["ringing"])?.Any(id => id?.GetValue<string>() == _currentUser?.Identifier) != true) return; // the current user is not being rung, return
-                    string callerId = data["ongoing_rings"]?[_currentUser?.Identifier]?.GetValue<string>(); // who's ringing the current user?
+                    string channelId = data["channel_id"]?.GetValue<string>();
+                    if (string.IsNullOrEmpty(channelId)) return;
+                    if (((JsonArray)data["ringing"])?.Any(id => id?.GetValue<string>() == _currentUser?.Identifier) != true) return;
+                    string callerId = data["ongoing_rings"]?[_currentUser?.Identifier]?.GetValue<string>();
                     IncomingCallTube?.Invoke(this, new CallBottle(new DirectMessage(UserStore.Get(callerId), 0, channelId), CallState.Ringing));
-                });
+                };
+                WebSocketManager.SubscribeIncomingCall(_incomingCallHandler);
                 _uiContext = SynchronizationContext.Current;
 
 
@@ -460,7 +512,7 @@ namespace Discord
 
                 parsedDetails = JsonNode.Parse(userDetails).AsObject();
 
-                var readyTask = WebSocketManager.WaitUntilReady();
+                var readyTask = WebSocketManager.WaitUntilReady(TimeSpan.FromSeconds(30));
                 var delayTask = Task.Delay(WARNING_WS_MS);
 
                 if (await Task.WhenAny(readyTask, delayTask) == delayTask)
@@ -716,14 +768,22 @@ namespace Discord
                         string channelId = channel["id"]?.GetValue<string>();
 
                         if (!UserIdToChannelId.ContainsKey(userId))
+                        {
+                            if (UserIdToChannelId.Count >= CACHE_LIMIT)
+                                TrimMap(UserIdToChannelId, userId);
                             UserIdToChannelId.Add(userId, channelId);
+                        }
 
                         string displayName = recipient["global_name"]?.GetValue<string>();
                         string dscUserName = recipient["username"]?.GetValue<string>();
                         string avatarHash = recipient["avatar"]?.GetValue<string>();
 
                         if (listType == ListType.Recents)
+                        {
+                            if (!_recentChannelMap.ContainsKey(channelId) && _recentChannelMap.Count >= CACHE_LIMIT)
+                                TrimMap(_recentChannelMap, channelId);
                             _recentChannelMap[channelId] = userId;
+                        }
 
                         var profileData = await UserStore.GetOrCreateWithAvatar(userId, displayName ?? dscUserName, dscUserName, avatarHash);
 
@@ -761,6 +821,8 @@ namespace Discord
                         string groupName = channel["name"]?.GetValue<string>();
                         string avatarHash = channel["icon"]?.GetValue<string>();
 
+                        if (!_recentChannelMap.ContainsKey(channelId) && _recentChannelMap.Count >= CACHE_LIMIT)
+                            TrimMap(_recentChannelMap, channelId);
                         _recentChannelMap[channelId] = null;
 
                         if (string.IsNullOrWhiteSpace(groupName))
@@ -815,7 +877,10 @@ namespace Discord
             _fetchCts = new CancellationTokenSource();
             CancellationToken token = _fetchCts.Token;
 
-            TypingUsersList.Clear();
+            if (_uiContext != null)
+                _uiContext.Post(_ => { if (!_disposed) TypingUsersList.Clear(); }, null);
+            else
+                TypingUsersList.Clear();
             List<ConversationItem> messageList = new List<ConversationItem>();
 
             if (!HelperMethods.TryToGetChannelId(conversation.Identifier, out var channelId) || fetch_type == Fetch.Oldest)
@@ -859,7 +924,7 @@ namespace Discord
                 foreach (var node in messages.Reverse())
                 {
                     token.ThrowIfCancellationRequested();
-                    var item = await MessageParser.ParseMessage(node);
+                    var item = await MessageParser.ParseMessage(node, false, token);
                     if (item != null)
                         messageList.Add(item);
                 }
@@ -904,21 +969,23 @@ namespace Discord
                     {
                         // fetch so it finds ur last msg
                         string parameters = $"/channels/{channelId}/messages?limit=20";
-                        string encJson = await Client.Send(parameters, HttpMethod.Get, DiscordToken, null, null, null, null).ConfigureAwait(false);
-                        var parsed = JsonNode.Parse(encJson);
-
-                        if (parsed is JsonArray messages)
+                        using (var lookupCts = new CancellationTokenSource())
                         {
-                            foreach (var node in messages)
-                            {
-                                var item = await MessageParser.ParseMessage(node).ConfigureAwait(false);
+                            var mediaToken = lookupCts.Token;
+                            string encJson = await Client.Send(parameters, HttpMethod.Get, DiscordToken, null, null, null, null, mediaToken).ConfigureAwait(false);
+                            var parsed = JsonNode.Parse(encJson);
 
-                                // last msg by the logged in user
-                                if (item is Message msg && msg.Author?.Identifier == _currentUser?.Identifier)
+                            if (parsed is JsonArray messages)
+                            {
+                                foreach (var node in messages)
                                 {
-                                    // replace n call
-                                    string modifiedText = msg.Text.Replace(oldText, newText);
-                                    return await EditMessage(conversation, msg.Identifier, modifiedText).ConfigureAwait(false);
+                                    var item = await MessageParser.ParseMessage(node, false, mediaToken).ConfigureAwait(false);
+
+                                    if (item is Message msg && msg.Author?.Identifier == _currentUser?.Identifier)
+                                    {
+                                        string modifiedText = msg.Text.Replace(oldText, newText);
+                                        return await EditMessage(conversation, msg.Identifier, modifiedText).ConfigureAwait(false);
+                                    }
                                 }
                             }
                         }
@@ -937,23 +1004,24 @@ namespace Discord
                 {
                     // fetch so it finds ur last msg
                     string parameters = $"/channels/{channelId}/messages?limit=20";
-                    string encJson = await Client.Send(parameters, HttpMethod.Get, DiscordToken, null, null, null, null).ConfigureAwait(false);
-                    var parsed = JsonNode.Parse(encJson);
-
-                    if (parsed is JsonArray messages)
+                    using (var lookupCts = new CancellationTokenSource())
                     {
-                        foreach (var node in messages)
+                        var mediaToken = lookupCts.Token;
+                        string encJson = await Client.Send(parameters, HttpMethod.Get, DiscordToken, null, null, null, null, mediaToken).ConfigureAwait(false);
+                        var parsed = JsonNode.Parse(encJson);
+
+                        if (parsed is JsonArray messages)
                         {
-                            var item = await MessageParser.ParseMessage(node).ConfigureAwait(false);
-
-                            // last msg by the logged in user
-                            if (item is Message msg && msg.Author?.Identifier == _currentUser?.Identifier)
+                            foreach (var node in messages)
                             {
-                                // call delete backend directly
-                                await DeleteMessage(conversation, msg.Identifier).ConfigureAwait(false);
+                                var item = await MessageParser.ParseMessage(node, false, mediaToken).ConfigureAwait(false);
 
-                                // better to show error than infinity stuck
-                                return false;
+                                if (item is Message msg && msg.Author?.Identifier == _currentUser?.Identifier)
+                                {
+                                    await DeleteMessage(conversation, msg.Identifier).ConfigureAwait(false);
+
+                                    return false;
+                                }
                             }
                         }
                     }
@@ -1074,6 +1142,44 @@ namespace Discord
 
         public int TypingTimeout => 5000;
         public int TypingRepeat => 10000;
+
+        internal void AddTypingUser(string channelId, string userId, User user)
+        {
+            if (!TypingUsersList.Any(u => u.Identifier == user.Identifier))
+            {
+                if (TypingUsersList.Count >= CACHE_LIMIT)
+                    TypingUsersList.RemoveAt(0);
+                TypingUsersList.Add(user);
+            }
+
+            if (!_typingUsersPerChannel.TryGetValue(channelId, out var users))
+            {
+                if (_typingUsersPerChannel.Count >= CACHE_LIMIT)
+                    TrimMap(_typingUsersPerChannel, channelId);
+                users = new HashSet<string>();
+                _typingUsersPerChannel[channelId] = users;
+            }
+
+            if (users.Count >= CACHE_LIMIT)
+            {
+                foreach (var id in users)
+                {
+                    users.Remove(id);
+                    break;
+                }
+            }
+            users.Add(userId);
+        }
+
+        internal void RemoveTypingUser(string channelId, string userId)
+        {
+            var typingUser = TypingUsersList.FirstOrDefault(u => u.Identifier == userId);
+            if (typingUser != null)
+                TypingUsersList.Remove(typingUser);
+            if (_typingUsersPerChannel.TryGetValue(channelId, out var users))
+                users.Remove(userId);
+        }
+
         public async Task<bool> SetTyping(string identifier, bool typing)
         {
             if (!typing || string.IsNullOrWhiteSpace(identifier))
@@ -1175,12 +1281,14 @@ namespace Discord
                 {
                     case MessageEventType.Create:
                         {
-                            var typingUser = TypingUsersList
-                                .FirstOrDefault(u => u.Identifier == e.Sender.Identifier);
-                            if (typingUser != null)
-                                TypingUsersList.Remove(typingUser);
-                            if (_typingUsersPerChannel.TryGetValue(e.ChannelId, out var users))
-                                users.Remove(e.Sender.Identifier);
+                            if (_uiContext != null)
+                            {
+                                _uiContext.Post(_ => { if (!_disposed) RemoveTypingUser(e.ChannelId, e.Sender.Identifier); }, null);
+                            }
+                            else
+                            {
+                                RemoveTypingUser(e.ChannelId, e.Sender.Identifier);
+                            }
 
                             var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
                             MessageTube?.Invoke(this, new MessageRecievedBottle(e.ChannelId, message, CheckIfGuildChannel(e)));
@@ -1215,6 +1323,29 @@ namespace Discord
 
         #region Calling functionality
 
+        private bool TrySetCallSocket(CallSocket socket, CancellationToken token)
+        {
+            lock (_callSocketGate)
+            {
+                if (_disposed || token.IsCancellationRequested || _callSocket != null)
+                    return false;
+                _callSocket = socket;
+                return true;
+            }
+        }
+
+        private CallSocket ClearCallSocket(CallSocket expected = null)
+        {
+            lock (_callSocketGate)
+            {
+                var socket = _callSocket;
+                if (expected != null && socket != expected)
+                    return null;
+                _callSocket = null;
+                return socket;
+            }
+        }
+
         public async Task<ActiveCall> StartCall(Conversation conversation, bool is_video_call, bool start_muted)
         {
             return await InitiateCall(false, conversation, is_video_call, start_muted);
@@ -1227,32 +1358,54 @@ namespace Discord
 
         public async Task<ActiveCall> InitiateCall(bool is_answering_call, Conversation conversation, bool is_video_call = false, bool start_muted = true)
         {
-            var call_established = new TaskCompletionSource<bool>();
-            var call_picked_up = new TaskCompletionSource<WebSocket.VoiceServerUpdateEventArgs>();
+            var callCts = new CancellationTokenSource();
+            var call_established = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var call_picked_up = new TaskCompletionSource<WebSocket.VoiceServerUpdateEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
             EventHandler<WebSocket.VoiceServerUpdateEventArgs> vsHandler = null;
+            Task vsTask = null;
+            CallSocket ownedSocket = null;
+            object vsTaskGate = new object();
+            int handled = 0;
+            bool keepSocket = false;
 
-            vsHandler = async (sender, e) =>
+            async Task HandleVoiceServerUpdate(WebSocket.VoiceServerUpdateEventArgs e)
             {
+                if (callCts.IsCancellationRequested || _disposed)
+                    return;
                 WebSocketManager.UnsubscribeVoiceServerUpdated(vsHandler);
-                if (!is_answering_call) _ = Client.Send($"channels/{conversation.Identifier}/call/ring", HttpMethod.Post, DiscordToken, new { recipients = (string[])null });
+                if (!is_answering_call)
+                    _ = Client.Send($"channels/{conversation.Identifier}/call/ring", HttpMethod.Post, DiscordToken, new { recipients = (string[])null });
                 call_established.TrySetResult(true);
-                CallSocket socket = new CallSocket(e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, start_muted);
-                socket.OnCallEstablished += () =>
+
+                var socket = new CallSocket(e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, start_muted, callCts.Token);
+                lock (vsTaskGate)
+                    ownedSocket = socket;
+                socket.OnCallEstablished += () => call_picked_up.TrySetResult(e);
+                socket.OnHangUp += () => CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Ended));
+                socket.OnCallFailed += reason => CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Failed, reason));
+                if (!TrySetCallSocket(socket, callCts.Token))
                 {
-                    Debug.WriteLine("[CALL-INIT] Event recieved, call has been picked up by the remote user. Setting result of task call_picked_up...");
-                    bool result = call_picked_up.TrySetResult(e);
-                    Debug.WriteLine("[CALL-INIT] Set result " + result + " for the call_picked_up event.");
-                };
-                socket.OnHangUp += () =>
+                    socket.WSDispose();
+                    return;
+                }
+
+                try
                 {
-                    CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Ended));
-                };
-                socket.OnCallFailed += reason =>
-                {
-                    CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Failed, reason));
-                };
-                _callSocket = socket;
-                await socket.ConnectAsync();
+                    await socket.ConnectAsync();
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception ex) { Debug.WriteLine("[CALL-INIT] Failed to connect call socket: " + ex.Message); }
+
+                if (callCts.IsCancellationRequested || _disposed)
+                    ClearCallSocket(socket)?.WSDispose();
+            }
+
+            vsHandler = (sender, e) =>
+            {
+                if (Interlocked.Exchange(ref handled, 1) != 0)
+                    return;
+                lock (vsTaskGate)
+                    vsTask = Task.Run(() => HandleVoiceServerUpdate(e));
             };
 
             string server_id = (string)null;
@@ -1272,19 +1425,59 @@ namespace Discord
                 }
             });
 
-            WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
-            await WebSocketManager.SendPayload(voicePayloadJson);
-            Debug.WriteLine("[CALL-INIT] Voice payload sent.");
-            if (await Task.WhenAny(call_established.Task, Task.Delay(5000)) != call_established.Task)
+            try
             {
-                Debug.WriteLine("[CALL-INIT] Discord failed to respond with CALL_UPDATE in the 5 second time limit. Cancelling call.");
-                return null;
+                WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
+                await WebSocketManager.SendPayload(voicePayloadJson);
+                Debug.WriteLine("[CALL-INIT] Voice payload sent.");
+                if (await Task.WhenAny(call_established.Task, Task.Delay(5000)) != call_established.Task)
+                {
+                    Debug.WriteLine("[CALL-INIT] Discord failed to respond with CALL_UPDATE in the 5 second time limit. Cancelling call.");
+                    return null;
+                }
+
+                Debug.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
+                if (!string.IsNullOrEmpty(server_id))
+                {
+                    keepSocket = true;
+                    return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
+                }
+
+                if (await Task.WhenAny(call_picked_up.Task, Task.Delay(10000)) != call_picked_up.Task)
+                {
+                    Debug.WriteLine("[CALL-INIT] The remote user did not pick up in time. Cancelling call.");
+                    return null;
+                }
+
+                var voiceEvent = await call_picked_up.Task;
+                keepSocket = true;
+                Debug.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
+                return new ActiveCall(voiceEvent.SessionId, conversation, is_video_call, new User[0]);
             }
-            else Debug.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
-            if (!string.IsNullOrEmpty(server_id)) return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
-            var voiceEvent = await call_picked_up.Task;
-            Debug.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
-            return new ActiveCall(voiceEvent.SessionId, conversation, is_video_call, new User[0]);
+            finally
+            {
+                WebSocketManager.UnsubscribeVoiceServerUpdated(vsHandler);
+                Task pendingVsTask;
+                CallSocket pendingOwnedSocket;
+                lock (vsTaskGate)
+                {
+                    pendingVsTask = vsTask;
+                    pendingOwnedSocket = ownedSocket;
+                }
+
+                if (!keepSocket)
+                {
+                    callCts.Cancel();
+                    if (pendingOwnedSocket != null)
+                        ClearCallSocket(pendingOwnedSocket)?.WSDispose();
+                }
+
+                var ctsToDispose = callCts;
+                if (pendingVsTask == null)
+                    ctsToDispose.Dispose();
+                else
+                    _ = pendingVsTask.ContinueWith(_ => ctsToDispose.Dispose(), TaskScheduler.Default);
+            }
         }
         public async Task<bool> DeclineCall(Conversation conversation)
         {
@@ -1293,7 +1486,7 @@ namespace Discord
         }
         public async Task<bool> SetMuted(ActiveCall call, bool muted)
         {
-            _callSocket.SetMute(muted);
+            _callSocket?.SetMute(muted);
             string server_id = (string)null;
             if (call.Conversation is ServerChannel sc) server_id = sc.ParentServerID;
             await WebSocketManager.SendPayload(JsonSerializer.Serialize(new
@@ -1325,7 +1518,7 @@ namespace Discord
                         self_deaf = false
                     }
                 }));
-                _callSocket.WSDispose();
+                ClearCallSocket()?.WSDispose();
             }
             catch (Exception ex) { Debug.WriteLine("[CALL-END] Exception while ending call: " + ex.Message); }
             return true;
@@ -1398,18 +1591,34 @@ namespace Discord
 
         public void Dispose()
         {
-            // Dispose of the WebSocket
-            WebSocketManager.Socket = null;
+            if (_disposed)
+                return;
+            _disposed = true;
 
-            // Clear all of the users stored
+            WebSocketManager.UnsubscribeMessageReceived(OnWebSocketMessageReceived);
+            WebSocketManager.UnsubscribeIncomingCall(_incomingCallHandler);
+            _incomingCallHandler = null;
+            WebSocketManager.Disconnect();
+
+            ClearCallSocket()?.WSDispose();
+            authSocket?.Dispose();
+
+            _fetchCts?.Cancel();
+            _fetchCts?.Dispose();
+            _fetchCts = null;
+
             UserStore.Clear();
             GuildRoleStore.Clear();
-
-            // Clear the recent channel and user ID to channel ID converter maps
             _recentChannelMap.Clear();
+            if (_uiContext != null)
+                _uiContext.Post(_ => { _typingUsersPerChannel.Clear(); TypingUsersList.Clear(); }, null);
+            else
+            {
+                _typingUsersPerChannel.Clear();
+                TypingUsersList.Clear();
+            }
             UserIdToChannelId.Clear();
 
-            // Create a new dictionary for the both of them
             _recentChannelMap = new Dictionary<string, string>();
             UserIdToChannelId = new Dictionary<string, string>();
         }

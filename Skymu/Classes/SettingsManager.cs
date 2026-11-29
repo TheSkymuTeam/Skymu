@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
+using System.Security.Cryptography;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
@@ -467,7 +468,7 @@ namespace Skymu.Preferences
 
         public static bool AllowMultipleInstances
         {
-            get => SELECT("AllowMultipleInstances", true, "Skymu/Startup");
+            get => SELECT("AllowMultipleInstances", false, "Skymu/Startup");
             set => WRITE("AllowMultipleInstances", value, nameof(AllowMultipleInstances), "Skymu/Startup");
         }
 
@@ -497,8 +498,15 @@ namespace Skymu.Preferences
 
         public static void Reset()
         {
+            lock (_settingsGate)
+        {
             if (File.Exists(FilePath))
                 File.Delete(FilePath);
+                _settingsDocument = null;
+                _settingsStamp = null;
+                _yDocument = null;
+                _yStamp = null;
+            }
         }
 
         private static readonly string FilePath = Path.Combine(
@@ -507,10 +515,43 @@ namespace Skymu.Preferences
             "shared.xml"
         );
 
+        private static readonly object _settingsGate = new object();
+        private static XDocument _settingsDocument;
+        private static string _settingsStamp;
+        private static XDocument _yDocument;
+        private static string _yStamp;
+
+        private static string GetStamp(string path)
+        {
+            if (!File.Exists(path))
+                return null;
+
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var sha = SHA256.Create())
+            {
+                var hash = sha.ComputeHash(stream);
+                return File.GetLastWriteTimeUtc(path).Ticks + ":" + stream.Length + ":" + Convert.ToBase64String(hash);
+            }
+        }
+
         private static XDocument LoadOrCreate()
         {
+            lock (_settingsGate)
+            {
+                string stamp = null;
+                bool stampReadFailed = false;
+                try { stamp = GetStamp(FilePath); }
+                catch { stampReadFailed = true; }
+
+                if (_settingsDocument != null && _settingsStamp == stamp)
+                    return _settingsDocument;
+
             if (File.Exists(FilePath))
             {
+                    if (stampReadFailed)
+                        return _settingsDocument ?? new XDocument(new XElement("config", new XAttribute("revision", ConfigRevision)));
+
+                    bool reset = false;
                 try
                 {
                     var loaded = XDocument.Load(FilePath);
@@ -518,19 +559,33 @@ namespace Skymu.Preferences
                     {
                         var revision = (int?)loaded.Root.Attribute("revision");
                         if (revision == ConfigRevision)
+                            {
+                                _settingsDocument = loaded;
+                                _settingsStamp = stamp;
                             return loaded;
                     }
                 }
-                catch { }
+                        reset = true;
+                    }
+                    catch (System.Xml.XmlException) { reset = true; }
+                    catch { return _settingsDocument ?? new XDocument(new XElement("config", new XAttribute("revision", ConfigRevision))); }
                 
+                    if (reset)
+                    {
                 Universal.ConfigResetOnStartup = true;
-                File.Delete(FilePath);
+                        try { File.Delete(FilePath); }
+                        catch { return _settingsDocument ?? new XDocument(new XElement("config", new XAttribute("revision", ConfigRevision))); }
+                    }
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
             var doc = new XDocument(new XElement("config", new XAttribute("revision", ConfigRevision)));
             doc.Save(FilePath);
+                _settingsDocument = doc;
+                try { _settingsStamp = GetStamp(FilePath); }
+                catch { _settingsStamp = null; }
             return doc;
+        }
         }
         private static XElement GetOrCreateNode(XDocument doc, string path)
         {
@@ -562,16 +617,39 @@ namespace Skymu.Preferences
             }
         }
 
-        private static void Set(string key, string value, string path_xml)
+        private static bool Set(string key, string value, string path_xml)
+        {
+            try
+            {
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    lock (_settingsGate)
         {
             var doc = LoadOrCreate();
+                        string stamp = _settingsStamp;
             var node = GetOrCreateNode(doc, path_xml);
             var el = node.Element(key);
             if (el == null)
                 node.Add(new XElement(key, value));
             else
                 el.Value = value;
+
+                        if (GetStamp(FilePath) != stamp)
+                            continue;
             doc.Save(FilePath);
+                        _settingsStamp = GetStamp(FilePath);
+                        return true;
+                    }
+                }
+            }
+            catch { }
+
+            lock (_settingsGate)
+            {
+                _settingsDocument = null;
+                _settingsStamp = null;
+            }
+            return false;
         }
 
         private static string SELECT(string key, string default_value, string path_xml)
@@ -642,7 +720,7 @@ namespace Skymu.Preferences
         private static void WRITE<T>(string key, T value, string propName, string path_xml)
         {
             string serialized = value is bool b ? (b ? "1" : "0") : value.ToString();
-            Set(key, serialized, path_xml);
+            if (Set(key, serialized, path_xml))
             Default.Notify(propName);
         }
 
@@ -660,13 +738,26 @@ namespace Skymu.Preferences
 
         private static XDocument Y_LoadOrCreate()
         {
+            lock (_settingsGate)
+            {
+                string stamp = GetStamp(Y_FilePath);
+                if (_yDocument != null && _yStamp == stamp)
+                    return _yDocument;
+
             if (File.Exists(Y_FilePath))
-                return XDocument.Load(Y_FilePath);
+                {
+                    _yDocument = XDocument.Load(Y_FilePath);
+                    _yStamp = stamp;
+                    return _yDocument;
+                }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Y_FilePath));
             var doc = new XDocument(new XElement("config"));
             doc.Save(Y_FilePath);
+                _yDocument = doc;
+                _yStamp = GetStamp(Y_FilePath);
             return doc;
+        }
         }
 
         private static T Y_SELECT<T>(string key, T def) where T : struct, Enum
@@ -696,13 +787,46 @@ namespace Skymu.Preferences
         {
             try
             {
+                bool saved = false;
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    lock (_settingsGate)
+            {
                 var doc = Y_LoadOrCreate();
+                        string stamp = _yStamp;
                 var el = doc.Root.Element(key);
                 if (el == null)
                     doc.Root.Add(new XElement(key, value.ToString()));
                 else
                     el.Value = value.ToString();
+
+                        try
+                        {
+                            if (GetStamp(Y_FilePath) != stamp)
+                                continue;
                 doc.Save(Y_FilePath);
+                            _yStamp = GetStamp(Y_FilePath);
+                        }
+                        catch
+                        {
+                            _yDocument = null;
+                            _yStamp = null;
+                            break;
+                        }
+                        saved = true;
+                        break;
+                    }
+                }
+
+                if (!saved)
+                {
+                    lock (_settingsGate)
+                    {
+                        _yDocument = null;
+                        _yStamp = null;
+                    }
+                    return;
+                }
                 Default.Notify(propName);
             }
             catch { }

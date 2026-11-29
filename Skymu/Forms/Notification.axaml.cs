@@ -43,6 +43,7 @@ namespace Skymu.Forms
     {
         private static Notification _activeNotification = null;
         private DispatcherTimer _closeTimer;
+        private int _closeGeneration;
         private const int MaxMessages = 5;
         private const string SHARED_PHOTO = "shared a photo";
         private Bitmap blue_background = null;
@@ -89,14 +90,21 @@ namespace Skymu.Forms
 
                 notif._closeTimer.Tick += async (s, ev) =>
                 {
+                    var timer = s as DispatcherTimer;
+                    if (timer == null || !ReferenceEquals(notif._closeTimer, timer))
+                        return;
+                    var generation = notif._closeGeneration;
+                    if (_activeNotification != notif)
+                        return;
+
                     if (notif.close.IsVisible)
                     {
-                        notif._closeTimer.Stop();
-                        notif._closeTimer.Start();
+                        timer.Stop();
+                        timer.Start();
                         return;
                     }
 
-                    notif._closeTimer.Stop();
+                    timer.Stop();
 
                     var fadeOut = new Animation
                     {
@@ -126,6 +134,9 @@ namespace Skymu.Forms
 
                     await fadeOut.RunAsync(notif);
 
+                    if (notif._closeGeneration != generation || !ReferenceEquals(notif._closeTimer, timer) || _activeNotification != notif)
+                        return;
+
                     notif.Close();
 
                     if (_activeNotification == notif)
@@ -140,7 +151,10 @@ namespace Skymu.Forms
                 notif.Closed += (s, ev) =>
                 {
                     if (notif._closeTimer != null)
+                    {
                         notif._closeTimer.Stop();
+                        notif._closeTimer = null;
+                    }
 
                     if (_activeNotification == notif)
                         _activeNotification = null;
@@ -154,6 +168,7 @@ namespace Skymu.Forms
 
             if (_activeNotification != null && _activeNotification._closeTimer != null)
             {
+                _activeNotification._closeGeneration++;
                 _activeNotification._closeTimer.Stop();
                 _activeNotification._closeTimer.Interval = TimeSpan.FromSeconds(durationSeconds);
                 _activeNotification._closeTimer.Start();
@@ -171,7 +186,9 @@ namespace Skymu.Forms
                 return;
 
             _activeNotification = null;
+            notification._closeGeneration++;
             notification._closeTimer?.Stop();
+            notification._closeTimer = null;
             if (Dispatcher.UIThread.CheckAccess())
                 notification.Close();
             else
@@ -195,8 +212,9 @@ namespace Skymu.Forms
                 {
                     if (
                         attachment != null
-                        && attachment.Type == AttachmentType.Image || attachment.Type == AttachmentType.ThumbnailImage
-                        && (attachment.File != null || !string.IsNullOrWhiteSpace(attachment.Url))
+                        && (attachment.Type == AttachmentType.Image
+                            || (attachment.Type == AttachmentType.ThumbnailImage
+                                && (attachment.File != null || !string.IsNullOrWhiteSpace(attachment.Url))))
                     )
                     {
                         hasImage = true;

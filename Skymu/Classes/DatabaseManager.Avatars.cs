@@ -48,16 +48,31 @@ namespace Skymu.Databases
         public class AvatarsTable
         {
             private readonly DatabaseManager _db;
+            private readonly object _backfillGate = new object();
+            private bool _legacyBackfilled;
 
             public AvatarsTable(DatabaseManager db)
             {
                 _db = db;
             }
 
+            private void EnsureLegacyBackfill()
+            {
+                lock (_backfillGate)
+                {
+                    if (_legacyBackfilled)
+                        return;
+                    _legacyBackfilled = true;
+                    BackfillLegacy();
+                }
+            }
+
             public AvatarRecord Read(AvatarKind kind, string identity)
             {
                 if (string.IsNullOrEmpty(identity))
                     return null;
+
+                EnsureLegacyBackfill();
 
                 using (SqliteConnection connection = _db.CreateConnection())
                 using (SqliteCommand cmd = connection.CreateCommand())

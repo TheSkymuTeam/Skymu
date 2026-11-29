@@ -24,22 +24,55 @@ namespace Skymu.Helpers
 {
     class ImageHelper
     {
-        private static readonly Dictionary<string, Bitmap> _cache = new Dictionary<string, Bitmap>();
+        private const long MaxCacheBytes = 48L * 1024 * 1024;
+
+        private sealed class CacheEntry
+        {
+            public Bitmap Bitmap;
+            public long Bytes;
+            public LinkedListNode<string> Node;
+        }
+
+        private static readonly object _cacheGate = new object();
+        private static readonly Dictionary<string, CacheEntry> _cache = new Dictionary<string, CacheEntry>(StringComparer.Ordinal);
+        private static readonly LinkedList<string> _cacheOrder = new LinkedList<string>();
+        private static long _cacheBytes;
+
         public static Bitmap Load(string path)
         {
             if (path.StartsWith("/")) path = path.Substring(1);
             return LoadFromPackUri($"avares://Skymu/Themes/{Universal.Theme}/Assets/{path}");
         }
 
+        public static void Clear()
+        {
+            lock (_cacheGate)
+            {
+                _cache.Clear();
+                _cacheOrder.Clear();
+                _cacheBytes = 0;
+            }
+        }
+
         public static Bitmap LoadFromPackUri(string uri)
         {
-            if (_cache.TryGetValue(uri, out var cached))
+            lock (_cacheGate)
             {
-                try { _ = cached.PixelSize; return cached; }
-                catch (NullReferenceException)
+                if (_cache.TryGetValue(uri, out var cached))
                 {
-                    System.Diagnostics.Debug.WriteLine("[ImageHelper] dead cache entry removed: " + uri);
-                    _cache.Remove(uri);
+                    try
+                    {
+                        _ = cached.Bitmap.PixelSize;
+                        _cacheOrder.Remove(cached.Node);
+                        _cacheOrder.AddLast(cached.Node);
+                        return cached.Bitmap;
+                    }
+                    catch (NullReferenceException)
+                    {
+                        _cacheOrder.Remove(cached.Node);
+                        _cache.Remove(uri);
+                        _cacheBytes -= cached.Bytes;
+                    }
                 }
             }
 
@@ -47,8 +80,27 @@ namespace Skymu.Helpers
             using (var stream = AssetLoader.Open(new Uri(uri)))
                 img = new Bitmap(stream);
 
-            _ = img.PixelSize;   
-            _cache[uri] = img;
+            _ = img.PixelSize;
+            long bytes = (long)img.PixelSize.Width * img.PixelSize.Height * 4;
+
+            lock (_cacheGate)
+            {
+                var node = _cacheOrder.AddLast(uri);
+                _cache[uri] = new CacheEntry { Bitmap = img, Bytes = bytes, Node = node };
+                _cacheBytes += bytes;
+
+                while (_cacheBytes > MaxCacheBytes && _cacheOrder.Count > 0)
+                {
+                    string oldest = _cacheOrder.First.Value;
+                    _cacheOrder.RemoveFirst();
+                    if (_cache.TryGetValue(oldest, out var removed))
+                    {
+                        _cacheBytes -= removed.Bytes;
+                        _cache.Remove(oldest);
+                    }
+                }
+            }
+
             return img;
         }
 

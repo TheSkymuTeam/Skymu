@@ -47,7 +47,7 @@ namespace ChatCompletions
 
             _http = new HttpClient()
             {
-                Timeout = Timeout.InfiniteTimeSpan
+                Timeout = TimeSpan.FromMinutes(5)
             };
 
             if (!string.IsNullOrWhiteSpace(apiKey))
@@ -105,46 +105,71 @@ namespace ChatCompletions
         {
             var requestBody = BuildRequestBody(model, history, stream: true);
 
-            using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
+            using (var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(5)))
+            using (var requestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token))
+            using (var deadlineCts = CancellationTokenSource.CreateLinkedTokenSource(requestCts.Token))
             {
-                request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
-
-                using (var response = await _http.SendAsync(
-                    request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
+                var deadline = Task.Delay(Timeout.Infinite, deadlineCts.Token);
+                try
                 {
-                    if (!response.IsSuccessStatusCode)
+                    using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
                     {
-                        await ThrowForErrorResponseAsync(response, cancellationToken).ConfigureAwait(false);
-                        throw new CCException("Chat Completions request failed.", "UNKNOWN"); // unreachable; satisfies flow analysis
-                    }
+                        request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
-                    var fullText = new StringBuilder();
-
-                    using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                    using (var reader = new StreamReader(stream, Encoding.UTF8))
-                    {
-                        string line;
-                        while ((line = await reader.ReadLineAsync().ConfigureAwait(false)) != null)
+                        using (var response = await _http.SendAsync(
+                            request, HttpCompletionOption.ResponseHeadersRead, requestCts.Token).ConfigureAwait(false))
                         {
-                            cancellationToken.ThrowIfCancellationRequested();
-
-                            if (line.Length == 0) continue; // blank line between SSE events
-                            if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
-
-                            var payload = line.Substring(5).TrimStart();
-                            if (payload == "[DONE]") break;
-                            if (payload.Length == 0) continue;
-
-                            string delta = TryExtractDeltaContent(payload);
-                            if (!string.IsNullOrEmpty(delta))
+                            if (!response.IsSuccessStatusCode)
                             {
-                                fullText.Append(delta);
-                                onDelta(delta);
+                                await ThrowForErrorResponseAsync(response, requestCts.Token).ConfigureAwait(false);
+                                throw new CCException("Chat Completions request failed.", "UNKNOWN");
                             }
+
+                            var fullText = new StringBuilder();
+
+                            using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (var reader = new StreamReader(stream, Encoding.UTF8))
+                            {
+                                string line;
+                                while (true)
+                                {
+                                    var readTask = reader.ReadLineAsync();
+                                    if (await Task.WhenAny(readTask, deadline).ConfigureAwait(false) == deadline)
+                                    {
+                                        _ = readTask.ContinueWith(t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                                        timeoutCts.Cancel();
+                                        requestCts.Token.ThrowIfCancellationRequested();
+                                    }
+
+                                    line = await readTask.ConfigureAwait(false);
+                                    if (line == null)
+                                        break;
+
+                                    requestCts.Token.ThrowIfCancellationRequested();
+
+                                    if (line.Length == 0) continue;
+                                    if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+
+                                    var payload = line.Substring(5).TrimStart();
+                                    if (payload == "[DONE]") break;
+                                    if (payload.Length == 0) continue;
+
+                                    string delta = TryExtractDeltaContent(payload);
+                                    if (!string.IsNullOrEmpty(delta))
+                                    {
+                                        fullText.Append(delta);
+                                        onDelta(delta);
+                                    }
+                                }
+                            }
+
+                            return fullText.ToString();
                         }
                     }
-
-                    return fullText.ToString();
+                }
+                finally
+                {
+                    deadlineCts.Cancel();
                 }
             }
         }
@@ -171,7 +196,7 @@ namespace ChatCompletions
                         throw new CCException("Chat Completions request failed.", "UNKNOWN"); // unreachable; satisfies flow analysis
                     }
 
-                    var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    var json = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
 
                     using (var doc = JsonDocument.Parse(json))
                     {
@@ -243,9 +268,29 @@ namespace ChatCompletions
             }
         }
 
+        private static async Task<string> ReadAsStringBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+        {
+            const int maxBodyBytes = 1024 * 1024;
+            using (var stream = await content.ReadAsStreamAsync().ConfigureAwait(false))
+            using (var bufferStream = new MemoryStream())
+            {
+                var buffer = new byte[8192];
+                while (true)
+                {
+                    int read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+                    if (read == 0)
+                        break;
+                    if (bufferStream.Length + read > maxBodyBytes)
+                        throw new CCException("Response body was too large.", "UNKNOWN");
+                    bufferStream.Write(buffer, 0, read);
+                }
+                return Encoding.UTF8.GetString(bufferStream.ToArray());
+            }
+        }
+
         private static async Task ThrowForErrorResponseAsync(HttpResponseMessage response, CancellationToken cancellationToken)
         {
-            var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            var body = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
             string message = $"Request failed with status {(int)response.StatusCode}. Body: {body}";
             string code = (int)response.StatusCode == 429 ? "RATE_LIMITED" : "UNKNOWN";
             try

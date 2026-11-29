@@ -151,8 +151,19 @@ namespace Skymu.Forms
 
         private CancellationTokenSource _ringCts;
 
+        private void StopRinging()
+        {
+            var ringCts = Interlocked.Exchange(ref _ringCts, null);
+            ringCts?.Cancel();
+            ringCts?.Dispose();
+            SoundManager.StopPlayback("CALL_OUT");
+            SoundManager.StopPlayback("CALL_INIT");
+        }
+
         public async Task StartCall(bool is_video)
         {
+            _hangUpRequested = false;
+            Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
             Universal.CallPlugin.CallStateChangedTube += OnCallStateChanged;
             _call = new ActiveCall(
                 "INIT",
@@ -161,36 +172,53 @@ namespace Skymu.Forms
                 new User[] { Universal.CurrentUser }
             );
 
-            _ringCts = new CancellationTokenSource();
-            var token = _ringCts.Token;
+            var ringCts = new CancellationTokenSource();
+            var previous = Interlocked.Exchange(ref _ringCts, ringCts);
+            previous?.Cancel();
+            previous?.Dispose();
+            var token = ringCts.Token;
 
             _ = Task.Run(async () =>
             {
-                await SoundManager.PlayAsync("CALL_INIT", token);
-                if (_is_answer)
-                    return;
-                while (!token.IsCancellationRequested)
+                try
                 {
-                    await SoundManager.PlayAsync(Settings.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
+                    await SoundManager.PlayAsync("CALL_INIT", token);
+                    if (_is_answer)
+                        return;
+                    while (!token.IsCancellationRequested)
+                    {
+                        await SoundManager.PlayAsync(Settings.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
+                    }
                 }
+                catch (OperationCanceledException) { }
+                catch { }
             });
 
-            ActiveCall call = await Universal.CallPlugin.StartCall(
-                _conversation,
-                is_video,
-                true
-            );
+            ActiveCall call = null;
+            try
+            {
+                call = await Universal.CallPlugin.StartCall(
+                    _conversation,
+                    is_video,
+                    true
+                );
+            }
+            catch { }
+
+            StopRinging();
 
             if (_hangUpRequested)
-                return; // in case user has already hung up before the call is established
-
-            _ringCts.Cancel();
-            SoundManager.StopPlayback("CALL_OUT");
-            SoundManager.StopPlayback("CALL_INIT");
+            {
+                if (call != null)
+                    _ = Universal.CallPlugin.EndCall(call);
+                Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
+                return;
+            }
 
             if (call == null)
             {
                 SoundManager.Play("CALL_ERROR1");
+                Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
                 HangUpRequested(this, EventArgs.Empty);
             }
             else
@@ -367,14 +395,14 @@ namespace Skymu.Forms
 
         private void OnHangUp(object sender, PointerReleasedEventArgs e)
         {
-            if (e.InitialPressMouseButton != MouseButton.Left)
+            if (e != null && e.InitialPressMouseButton != MouseButton.Left)
                 return;
             _hangUpRequested = true;
-            _ringCts?.Cancel();
-            SoundManager.StopPlayback("CALL_OUT");
-            SoundManager.StopPlayback("CALL_INIT");
+            StopRinging();
             Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
-            _ = Universal.CallPlugin.EndCall(_call);
+            var call = _call;
+            if (call != null && call.CallId != "INIT")
+                _ = Universal.CallPlugin.EndCall(call);
             _callTimer?.Stop();
             _callTimer = null;
             SoundManager.Play("HANGUP");

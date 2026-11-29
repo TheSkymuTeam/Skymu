@@ -67,6 +67,11 @@ namespace ChatCompletions
 
         private Client _client;
         private readonly History _history = new History();
+        private readonly CancellationTokenSource _sendCts = new CancellationTokenSource();
+        private readonly object _sendLock = new object();
+        private volatile bool _disposed;
+        private bool _disposePending;
+        private int _activeSends;
         private User _me;
         private string _baseUrl;
         private string _apiKey;
@@ -79,6 +84,12 @@ namespace ChatCompletions
 
         public async Task<LoginResult> Authenticate(AuthenticationMethod authType, string username, string password)
         {
+            lock (_sendLock)
+            {
+                if (_disposed)
+                    return LoginResult.Failure;
+            }
+
             var baseUrl = username;
             var apiKey = password;
 
@@ -122,18 +133,27 @@ namespace ChatCompletions
                 return LoginResult.Failure;
             }
 
-            _baseUrl = baseUrl.Trim();
-            _apiKey = apiKey;
-            _client = client;
-            _modelIds = modelIds;
-
-            _modelUsers.Clear();
-            foreach (var modelId in _modelIds)
+            lock (_sendLock)
             {
-                _modelUsers[modelId] = new User(modelId, modelId, modelId, _baseUrl, PresenceStatus.Online);
-            }
+                if (_disposed)
+                {
+                    client.Dispose();
+                    return LoginResult.Failure;
+                }
 
-            _me = new User("You", _baseUrl, _baseUrl, presence_status: PresenceStatus.Online);
+                _baseUrl = baseUrl.Trim();
+                _apiKey = apiKey;
+                _client = client;
+                _modelIds = modelIds;
+
+                _modelUsers.Clear();
+                foreach (var modelId in _modelIds)
+                {
+                    _modelUsers[modelId] = new User(modelId, modelId, modelId, _baseUrl, PresenceStatus.Online);
+                }
+
+                _me = new User("You", _baseUrl, _baseUrl, presence_status: PresenceStatus.Online);
+            }
             return LoginResult.Success;
         }
 
@@ -234,103 +254,142 @@ namespace ChatCompletions
             bool action)
         {
             string conversationId = conversation.Identifier;
-            if (string.IsNullOrEmpty(text))
+            CancellationToken sendToken;
+            Client client;
+            lock (_sendLock)
             {
-                DialogTube?.Invoke(this, new DialogBottle(DialogType.Warning, "The plugin currently only supports text messages."));
-                return false;
+                if (_disposed || _client == null)
+                    return false;
+                _activeSends++;
+                sendToken = _sendCts.Token;
+                client = _client;
             }
-
-            if (!_modelUsers.TryGetValue(conversationId, out var modelUser))
-            {
-                DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Unknown model conversation."));
-                return false;
-            }
-
-            var userMessageId = Guid.NewGuid().ToString("N");
-            MessageTube?.Invoke(this, new MessageRecievedBottle(
-                conversationId,
-                new Message(userMessageId, _me, DateTime.UtcNow, text),
-                false));
-
-            _history.AddUserMessage(conversationId, text);
-
-            string assistantMessageId = Guid.NewGuid().ToString("N");
-            bool firstChunk = true;
-            var streamedText = new System.Text.StringBuilder();
 
             try
             {
-                var fullResponse = await _client.SendStreamingAsync(
-                    conversationId,
-                    _history.GetHistory(conversationId),
-                    onDelta: delta =>
-                    {
-                        streamedText.Append(delta);
+                if (string.IsNullOrEmpty(text))
+                {
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Warning, "The plugin currently only supports text messages."));
+                    return false;
+                }
 
+                if (!_modelUsers.TryGetValue(conversationId, out var modelUser))
+                {
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Unknown model conversation."));
+                    return false;
+                }
+
+                var userMessageId = Guid.NewGuid().ToString("N");
+                PostMessage(new MessageRecievedBottle(
+                    conversationId,
+                    new Message(userMessageId, _me, DateTime.UtcNow, text),
+                    false));
+
+                AddUserHistory(conversationId, text);
+
+                string assistantMessageId = Guid.NewGuid().ToString("N");
+                bool firstChunk = true;
+                var streamedText = new System.Text.StringBuilder();
+
+                try
+                {
+                    var fullResponse = await client.SendStreamingAsync(
+                        conversationId,
+                        _history.GetHistory(conversationId),
+                        onDelta: delta =>
+                        {
+                            streamedText.Append(delta);
+
+                            if (firstChunk)
+                            {
+                                PostMessage(new MessageRecievedBottle(
+                                    conversationId,
+                                    new Message(assistantMessageId, modelUser, DateTime.UtcNow, streamedText.ToString()),
+                                    false));
+                                firstChunk = false;
+                            }
+                            else
+                            {
+                                PostMessage(new MessageEditedBottle(
+                                    conversationId,
+                                    assistantMessageId,
+                                    new Message(assistantMessageId, modelUser, DateTime.UtcNow, streamedText.ToString())));
+                            }
+                        }, cancellationToken: sendToken).ConfigureAwait(false);
+
+                    if (_disposed)
+                        return false;
+
+                    if (string.IsNullOrEmpty(fullResponse))
+                    {
+                        fullResponse = "(no response)";
                         if (firstChunk)
                         {
-                            // first chunk creates the message
-                            MessageTube?.Invoke(this, new MessageRecievedBottle(
+                            PostMessage(new MessageRecievedBottle(
                                 conversationId,
-                                new Message(assistantMessageId, modelUser, DateTime.UtcNow, streamedText.ToString()),
+                                new Message(assistantMessageId, modelUser, DateTime.UtcNow, fullResponse),
                                 false));
-                            firstChunk = false;
                         }
                         else
                         {
-                            // every subsequent chunk edits that same message in place
-                            MessageTube?.Invoke(this, new MessageEditedBottle(
+                            PostMessage(new MessageEditedBottle(
                                 conversationId,
                                 assistantMessageId,
-                                new Message(assistantMessageId, modelUser, DateTime.UtcNow, streamedText.ToString())));
+                                new Message(assistantMessageId, modelUser, DateTime.UtcNow, fullResponse)));
                         }
-                    }).ConfigureAwait(false);
-
-                if (string.IsNullOrEmpty(fullResponse))
-                {
-                    // Oop (fallback)
-                    fullResponse = "(no response)";
-                    if (firstChunk)
-                    {
-                        MessageTube?.Invoke(this, new MessageRecievedBottle(
-                            conversationId,
-                            new Message(assistantMessageId, modelUser, DateTime.UtcNow, fullResponse),
-                            false));
                     }
-                    else
-                    {
-                        MessageTube?.Invoke(this, new MessageEditedBottle(
-                            conversationId,
-                            assistantMessageId,
-                            new Message(assistantMessageId, modelUser, DateTime.UtcNow, fullResponse)));
-                    }
+
+                    AddAssistantHistory(conversationId, fullResponse);
+                    return true;
                 }
-
-                _history.AddAssistantMessage(conversationId, fullResponse);
-                return true;
-
-            }
-            catch (CCException ex)
-            {
-                if (!firstChunk)
+                catch (OperationCanceledException ex) when (!_disposed)
                 {
-                    _history.AddAssistantMessage(conversationId, streamedText.ToString());
+                    if (!firstChunk)
+                        AddAssistantHistory(conversationId, streamedText.ToString());
+                    PostDialog(new DialogBottle(
+                        DialogType.Error,
+                        "The provider did not respond in time.",
+                        ex.ToString()));
+                    return false;
                 }
+                catch (OperationCanceledException)
+                {
+                    if (!firstChunk)
+                        AddAssistantHistory(conversationId, streamedText.ToString());
+                    return false;
+                }
+                catch (CCException ex)
+                {
+                    if (!firstChunk)
+                    {
+                        AddAssistantHistory(conversationId, streamedText.ToString());
+                    }
 
-                var friendly = ex.ErrorCode == "RATE_LIMITED"
-                    ? "Provider rate limit hit. Try again shortly."
-                    : $"Error: {ex.Message}";
+                    var friendly = ex.ErrorCode == "RATE_LIMITED"
+                        ? "Provider rate limit hit. Try again shortly."
+                        : $"Error: {ex.Message}";
 
-                DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, friendly, ex.ToString()));
-                return false;
+                    PostDialog(new DialogBottle(DialogType.Error, friendly, ex.ToString()));
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    PostDialog(new DialogBottle(
+                        DialogType.Error,
+                        "Something went wrong talking to the provider.",
+                        ex.ToString()));
+                    return false;
+                }
             }
-            catch (Exception ex)
+            finally
             {
-                DialogTube?.Invoke(this, new DialogBottle(
-                    DialogType.Error,
-                    "Something went wrong talking to the provider.",
-                    ex.ToString()));
-                return false;
+                lock (_sendLock)
+                {
+                    _activeSends--;
+                    if (_activeSends == 0)
+                        Monitor.PulseAll(_sendLock);
+                }
+                DisposeResourcesIfReady();
             }
         }
 
@@ -372,10 +431,91 @@ namespace ChatCompletions
 
         #region Cleanup
 
+        private void AddUserHistory(string conversationId, string text)
+        {
+            lock (_sendLock)
+            {
+                if (!_disposed)
+                    _history.AddUserMessage(conversationId, text);
+            }
+        }
+
+        private void AddAssistantHistory(string conversationId, string text)
+        {
+            lock (_sendLock)
+            {
+                if (!_disposed)
+                    _history.AddAssistantMessage(conversationId, text);
+            }
+        }
+
+        private void PostMessage(MessageBottle bottle)
+        {
+            if (_disposed)
+                return;
+            MessageTube?.Invoke(this, bottle);
+        }
+
+        private void PostDialog(DialogBottle bottle)
+        {
+            if (_disposed)
+                return;
+            DialogTube?.Invoke(this, bottle);
+        }
+
+        private void DisposeResourcesIfReady()
+        {
+            Client client = null;
+            lock (_sendLock)
+            {
+                if (!_disposed || !_disposePending || _activeSends != 0)
+                    return;
+                _disposePending = false;
+                client = _client;
+                _client = null;
+            }
+            client?.Dispose();
+            _sendCts.Dispose();
+        }
+
         public void Dispose()
         {
-            _client?.Dispose();
-            _client = null;
+            lock (_sendLock)
+            {
+                if (_disposed)
+                    return;
+                _disposed = true;
+            }
+
+            _sendCts.Cancel();
+
+            lock (_sendLock)
+            {
+                var deadline = DateTime.UtcNow.AddSeconds(2);
+                while (_activeSends > 0)
+                {
+                    var remaining = deadline - DateTime.UtcNow;
+                    if (remaining <= TimeSpan.Zero)
+                        break;
+                    Monitor.Wait(_sendLock, remaining);
+                }
+
+                _history.Clear();
+                _modelUsers.Clear();
+                _modelIds.Clear();
+                TypingUsersList.Clear();
+                if (_activeSends == 0)
+                {
+                    var client = _client;
+                    _client = null;
+                    client?.Dispose();
+                    _sendCts.Dispose();
+                }
+                else
+                {
+                    _disposePending = true;
+                }
+            }
         }
 
         public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;

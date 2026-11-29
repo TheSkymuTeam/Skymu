@@ -14,6 +14,7 @@
 using Discord.Helpers;
 using System;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Discord.Networking.Managers
@@ -33,20 +34,46 @@ namespace Discord.Networking.Managers
             SubscribeMessageReceived(handler);
         }
 
+        public static void Disconnect()
+        {
+            var socket = Socket;
+            if (socket is null) return;
+            Socket = null;
+            socket.WSDispose();
+        }
+
         public static Task<bool> WaitUntilReady()
         {
-            var tcs = new TaskCompletionSource<bool>();
+            return WaitUntilReady(TimeSpan.FromSeconds(30));
+        }
 
-            EventHandler readyHandler = null;
-            readyHandler = (s, e) =>
+        public static async Task<bool> WaitUntilReady(TimeSpan timeout)
+        {
+            var socket = Socket;
+            if (socket is null) return false;
+
+            var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            EventHandler readyHandler = (s, e) => tcs.TrySetResult(true);
+            EventHandler disposedHandler = (s, e) => tcs.TrySetResult(false);
+            socket.Ready += readyHandler;
+            socket.Disposed += disposedHandler;
+
+            try
             {
-                Socket.Ready -= readyHandler;
-                tcs.TrySetResult(true);
-            };
-
-            Socket.Ready += readyHandler;
-
-            return tcs.Task;
+                using (var cts = new CancellationTokenSource(timeout))
+                {
+                    var timeoutTask = Task.Delay(Timeout.Infinite, cts.Token);
+                    var completed = await Task.WhenAny(tcs.Task, timeoutTask, socket.ShutdownTask).ConfigureAwait(false);
+                    cts.Cancel();
+                    if (completed == tcs.Task) return await tcs.Task.ConfigureAwait(false);
+                    return false;
+                }
+            }
+            finally
+            {
+                socket.Ready -= readyHandler;
+                socket.Disposed -= disposedHandler;
+            }
         }
 
         public static async Task SendPayload(string payload)
@@ -62,6 +89,12 @@ namespace Discord.Networking.Managers
 
             Socket.MessageReceived -= handler;
             Socket.MessageReceived += handler;
+        }
+
+        public static void UnsubscribeMessageReceived(EventHandler<HelperClasses.DiscordMessageReceivedEventArgs> handler)
+        {
+            if (Socket is null) return;
+            Socket.MessageReceived -= handler;
         }
 
         public static void SubscribeVoiceServerUpdated(EventHandler<WebSocket.VoiceServerUpdateEventArgs> handler)
@@ -86,16 +119,20 @@ namespace Discord.Networking.Managers
             Socket.IncomingCall += handler;
         }
 
+        public static void UnsubscribeIncomingCall(EventHandler<JsonNode> handler)
+        {
+            if (Socket is null) return;
+            Socket.IncomingCall -= handler;
+        }
+
         public static JsonArray GetPrivateChannels()
         {
-            string json = Socket?._privateChannelsJson ?? "[]";
-            return JsonNode.Parse(json) as JsonArray ?? new JsonArray();
+            return Socket?.PrivateChannels?.DeepClone() as JsonArray ?? new JsonArray();
         }
 
         public static JsonArray GetGuilds()
         {
-            string json = Socket?._guildsJson ?? "[]";
-            return JsonNode.Parse(json) as JsonArray ?? new JsonArray();
+            return Socket?.Guilds?.DeepClone() as JsonArray ?? new JsonArray();
         }
     }
 }

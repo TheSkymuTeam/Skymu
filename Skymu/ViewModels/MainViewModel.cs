@@ -32,6 +32,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -50,7 +51,7 @@ using Yggdrasil.Models;
 
 namespace Skymu.ViewModels
 {
-    public partial class MainViewModel : ObservableObject
+    public partial class MainViewModel : ObservableObject, IDisposable
     {
         #region Shared state
 
@@ -203,15 +204,26 @@ namespace Skymu.ViewModels
         #region Private state
 
         private DatabaseManager _database;
+        private readonly object _backgroundGate = new object();
         private Action<int> _userCountHandler;
+        private PropertyChangedEventHandler _currentUserHandler;
+        private EventHandler<ListBottle> _listTubeHandler;
+        private ICore _listTubePlugin;
         private NotifyCollectionChangedEventHandler _conversationCollectionHandler;
+        private NotifyCollectionChangedEventHandler _displayConversationHandler;
         private readonly Dictionary<string, Message> _pendingPreviewMessages;
         private bool _synchronizing;
         private bool _typingIndicatorSubscribed;
         private bool _typingActive;
+        private volatile bool _disposed;
         private Timer _typingTimer;
         private Timer _typingRepeatTimer;
+        private CancellationTokenSource _pingCts;
+        private CancellationTokenSource _typingLoopCts;
+        private NotifyCollectionChangedEventHandler _typingUsersHandler;
+        private ICore _typingUsersPlugin;
 
+        private const int MaxPendingPreviews = 16;
         private const string SKYMU_PREFIX = "@skymu/";
         private const string SKYMU_SENDING = SKYMU_PREFIX + "sending";
 
@@ -319,7 +331,8 @@ namespace Skymu.ViewModels
 
             ActiveConversation = new ObservableCollection<ConversationItem>();
             DisplayConversation = new ObservableCollection<object>();
-            ActiveConversation.CollectionChanged += (sender, args) => SyncDisplayConversation(args);
+            _displayConversationHandler = (sender, args) => SyncDisplayConversation(args);
+            ActiveConversation.CollectionChanged += _displayConversationHandler;
 
             // just in case something tries to use these lists before they've been populated, don't crash the app with NullReferenceException
             ContactList = new ObservableCollection<DirectMessage>();
@@ -331,8 +344,10 @@ namespace Skymu.ViewModels
             _typingTimer = new Timer(
                 _ =>
                 {
+                    if (_disposed)
+                        return;
                     Universal.Plugin.SetTyping(SelectedConversation?.Identifier, false);
-                    _typingRepeatTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                    _typingRepeatTimer?.Change(Timeout.Infinite, Timeout.Infinite);
                     _typingActive = false;
                 },
                 null,
@@ -343,6 +358,8 @@ namespace Skymu.ViewModels
             _typingRepeatTimer = new Timer(
                 _ =>
                 {
+                    if (_disposed)
+                        return;
                     Universal.Plugin.SetTyping(SelectedConversation?.Identifier, true);
                     _typingActive = false;
                 },
@@ -366,8 +383,94 @@ namespace Skymu.ViewModels
             /* CallCommand = new AsyncRelayCommand(HandleCall); */
         }
 
+        private void StopBackgroundWork()
+        {
+            Action<int> userCountHandler;
+            CancellationTokenSource pingCts;
+            CancellationTokenSource typingLoopCts;
+            NotifyCollectionChangedEventHandler typingUsersHandler;
+            ICore typingUsersPlugin;
+            lock (_backgroundGate)
+            {
+                userCountHandler = _userCountHandler;
+                _userCountHandler = null;
+                pingCts = _pingCts;
+                _pingCts = null;
+                typingLoopCts = _typingLoopCts;
+                _typingLoopCts = null;
+                typingUsersHandler = _typingUsersHandler;
+                typingUsersPlugin = _typingUsersPlugin;
+                _typingUsersHandler = null;
+                _typingUsersPlugin = null;
+            }
+
+            if (userCountHandler != null)
+                UserServerAPI.UserCountUpdated -= userCountHandler;
+            pingCts?.Cancel();
+            pingCts?.Dispose();
+            typingLoopCts?.Cancel();
+            typingLoopCts?.Dispose();
+            if (typingUsersHandler != null && typingUsersPlugin?.TypingUsersList != null)
+                typingUsersPlugin.TypingUsersList.CollectionChanged -= typingUsersHandler;
+            _typingIndicatorSubscribed = false;
+        }
+
+        public void Dispose()
+        {
+            PropertyChangedEventHandler currentUserHandler;
+            EventHandler<ListBottle> listTubeHandler;
+            ICore listTubePlugin;
+            NotifyCollectionChangedEventHandler typingUsersHandler;
+            ICore typingUsersPlugin;
+
+            lock (_backgroundGate)
+            {
+                if (_disposed)
+                    return;
+                _disposed = true;
+                currentUserHandler = _currentUserHandler;
+                _currentUserHandler = null;
+                listTubeHandler = _listTubeHandler;
+                listTubePlugin = _listTubePlugin;
+                _listTubeHandler = null;
+                _listTubePlugin = null;
+                typingUsersHandler = _typingUsersHandler;
+                typingUsersPlugin = _typingUsersPlugin;
+                _typingUsersHandler = null;
+                _typingUsersPlugin = null;
+            }
+
+            StopBackgroundWork();
+
+            if (typingUsersHandler != null && typingUsersPlugin?.TypingUsersList != null)
+                typingUsersPlugin.TypingUsersList.CollectionChanged -= typingUsersHandler;
+            _typingIndicatorSubscribed = false;
+
+            if (_displayConversationHandler != null)
+                ActiveConversation.CollectionChanged -= _displayConversationHandler;
+            _displayConversationHandler = null;
+
+            ClearActiveConversation();
+
+            if (listTubeHandler != null && listTubePlugin != null)
+                listTubePlugin.ListTube -= listTubeHandler;
+
+            if (currentUserHandler != null && Universal.CurrentUser != null)
+                Universal.CurrentUser.PropertyChanged -= currentUserHandler;
+
+            _typingTimer?.Dispose();
+            _typingTimer = null;
+            _typingRepeatTimer?.Dispose();
+            _typingRepeatTimer = null;
+
+            if (Universal.ActiveViewModel == this)
+                Universal.ActiveViewModel = null;
+        }
+
         private void SyncDisplayConversation(NotifyCollectionChangedEventArgs args = null)
         {
+            if (_disposed)
+                return;
             if (
                 args.Action == NotifyCollectionChangedAction.Add
                 && args.NewItems != null
@@ -414,7 +517,10 @@ namespace Skymu.ViewModels
 
         public async Task InitSidebar()
         {
-            Universal.CurrentUser = await Universal.Plugin.GetUserInfo();
+            var currentUser = await Universal.Plugin.GetUserInfo();
+            if (_disposed)
+                return;
+            Universal.CurrentUser = currentUser;
             if (string.IsNullOrEmpty(Universal.CurrentUser?.Identifier))
             {
                 Universal.ExceptionHandler(
@@ -425,12 +531,20 @@ namespace Skymu.ViewModels
                 return;
             }
             _database = new DatabaseManager(Universal.CurrentUser);
+            if (_disposed)
+                return;
             _database.Accounts.Write(Universal.CurrentUser);
 
-            ConversationList = new ObservableCollection<Conversation>(await Universal.Plugin.FetchConversations());
+            var conversations = await Universal.Plugin.FetchConversations();
+            if (_disposed)
+                return;
+            ConversationList = new ObservableCollection<Conversation>(conversations);
             _database.Conversations.Write(ConversationList);
 
-            ContactList = new ObservableCollection<DirectMessage>(await Universal.Plugin.FetchContacts());
+            var contacts = await Universal.Plugin.FetchContacts();
+            if (_disposed)
+                return;
+            ContactList = new ObservableCollection<DirectMessage>(contacts);
             _database?.Contacts.Write(ContactList);
 
             await AvatarHydrator.HydrateMany(
@@ -438,10 +552,14 @@ namespace Skymu.ViewModels
                 new[] { (Metadata)Universal.CurrentUser }
                     .Concat(ConversationList.Where(c => c is Group).Cast<Metadata>())
             );
+            if (_disposed)
+                return;
             await AvatarHydrator.HydrateDirectMessages(
                 _database,
                 ContactList.Concat(ConversationList.OfType<DirectMessage>())
             );
+            if (_disposed)
+                return;
 
             _ = LoadAndCacheServers();
 
@@ -451,50 +569,70 @@ namespace Skymu.ViewModels
             _ = SkymuApiStatusHandler();
 
             var curContext = SynchronizationContext.Current;
-            Universal.CurrentUser.PropertyChanged += (o, e) =>
+            lock (_backgroundGate)
             {
-                if (e.PropertyName == nameof(User.ConnectionStatus))
+                if (_disposed)
+                    return;
+                _currentUserHandler = (o, e) =>
+                {
+                    if (_disposed || e.PropertyName != nameof(User.ConnectionStatus))
+                        return;
                     curContext.Post(_ =>
-                        Tray.SetStatus(Universal.CurrentUser.ConnectionStatus)
-                    , null);
-            };
-            Universal.Plugin.ListTube += (o, e) =>
-            {
-                if (e is ListItemUpdatedBottle ubot)
-                {
-                    Dispatcher.UIThread.Post(() =>
                     {
-                        switch (ubot.List)
-                        {
-                            case ListType.Contacts:
-                                ContactList.Add(ubot.Item as DirectMessage);
-                                break;
-                            case ListType.Conversations:
-                                ConversationList.Add(ubot.Item as Conversation);
-                                break;
-                        }
-                    });
-                }
-                else if (e is ListItemRemovedBottle rbot)
+                        if (!_disposed)
+                            Tray.SetStatus(Universal.CurrentUser.ConnectionStatus);
+                    }, null);
+                };
+                Universal.CurrentUser.PropertyChanged += _currentUserHandler;
+
+                var listPlugin = Universal.Plugin;
+                _listTubePlugin = listPlugin;
+                _listTubeHandler = (o, e) =>
                 {
-                    Dispatcher.UIThread.Post(() =>
+                    if (_disposed)
+                        return;
+
+                    if (e is ListItemUpdatedBottle ubot)
                     {
-                        switch (rbot.List)
+                        Dispatcher.UIThread.Post(() =>
                         {
-                            case ListType.Contacts:
-                                var toRemove = ContactList.FirstOrDefault(c => c.Identifier == rbot.Identifier);
-                                if (toRemove != null)
-                                    ContactList.Remove(toRemove);
-                                break;
-                            case ListType.Conversations:
-                                var toRemoveConv = ConversationList.FirstOrDefault(c => c.Identifier == rbot.Identifier);
-                                if (toRemoveConv != null)
-                                    ConversationList.Remove(toRemoveConv);
-                                break;
-                        }
-                    });
-                }
-            };
+                            if (_disposed)
+                                return;
+                            switch (ubot.List)
+                            {
+                                case ListType.Contacts:
+                                    ContactList.Add(ubot.Item as DirectMessage);
+                                    break;
+                                case ListType.Conversations:
+                                    ConversationList.Add(ubot.Item as Conversation);
+                                    break;
+                            }
+                        });
+                    }
+                    else if (e is ListItemRemovedBottle rbot)
+                    {
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (_disposed)
+                                return;
+                            switch (rbot.List)
+                            {
+                                case ListType.Contacts:
+                                    var toRemove = ContactList.FirstOrDefault(c => c.Identifier == rbot.Identifier);
+                                    if (toRemove != null)
+                                        ContactList.Remove(toRemove);
+                                    break;
+                                case ListType.Conversations:
+                                    var toRemoveConv = ConversationList.FirstOrDefault(c => c.Identifier == rbot.Identifier);
+                                    if (toRemoveConv != null)
+                                        ConversationList.Remove(toRemoveConv);
+                                    break;
+                            }
+                        });
+                    }
+                };
+                listPlugin.ListTube += _listTubeHandler;
+            }
 
             Ready?.Invoke(this, EventArgs.Empty);
         }
@@ -504,8 +642,12 @@ namespace Skymu.ViewModels
             try
             {
                 var servers = await Universal.Plugin.FetchServers() ?? new List<Server>();
+                if (_disposed)
+                    return;
                 _database?.Servers.Write(servers);
                 await AvatarHydrator.HydrateServers(_database, servers);
+                if (_disposed)
+                    return;
                 ServerList = new ObservableCollection<Server>(servers);
             }
             catch (Exception ex) { Universal.ExceptionHandler(ex); }
@@ -889,6 +1031,15 @@ namespace Skymu.ViewModels
             _pendingPreviewMessages[tempId] = preview;
             ActiveConversation.Add(preview);
 
+            while (_pendingPreviewMessages.Count > MaxPendingPreviews)
+            {
+                var oldest = _pendingPreviewMessages.Values.FirstOrDefault();
+                if (oldest == null)
+                    break;
+                _pendingPreviewMessages.Remove(oldest.Identifier);
+                ActiveConversation.Remove(oldest);
+            }
+
             bool sent = false;
             try
             {
@@ -954,6 +1105,7 @@ namespace Skymu.ViewModels
             SoundManager.Play("LOGOUT");
             Universal.SignedIn = false;
             Notification.Clear();
+            StopBackgroundWork();
             SignOutRequested?.Invoke(this, new EventArgs());
             _ = UserServerAPI.StopPolling();
         }
@@ -963,36 +1115,66 @@ namespace Skymu.ViewModels
 
         private async Task SkymuApiStatusHandler()
         {
-            if (Settings.DisableSWS)
+            if (Settings.DisableSWS || _disposed)
                 return;
             await UserServerAPI.GenerateUID();
+            if (_disposed)
+                return;
             await UserServerAPI.SetUserStatus(
                 true,
                 Universal.CurrentUser?.DisplayName,
                 Universal.CurrentUser?.Username,
                 Universal.CurrentUser?.Identifier
             );
+            if (_disposed)
+                return;
             await UserServerAPI.StartPolling();
-            _ = PingLoop();
 
-            if (_userCountHandler != null)
-                UserServerAPI.UserCountUpdated -= _userCountHandler;
-
-            _userCountHandler = count =>
+            CancellationToken token;
+            lock (_backgroundGate)
             {
-                string text = Universal.Lang.Format("sTOTAL_USERS_ONLINE", count);
-                UserCountText = text;
-                UserCountUpdated?.Invoke(text);
-            };
-            UserServerAPI.UserCountUpdated += _userCountHandler;
+                if (_disposed)
+                {
+                    _ = UserServerAPI.StopPolling();
+                    return;
+                }
+
+                var previous = _pingCts;
+                _pingCts = new CancellationTokenSource();
+                previous?.Cancel();
+                previous?.Dispose();
+                token = _pingCts.Token;
+
+                if (_userCountHandler != null)
+                    UserServerAPI.UserCountUpdated -= _userCountHandler;
+
+                _userCountHandler = count =>
+                {
+                    if (_disposed)
+                        return;
+                    string text = Universal.Lang.Format("sTOTAL_USERS_ONLINE", count);
+                    UserCountText = text;
+                    UserCountUpdated?.Invoke(text);
+                };
+                UserServerAPI.UserCountUpdated += _userCountHandler;
+            }
+            _ = PingLoop(token);
         }
 
-        private static async Task PingLoop()
+        private async Task PingLoop(CancellationToken token)
         {
-            while (true)
+            while (!token.IsCancellationRequested)
             {
-                await Task.Delay(45000);
-                await UserServerAPI.PingServer();
+                try
+                {
+                    await Task.Delay(45000, token).ConfigureAwait(false);
+                    await UserServerAPI.PingServer().ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch { }
             }
         }
 
@@ -1072,31 +1254,55 @@ namespace Skymu.ViewModels
 
         public void SubscribeTypingIndicator()
         {
-            if (_typingIndicatorSubscribed)
-                return;
-            _typingIndicatorSubscribed = true;
-            Universal.Plugin.TypingUsersList.CollectionChanged += (s, e) => RefreshTypingState();
+            CancellationToken token;
+            lock (_backgroundGate)
+            {
+                if (_typingIndicatorSubscribed || _disposed)
+                    return;
+                var plugin = Universal.Plugin;
+                var typingList = plugin?.TypingUsersList;
+                if (typingList == null)
+                    return;
 
-            _ = TypingLoop();
+                _typingIndicatorSubscribed = true;
+                _typingUsersHandler = (s, e) => RefreshTypingState();
+                _typingUsersPlugin = plugin;
+                typingList.CollectionChanged += _typingUsersHandler;
+
+                _typingLoopCts?.Dispose();
+                _typingLoopCts = new CancellationTokenSource();
+                token = _typingLoopCts.Token;
+            }
+            _ = TypingLoop(token);
         }
 
-        private async Task TypingLoop()
+        private async Task TypingLoop(CancellationToken token)
         {
-            while (true)
+            try
             {
-                await Task.Delay(500);
-                if ((DateTime.UtcNow - lastTypingActivity).TotalMilliseconds < 500)
-                    StartTyping();
+                while (!token.IsCancellationRequested)
+                {
+                    await Task.Delay(500, token).ConfigureAwait(false);
+                    if ((DateTime.UtcNow - lastTypingActivity).TotalMilliseconds < 500)
+                        StartTyping();
+                }
+            }
+            catch (OperationCanceledException)
+            {
             }
         }
 
         private void RefreshTypingState()
         {
+            if (_disposed)
+                return;
             int count = Universal.Plugin.TypingUsersList.Count;
             if (count <= 0)
             {
                 Dispatcher.UIThread.Post(() =>
                 {
+                    if (_disposed)
+                        return;
                     IsTypingVisible = false;
                     TypingText = string.Empty;
                 }
@@ -1122,6 +1328,8 @@ namespace Skymu.ViewModels
             }
             Dispatcher.UIThread.Post(() =>
             {
+                if (_disposed)
+                    return;
                 TypingText = text;
                 IsTypingVisible = true;
             }
@@ -1130,16 +1338,18 @@ namespace Skymu.ViewModels
 
         public void StopTyping()
         {
-            _typingTimer.Change(0, Timeout.Infinite);
+            _typingTimer?.Change(0, Timeout.Infinite);
         }
 
         public void StartTyping()
         {
-            _typingTimer.Change(Universal.Plugin.TypingTimeout, Timeout.Infinite);
+            if (_disposed)
+                return;
+            _typingTimer?.Change(Universal.Plugin.TypingTimeout, Timeout.Infinite);
             if (!_typingActive)
             {
                 Universal.Plugin.SetTyping(SelectedConversation?.Identifier, true);
-                _typingRepeatTimer.Change(Universal.Plugin.TypingRepeat, Universal.Plugin.TypingRepeat);
+                _typingRepeatTimer?.Change(Universal.Plugin.TypingRepeat, Universal.Plugin.TypingRepeat);
                 _typingActive = true;
             }
         }

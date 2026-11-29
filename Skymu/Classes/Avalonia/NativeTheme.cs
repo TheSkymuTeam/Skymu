@@ -121,7 +121,18 @@ namespace Skymu.AvaloniaTools
     {
         record struct Key(NativePartKind Kind, bool Vertical, int State, int W, int H, uint Dpi);
 
-        static readonly Dictionary<Key, WriteableBitmap?> _bitmaps = new();
+        sealed class BitmapEntry
+        {
+            public WriteableBitmap? Bitmap;
+            public long Bytes;
+            public LinkedListNode<Key> Node;
+        }
+
+        const long MaxBitmapCacheBytes = 64L * 1024 * 1024;
+
+        static readonly Dictionary<Key, BitmapEntry> _bitmaps = new();
+        static readonly LinkedList<Key> _bitmapOrder = new();
+        static long _bitmapBytes;
         static readonly object _lock = new();
         static INativeThemeBackend? _backend;
         static bool _backendResolved;
@@ -158,6 +169,8 @@ namespace Skymu.AvaloniaTools
             lock (_lock)
             {
                 _bitmaps.Clear();
+                _bitmapOrder.Clear();
+                _bitmapBytes = 0;
                 Backend?.Clear();
             }
             Changed?.Invoke();
@@ -168,10 +181,33 @@ namespace Skymu.AvaloniaTools
             var key = new Key(kind, vertical, state, w, h, dpi);
             lock (_lock)
             {
-                if (_bitmaps.TryGetValue(key, out var cached)) return cached;
-                if (_bitmaps.Count > 512) _bitmaps.Clear();
+                if (_bitmaps.TryGetValue(key, out var cached))
+                {
+                    _bitmapOrder.Remove(cached.Node);
+                    _bitmapOrder.AddLast(cached.Node);
+                    return cached.Bitmap;
+                }
+
                 var bmp = Backend?.Render(kind, vertical, state, w, h, dpi);
-                _bitmaps[key] = bmp;
+                if (bmp == null)
+                    return null;
+
+                long bytes = (long)w * h * 4;
+                var node = _bitmapOrder.AddLast(key);
+                _bitmaps[key] = new BitmapEntry { Bitmap = bmp, Bytes = bytes, Node = node };
+                _bitmapBytes += bytes;
+
+                while ((_bitmapOrder.Count > 512 || _bitmapBytes > MaxBitmapCacheBytes) && _bitmapOrder.Count > 0)
+                {
+                    Key oldest = _bitmapOrder.First.Value;
+                    _bitmapOrder.RemoveFirst();
+                    if (_bitmaps.TryGetValue(oldest, out var removed))
+                    {
+                        _bitmapBytes -= removed.Bytes;
+                        _bitmaps.Remove(oldest);
+                    }
+                }
+
                 return bmp;
             }
         }

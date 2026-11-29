@@ -30,6 +30,7 @@ namespace Tox
     class Callbacks
     {
         const string FILE_NOT_SUPPORTED = "Hey, sorry but this client does not support file transfers. It will be automatically cancelled.";
+        const int MaxTransfers = 64;
 
         internal void Dispose()
         {
@@ -163,25 +164,22 @@ namespace Tox
             Core core = GC(user_data);
             if (connection_status != Tox_Connection.NONE)
             {
-                if (core.pfpSent.Contains(fid)) return;
-                core.pfpSent.Add(fid);
+                if (core.pfpSent.ContainsKey(fid)) return;
+                core.pfpSent.TryAdd(fid, 0);
                 Debug.WriteLine($"Tox: Sending my PFP to {fid} as a {connection_status} connection was established");
                 byte[] pfp = core._currentUser.Avatar;
                 byte[] hash = new byte[tox_hash_length()];
                 tox_hash(hash, pfp, (UIntPtr)pfp.Length);
                 UInt32 trid = tox_file_send(tox, fid, Tox_File_Kind.AVATAR, (UInt64)pfp.Length, 0, Encoding.ASCII.GetString(hash), (UIntPtr)tox_hash_length(), out var _);
-                if (core.transfers.ContainsKey(trid))
-                {
-                    core.transfers.Remove(trid);
-                    core.transfer_info.Remove(trid);
-                }
-                core.transfers.Add(trid, core._currentUser.Avatar);
-                core.transfer_info.Add(trid, (Tox_File_Kind.AVATAR, ""));
+                core.UnregisterTransfer(trid);
+                if (!core.TryRegisterTransfer(trid, core._currentUser.Avatar, Tox_File_Kind.AVATAR, "", MaxTransfers))
+                    tox_file_control(tox, fid, trid, Tox_File_Control.CANCEL, out _);
                 if (core.pendingSendFriend.TryGetValue(fid, out var ls))
                 {
                     var f = new Friend(tox, fid);
                     bool fail = false;
                     var sucs = new List<(Tox_Message_Type, string)>();
+                    UInt32? addedId = null;
                     lock (ls)
                         foreach (var msg in ls)
                         {
@@ -191,17 +189,19 @@ namespace Tox
                             else
                             {
                                 if (msg.type == Tox_Message_Type.ACTION)
-                                    core.messages.Add((UInt32)mid, new ActionMessage(mid + "_" + GUID(), core._currentUser, TIME(), msg.text));
+                                    core.messages[(UInt32)mid] = new ActionMessage(mid + "_" + GUID(), core._currentUser, TIME(), msg.text);
                                 else
-                                    core.messages.Add((UInt32)mid, new Message(mid + "_" + GUID(), core._currentUser, TIME(), msg.text));
+                                    core.messages[(UInt32)mid] = new Message(mid + "_" + GUID(), core._currentUser, TIME(), msg.text);
+                                addedId = (UInt32)mid;
                                 sucs.Add(msg);
                             }
                         }
+                        TrimDictionary(core.messages, 500, addedId ?? default);
                     foreach (var msg in sucs)
                         ls.Remove(msg);
                     if (!fail)
                         lock (ls)
-                            core.pendingSendFriend.Remove(fid);
+                            core.pendingSendFriend.TryRemove(fid, out _);
                 }
             }
             else
@@ -234,7 +234,7 @@ namespace Tox
             var core = GC(user_data);
             if (core.messages.TryGetValue(mid, out var message))
             {
-                core.messages.Remove(mid);
+                core.messages.TryRemove(mid, out _);
                 message.Time = TIME();
                 core.UCP(_ => core.RaiseMessageEvent(new MessageRecievedBottle(BATS(new Friend(tox, fid).publicKey), message, false)));
             }
@@ -313,8 +313,7 @@ namespace Tox
             switch (control)
             {
                 case Tox_File_Control.CANCEL:
-                    core.transfers.Remove(file_number);
-                    core.transfer_info.Remove(file_number);
+                    core.UnregisterTransfer(file_number);
                     break;
             }
         }
@@ -323,17 +322,21 @@ namespace Tox
         void OnFileChunkRequest(IntPtr tox, UInt32 fid, UInt32 file_number, UInt64 position, UIntPtr length, IntPtr user_data)
         {
             var core = GC(user_data);
-            if (!core.transfers.ContainsKey(file_number))
+            if (!core.TryGetTransfer(file_number, out var transfer, out _))
             {
                 Debug.WriteLine($"Tox: File {file_number} is no longer registered as transfering locally, but a chunk was requested");
                 return;
             }
 
             var chunk = new byte[(int)length];
-            Array.Copy(core.transfers[file_number], (int)position, chunk, 0, (int)length);
+            Array.Copy(transfer, (int)position, chunk, 0, (int)length);
             tox_file_send_chunk(tox, fid, file_number, position, chunk, length, out var err);
             if (err != Tox_Err_File_Send_Chunk.OK)
                 Debug.WriteLine($"Tox: Something went wrong sending file {file_number} to {fid}: {PTSA(tox_err_file_send_chunk_to_string(err))}");
+            else if (position + length.ToUInt64() >= (ulong)transfer.Length)
+            {
+                core.UnregisterTransfer(file_number);
+            }
         }
 
         tox_file_recv_cb _OnFileRecv;
@@ -359,13 +362,18 @@ namespace Tox
                         return;
                     }
                 }
+                if (core.transfers.Count >= MaxTransfers)
+                {
+                    tox_file_control(tox, fid, file_number, Tox_File_Control.CANCEL, out _);
+                    return;
+                }
                 if (!tox_file_control(tox, fid, file_number, Tox_File_Control.RESUME, out var err))
                 { // accept!
                     core.ERR($"Tox: Error accepting the avatar: {PTSA(tox_err_file_control_to_string(err))}");
                     return;
                 }
-                core.transfers.Add(file_number, new byte[file_size]);
-                core.transfer_info.Add(file_number, (kind, "")); // PFP, so no need to specify path
+                if (!core.TryRegisterTransfer(file_number, new byte[file_size], kind, "", MaxTransfers))
+                    tox_file_control(tox, fid, file_number, Tox_File_Control.CANCEL, out _);
             }
             else
             {
@@ -385,17 +393,17 @@ namespace Tox
         void OnFileRecvChunk(IntPtr tox, UInt32 fid, UInt32 file_number, UInt64 position, IntPtr data, UIntPtr length, IntPtr user_data)
         {
             var core = GC(user_data);
-            if (!core.transfers.ContainsKey(file_number))
+            if (!core.TryGetTransfer(file_number, out var bdata, out var info))
             {
                 Debug.WriteLine($"Tox: File {file_number} is not known");
                 return;
             }
-            var bdata = core.transfers[file_number];
+
 
             if (length == UIntPtr.Zero)
             {
                 Debug.WriteLine($"Tox: File {file_number} has finished transfering");
-                if (core.transfer_info[file_number].kind == Tox_File_Kind.AVATAR)
+                if (info.kind == Tox_File_Kind.AVATAR)
                 {
                     Debug.WriteLine("Tox: Got profile picture");
                     var avatar_cache_dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "tox", "avatars");
@@ -411,8 +419,7 @@ namespace Tox
                                 f.Value.Avatar = bdata;
                     });
                 }
-                core.transfers.Remove(file_number);
-                core.transfer_info.Remove(file_number);
+                core.UnregisterTransfer(file_number);
                 return;
             }
 
@@ -423,8 +430,7 @@ namespace Tox
             catch (ArgumentException)
             {
                 tox_file_control(tox, fid, file_number, Tox_File_Control.CANCEL, out _);
-                core.transfers.Remove(file_number);
-                core.transfer_info.Remove(file_number);
+                core.UnregisterTransfer(file_number);
                 Debug.WriteLine($"Tox: File {file_number} by {fid} got cancelled because of an invalid chunk position or length. The source might sent a shorter file_length than expected.");
                 Debug.WriteLine($"Tox: File size: {bdata.Length}, chunk size: {length}, position: {position}");
             }
@@ -469,7 +475,7 @@ namespace Tox
                 foreach (var msg in sucs)
                     ls.Remove(msg);
                 if (!fail)
-                    core.pendingSendConference.Remove(cid);
+                    core.pendingSendConference.TryRemove(cid, out _);
             }
         }
 
@@ -617,27 +623,24 @@ namespace Tox
             if ((state & Toxav_Friend_Call_State.ERROR) != 0)
             {
                 core.ERR("Something went wrong with this call.");
-                core.avWaiter?.TrySetResult(false);
+                core.CompleteAvWaiter(false);
                 return;
             }
             if ((state & Toxav_Friend_Call_State.FINISHED) != 0)
             {
                 Debug.WriteLine($"Tox: Call with {fid} ended/declined");
                 core.CSC(new CallBottle(new DirectMessage(core.friends[fid], 0, fid.ToString()), CallState.Ended));
-                core.avWaiter?.TrySetResult(false);
+                core.CompleteAvWaiter(false);
                 return;
             }
 
             #region sending/accepting parsing
 
-            Core.avACall.RAudio = (state & Toxav_Friend_Call_State.SENDING_A) != 0;
-            Core.avACall.SAudio = (state & Toxav_Friend_Call_State.ACCEPTING_V) != 0;
-            Core.avACall.RVideo = (state & Toxav_Friend_Call_State.SENDING_V) != 0;
-            Core.avACall.SVideo = (state & Toxav_Friend_Call_State.ACCEPTING_V) != 0;
+            core.UpdateAvCallState(state);
 
             #endregion
 
-            core.avWaiter?.TrySetResult(true);
+            core.CompleteAvWaiter(true);
         }
 
         // TODO: audio_bit_rate
@@ -645,11 +648,12 @@ namespace Tox
         toxav_audio_receive_frame_cb _OnAudioReceiveFrame;
         void OnAudioReceiveFrame(IntPtr av, UInt32 fid, IntPtr pcmPtr, UIntPtr sample_count, byte channels, UInt32 sampling_rate, IntPtr user_data)
         {
+            var core = GC(user_data);
             var expectedSize = (int)sample_count * channels;
             var pcm = new Int16[expectedSize];
             Marshal.Copy(pcmPtr, pcm, 0, expectedSize);
 
-            Core.avACall.caller.HandleVoicePacket(pcm, sample_count, channels, sampling_rate);
+            core.GetAvCaller()?.HandleVoicePacket(pcm, sample_count, channels, sampling_rate);
         }
 
         // TODO: video_bit_rate

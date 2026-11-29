@@ -12,6 +12,7 @@
 /*==========================================================*/
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -66,72 +67,121 @@ namespace Tox
         internal string activecid;
         IntPtr av;
         internal static CallStruct avACall; // avacall dot co dot uk call anywhere from india pakistan where only 4 pesos
-        CancellationTokenSource avCts = new CancellationTokenSource();
+        CancellationTokenSource avCts;
+        GCHandle gcHandle;
+        private readonly object _nativeGate = new object();
+        private bool _nativeStopped;
+        private bool _disposed;
+        private long _nativeGeneration;
         internal TaskCompletionSource<bool> avFinished 
-            = new TaskCompletionSource<bool>();
+            = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource<bool> avWaiter 
-            = new TaskCompletionSource<bool>();
-        Thread avThread;
+            = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Timer avTimer;
         readonly Callbacks cbs = new Callbacks();
-        internal Dictionary<UInt32, Group> conferences
-            = new Dictionary<uint, Group>();
+        internal ConcurrentDictionary<UInt32, Group> conferences
+            = new ConcurrentDictionary<uint, Group>();
         internal User _currentUser;
-        internal Dictionary<UInt32, User> friends
-            = new Dictionary<uint, User>();
-        internal Dictionary<UInt32, Message> messages
-            = new Dictionary<uint, Message>();
-        internal Dictionary<UInt32, List<(Tox_Message_Type type, string text)>> pendingSendConference
-            = new Dictionary<uint, List<(Tox_Message_Type type, string text)>>();
-        internal Dictionary<UInt32, List<(Tox_Message_Type type, string text)>> pendingSendFriend
-            = new Dictionary<uint, List<(Tox_Message_Type type, string text)>>();
-        internal List<UInt32> pfpSent
-            = new List<UInt32>();
+        internal ConcurrentDictionary<UInt32, User> friends
+            = new ConcurrentDictionary<uint, User>();
+        internal ConcurrentDictionary<UInt32, Message> messages
+            = new ConcurrentDictionary<uint, Message>();
+        internal ConcurrentDictionary<UInt32, List<(Tox_Message_Type type, string text)>> pendingSendConference
+            = new ConcurrentDictionary<uint, List<(Tox_Message_Type type, string text)>>();
+        internal ConcurrentDictionary<UInt32, List<(Tox_Message_Type type, string text)>> pendingSendFriend
+            = new ConcurrentDictionary<uint, List<(Tox_Message_Type type, string text)>>();
+        internal ConcurrentDictionary<UInt32, byte> pfpSent
+            = new ConcurrentDictionary<uint, byte>();
         internal string profile;
         internal FileStream profilelock;
         internal string savepass;
         readonly string sessionid = GUID();
         internal ToxOO.Tox tox;
         Timer toxTimer;
-        internal Dictionary<UInt32, byte[]> transfers = new Dictionary<UInt32, byte[]>();
-        internal Dictionary<UInt32, (Tox_File_Kind kind, string path)> transfer_info
-            = new Dictionary<UInt32, (Tox_File_Kind kind, string path)>();
-        internal Dictionary<string, HashSet<User>> typingUsersPerChannel
-            = new Dictionary<string, HashSet<User>>();
+        private readonly object _transferGate = new object();
+        internal ConcurrentDictionary<UInt32, byte[]> transfers = new ConcurrentDictionary<UInt32, byte[]>();
+        internal ConcurrentDictionary<UInt32, (Tox_File_Kind kind, string path)> transfer_info
+            = new ConcurrentDictionary<UInt32, (Tox_File_Kind kind, string path)>();
+        internal ConcurrentDictionary<string, HashSet<User>> typingUsersPerChannel
+            = new ConcurrentDictionary<string, HashSet<User>>();
         internal SynchronizationContext uiContext;
         IntPtr user_data;
 
-        public void Dispose() => IDispose();
+        public void Dispose() => IDispose(true, true);
         public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
 
-        private void IDispose(bool save = true)
+        private void IDispose(bool save = true, bool markDisposed = false)
         {
+            CancellationTokenSource cts;
+            TaskCompletionSource<bool> waiter;
+            TaskCompletionSource<bool> finished;
+            ToxCall caller;
+            bool pending;
+            lock (_nativeGate)
+            {
+                if (markDisposed)
+                {
+                    if (_disposed)
+                        return;
+                    _disposed = true;
+                }
+                cts = avCts;
+                waiter = avWaiter;
+                finished = avFinished;
+                caller = avACall.caller;
+                avACall.caller = null;
+                avCts = null;
+                avWaiter = null;
+                _nativeStopped = true;
+                _nativeGeneration++;
+                pending = cts != null;
+                avTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+            }
+
             Debug.WriteLine("Tox: Flushing");
+            if (cts != null)
+                try { cts.Cancel(); } catch { }
+            waiter?.TrySetResult(false);
+            finished?.TrySetResult(false);
             try
             {
-                avCts?.Cancel();
-                if (avACall.Active)
-                    avFinished.Task.Wait();
-                avCts = new CancellationTokenSource();
-                avTimer?.Dispose();
-                avThread = null;
+                if (pending)
+                    finished?.Task.Wait(TimeSpan.FromSeconds(2));
             }
             catch (Exception e)
             {
                 ERR("An error occurred trying to flush AV: " + e);
             }
-            toxav_kill(av);
-            toxTimer?.Dispose();
-            if (save)
-                try
+            caller?.Stop();
+            cts?.Dispose();
+
+            lock (_nativeGate)
+            {
+                avTimer?.Dispose();
+                avTimer = null;
+                if (av != IntPtr.Zero)
                 {
-                    SAVE();
+                    toxav_kill(av);
+                    av = IntPtr.Zero;
                 }
-                catch (Exception e)
-                {
-                    ERR("An error occurred trying to save profile. Some of your progress is lost. " + e);
-                }
-            tox?.Dispose();
+                toxTimer?.Dispose();
+                toxTimer = null;
+                if (save)
+                    try
+                    {
+                        SAVE();
+                    }
+                    catch (Exception e)
+                    {
+                        ERR("An error occurred trying to save profile. Some of your progress is lost. " + e);
+                    }
+                tox?.Dispose();
+                tox = null;
+                cbs.Dispose();
+                if (gcHandle.IsAllocated)
+                    gcHandle.Free();
+                user_data = IntPtr.Zero;
+            }
             Debug.WriteLine("Tox: Flushed Tox");
             try
             {
@@ -143,26 +193,27 @@ namespace Tox
             {
                 ERR("An error occurred trying to release profile lock. " + e);
             }
-            cbs.Dispose();
 
             activecid = null;
             avACall = new CallStruct();
-            avFinished = new TaskCompletionSource<bool>();
-            avWaiter = new TaskCompletionSource<bool>();
+            avFinished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            avWaiter = null;
             _currentUser = null;
-            conferences = new Dictionary<UInt32, Group>();
-            friends = new Dictionary<UInt32, User>();
-            messages = new Dictionary<UInt32, Message>();
-            pendingSendConference = new Dictionary<UInt32, List<(Tox_Message_Type type, string text)>>();
-            pendingSendFriend = new Dictionary<UInt32, List<(Tox_Message_Type type, string text)>>();
-            pfpSent = new List<UInt32>();
+            conferences.Clear();
+            friends.Clear();
+            messages.Clear();
+            pendingSendConference.Clear();
+            pendingSendFriend.Clear();
+            pfpSent.Clear();
             profile = null;
             savepass = null;
-            transfers = new Dictionary<UInt32, byte[]>();
-            transfer_info = new Dictionary<UInt32, (Tox_File_Kind kind, string path)>();
-            typingUsersPerChannel = new Dictionary<string, HashSet<User>>();
+            lock (_transferGate)
+            {
+                transfers.Clear();
+                transfer_info.Clear();
+            }
+            typingUsersPerChannel.Clear();
             uiContext = null;
-            user_data = IntPtr.Zero;
             Debug.WriteLine("Tox: Entire dispose process has finished");
         }
 
@@ -192,6 +243,39 @@ namespace Tox
             return errorCode == 32 || errorCode == 33;
         }
 
+        internal bool TryRegisterTransfer(UInt32 id, byte[] data, Tox_File_Kind kind, string path, int maxTransfers)
+        {
+            lock (_transferGate)
+            {
+                if (transfers.ContainsKey(id) || transfers.Count >= maxTransfers)
+                    return false;
+                transfers[id] = data;
+                transfer_info[id] = (kind, path);
+                return true;
+            }
+        }
+
+        internal void UnregisterTransfer(UInt32 id)
+        {
+            lock (_transferGate)
+            {
+                transfers.TryRemove(id, out _);
+                transfer_info.TryRemove(id, out _);
+            }
+        }
+
+        internal bool TryGetTransfer(UInt32 id, out byte[] data, out (Tox_File_Kind kind, string path) info)
+        {
+            lock (_transferGate)
+            {
+                if (transfers.TryGetValue(id, out data) && transfer_info.TryGetValue(id, out info))
+                    return true;
+                data = null;
+                info = default;
+                return false;
+            }
+        }
+
         #endregion
 
         #region Auth/startup
@@ -206,7 +290,10 @@ namespace Tox
                     DialogTube?.Invoke(this, new DialogBottle(DialogType.Choice,
                         "Are you sure that you want to create an encrypted profile? Since the password is not stored, avoid this option unless you want the security.",
                         (yes) => tcs.TrySetResult(yes)));
-                    bool choice = await tcs.Task;
+                    var choiceTask = tcs.Task;
+                    if (await Task.WhenAny(choiceTask, Task.Delay(TimeSpan.FromSeconds(60))) != choiceTask)
+                        return LoginResult.Failure;
+                    bool choice = await choiceTask;
                     if (!choice) return LoginResult.Failure;
                 }
                 savepass = password;
@@ -240,6 +327,14 @@ namespace Tox
         const string FileLockedErr = FileLockedErrS + FileLockedErrE;
         LoginResult StartClient()
         {
+            long startGeneration;
+            lock (_nativeGate)
+            {
+                if (_disposed)
+                    return LoginResult.Failure;
+                startGeneration = _nativeGeneration;
+                _nativeStopped = false;
+            }
             try
             {
                 LibraryHelper.ImportDllFromArchedFolder(LibTox);
@@ -447,16 +542,30 @@ namespace Tox
             // The username that appears on the statistics. It should be the Tox ID.
             _currentUser.Username = tid;
 
-            user_data = GCHandle.ToIntPtr(GCHandle.Alloc(this));
-            cbs.Init(tox, user_data, av);
-
-            toxTimer = new Timer(ToxUpdate, null, 0, 1);
-
-            // Surely this does something, right? The doc I think tells you to use a dedotaded thread
-            avThread = new Thread(_ =>
-                avTimer = new Timer(AVUpdate, null, 0, 1)
-            );
-            avThread.Start();
+            lock (_nativeGate)
+            {
+                if (_disposed || _nativeStopped || _nativeGeneration != startGeneration)
+                {
+                    if (av != IntPtr.Zero)
+                    {
+                        toxav_kill(av);
+                        av = IntPtr.Zero;
+                    }
+                    tox?.Dispose();
+                    tox = null;
+                    return LoginResult.Failure;
+                }
+                if (gcHandle.IsAllocated)
+                    gcHandle.Free();
+                gcHandle = GCHandle.Alloc(this);
+                user_data = GCHandle.ToIntPtr(gcHandle);
+                cbs.Init(tox, user_data, av);
+                toxTimer?.Dispose();
+                avTimer?.Dispose();
+                toxTimer = new Timer(ToxUpdate, null, 0, 1);
+                avTimer = new Timer(AVUpdate, null, 0, 1);
+                _nativeStopped = false;
+            }
 
             return LoginResult.Success;
         }
@@ -465,11 +574,16 @@ namespace Tox
 
         void ToxUpdate(object state)
         {
-            tox.Iterate(user_data);
-            try
+            lock (_nativeGate)
             {
-                toxTimer?.Change(tox.iterationInterval, Timeout.Infinite);
-            } catch { }
+                if (_nativeStopped || tox == null)
+                    return;
+                tox.Iterate(user_data);
+                try
+                {
+                    toxTimer?.Change(tox.iterationInterval, Timeout.Infinite);
+                } catch { }
+            }
         }
 
         #region Populate
@@ -487,15 +601,14 @@ namespace Tox
 
             foreach (var f in tox.friendArray)
             {
-                if (!friends.ContainsKey(f.id))
-                    friends.Add(f.id, new User(
-                        f.name,
-                        BATS(f.publicKey),
-                        BATS(f.publicKey),
-                        f.statusMessage,
-                        PresenceStatus.Offline,
-                        GrabAvatar(BATS(f.publicKey))
-                        ));
+                friends.TryAdd(f.id, new User(
+                    f.name,
+                    BATS(f.publicKey),
+                    BATS(f.publicKey),
+                    f.statusMessage,
+                    PresenceStatus.Offline,
+                    GrabAvatar(BATS(f.publicKey))
+                    ));
                 users.Add(f.id, friends[f.id]);
             }
 
@@ -511,7 +624,7 @@ namespace Tox
             uiContext = SynchronizationContext.Current;
 
             foreach (var f in tox.friendArray)
-                friends.Add(f.id, new User(
+                friends.TryAdd(f.id, new User(
                     f.name,
                     BATS(f.publicKey),
                     BATS(f.publicKey),
@@ -592,10 +705,19 @@ namespace Tox
                         if (!c.sendMessage(type, text))
                         {
                             if (pendingSendConference.TryGetValue(c.id, out var ls))
+                            {
                                 lock (ls)
+                                {
                                     ls.Add((type, text));
+                                    if (ls.Count > 32)
+                                        ls.RemoveRange(0, ls.Count - 32);
+                                }
+                            }
                             else
+                            {
+                                TrimDictionary(pendingSendConference, 128, c.id);
                                 pendingSendConference[c.id] = new List<(Tox_Message_Type type, string text)>() { (type, text) };
+                            }
                         }
                         SAVE();
                         return Task.FromResult(true);
@@ -607,10 +729,19 @@ namespace Tox
                 if (mid == null)
                 {
                     if (pendingSendFriend.TryGetValue(f.id, out var ls))
+                    {
                         lock (ls)
+                        {
                             ls.Add((type, text));
+                            if (ls.Count > 32)
+                                ls.RemoveRange(0, ls.Count - 32);
+                        }
+                    }
                     else
+                    {
+                        TrimDictionary(pendingSendFriend, 128, f.id);
                         pendingSendFriend[f.id] = new List<(Tox_Message_Type type, string text)>() { (type, text) };
+                    }
                     return Task.FromResult(true);
                 }
                 Message message;
@@ -618,7 +749,8 @@ namespace Tox
                     message = new ActionMessage(mid + "_" + GUID(), _currentUser, new DateTime(), text);
                 else
                     message = new Message(mid + "_" + GUID(), _currentUser, new DateTime(), text);
-                messages.Add((UInt32)mid, message);
+                messages[(UInt32)mid] = message;
+                TrimDictionary(messages, 500, (UInt32)mid);
                 SAVE();
                 return Task.FromResult(true);
             }
@@ -741,7 +873,7 @@ namespace Tox
                 Debug.WriteLine($"Tox group join: {PTSA(tox_err_group_join_to_string(err))}");
                 var g = new Group(group.Identifier, group.Identifier, 0, new User[0]);
                 // yes, this will die without error handling
-                conferences.Add(tox_group_by_id(tox.ptr, idt, out _), g);
+                conferences[tox_group_by_id(tox.ptr, idt, out _)] = g;
                 //ContactEvent?.Invoke(this, new ContactEventArgs(ContactEventType.Added, ContactListType.Conversations, g));
 #pragma warning restore CS0162 // Unreachable code detected
             }
@@ -765,71 +897,208 @@ namespace Tox
             public bool SVideo; // SENDING_V
         }
 
+        internal void CompleteAvWaiter(bool result)
+        {
+            lock (_nativeGate)
+            {
+                avWaiter?.TrySetResult(result);
+            }
+        }
+
+        internal void UpdateAvCallState(Toxav_Friend_Call_State state)
+        {
+            lock (_nativeGate)
+            {
+                avACall.RAudio = (state & Toxav_Friend_Call_State.SENDING_A) != 0;
+                avACall.SAudio = (state & Toxav_Friend_Call_State.ACCEPTING_A) != 0;
+                avACall.RVideo = (state & Toxav_Friend_Call_State.SENDING_V) != 0;
+                avACall.SVideo = (state & Toxav_Friend_Call_State.ACCEPTING_V) != 0;
+            }
+        }
+
+        internal ToxCall GetAvCaller()
+        {
+            lock (_nativeGate)
+            {
+                return avACall.caller;
+            }
+        }
+
         void AVUpdate(object state)
         {
-            toxav_iterate(av);
-            avTimer?.Change((int)toxav_iteration_interval(av), Timeout.Infinite);
-            if (avCts?.Token.IsCancellationRequested == true)
-                avFinished.TrySetResult(true);
+            lock (_nativeGate)
+            {
+                if (_nativeStopped)
+                {
+                    avTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                    return;
+                }
+                if (avCts?.Token.IsCancellationRequested == true)
+                {
+                    avTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                    return;
+                }
+                toxav_iterate(av);
+                avTimer?.Change((int)toxav_iteration_interval(av), Timeout.Infinite);
+            }
         }
 
         public async Task<ActiveCall> StartCall(Conversation conversation, bool is_video, bool start_muted) => await IStartCall(conversation.Identifier, is_video, start_muted);
         async Task<ActiveCall> IStartCall(string convo_id, bool is_video, bool start_muted, bool accept = false)
         {
-            avACall = new CallStruct
+            var cts = new CancellationTokenSource();
+            var waiter = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            CallStruct call;
+            lock (_nativeGate)
             {
-                SAudio = true,
-                Identifier = tox.FriendByPublicKey(FromHex(convo_id, (int)Size.publicKey*2)).id,
-                Active = true
-            };
-            if (accept)
-            {
-                if (!toxav_answer(av, avACall.Identifier, 64, 0, out var err))
+                if (_disposed || _nativeStopped || avCts != null || avACall.Active || tox == null)
                 {
-                    ERR("An error occurred when answering the call: " + err);
-                    avACall = new CallStruct();
+                    cts.Dispose();
                     return null;
+                }
+                call = new CallStruct
+                {
+                    SAudio = true,
+                    Identifier = tox.FriendByPublicKey(FromHex(convo_id, (int)Size.publicKey*2)).id,
+                    Active = true
+                };
+                avCts = cts;
+                avWaiter = waiter;
+                avACall = call;
+                avFinished = finished;
+            }
+
+            var keepCall = false;
+            ToxCall caller = null;
+            try
+            {
+                string error = null;
+                lock (_nativeGate)
+                {
+                    if (_nativeStopped || _disposed || !ReferenceEquals(avCts, cts))
+                        return null;
+                    if (accept)
+                    {
+                        if (!toxav_answer(av, call.Identifier, 64, 0, out var answerErr))
+                            error = answerErr.ToString();
+                    }
+                    else if (!toxav_call(av, call.Identifier, 64, 0, out var callErr))
+                        error = callErr.ToString();
+                }
+                if (error != null)
+                {
+                    ERR(accept
+                        ? "An error occurred when answering the call: " + error
+                        : $"Failed to start a call with friend {convo_id}: {error}");
+                    return null;
+                }
+
+                if (!accept)
+                {
+                    bool timedOut;
+                    try
+                    {
+                        timedOut = await Task.WhenAny(waiter.Task, Task.Delay(TimeSpan.FromSeconds(10), cts.Token)).ConfigureAwait(false) != waiter.Task;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        timedOut = true;
+                    }
+                    if (timedOut || cts.IsCancellationRequested)
+                    {
+                        lock (_nativeGate)
+                        {
+                            if (!_nativeStopped && ReferenceEquals(avCts, cts))
+                                try { toxav_call_control(av, call.Identifier, Toxav_Call_Control.CANCEL, out _); } catch { }
+                        }
+                        return null;
+                    }
+                    if (!await waiter.Task.ConfigureAwait(false))
+                        return null;
+                }
+
+                lock (_nativeGate)
+                {
+                    if (_nativeStopped || _disposed || !ReferenceEquals(avCts, cts))
+                        return null;
+                    caller = new ToxCall(av, call.Identifier);
+                    call.caller = caller;
+                    avACall = call;
+                    caller.Start();
+                }
+
+                if (start_muted)
+                {
+                    lock (_nativeGate)
+                    {
+                        if (!_nativeStopped && ReferenceEquals(avCts, cts))
+                            toxav_call_control(av, call.Identifier, Toxav_Call_Control.MUTE_AUDIO, out _);
+                    }
+                }
+
+                lock (_nativeGate)
+                {
+                    if (_nativeStopped || _disposed || !ReferenceEquals(avCts, cts) || !ReferenceEquals(avACall.caller, caller))
+                    {
+                        try { caller?.Stop(); } catch { }
+                        return null;
+                    }
+                }
+                keepCall = true;
+                return new ActiveCall($"{convo_id}_{GUID()}", new DirectMessage(null, 0, convo_id), is_video, new User[0]);
+            }
+            finally
+            {
+                bool disposeCts;
+                lock (_nativeGate)
+                {
+                    disposeCts = !keepCall && ReferenceEquals(avCts, cts);
+                    if (disposeCts)
+                        avCts = null;
+                    if (ReferenceEquals(avWaiter, waiter))
+                        avWaiter = null;
+                    if (!keepCall && ReferenceEquals(avACall, call))
+                        avACall = new CallStruct();
+                    if (ReferenceEquals(avFinished, finished))
+                        avFinished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    finished.TrySetResult(true);
+                }
+                if (disposeCts)
+                {
+                    try { cts.Cancel(); } catch { }
+                    cts.Dispose();
                 }
             }
-            else
-            {
-                avWaiter = new TaskCompletionSource<bool>();
-                if (!toxav_call(av, avACall.Identifier, 64, 0, out var err))
-                {
-                    ERR($"Failed to start a call with friend {convo_id}: {err}");
-                    avWaiter = null;
-                    avACall = new CallStruct();
-                    return null;
-                }
-
-                var suc = await avWaiter.Task;
-                avWaiter = null;
-                if (!suc)
-                {
-                    avACall = new CallStruct();
-                    return null;
-                }
-            }
-            avACall.caller = new ToxCall(av, avACall.Identifier);
-            avACall.caller.Start();
-
-            if (start_muted)
-                toxav_call_control(av, avACall.Identifier, Toxav_Call_Control.MUTE_AUDIO, out _);
-
-            return new ActiveCall($"{convo_id}_{GUID()}", new DirectMessage(null, 0, convo_id), is_video, new User[0]);
         }
 
         public Task<bool> EndCall(ActiveCall call)
         {
-            var cid = avACall.Identifier;
-            avACall.caller?.Stop();
-            avACall = new CallStruct();
-            if (!toxav_call_control(av, cid, Toxav_Call_Control.CANCEL, out var err))
+            ToxCall caller;
+            CancellationTokenSource cts;
+            string error = null;
+            lock (_nativeGate)
             {
-                ERR($"Could not finish call: {err}");
-                return Task.FromResult(false);
+                if (_disposed || _nativeStopped || tox == null || av == IntPtr.Zero)
+                    return Task.FromResult(false);
+                caller = avACall.caller;
+                var cid = avACall.Identifier;
+                cts = avCts;
+                avACall = new CallStruct();
+                avCts = null;
+                avWaiter = null;
+                if (!toxav_call_control(av, cid, Toxav_Call_Control.CANCEL, out var err))
+                    error = err.ToString();
             }
-            return Task.FromResult(true);
+            caller?.Stop();
+            if (cts != null)
+            {
+                try { cts.Cancel(); } catch { }
+                cts.Dispose();
+            }
+            if (error != null)
+                ERR($"Could not finish call: {error}");
+            return Task.FromResult(error == null);
         }
 
         public async Task<ActiveCall> AnswerCall(Conversation conversation)

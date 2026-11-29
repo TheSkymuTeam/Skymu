@@ -34,8 +34,10 @@ namespace Skymu.WebServices
         public static string ApiTkn = null;
 
         // User count polling variables
+        private static readonly object _pollingGate = new object();
         private static CancellationTokenSource cts = new CancellationTokenSource();
         private static Task pollingTask;
+        private static long _startCount;
         public static event Action<int> UserCountUpdated;
 
         // REST API functions
@@ -112,13 +114,30 @@ namespace Skymu.WebServices
         // User count polling functions
         public static async Task StartPolling()
         {
-            if (cts.IsCancellationRequested)
-                cts = new CancellationTokenSource();
+            CancellationToken token;
+            lock (_pollingGate)
+            {
+                if (cts.IsCancellationRequested)
+                {
+                    var old = cts;
+                    cts = new CancellationTokenSource();
+                    pollingTask = null;
+                    old.Dispose();
+                }
+                token = cts.Token;
+                _startCount++;
+            }
 
-            await FetchUserCount();
+            try { await FetchUserCount(); }
+            catch { }
 
-            if (pollingTask == null || pollingTask.IsCompleted)
-                pollingTask = Task.Run(() => PollCountLoop(cts.Token));
+            lock (_pollingGate)
+            {
+                if (cts.IsCancellationRequested || token != cts.Token)
+                    return;
+                if (pollingTask == null || pollingTask.IsCompleted)
+                    pollingTask = Task.Run(() => PollCountLoop(token));
+            }
         }
 
         private static async Task PollCountLoop(CancellationToken token)
@@ -160,9 +179,32 @@ namespace Skymu.WebServices
 
         public static async Task StopPolling()
         {
-            await SetUserStatus(false);
+            CancellationTokenSource source;
+            Task task;
+            long startCount;
+            lock (_pollingGate)
+            {
+                source = cts;
+                task = pollingTask;
+                startCount = _startCount;
+                cts = new CancellationTokenSource();
+                pollingTask = null;
+                source.Cancel();
+            }
 
-            cts.Cancel();
+            if (task != null)
+            {
+                try { await task.ConfigureAwait(false); }
+                catch { }
+            }
+
+            source.Dispose();
+
+            bool sendOffline;
+            lock (_pollingGate)
+                sendOffline = _startCount == startCount && pollingTask == null;
+            if (sendOffline)
+                await SetUserStatus(false);
         }
     }
 }

@@ -22,6 +22,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Enumerations;
 
@@ -83,13 +84,13 @@ namespace Discord.Helpers
             return content;
         }
 
-        public static async Task<string> ReplaceIDWithNameForTyping(string id, string token)
+        public static async Task<string> ReplaceIDWithNameForTyping(string id, string token, CancellationToken cancellationToken = default)
         {
             var user = UserStore.Get(id);
             if (user != null)
                 return user.DisplayName ?? id;
 
-            string userData = await Core.Client.Send($"/users/{id}/profile", HttpMethod.Get, token, null, null, null, null);
+            string userData = await Core.Client.Send($"/users/{id}/profile", HttpMethod.Get, token, null, null, null, null, cancellationToken);
             try
             {
                 using (JsonDocument doc = JsonDocument.Parse(userData))

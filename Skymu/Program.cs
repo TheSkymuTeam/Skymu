@@ -13,14 +13,19 @@ namespace Skymu
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
-        public static AppBuilder BuildAvaloniaApp() =>
-            AppBuilder.Configure<Universal>()
+        public static AppBuilder BuildAvaloniaApp()
+        {
+            var app = AppBuilder.Configure<Universal>()
                 .UsePlatformDetect()
                 .With(new SkiaOptions
                 {
-                    MaxGpuResourceSizeBytes = 128L * 1024 * 1024 * 4
+                    MaxGpuResourceSizeBytes = 128L * 1024 * 1024
                 })
-                .AfterSetup(_ => GdiAdvancePatch.Install())
-                .LogToTrace();
+                .AfterSetup(_ => GdiAdvancePatch.Install());
+#if DEBUG
+            app.LogToTrace();
+#endif
+            return app;
+        }
     }
 }

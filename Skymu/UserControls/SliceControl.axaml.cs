@@ -28,6 +28,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Skymu.Controls
 {
@@ -44,6 +45,7 @@ namespace Skymu.Controls
 		private int _currentAnimationFrame = 0;
 		private double _frameAccumulator = 0;
 		private CancellationTokenSource _fadeCts;
+		private bool _themeSubscribed;
 		private ButtonVisualState _fadeTargetState;
 		private Rectangle[] _overlayRects;
 
@@ -69,7 +71,6 @@ namespace Skymu.Controls
         public SliceControl()
 		{
 			InitializeComponent();
-			Universal.ThemeChanged += OnThemeChanged;
 			_background = Background;
 			_overlayRects = new[] { OverlayLeft, OverlayMiddle, OverlayRight };
 
@@ -223,9 +224,31 @@ namespace Skymu.Controls
 				_animatingControls.Remove(this);
 				if (_animatingControls.Count == 0)
 					_sharedAnimationTimer?.Stop();
-				Universal.ThemeChanged -= OnThemeChanged;
 			};
 
+		}
+
+		protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+		{
+			base.OnAttachedToVisualTree(e);
+			if (!_themeSubscribed)
+			{
+				Universal.ThemeChanged += OnThemeChanged;
+				_themeSubscribed = true;
+			}
+		}
+
+		protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+		{
+			if (_themeSubscribed)
+			{
+				Universal.ThemeChanged -= OnThemeChanged;
+				_themeSubscribed = false;
+			}
+			_animatingControls.Remove(this);
+			if (_animatingControls.Count == 0)
+				_sharedAnimationTimer?.Stop();
+			base.OnDetachedFromVisualTree(e);
 		}
 
 		private void OnThemeChanged()

@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -52,6 +53,15 @@ namespace Matrix
         private string _nextBatch;
         private static readonly HttpClient _httpClient = new HttpClient();
         private CancellationTokenSource _syncCancellationTokenSource;
+        private Task _syncTask;
+        private bool _syncRestartPending;
+        private Task<(List<DirectMessage>, List<Conversation>)> _initialSyncTask;
+        private bool _disposed;
+        private int _sessionGeneration;
+        private readonly object _syncGate = new object();
+        private const int MaxCacheEntries = 512;
+        private readonly object _cacheGate = new object();
+        private readonly Dictionary<string, byte[]> _mediaCache = new Dictionary<string, byte[]>();
         private SynchronizationContext _uiContext;
 
         public ObservableCollection<User> TypingUsersList { get; private set; } =
@@ -71,6 +81,37 @@ namespace Matrix
         private User _pendingBeeperUser;
 
         private bool _initialSyncDone = false;
+
+        private bool IsDisposed
+        {
+            get { lock (_syncGate) return _disposed; }
+        }
+
+        private bool IsCurrent(int generation)
+        {
+            lock (_syncGate)
+                return !_disposed && _sessionGeneration == generation;
+        }
+
+        private void PostUI(SendOrPostCallback callback, int generation = -1)
+        {
+            SynchronizationContext context;
+            lock (_syncGate)
+            {
+                if (_disposed || (generation >= 0 && _sessionGeneration != generation))
+                    return;
+                context = _uiContext;
+            }
+            context?.Post(_ =>
+            {
+                lock (_syncGate)
+                {
+                    if (_disposed || (generation >= 0 && _sessionGeneration != generation))
+                        return;
+                }
+                callback(null);
+            }, null);
+        }
 
         public Task<string> GetQRCode() => Task.FromResult(string.Empty);
 
@@ -345,8 +386,63 @@ namespace Matrix
             }
         }
 
+        private async Task StopSyncWork()
+        {
+            CancellationTokenSource source;
+            Task syncTask;
+            Task initialTask;
+            lock (_syncGate)
+            {
+                source = _syncCancellationTokenSource;
+                syncTask = _syncTask;
+                initialTask = _initialSyncTask;
+                _syncCancellationTokenSource = null;
+                _syncTask = null;
+                _initialSyncTask = null;
+                _syncRestartPending = false;
+                if (source != null)
+                    try { source.Cancel(); } catch { }
+            }
+
+            if (initialTask != null)
+            {
+                try { await Task.WhenAny(initialTask, Task.Delay(2000)).ConfigureAwait(false); } catch { }
+            }
+            if (syncTask != null)
+            {
+                try { await Task.WhenAny(syncTask, Task.Delay(2000)).ConfigureAwait(false); } catch { }
+            }
+            if (source != null)
+            {
+                try { source.Dispose(); } catch { }
+            }
+        }
+
         private async Task<LoginResult> StartClient()
         {
+            lock (_syncGate)
+            {
+                if (_disposed)
+                    return LoginResult.Failure;
+                _sessionGeneration++;
+            }
+            await StopSyncWork().ConfigureAwait(false);
+            lock (_syncGate)
+            {
+                if (_disposed)
+                    return LoginResult.Failure;
+                _initialSyncDone = false;
+                _nextBatch = null;
+                _initialSyncTask = null;
+            }
+            lock (_cacheGate)
+            {
+                _cachedSyncResult = default;
+                _displayNameCache.Clear();
+                _recentRoomMap.Clear();
+                _mediaCache.Clear();
+            }
+
             try
             {
                 using (var response = await _httpClient.GetAsync(
@@ -394,8 +490,37 @@ namespace Matrix
 
         private async Task<(List<DirectMessage>, List<Conversation>)> FetchFromInitialSync()
         {
-            if (_initialSyncDone && _cachedSyncResult != default)
-                return _cachedSyncResult;
+            Task<(List<DirectMessage>, List<Conversation>)> task;
+            lock (_syncGate)
+            {
+                if (_disposed)
+                    return (new List<DirectMessage>(), new List<Conversation>());
+                if (_initialSyncDone && _cachedSyncResult != default)
+                    return _cachedSyncResult;
+                if (_initialSyncTask == null)
+                    _initialSyncTask = Task.Run(FetchInitialSyncCore);
+                task = _initialSyncTask;
+            }
+
+            try
+            {
+                return await task.ConfigureAwait(false);
+            }
+            finally
+            {
+                lock (_syncGate)
+                {
+                    if (ReferenceEquals(_initialSyncTask, task))
+                        _initialSyncTask = null;
+                }
+            }
+        }
+
+        private async Task<(List<DirectMessage>, List<Conversation>)> FetchInitialSyncCore()
+        {
+            int generation;
+            lock (_syncGate)
+                generation = _sessionGeneration;
 
             var contactList = new List<DirectMessage>();
             var conversationList = new List<Conversation>();
@@ -431,9 +556,16 @@ namespace Matrix
                     }
                     responseBody = await response.Content.ReadAsStringAsync();
                 }
+                if (!IsCurrent(generation))
+                    return (new List<DirectMessage>(), new List<Conversation>());
 
                 var syncData = JsonSerializer.Deserialize<JsonElement>(responseBody);
-                _nextBatch = syncData.GetProperty("next_batch").GetString();
+                lock (_syncGate)
+                {
+                    if (_disposed || _sessionGeneration != generation)
+                        return (new List<DirectMessage>(), new List<Conversation>());
+                    _nextBatch = syncData.GetProperty("next_batch").GetString();
+                }
                 Debug.WriteLine($"[Matrix] Initial sync complete. next_batch={_nextBatch}");
 
                 if (syncData.TryGetProperty("rooms", out var rooms) &&
@@ -443,7 +575,6 @@ namespace Matrix
                     {
                         string roomId = room.Name;
                         string roomName = roomId;
-                        string pendingAvatarUrl = null;
                         var memberUsers = new List<User>();
 
                         if (room.Value.TryGetProperty("state", out var state) &&
@@ -461,13 +592,6 @@ namespace Matrix
                                 {
                                     roomName = nameProp.GetString();
                                 }
-                                else if (type == "m.room.avatar" &&
-                                         evt.TryGetProperty("content", out var avatarContent) &&
-                                         avatarContent.TryGetProperty("url", out var avatarUrlProp) &&
-                                         !string.IsNullOrEmpty(avatarUrlProp.GetString()))
-                                {
-                                    pendingAvatarUrl = avatarUrlProp.GetString();
-                                }
                                 else if (type == "m.room.member" &&
                                          evt.TryGetProperty("content", out var memberContent) &&
                                          memberContent.TryGetProperty("membership", out var membership) &&
@@ -482,14 +606,22 @@ namespace Matrix
                                         !string.IsNullOrEmpty(dnProp.GetString()))
                                         dn = dnProp.GetString();
 
-                                    _displayNameCache[userId] = dn;
+                                    lock (_cacheGate)
+                                    {
+                                        TrimCache(_displayNameCache, MaxCacheEntries, userId);
+                                        _displayNameCache[userId] = dn;
+                                    }
                                     memberUsers.Add(new User(dn, userId, userId));
                                 }
                             }
                         }
 
                         bool isDirect = memberUsers.Count <= 2;
-                        _recentRoomMap[roomId] = roomId;
+                        lock (_cacheGate)
+                        {
+                            TrimCache(_recentRoomMap, MaxCacheEntries, roomId);
+                            _recentRoomMap[roomId] = roomId;
+                        }
 
                         Conversation conversation;
                         if (isDirect)
@@ -507,28 +639,26 @@ namespace Matrix
 
                         conversationList.Add(conversation);
 
-                        if (pendingAvatarUrl != null)
-                        {
-                            string capturedUrl = pendingAvatarUrl;
-                            Conversation capturedConv = conversation;
-                            _ = Task.Run(async () =>
-                            {
-                                byte[] bytes = await MatrixOOTBStuff.DownloadMatrixContent(
-                                    capturedUrl, _homeserver, _httpClient);
-                                if (bytes == null) return;
-                                // TODO add setter
-                            });
-                        }
                     }
                 }
 
                 Debug.WriteLine($"[Matrix] Populated {conversationList.Count} recents, {contactList.Count} contacts.");
 
-                _initialSyncDone = true;
+                lock (_syncGate)
+                {
+                    if (_disposed || _sessionGeneration != generation)
+                        return (new List<DirectMessage>(), new List<Conversation>());
+                    _initialSyncDone = true;
+                }
                 StartSyncLoop();
 
-                _cachedSyncResult = (contactList, conversationList);
-                return _cachedSyncResult;
+                lock (_cacheGate)
+                {
+                    if (!IsCurrent(generation))
+                        return (new List<DirectMessage>(), new List<Conversation>());
+                    _cachedSyncResult = (contactList, conversationList);
+                    return _cachedSyncResult;
+                }
             }
             catch (Exception ex)
             {
@@ -832,7 +962,28 @@ namespace Matrix
                 if (dir == "b")
                     messages.Reverse();
 
-                _displayNameCache = await GetRoomMemberDisplayNames(conversation.Identifier);
+                var senderIds = new HashSet<string>();
+                foreach (var message in messages)
+                {
+                    if (message.TryGetProperty("sender", out var senderProp))
+                    {
+                        string senderId = senderProp.GetString();
+                        if (!string.IsNullOrEmpty(senderId))
+                            senderIds.Add(senderId);
+                    }
+                }
+
+                CancellationToken cancellationToken;
+                lock (_syncGate)
+                    cancellationToken = _syncCancellationTokenSource?.Token ?? CancellationToken.None;
+
+                var displayNames = await GetRoomMemberDisplayNames(conversation.Identifier, senderIds);
+                lock (_cacheGate)
+                {
+                    foreach (var pair in displayNames)
+                        _displayNameCache[pair.Key] = pair.Value;
+                    TrimCache(_displayNameCache, MaxCacheEntries, senderIds);
+                }
 
                 var eventItemCache = new Dictionary<string, Message>();
 
@@ -844,7 +995,7 @@ namespace Matrix
                     long ts = message.GetProperty("origin_server_ts").GetInt64();
                     DateTime timestamp = DateTimeOffset.FromUnixTimeMilliseconds(ts).DateTime;
 
-                    string displayName = _displayNameCache.TryGetValue(sender, out var cached)
+                    string displayName = displayNames.TryGetValue(sender, out var cached)
                         ? cached : sender;
                     var senderData = new User(displayName, sender, sender);
 
@@ -872,8 +1023,7 @@ namespace Matrix
 
                     if (msgtype == "m.image" && content.TryGetProperty("url", out var urlProp))
                     {
-                        byte[] imageBytes = await MatrixOOTBStuff.DownloadMatrixContent(
-                            urlProp.GetString(), _homeserver, _httpClient);
+                        byte[] imageBytes = await DownloadMediaAsync(urlProp.GetString(), cancellationToken);
                         if (imageBytes != null)
                         {
                             attachments = new[] { new Attachment(imageBytes, body ?? "image.jpg", null, AttachmentType.Image) };
@@ -892,7 +1042,7 @@ namespace Matrix
                     {
                         string replyToId = inReplyTo.GetProperty("event_id").GetString();
                         if (!eventItemCache.TryGetValue(replyToId, out parentMessage))
-                            parentMessage = await GetMessageById(conversation.Identifier, replyToId);
+                            parentMessage = await GetMessageById(conversation.Identifier, replyToId, cancellationToken);
                     }
 
                     var messageItem = new Message(eventId, senderData, timestamp, body, attachments, parentMessage);
@@ -914,13 +1064,35 @@ namespace Matrix
 
         public void Dispose()
         {
-            _syncCancellationTokenSource?.Cancel();
-            _syncCancellationTokenSource?.Dispose();
-            _syncCancellationTokenSource = null;
+            CancellationTokenSource syncSource;
+            Task syncTask;
+            lock (_syncGate)
+            {
+                if (_disposed)
+                    return;
+                _disposed = true;
+                _sessionGeneration++;
+
+                syncSource = _syncCancellationTokenSource;
+                _syncCancellationTokenSource = null;
+                syncTask = _syncTask;
+                _syncTask = null;
+                _initialSyncTask = null;
+                _syncRestartPending = false;
+                syncSource?.Cancel();
+                syncSource?.Dispose();
+            }
+
+            try { syncTask?.Wait(TimeSpan.FromSeconds(2)); } catch { }
 
             TypingUsersList?.Clear();
-            _displayNameCache?.Clear();
-            _recentRoomMap?.Clear();
+            lock (_cacheGate)
+            {
+                _displayNameCache.Clear();
+                _recentRoomMap.Clear();
+                _mediaCache.Clear();
+                _cachedSyncResult = default;
+            }
 
             _accessToken = null;
             _user = null;
@@ -936,14 +1108,60 @@ namespace Matrix
 
         private void StartSyncLoop()
         {
-            _syncCancellationTokenSource?.Cancel();
-            _syncCancellationTokenSource = new CancellationTokenSource();
-            Task.Run(async () => await SyncLoop(_syncCancellationTokenSource.Token));
+            lock (_syncGate)
+                StartSyncLoopLocked();
         }
 
-        private async Task SyncLoop(CancellationToken cancellationToken)
+        private void StartSyncLoopLocked()
         {
-            while (!cancellationToken.IsCancellationRequested)
+            if (_disposed)
+                return;
+
+            var previous = _syncCancellationTokenSource;
+            if (previous != null)
+            {
+                if (_syncRestartPending)
+                    return;
+                try { previous.Cancel(); } catch { }
+                var previousTask = _syncTask;
+                if (previousTask != null && !previousTask.IsCompleted)
+                {
+                    _syncRestartPending = true;
+                    _ = Task.Run(async () =>
+                    {
+                        try { await previousTask.ConfigureAwait(false); } catch { }
+                        lock (_syncGate)
+                        {
+                            if (_disposed)
+                            {
+                                _syncRestartPending = false;
+                                return;
+                            }
+                            if (ReferenceEquals(_syncCancellationTokenSource, previous))
+                            {
+                                try { previous.Dispose(); } catch { }
+                                _syncCancellationTokenSource = null;
+                                _syncTask = null;
+                            }
+                            _syncRestartPending = false;
+                            StartSyncLoopLocked();
+                        }
+                    });
+                    return;
+                }
+                previous.Dispose();
+            }
+
+            var cts = new CancellationTokenSource();
+            CancellationToken cancellationToken = cts.Token;
+            int generation = _sessionGeneration;
+            _syncCancellationTokenSource = cts;
+            _syncTask = Task.Run(() => SyncLoop(cancellationToken, generation));
+        }
+
+        private async Task SyncLoop(CancellationToken cancellationToken, int generation)
+        {
+            while (!cancellationToken.IsCancellationRequested && IsCurrent(generation))
             {
                 try
                 {
@@ -959,11 +1177,17 @@ namespace Matrix
                             await Task.Delay(5000, cancellationToken);
                             continue;
                         }
-                        responseBody = await response.Content.ReadAsStringAsync();
+                        responseBody = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                     }
+                    cancellationToken.ThrowIfCancellationRequested();
 
                     var syncData = JsonSerializer.Deserialize<JsonElement>(responseBody);
-                    _nextBatch = syncData.GetProperty("next_batch").GetString();
+                    lock (_syncGate)
+                    {
+                        if (_disposed || _sessionGeneration != generation)
+                            break;
+                        _nextBatch = syncData.GetProperty("next_batch").GetString();
+                    }
 
                     if (syncData.TryGetProperty("rooms", out var rooms) &&
                         rooms.TryGetProperty("join", out var joinedRooms))
@@ -976,14 +1200,14 @@ namespace Matrix
                                 timeline.TryGetProperty("events", out var events))
                             {
                                 foreach (var evt in events.EnumerateArray())
-                                    await ProcessTimelineEvent(roomId, evt);
+                                    await ProcessTimelineEvent(roomId, evt, cancellationToken, generation);
                             }
 
                             if (room.Value.TryGetProperty("ephemeral", out var ephemeral) &&
                                 ephemeral.TryGetProperty("events", out var ephEvents))
                             {
                                 foreach (var ephEvent in ephEvents.EnumerateArray())
-                                    await ProcessEphemeralEvent(roomId, ephEvent);
+                                    await ProcessEphemeralEvent(roomId, ephEvent, cancellationToken, generation);
                             }
                         }
                     }
@@ -1000,7 +1224,7 @@ namespace Matrix
             }
         }
 
-        private async Task ProcessTimelineEvent(string roomId, JsonElement evt)
+        private async Task ProcessTimelineEvent(string roomId, JsonElement evt, CancellationToken cancellationToken, int generation)
         {
             try
             {
@@ -1013,15 +1237,15 @@ namespace Matrix
                     long ts = evt.GetProperty("origin_server_ts").GetInt64();
                     DateTime timestamp = DateTimeOffset.FromUnixTimeMilliseconds(ts).DateTime;
 
-                    string displayName = _displayNameCache.TryGetValue(sender, out var cached)
-                        ? cached : await GetDisplayNameForUser(sender, roomId);
+                    string displayName = GetCachedDisplayName(sender)
+                        ?? await GetDisplayNameForUser(sender, roomId, cancellationToken);
 
                     var encItem = new Message(
                         eventId, new User(displayName, sender, sender),
                         timestamp, "[encrypted message]", null, null);
 
-                    _uiContext?.Post(_ =>
-                        MessageTube?.Invoke(this, new MessageRecievedBottle(roomId, encItem, false)), null);
+                    PostUI(_ =>
+                        MessageTube?.Invoke(this, new MessageRecievedBottle(roomId, encItem, false)), generation);
                     return;
                 }
 
@@ -1039,15 +1263,14 @@ namespace Matrix
                 DateTime timestampMsg = DateTimeOffset.FromUnixTimeMilliseconds(tMs).DateTime;
                 string body = content.TryGetProperty("body", out var bodyProp) ? bodyProp.GetString() : string.Empty;
 
-                string dName = _displayNameCache.TryGetValue(senderMsg, out var dn)
-                    ? dn : await GetDisplayNameForUser(senderMsg, roomId);
+                string dName = GetCachedDisplayName(senderMsg)
+                    ?? await GetDisplayNameForUser(senderMsg, roomId, cancellationToken);
                 var senderData = new User(dName, senderMsg, senderMsg);
                 Attachment[] attachments = null;
 
                 if (msgtype == "m.image" && content.TryGetProperty("url", out var urlPropEvt))
                 {
-                    byte[] imageBytes = await MatrixOOTBStuff.DownloadMatrixContent(
-                        urlPropEvt.GetString(), _homeserver, _httpClient);
+                    byte[] imageBytes = await DownloadMediaAsync(urlPropEvt.GetString(), cancellationToken);
                     if (imageBytes != null)
                     {
                         attachments = new[] { new Attachment(imageBytes, "IMG", null, AttachmentType.Image) };
@@ -1062,8 +1285,8 @@ namespace Matrix
 
                 var messageItem = new Message(eventIdMsg, senderData, timestampMsg, body, attachments, null);
 
-                _uiContext?.Post(_ =>
-                    MessageTube?.Invoke(this, new MessageRecievedBottle(roomId, messageItem, false)), null);
+                PostUI(_ =>
+                    MessageTube?.Invoke(this, new MessageRecievedBottle(roomId, messageItem, false)), generation);
             }
             catch (Exception ex)
             {
@@ -1071,7 +1294,7 @@ namespace Matrix
             }
         }
 
-        private async Task ProcessEphemeralEvent(string roomId, JsonElement evt)
+        private async Task ProcessEphemeralEvent(string roomId, JsonElement evt, CancellationToken cancellationToken, int generation)
         {
             try
             {
@@ -1090,18 +1313,18 @@ namespace Matrix
                         if (userIdStr == _user.Identifier)
                             continue;
 
-                        string displayName = _displayNameCache.TryGetValue(userIdStr, out var name)
-                            ? name : await GetDisplayNameForUser(userIdStr, roomId);
+                        string displayName = GetCachedDisplayName(userIdStr)
+                            ?? await GetDisplayNameForUser(userIdStr, roomId, cancellationToken);
 
                         typingUsers.Add(new User(displayName, userIdStr, userIdStr));
                     }
 
-                    _uiContext?.Post(_ =>
+                    PostUI(_ =>
                     {
                         TypingUsersList.Clear();
                         foreach (var user in typingUsers)
                             TypingUsersList.Add(user);
-                    }, null);
+                    }, generation);
                 }
             }
             catch (Exception ex)
@@ -1110,13 +1333,13 @@ namespace Matrix
             }
         }
 
-        private async Task<Message> GetMessageById(string roomId, string eventId)
+        private async Task<Message> GetMessageById(string roomId, string eventId, CancellationToken cancellationToken = default)
         {
             try
             {
                 string responseBody;
                 using (var response = await _httpClient.GetAsync(
-                    $"{_homeserver}/_matrix/client/r0/rooms/{roomId}/event/{Uri.EscapeDataString(eventId)}?access_token={_accessToken}"))
+                    $"{_homeserver}/_matrix/client/r0/rooms/{roomId}/event/{Uri.EscapeDataString(eventId)}?access_token={_accessToken}", cancellationToken))
                 {
                     if (!response.IsSuccessStatusCode)
                         return null;
@@ -1129,7 +1352,7 @@ namespace Matrix
                 long ts = eventData.GetProperty("origin_server_ts").GetInt64();
                 DateTime timestamp = DateTimeOffset.FromUnixTimeMilliseconds(ts).DateTime;
 
-                string displayName = _displayNameCache.TryGetValue(sender, out var name) ? name : sender;
+                string displayName = GetCachedDisplayName(sender) ?? sender;
                 var senderData = new User(displayName, sender, sender);
 
                 if (eventType == "m.room.encrypted")
@@ -1146,7 +1369,8 @@ namespace Matrix
             }
         }
 
-        private async Task<Dictionary<string, string>> GetRoomMemberDisplayNames(string roomId)
+        private async Task<Dictionary<string, string>> GetRoomMemberDisplayNames(
+            string roomId, IEnumerable<string> keepUserIds = null)
         {
             var displayNames = new Dictionary<string, string>();
             try
@@ -1175,15 +1399,16 @@ namespace Matrix
                 }
             }
             catch { }
+            TrimCache(displayNames, MaxCacheEntries, keepUserIds);
             return displayNames;
         }
 
-        private async Task<string> GetDisplayNameForUser(string userId, string roomId)
+        private async Task<string> GetDisplayNameForUser(string userId, string roomId, CancellationToken cancellationToken = default)
         {
             try
             {
                 using (var response = await _httpClient.GetAsync(
-                    $"{_homeserver}/_matrix/client/r0/rooms/{roomId}/state/m.room.member/{Uri.EscapeDataString(userId)}?access_token={_accessToken}"))
+                    $"{_homeserver}/_matrix/client/r0/rooms/{roomId}/state/m.room.member/{Uri.EscapeDataString(userId)}?access_token={_accessToken}", cancellationToken))
                 {
                     if (response.IsSuccessStatusCode)
                     {
@@ -1200,10 +1425,67 @@ namespace Matrix
             return userId;
         }
 
+        private string GetCachedDisplayName(string userId)
+        {
+            lock (_cacheGate)
+                return _displayNameCache.TryGetValue(userId, out var name) ? name : null;
+        }
+
+        private static void TrimCache<TKey, TValue>(Dictionary<TKey, TValue> cache, int maxEntries, TKey keepKey)
+        {
+            TrimCache(cache, maxEntries, new[] { keepKey });
+        }
+
+        private static void TrimCache<TKey, TValue>(Dictionary<TKey, TValue> cache, int maxEntries, IEnumerable<TKey> keepKeys = null)
+        {
+            if (maxEntries <= 0)
+            {
+                cache.Clear();
+                return;
+            }
+            if (cache.Count <= maxEntries)
+                return;
+
+            int removeCount = cache.Count - maxEntries;
+            var keep = keepKeys == null ? new HashSet<TKey>() : new HashSet<TKey>(keepKeys);
+            var keys = cache.Keys.Where(k => !keep.Contains(k)).Take(removeCount).ToList();
+            if (keys.Count < removeCount)
+                keys.AddRange(cache.Keys.Where(k => keep.Contains(k)).Take(removeCount - keys.Count));
+            foreach (var key in keys)
+                cache.Remove(key);
+        }
+
+        private async Task<byte[]> DownloadMediaAsync(string url, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrEmpty(url))
+                return null;
+
+            lock (_cacheGate)
+            {
+                if (_mediaCache.TryGetValue(url, out var cached))
+                    return cached;
+            }
+
+            byte[] bytes = await MatrixOOTBStuff.DownloadMatrixContent(
+                url, _homeserver, _httpClient, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (bytes != null)
+            {
+                lock (_cacheGate)
+                {
+                    if (_disposed)
+                        return bytes;
+                    TrimCache(_mediaCache, MaxCacheEntries, url);
+                    _mediaCache[url] = bytes;
+                }
+            }
+            return bytes;
+        }
+
         public static class MatrixOOTBStuff
         {
             public static async Task<byte[]> DownloadMatrixContent(
-                string mxcUrl, string homeserver, HttpClient client)
+                string mxcUrl, string homeserver, HttpClient client, CancellationToken cancellationToken = default)
             {
                 try
                 {
@@ -1215,7 +1497,11 @@ namespace Matrix
                         return null;
 
                     string httpUrl = $"{homeserver}/_matrix/media/r0/download/{parts[0]}/{parts[1]}";
-                    return await client.GetByteArrayAsync(httpUrl);
+                    using (var response = await client.GetAsync(httpUrl, cancellationToken).ConfigureAwait(false))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    }
                 }
                 catch
                 {

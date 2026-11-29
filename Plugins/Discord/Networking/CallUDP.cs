@@ -68,13 +68,18 @@ namespace Discord.Networking
 
         // Bounded channel between the audio callback (producer) and the UDP sender thread (consumer)
         // Decouples the audio thread from network I/O so a slow send never delays the next mic frame
-        private readonly Channel<byte[]> _sendQueue =
-            Channel.CreateBounded<byte[]>(new BoundedChannelOptions(20)
+        private Channel<byte[]> _sendQueue = CreateSendQueue();
+        private readonly object _lifecycleGate = new object();
+
+        private static Channel<byte[]> CreateSendQueue()
+        {
+            return Channel.CreateBounded<byte[]>(new BoundedChannelOptions(20)
             {
                 FullMode = BoundedChannelFullMode.DropOldest,
                 SingleReader = true,
                 SingleWriter = true
             });
+        }
 
         // Use a fake microphone (audio file) instead of the real mic
         // Only use this for debugging purposes, like testing packet sending
@@ -175,40 +180,45 @@ namespace Discord.Networking
         {
             byte[] buffer = new byte[1920];
             var stopwatch = new Stopwatch();
+            var token = _cts?.Token ?? new CancellationToken(true);
 
-            while (!(_cts?.IsCancellationRequested ?? true))
+            try
             {
-                stopwatch.Restart();
-
-                int bytesRead = 0;
-                while (bytesRead < buffer.Length)
+                while (!token.IsCancellationRequested)
                 {
-                    int read = _fakeMicReader.Read(buffer, bytesRead, buffer.Length - bytesRead);
-                    if (read == 0) { _fakeMicSource.Position = 0; continue; }
-                    bytesRead += read;
+                    stopwatch.Restart();
+
+                    int bytesRead = 0;
+                    while (bytesRead < buffer.Length)
+                    {
+                        int read = _fakeMicReader.Read(buffer, bytesRead, buffer.Length - bytesRead);
+                        if (read == 0) { _fakeMicSource.Position = 0; continue; }
+                        bytesRead += read;
+                    }
+
+                    for (int i = 0; i < 960; i++)
+                        _pcmBuffer[i] = (short)((buffer[i * 2 + 1] << 8) | buffer[i * 2]);
+
+                    int opusLen = _fakeMicEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
+                    if (opusLen <= 0) continue;
+
+                    byte[] opusFrame = new byte[opusLen];
+                    Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
+
+                    byte[] daveFrame = _daveSession?.EncryptAudioFrame((uint)_ssrc, opusFrame);
+                    if (daveFrame != null)
+                    {
+                        byte[] packet = BuildAndEncryptRtp(daveFrame);
+                        _sendQueue.Writer.TryWrite(packet);
+                    }
+
+                    int elapsed = (int)stopwatch.ElapsedMilliseconds;
+                    int delay = 20 - elapsed;
+                    if (delay > 0)
+                        await Task.Delay(delay, token);
                 }
-
-                for (int i = 0; i < 960; i++)
-                    _pcmBuffer[i] = (short)((buffer[i * 2 + 1] << 8) | buffer[i * 2]);
-
-                int opusLen = _fakeMicEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
-                if (opusLen <= 0) continue;
-
-                byte[] opusFrame = new byte[opusLen];
-                Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
-
-                byte[] daveFrame = _daveSession?.EncryptAudioFrame((uint)_ssrc, opusFrame);
-                if (daveFrame != null)
-                {
-                    byte[] packet = BuildAndEncryptRtp(daveFrame);
-                    _sendQueue.Writer.TryWrite(packet);
-                }
-
-                int elapsed = (int)stopwatch.ElapsedMilliseconds;
-                int delay = 20 - elapsed;
-                if (delay > 0)
-                    await Task.Delay(delay);
             }
+            catch (OperationCanceledException) { }
         }
 
         public void UpdateSecretKey(byte[] secretKey) { _secretKey = secretKey; }
@@ -216,32 +226,55 @@ namespace Discord.Networking
 
         public void Start()
         {
-            _cts = new CancellationTokenSource();
-            _ = Task.Run(() => ReceiveLoop(_cts.Token));
-            _ = Task.Run(() => SendLoop(_cts.Token));
-            if (!useFakeMic)
+            CancellationTokenSource previous;
+            CancellationToken token;
+            lock (_lifecycleGate)
             {
-                // Do nothing
+                previous = _cts;
+                _cts = new CancellationTokenSource();
+                token = _cts.Token;
+                _sendQueue = CreateSendQueue();
             }
-            else
-            {
+            previous?.Cancel();
+            previous?.Dispose();
+            _ = Task.Run(() => ReceiveLoop(token));
+            _ = Task.Run(() => SendLoop(token));
+            if (useFakeMic)
                 _ = Task.Run(FakeMicLoop);
-            }
         }
 
         public void Stop()
         {
-            _cts?.Cancel();
-            _cts?.Dispose();
-            _cts = null;
-            // Dispose of the microphone
-            _waveIn?.StopRecording();
-            _waveIn?.Dispose();
-            // Dispose of the incoming audio
-            _waveOut?.Stop();
-            _waveOut?.Dispose();
-            // Dispose of the fake microphone
+            CancellationTokenSource cts;
+            Channel<byte[]> sendQueue;
+            lock (_lifecycleGate)
+            {
+                cts = _cts;
+                sendQueue = _sendQueue;
+                _cts = null;
+            }
+            cts?.Cancel();
+            cts?.Dispose();
+            sendQueue.Writer.TryComplete();
+            if (_waveIn != null)
+            {
+                _waveIn.DataAvailable -= OnMicData;
+                _waveIn.StopRecording();
+                _waveIn.Dispose();
+                _waveIn = null;
+            }
+            if (_waveOut != null)
+            {
+                _waveOut.Stop();
+                _waveOut.Dispose();
+                _waveOut = null;
+            }
+            _udpClient?.Dispose();
+            _udpClient = null;
+            _daveSession = null;
+            _opusDecoders.Clear();
             _fakeMicSource?.Dispose();
+            _fakeMicSource = null;
         }
 
         private async Task SendLoop(CancellationToken cancellationToken)
@@ -254,6 +287,7 @@ namespace Discord.Networking
 
                     while (reader.TryRead(out byte[] packet))
                     {
+                        if (_udpClient == null) return;
                         if (_muted) continue;
                         try
                         {
@@ -273,9 +307,17 @@ namespace Discord.Networking
         {
             try
             {
-                while (!cancellationToken.IsCancellationRequested)
+                var cancelTask = Task.Delay(Timeout.Infinite, cancellationToken);
+                while (!cancellationToken.IsCancellationRequested && _udpClient != null)
                 {
-                    var result = await _udpClient.ReceiveAsync();
+                    var receiveTask = _udpClient.ReceiveAsync();
+                    if (await Task.WhenAny(receiveTask, cancelTask).ConfigureAwait(false) != receiveTask)
+                    {
+                        _ = receiveTask.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                        break;
+                    }
+
+                    var result = await receiveTask.ConfigureAwait(false);
                     HandleVoicePacket(result.Buffer);
                 }
             }

@@ -10,7 +10,8 @@ namespace Skymu.Formatting
 {
     public sealed class AnimatedGifCache
     {
-        private const int DefaultMaxBytes = 16 * 1024 * 1024;
+        private const int MaxSingleEntryBytes = 16 * 1024 * 1024;
+        private const int DefaultMaxBytes = 48 * 1024 * 1024;
         private const int DefaultMaxEntries = 24;
 
         private readonly HttpClient _client;
@@ -18,9 +19,13 @@ namespace Skymu.Formatting
         private readonly int _maxEntries;
         private readonly object _gate = new object();
         private readonly Dictionary<string, byte[]> _bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _sizes = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, Task<byte[]>> _pending = new Dictionary<string, Task<byte[]>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, CancellationTokenSource> _pendingSources = new Dictionary<string, CancellationTokenSource>(StringComparer.Ordinal);
         private readonly LinkedList<string> _order = new LinkedList<string>();
         private readonly Dictionary<string, LinkedListNode<string>> _nodes = new Dictionary<string, LinkedListNode<string>>(StringComparer.Ordinal);
+        private long _totalBytes;
+        private int _generation;
 
         private static AnimatedGifCache _default;
 
@@ -36,7 +41,22 @@ namespace Skymu.Formatting
             _maxEntries = maxEntries;
         }
 
-        public static AnimatedGifCache Default => _default ??= new AnimatedGifCache(Universal.SkymuHttpClient);
+        public static AnimatedGifCache Default
+        {
+            get
+            {
+                var cache = Volatile.Read(ref _default);
+                if (cache != null)
+                    return cache;
+                var created = new AnimatedGifCache(Universal.SkymuHttpClient);
+                return Interlocked.CompareExchange(ref _default, created, null) ?? created;
+            }
+        }
+
+        public static void ClearDefault()
+        {
+            _default?.Clear();
+        }
 
         public static bool IsGif(byte[] bytes)
         {
@@ -68,19 +88,22 @@ namespace Skymu.Formatting
 
                 if (!_pending.TryGetValue(key, out task))
                 {
-                    task = DownloadAsync(url, key);
+                    var source = new CancellationTokenSource();
+                    _pendingSources[key] = source;
+                    task = DownloadAsync(url, key, source, _generation);
                     _pending[key] = task;
                 }
             }
 
             if (cancellationToken.CanBeCanceled)
             {
-                Task completed = await Task.WhenAny(
-                    task,
-                    Task.Delay(Timeout.Infinite, cancellationToken)
-                ).ConfigureAwait(false);
-                if (completed != task)
-                    cancellationToken.ThrowIfCancellationRequested();
+                var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using (cancellationToken.Register(() => cancelled.TrySetResult(true)))
+                {
+                    Task completed = await Task.WhenAny(task, cancelled.Task).ConfigureAwait(false);
+                    if (completed != task)
+                        cancellationToken.ThrowIfCancellationRequested();
+                }
             }
 
             return await task.ConfigureAwait(false);
@@ -93,22 +116,26 @@ namespace Skymu.Formatting
             return new UriBuilder(uri) { Fragment = string.Empty }.Uri.AbsoluteUri;
         }
 
-        private async Task<byte[]> DownloadAsync(string url, string key)
+        private async Task<byte[]> DownloadAsync(string url, string key, CancellationTokenSource source, int generation)
         {
+            var downloadToken = source.Token;
+            int maxEntryBytes = Math.Min(_maxBytes, MaxSingleEntryBytes);
+
             try
             {
                 using (var response = await _client.GetAsync(
                     url,
-                    HttpCompletionOption.ResponseHeadersRead
+                    HttpCompletionOption.ResponseHeadersRead,
+                    downloadToken
                 ).ConfigureAwait(false))
                 {
                     response.EnsureSuccessStatusCode();
 
                     long? length = response.Content.Headers.ContentLength;
-                    if (length.HasValue && length.Value > _maxBytes)
+                    if (length.HasValue && length.Value > maxEntryBytes)
                         throw new InvalidDataException("The GIF is too large.");
 
-                    using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                    using (var stream = await response.Content.ReadAsStreamAsync(downloadToken).ConfigureAwait(false))
                     using (var memory = new MemoryStream())
                     {
                         byte[] buffer = ArrayPool<byte>.Shared.Rent(81920);
@@ -120,13 +147,14 @@ namespace Skymu.Formatting
                                 int read = await stream.ReadAsync(
                                     buffer,
                                     0,
-                                    buffer.Length
+                                    buffer.Length,
+                                    downloadToken
                                 ).ConfigureAwait(false);
                                 if (read == 0)
                                     break;
 
                                 total += read;
-                                if (total > _maxBytes)
+                                if (total > maxEntryBytes)
                                     throw new InvalidDataException("The GIF is too large.");
 
                                 memory.Write(buffer, 0, read);
@@ -137,7 +165,10 @@ namespace Skymu.Formatting
                                 throw new InvalidDataException("The response is not a GIF.");
 
                             lock (_gate)
-                                Store(key, bytes);
+                            {
+                                if (generation == _generation)
+                                    Store(key, bytes);
+                            }
 
                             return bytes;
                         }
@@ -151,28 +182,67 @@ namespace Skymu.Formatting
             finally
             {
                 lock (_gate)
-                    _pending.Remove(key);
+                {
+                    if (_pendingSources.TryGetValue(key, out var current) && ReferenceEquals(current, source))
+                    {
+                        _pending.Remove(key);
+                        _pendingSources.Remove(key);
+                    }
+                }
             }
         }
 
         private void Store(string key, byte[] bytes)
         {
-            if (_bytes.ContainsKey(key))
+            if (_bytes.TryGetValue(key, out var previous))
+            {
+                _totalBytes -= previous.Length;
+                _bytes[key] = bytes;
+                _sizes[key] = bytes.Length;
+                _totalBytes += bytes.Length;
+                Touch(key);
+            }
+            else
             {
                 _bytes[key] = bytes;
-                return;
+                _sizes[key] = bytes.Length;
+                _totalBytes += bytes.Length;
+                LinkedListNode<string> node = _order.AddLast(key);
+                _nodes[key] = node;
             }
 
-            _bytes[key] = bytes;
-            LinkedListNode<string> node = _order.AddLast(key);
-            _nodes[key] = node;
-
-            while (_order.Count > _maxEntries)
+            while ((_order.Count > _maxEntries || _totalBytes > _maxBytes) && _order.Count > 0)
             {
                 string oldest = _order.First.Value;
                 _order.RemoveFirst();
                 _nodes.Remove(oldest);
-                _bytes.Remove(oldest);
+                if (_bytes.TryGetValue(oldest, out var removed))
+                {
+                    _totalBytes -= removed.Length;
+                    _bytes.Remove(oldest);
+                    _sizes.Remove(oldest);
+                }
+            }
+        }
+
+        public void Clear()
+        {
+            List<CancellationTokenSource> sources;
+            lock (_gate)
+            {
+                _generation++;
+                sources = new List<CancellationTokenSource>(_pendingSources.Values);
+                _bytes.Clear();
+                _sizes.Clear();
+                _pending.Clear();
+                _pendingSources.Clear();
+                _order.Clear();
+                _nodes.Clear();
+                _totalBytes = 0;
+            }
+            foreach (var source in sources)
+            {
+                try { source.Cancel(); } catch { }
             }
         }
 
