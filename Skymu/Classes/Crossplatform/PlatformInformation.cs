@@ -144,7 +144,7 @@ namespace Skymu.Crossplatform
 
             return new Platform(
                 OS.Windows,
-                GetWindowsDisplayName(info.dwBuildNumber),
+                GetWindowsDisplayName(info.dwBuildNumber, ntVersion),
                 ntVersion,
                 DisplayServer.Unspecified,
                 GetDotNetVersionNumber(),
