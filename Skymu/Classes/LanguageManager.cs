@@ -117,9 +117,9 @@ namespace Skymu
 
         public bool Scan()
         {
-            string directoryPath = ResolveLanguagesDirectory(AppDomain.CurrentDomain.BaseDirectory);
+            string directoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Languages");
 
-            if (directoryPath == null)
+            if (!Directory.Exists(directoryPath))
                 return false;
 
             llist.Clear();
@@ -151,34 +151,6 @@ namespace Skymu
                 }
             }
             return true;
-        }
-
-        private static string ResolveLanguagesDirectory(string baseDirectory)
-        {
-            string exact = Path.Combine(baseDirectory, "Languages");
-            if (Directory.Exists(exact))
-                return exact;
-
-            string legacy = Path.Combine(baseDirectory, "languages");
-            if (Directory.Exists(legacy))
-                return legacy;
-
-            if (!Directory.Exists(baseDirectory))
-                return null;
-
-            foreach (string directory in Directory.EnumerateDirectories(baseDirectory))
-            {
-                if (string.Equals(
-                    Path.GetFileName(directory),
-                    "languages",
-                    StringComparison.OrdinalIgnoreCase
-                ))
-                {
-                    return directory;
-                }
-            }
-
-            return null;
         }
 
         public string Format(string key, params object[] args)

@@ -22,6 +22,22 @@
 		<IntermediateOutputPath Condition="'$(InnerFolder)' != ''">obj\$(Configuration)\$(InnerFolder)\</IntermediateOutputPath>
 	</PropertyGroup>
 
+	<ItemGroup Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
+		<None Remove="Icons\skype.icns" />
+		<Content Include="Icons\skype.icns">
+			<Link>skype.icns</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup Condition="$(RuntimeIdentifier.StartsWith('linux-'))">
+		<None Remove="Icons\skype.png" />
+		<Content Include="Icons\skype.png">
+			<Link>skype.png</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
 	<!-- Assembly information -->
 	<PropertyGroup>
 		<AssemblyTitle>Skymu</AssemblyTitle>

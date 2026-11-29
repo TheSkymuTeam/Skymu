@@ -119,6 +119,7 @@ jobs:
           <key>CFBundleDisplayName</key><string>Skymu</string>
           <key>CFBundleIdentifier</key><string>app.skymu.client</string>
           <key>CFBundleExecutable</key><string>Skymu</string>
+          <key>CFBundleIconFile</key><string>skype.icns</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleVersion</key><string>1</string>
           <key>LSMinimumSystemVersion</key><string>10.15</string>
@@ -140,9 +141,11 @@ jobs:
           DMG="dist/$4.dmg"
 
           mkdir -p "$APP/Contents/MacOS"
+          mkdir -p "$APP/Contents/Resources"
           cp -R "out/$RID/." "$APP/Contents/MacOS/"
           chmod +x "$APP/Contents/MacOS/Skymu"
           cp Info.plist "$APP/Contents/Info.plist"
+          cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
           for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
             mv "$d" "${d%.smp}_smp_tmp"
           done
@@ -219,7 +222,6 @@ jobs:
         set -euo pipefail
 
         mkdir -p dist
-        printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' | base64 -d > skymu.png
 
         package() {
           RID="$1"
@@ -229,7 +231,7 @@ jobs:
           mkdir -p "$APPDIR/usr/bin"
           cp -R "out/$RID/." "$APPDIR/usr/bin/"
           chmod +x "$APPDIR/usr/bin/Skymu"
-          cp skymu.png "$APPDIR/skymu.png"
+          cp "out/$RID/skype.png" "$APPDIR/skymu.png"
 
           cat > "$APPDIR/skymu.desktop" <<'DESKTOP'
         [Desktop Entry]
