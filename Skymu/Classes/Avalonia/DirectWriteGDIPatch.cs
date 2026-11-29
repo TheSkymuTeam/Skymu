@@ -11,9 +11,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
+using Avalonia;
 using Avalonia.Media.TextFormatting;
 using System;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace Skymu.AvaloniaTools
@@ -153,80 +155,96 @@ namespace Skymu.AvaloniaTools
 
     static class GdiAdvancePatch
     {
-        /*public static bool Install(Harmony harmony)
+        static bool _installed;
+
+        public static void Install()
         {
-            try
+            if (_installed || !OperatingSystem.IsWindows())
+                return;
+
+            FieldInfo? field = typeof(TextShaper).GetField("_platformImpl", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field == null)
+                return;
+
+            var shaper = TextShaper.Current;
+            object? inner = field.GetValue(shaper);
+            if (inner == null)
+                return;
+
+            var proxy = (GdiTextShaperProxy)DispatchProxy.Create(field.FieldType, typeof(GdiTextShaperProxy));
+            proxy.Inner = inner;
+            field.SetValue(shaper, proxy);
+            _installed = true;
+        }
+
+        public class GdiTextShaperProxy : DispatchProxy
+        {
+            internal object Inner = null!;
+
+            protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
             {
-                var type = AccessTools.TypeByName("Avalonia.Skia.TextShaperImpl")
-                    ?? throw new InvalidOperationException("TextShaperImpl not found");
-                var method = AccessTools.Method(type, "ShapeText")
-                    ?? throw new InvalidOperationException("ShapeText not found");
-                harmony.Patch(method, postfix: new HarmonyMethod(typeof(GdiAdvancePatch), nameof(Postfix)));
-                return true;
+                object? result = targetMethod?.Invoke(Inner, args);
+                if (result is ShapedBuffer buffer
+                    && args != null
+                    && args.Length > 1
+                    && args[1] is TextShaperOptions options)
+                {
+                    Apply(buffer, options);
+                }
+                return result;
             }
-            catch (Exception ex)
-            {
-                // Harmony does not launch on NET 11??
-                Debug.WriteLine("GdiAdvancePatch not installed: " + ex.Message);
-                return false;
-            }
-        }*/
+        }
 
-
-        public static bool KeepKerning = false;
-
-        
         internal static double GdiEm(double em) => Math.Max(1, Math.Round(em, MidpointRounding.AwayFromZero));
 
-        static double R(double v) => Math.Round(v, MidpointRounding.AwayFromZero);
+        static double R(double value)
+        {
+            double rounded = Math.Round(value, MidpointRounding.AwayFromZero);
+            return rounded == 0 ? 0 : rounded;
+        }
 
-        static void Postfix(ShapedBuffer __result, TextShaperOptions options)
+        static void Apply(ShapedBuffer result, TextShaperOptions options)
         {
             try
             {
-                var typeface = __result.GlyphTypeface;
+                var typeface = result.GlyphTypeface;
                 int upem = typeface.Metrics.DesignEmHeight;
-                double em = __result.FontRenderingEmSize;
-                if (upem <= 0 || em <= 0)
+                double em = result.FontRenderingEmSize;
+                double letterSpacing = options.LetterSpacing;
+                double gdiScale = upem > 0 && em > 0 ? GdiEm(em) / upem : 0;
+                double naturalScale = upem > 0 && em > 0 ? em / upem : 0;
+                typeface.TryGetGlyph((uint)' ', out ushort space);
+
+                var replacements = new GlyphInfo[result.Length];
+                for (int i = 0; i < result.Length; i++)
                 {
-                    for (int i = 0; i < __result.Length; i++)
-                    {
-                        var g = __result[i];
-                        __result[i] = new GlyphInfo(g.GlyphIndex, g.GlyphCluster, R(g.GlyphAdvance), g.GlyphOffset);
-                    }
-                    return;
-                }
+                    var glyph = result[i];
+                    int design = typeface.GetGlyphAdvance(glyph.GlyphIndex);
+                    double shaped = glyph.GlyphAdvance - letterSpacing;
+                    bool isTab = gdiScale > 0
+                        && glyph.GlyphIndex == space
+                        && Math.Abs(shaped - design * naturalScale) > em * 0.5;
 
-                double gdiEm = GdiEm(em);
-                double origScale = em / upem, gdiScale = gdiEm / upem;
-                double ls = options.LetterSpacing;   
-                ushort space = typeface.GetGlyph(' ');
-
-                for (int i = 0; i < __result.Length; i++)
-                {
-                    var g = __result[i];
-                    double hb = g.GlyphAdvance - ls;    
-                    int design = typeface.GetGlyphAdvance(g.GlyphIndex);
-                    double unkerned = design * origScale;
-                    double adv;
-
-                    if (Math.Abs(hb) < 1e-6)
-                        adv = 0;                        
-                    else if (g.GlyphIndex == space && Math.Abs(hb - unkerned) > em * 0.5)
-                        adv = R(hb);                    
+                    double advance;
+                    if (isTab)
+                        advance = R(glyph.GlyphAdvance);
+                    else if (gdiScale > 0 && Math.Abs(shaped) > 1e-6)
+                        advance = R(design * gdiScale) + letterSpacing;
+                    else if (gdiScale > 0)
+                        advance = letterSpacing;
                     else
-                    {
-                        adv = R(design * gdiScale);
-                        if (KeepKerning)
-                            adv += R((hb - unkerned) * gdiEm / em);
-                    }
+                        advance = R(glyph.GlyphAdvance);
 
-                    __result[i] = new GlyphInfo(g.GlyphIndex, g.GlyphCluster, adv + ls, g.GlyphOffset);
+                    var offset = new Vector(R(glyph.GlyphOffset.X), R(glyph.GlyphOffset.Y));
+                    replacements[i] = new GlyphInfo(glyph.GlyphIndex, glyph.GlyphCluster, advance, offset);
                 }
+
+                for (int i = 0; i < replacements.Length; i++)
+                    result[i] = replacements[i];
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("GdiAdvancePatch.Postfix failed: " + ex.Message);
+                Debug.WriteLine("GdiAdvancePatch.Apply failed: " + ex.Message);
             }
         }
     }
