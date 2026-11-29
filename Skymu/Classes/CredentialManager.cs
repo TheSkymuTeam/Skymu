@@ -25,6 +25,8 @@ namespace Skymu.Credentials
 {
     internal static class CredentialManager
     {
+        private const int CredentialRevision = 1;
+
         private static readonly string FilePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             Universal.NAME,
@@ -38,35 +40,58 @@ namespace Skymu.Credentials
         // Every public operation is a read-modify-write of the whole file.
         private static readonly object Gate = new object();
 
+        private static XDocument CreateDocument() =>
+            new XDocument(new XElement("Credentials", new XAttribute("revision", CredentialRevision)));
+
         private static XDocument ReadFile()
         {
             if (!File.Exists(FilePath))
-                return new XDocument(new XElement("Credentials"));
+                return CreateDocument();
+
+            bool stale = false;
 
             try
             {
                 XDocument doc = XDocument.Load(FilePath);
                 if (doc.Root != null && doc.Root.Name == "Credentials")
-                    return doc;
+                {
+                    if (
+                        int.TryParse((string)doc.Root.Attribute("revision"), out int revision)
+                        && revision == CredentialRevision
+                    )
+                        return doc;
+
+                    stale = true;
+                }
             }
             catch { }
 
-            // We archive the unreadable file 
             try
             {
-                File.Move(
-                    FilePath,
-                    FilePath + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
-                    true
-                );
+                if (stale)
+                {
+                    try { File.Delete(FilePath); }
+                    catch { }
+                    WriteFile(CreateDocument());
+                }
+                else
+                {
+                    File.Move(
+                        FilePath,
+                        FilePath + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
+                        true
+                    );
+                }
             }
             catch { }
 
-            return new XDocument(new XElement("Credentials"));
+            return CreateDocument();
         }
 
         private static void WriteFile(XDocument doc)
         {
+            doc.Root?.SetAttributeValue("revision", CredentialRevision);
+
             UnixPermissions.CreateDirectory(Path.GetDirectoryName(FilePath));
 
             // Write to a temp file
