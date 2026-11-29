@@ -13,6 +13,7 @@
 
 using Discord.Users;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
@@ -38,6 +39,7 @@ namespace Discord.Helpers
                 message["content"]?.GetValue<string>() ?? string.Empty
             );
             DateTime timestamp = ParseTimestamp(message["timestamp"]?.GetValue<string>());
+            uint roleColor = ResolveRoleColor(message, isForwarded);
             var (url, data) = await ParseMessageMedia(message);
             Attachment[] media = new Attachment[1]
             {
@@ -62,7 +64,30 @@ namespace Discord.Helpers
                 sender = UserStore.GetOrCreate(authorId, displayName, username);
             }
 
-            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded);
+            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor);
+        }
+
+
+        private static uint ResolveRoleColor(JsonNode message, bool isForwarded)
+        {
+            if (isForwarded)
+                return 0;
+
+            string guildId = message["guild_id"]?.GetValue<string>()
+                ?? GuildRoleStore.GetGuildId(message["channel_id"]?.GetValue<string>());
+            var member = message["member"] as JsonObject;
+            if (guildId == null || member == null || !(member["roles"] is JsonArray roleIds))
+                return 0;
+
+            var ids = new List<string>();
+            foreach (var roleIdNode in roleIds)
+            {
+                string roleId = roleIdNode?.GetValue<string>();
+                if (roleId != null)
+                    ids.Add(roleId);
+            }
+
+            return GuildRoleStore.ResolveColor(guildId, ids);
         }
 
         public static Message ParseReply(JsonNode refMsg)

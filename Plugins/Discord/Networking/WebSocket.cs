@@ -391,7 +391,8 @@ namespace Discord.Networking
                 Timestamp = messageItem.Time,
                 Text = messageItem.Text,
                 Attachments = messageItem.Attachments,
-                ParentMessage = messageItem.ParentMessage
+                ParentMessage = messageItem.ParentMessage,
+                RoleColor = messageItem.RoleColor
             };
 
             _ = _messageQueue.Writer.WriteAsync(args);
@@ -412,7 +413,8 @@ namespace Discord.Networking
                 Timestamp = messageItem.Time,
                 Text = messageItem.Text,
                 Attachments = messageItem.Attachments,
-                ParentMessage = messageItem.ParentMessage
+                ParentMessage = messageItem.ParentMessage,
+                RoleColor = messageItem.RoleColor
             };
             _ = _messageQueue.Writer.WriteAsync(args);
         }

@@ -71,6 +71,8 @@ namespace Yggdrasil.Models
         private uint _hex_color;
         private bool _hoist;
         private bool _mentionable;
+        private int _position;
+        private ulong _permissions;
 
         public uint HexColor
         {
@@ -90,21 +92,63 @@ namespace Yggdrasil.Models
             set => Set(ref _mentionable, value, nameof(Mentionable));
         }
 
+        /// <summary>
+        /// Role priority. Higher values take precedence when several roles have colors.
+        /// </summary>
+        public int Position
+        {
+            get => _position;
+            set => Set(ref _position, value, nameof(Position));
+        }
+
+        /// <summary>
+        /// Raw permission bits for the role (kept as 64-bit for Discord's permission set).
+        /// </summary>
+        public ulong Permissions
+        {
+            get => _permissions;
+            set => Set(ref _permissions, value, nameof(Permissions));
+        }
+
         public Role(
             string title,
             string identifier,
             uint hex_color = 0,
             byte[] avatar = null,
             bool hoist = false,
-            bool mentionable = false
+            bool mentionable = false,
+            int position = 0,
+            ulong permissions = 0
         ) : base(title, identifier, avatar)
         {
             _hex_color = hex_color;
             _hoist = hoist;
             _mentionable = mentionable;
+            _position = position;
+            _permissions = permissions;
+        }
+
+        /// <summary>
+        /// Returns the color of the highest-priority colored role, or 0 when none of the
         /// supplied roles defines a color. Ties are broken by taking the later role in
         /// the supplied order (server APIs normally list roles in ascending priority).
         /// </summary>
+        public static uint GetHighestColor(IEnumerable<Role> roles)
+        {
+            if (roles == null)
+                return 0;
+
+            Role best = null;
+            foreach (Role role in roles)
+            {
+                if (role == null || role.HexColor == 0)
+                    continue;
+
+                if (best == null || role.Position >= best.Position)
+                    best = role;
+            }
+
+            return best == null ? 0 : best.HexColor;
         }
     }
 
@@ -348,6 +392,11 @@ namespace Yggdrasil.Models
             JoinDate = join_date;
         }
 
+        /// <summary>
+        /// Color of this member's highest-priority colored role, or 0 when no role sets a color.
+        /// </summary>
+        public uint GetRoleColor() => Role.GetHighestColor(Roles);
+
     }
 
     public class Attachment
@@ -440,6 +489,9 @@ namespace Yggdrasil.Models
         public Message ParentMessage { get; set; } // Parent message, if applicable (e.g. this message is a reply to another message)
         public bool IsForwarded { get; set; }
 
+        // Role color of the author in the server this message came from; 0 means no role color.
+        public uint RoleColor { get; set; }
+
         public string PreviousMessageIdentifier { get; set; } // TODO: TO BE REMOVED!!
         public bool PreviousMessageIsAction { get; set; } // TODO: REMOVE THIS TOO!!!
 
@@ -450,7 +502,8 @@ namespace Yggdrasil.Models
             string text = null,
             Attachment[] attachments = null,
             Message parent_message = null,
-            bool is_forwarded = false
+            bool is_forwarded = false,
+            uint role_color = 0
         )
         {
             Identifier = identifier;
@@ -460,6 +513,7 @@ namespace Yggdrasil.Models
             Attachments = attachments;
             ParentMessage = parent_message;
             IsForwarded = is_forwarded;
+            RoleColor = role_color;
         }
     }
 
@@ -472,9 +526,10 @@ namespace Yggdrasil.Models
             string text = null,
             Attachment[] attachments = null,
             Message parent_message = null,
-            bool is_forwarded = false
+            bool is_forwarded = false,
+            uint role_color = 0
         )
-            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded) { }
+            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded, role_color) { }
     }
 
     public class CallStartedNotice : ConversationItem

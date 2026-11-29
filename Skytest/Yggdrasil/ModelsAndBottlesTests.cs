@@ -84,6 +84,38 @@ namespace Skytest.YggdrasilTests
         }
 
         [Fact]
+        public void Role_HighestColor_UsesPriorityAndSkipsUncolored()
+        {
+            var roles = new[]
+            {
+                new Role("low", "1", 0xFF0000, position: 1),
+                new Role("high", "2", 0x00FF00, position: 5),
+                new Role("uncolored", "3", 0, position: 10),
+                new Role("mid", "4", 0x0000FF, position: 3)
+            };
+
+            Assert.Equal(0x00FF00u, Role.GetHighestColor(roles));
+            Assert.Equal(0u, Role.GetHighestColor(new[] { roles[2] }));
+            Assert.Equal(0u, Role.GetHighestColor(null));
+        }
+
+        [Fact]
+        public void ServerMember_UsesHighestPriorityRoleColor()
+        {
+            var member = new ServerMember(Make.User(), new List<Role>
+            {
+                new Role("low", "1", 0xFF0000, position: 1),
+                new Role("high", "2", 0x00FF00, position: 5)
+            });
+
+            Assert.Equal(0x00FF00u, member.GetRoleColor());
+
+            member.Roles.Add(new Role("higher", "3", 0x0000FF, position: 20, permissions: 8));
+            Assert.Equal(0x0000FFu, member.GetRoleColor());
+            Assert.Equal(8ul, member.Roles[2].Permissions);
+        }
+
+        [Fact]
         public void ServerChannel_ExposesTypeAndParent()
         {
             var channel = new ServerChannel("general", "c1", "s1", 2, ChannelType.Voice, position: 3);

@@ -618,6 +618,7 @@
                             <MultiBinding Converter="{StaticResource SenderToColorConverter}">
                                 <Binding Path="Author.Identifier" />
                                 <Binding Path="IsForwarded" />
+                                <Binding Path="RoleColor" />
                             </MultiBinding>
                         </TextBlock.Foreground>
                         <TextBlock.Text>

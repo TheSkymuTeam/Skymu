@@ -47,7 +47,7 @@ namespace Skymu.Converters
             {
                 Text = msg.Author.DisplayName,
                 Foreground = (SolidColorBrush)new SenderToColorConverter().Convert(
-                    new object[] { msg.Author.Identifier, msg.IsForwarded }, null, null, null)
+                    new object[] { msg.Author.Identifier, msg.IsForwarded, msg.RoleColor }, null, null, null)
             });
 
             return tb;

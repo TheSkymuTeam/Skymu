@@ -517,6 +517,7 @@ namespace Discord
                     var channelList = new List<ServerChannel>();
                     var categoryMap = new Dictionary<string, string>();
                     var roleList = new List<Role>();
+                    var roleById = new Dictionary<string, Role>(StringComparer.Ordinal);
 
                     if (guildNode["channels"] is JsonArray channels)
                     {
@@ -604,8 +605,8 @@ namespace Discord
                             string roleName = r["name"]?.GetValue<string>();
                             if (string.IsNullOrWhiteSpace(roleId)) continue;
 
-                            int permissions = 0;
-                            int.TryParse(r["permissions"]?.ToString(), out permissions);
+                            ulong permissions = 0;
+                            ulong.TryParse(r["permissions"]?.ToString(), out permissions);
 
                             uint color = 0;
                             uint.TryParse(r["color"]?.ToString(), out color);
@@ -617,11 +618,49 @@ namespace Discord
                             bool mentionable = r["mentionable"]?.GetValue<bool>() ?? false;
 
                             // TODO add role icons like Aerochat
-                            roleList.Add(new Role(roleName, roleId, color, null, hoist, mentionable));
+                            var role = new Role(roleName, roleId, color, null, hoist, mentionable, position, permissions);
+                            roleList.Add(role);
+                            roleById[roleId] = role;
                         }
                     }
 
-                    results.Add(new Server(guildName, guildId, null, roleList, channelList, guildAvatar, categoryMap, memberCount));
+                    var memberList = new List<ServerMember>();
+                    var seenMembers = new HashSet<string>(StringComparer.Ordinal);
+                    if (guildNode["members"] is JsonArray members)
+                    {
+                        foreach (var m in members.OfType<JsonObject>())
+                        {
+                            var userNode = m["user"] as JsonObject;
+                            string memberId = userNode?["id"]?.GetValue<string>();
+                            if (string.IsNullOrWhiteSpace(memberId) || !seenMembers.Add(memberId)) continue;
+
+                            string nickname = m["nick"]?.GetValue<string>();
+                            string displayName = nickname
+                                ?? userNode["global_name"]?.GetValue<string>()
+                                ?? userNode["username"]?.GetValue<string>()
+                                ?? memberId;
+                            string username = userNode["username"]?.GetValue<string>() ?? memberId;
+
+                            var memberRoles = new List<Role>();
+                            if (m["roles"] is JsonArray memberRoleIds)
+                            {
+                                foreach (var roleIdNode in memberRoleIds)
+                                {
+                                    string memberRoleId = roleIdNode?.GetValue<string>();
+                                    Role memberRole;
+                                    if (memberRoleId != null && roleById.TryGetValue(memberRoleId, out memberRole))
+                                        memberRoles.Add(memberRole);
+                                }
+                            }
+
+                            var memberUser = UserStore.GetOrCreate(memberId, displayName, username);
+                            memberList.Add(new ServerMember(memberUser, memberRoles, nickname));
+                        }
+                    }
+
+                    GuildRoleStore.CacheGuild(guildId, roleList, channelList);
+
+                    results.Add(new Server(guildName, guildId, memberList, roleList, channelList, guildAvatar, categoryMap, memberCount));
                 }
             }
             catch (Exception ex)
@@ -1114,13 +1153,13 @@ namespace Discord
                             if (_typingUsersPerChannel.TryGetValue(e.ChannelId, out var users))
                                 users.Remove(e.Sender.Identifier);
 
-                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage);
+                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
                             MessageTube?.Invoke(this, new MessageRecievedBottle(e.ChannelId, message, CheckIfGuildChannel(e)));
                             break;
                         }
                     case MessageEventType.Update:
                         {
-                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage);
+                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
                             MessageTube?.Invoke(this, new MessageEditedBottle(e.ChannelId, e.Identifier, message));
                             break;
                         }
@@ -1294,6 +1333,7 @@ namespace Discord
 
             // Clear all of the users stored
             UserStore.Clear();
+            GuildRoleStore.Clear();
 
             // Clear the recent channel and user ID to channel ID converter maps
             _recentChannelMap.Clear();

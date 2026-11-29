@@ -14,6 +14,7 @@
 using System;
 using System.Globalization;
 using Avalonia.Data;
+using Avalonia.Media;
 using Skymu.Converters;
 using Xunit;
 using Yggdrasil.Enumerations;
@@ -120,6 +121,20 @@ namespace Skytest.Converters
                 Culture
             ));
             Assert.IsType<Avalonia.Controls.TextBlock>(result);
+        }
+
+        [Fact]
+        public void SenderToColorConverter_UsesRoleColorWhenPresent()
+        {
+            var converter = new SenderToColorConverter();
+            var brush = Assert.IsType<SolidColorBrush>(converter.Convert(
+                new object[] { "u1", false, 0x336699u },
+                typeof(SolidColorBrush),
+                null,
+                Culture
+            ));
+
+            Assert.Equal(Color.FromRgb(0x33, 0x66, 0x99), brush.Color);
         }
     }
 }
