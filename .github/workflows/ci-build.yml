@@ -45,7 +45,7 @@ jobs:
       shell: pwsh
       run: |
         foreach ($A in "x86", "x64", "ARM64") {
-          makensis "NSIS/SkymuBetaSetup-$A.nsi"
+          makensis "NSIS/SkymuSetup-$A.nsi"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
 
@@ -53,7 +53,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: Skymu-Windows-x86-Installer
-        path: 'NSIS/Skymu.Beta.Installer.x86.exe'
+        path: 'NSIS/Skymu.Installer.x86.exe'
         retention-days: 7
         archive: true
 
@@ -61,7 +61,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: Skymu-Windows-x64-Installer
-        path: 'NSIS/Skymu.Beta.Installer.x64.exe'
+        path: 'NSIS/Skymu.Installer.x64.exe'
         retention-days: 7
         archive: true
 
@@ -69,7 +69,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: Skymu-Windows-ARM64-Installer
-        path: 'NSIS/Skymu.Beta.Installer.ARM64.exe'
+        path: 'NSIS/Skymu.Installer.ARM64.exe'
         retention-days: 7
         archive: true
 
