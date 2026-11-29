@@ -164,9 +164,23 @@ namespace Skymu.Crossplatform
             }
         }
 
-        private static string GetWindowsDisplayName(int build)
+        private static string GetWindowsDisplayName(int build, double ntVersion)
         {
-            string name = null;
+            string name = ntVersion switch
+            {
+                5.0 => "Windows 2000",
+                5.1 or 5.2 => "Windows XP",
+                6.0 => "Windows Vista",
+                6.1 => "Windows 7",
+                6.2 => "Windows 8",
+                6.3 => "Windows 8.1",
+                _ => build >= 22000 ? "Windows 11" : ntVersion >= 10.0 ? "Windows 10" : null
+            };
+
+            if (name == null)
+                return RuntimeInformation.OSDescription;
+
+            string edition = null;
 
             try
             {
@@ -176,20 +190,25 @@ namespace Skymu.Crossplatform
                     )
                 )
                 {
-                    name = key?.GetValue("ProductName") as string;
+                    edition = key?.GetValue("EditionID") as string;
                 }
             }
             catch { }
 
-            if (string.IsNullOrWhiteSpace(name))
-                return RuntimeInformation.OSDescription;
+            if (string.IsNullOrWhiteSpace(edition))
+                return name;
 
-            // Windows 11 still reports "Windows 10 ..." as its ProductName in the registry.
-            // Genuinely fuck yourself third party developers who checked version based on this string.
-            if (build >= 22000 && name.StartsWith("Windows 10", StringComparison.Ordinal))
-                name = "Windows 11" + name.Substring("Windows 10".Length);
+            edition = edition.Trim();
+            edition = edition.ToLowerInvariant() switch
+            {
+                "homebasic" => "Home Basic",
+                "homepremium" => "Home Premium",
+                "core" => "Home",
+                "enterprises" or "iotenterprises" => "LTSC",
+                _ => edition
+            };
 
-            return name.Trim();
+            return name + " " + edition;
         }
 
         private static string GetLinuxDisplayName()
