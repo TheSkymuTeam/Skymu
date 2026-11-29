@@ -13,6 +13,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using Skymu;
 using Skymu.ViewModels;
 using Xunit;
@@ -143,6 +146,27 @@ namespace Skytest.ViewModels
                 names.Add(entry.filename);
             Assert.Equal(names.Count, names.Distinct().Count());
             Assert.Contains(entries, entry => entry.filename == "smile");
+        }
+
+        [Fact]
+        public async Task RunSpeedTest_PublishesFailureIconWithoutThrowing()
+        {
+            var vm = NewViewModel();
+            using var client = new HttpClient(new FailingHandler());
+            var icons = new List<string>();
+            vm.SpeedTestIconUpdated += icons.Add;
+
+            await vm.RunSpeedTest(client);
+
+            Assert.Equal("Themeable/Main/network-none.png", icons.Last());
+        }
+
+        private sealed class FailingHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                throw new HttpRequestException();
+            }
         }
     }
 }

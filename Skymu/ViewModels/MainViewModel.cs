@@ -35,6 +35,7 @@ using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -1094,7 +1095,9 @@ namespace Skymu.ViewModels
             }
         }
 
-        public async Task RunSpeedTest()
+        public Task RunSpeedTest() => RunSpeedTest(Universal.SkymuHttpClient);
+
+        public async Task RunSpeedTest(HttpClient client)
         {
             const string TEST_URL = "https://speed.cloudflare.com/__down?bytes=3485760";
             const string PREFIX = "network-";
@@ -1117,15 +1120,14 @@ namespace Skymu.ViewModels
                         idx = (idx + 1) % 5;
                         await Task.Delay(100);
                     }
-                },
-                token
+                }
             );
 
             string final = PREFIX;
             try
             {
                 var sw = Stopwatch.StartNew();
-                var data = await Universal.SkymuHttpClient.GetByteArrayAsync(TEST_URL);
+                var data = await client.GetByteArrayAsync(TEST_URL);
                 sw.Stop();
                 double mbps = data.Length * 8.0 / 1_000_000 / sw.Elapsed.TotalSeconds;
                 final += mbps >= 50 ? "5"
