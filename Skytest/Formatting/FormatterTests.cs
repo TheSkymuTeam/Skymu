@@ -19,6 +19,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Skymu.Controls;
 using Skymu.Formatting;
 using Xunit;
 
@@ -43,29 +44,40 @@ namespace Skytest
         private static string FlattenInlines(InlineCollection inlines)
             => string.Concat(inlines.OfType<Run>().Select(r => r.Text));
 
-        private static bool HasHyperlinkButton(InlineCollection inlines)
+        private static bool HasHyperlinkRun(InlineCollection inlines)
         {
             foreach (var inline in inlines)
             {
-                if (inline is InlineUIContainer ui && ui.Child is HyperlinkButton) return true;
-                if (inline is Span span && HasHyperlinkButton(span.Inlines)) return true;
+                if (inline is HyperlinkRun) return true;
+                if (inline is Span span && HasHyperlinkRun(span.Inlines)) return true;
             }
             return false;
         }
 
-        private static System.Collections.Generic.IEnumerable<HyperlinkButton> GetHyperlinkButtons(
-            InlineCollection inlines)
+        private static IEnumerable<HyperlinkRun> GetHyperlinkRuns(InlineCollection inlines)
         {
             foreach (var inline in inlines)
             {
-                if (inline is InlineUIContainer ui && ui.Child is HyperlinkButton nested)
-                    yield return nested;
+                if (inline is HyperlinkRun run)
+                    yield return run;
                 if (inline is Span span)
                 {
-                    foreach (var child in GetHyperlinkButtons(span.Inlines))
+                    foreach (var child in GetHyperlinkRuns(span.Inlines))
                         yield return child;
                 }
             }
+        }
+
+        private static bool HasInlineGifControl(InlineCollection inlines)
+        {
+            foreach (var inline in inlines)
+            {
+                if (inline is InlineUIContainer container && container.Child is InlineGifControl)
+                    return true;
+                if (inline is Span span && HasInlineGifControl(span.Inlines))
+                    return true;
+            }
+            return false;
         }
 
 
@@ -239,8 +251,11 @@ namespace Skytest
             {
                 var tb = Formatter.Parse("https://skymu.app");
                 Assert.True(
-                    HasHyperlinkButton(tb.Inlines),
-                    "Expected at least one HyperlinkButton for a bare URL.");
+                    HasHyperlinkRun(tb.Inlines),
+                    "Expected at least one hyperlink Run for a bare URL.");
+                Assert.DoesNotContain(
+                    tb.Inlines.OfType<InlineUIContainer>(),
+                    ui => ui.Child is HyperlinkButton);
             });
         }
 
@@ -250,11 +265,14 @@ namespace Skytest
             Sta.Run(() =>
             {
                 var tb = Formatter.Parse("[Skymu](https://skymu.app)");
-                var links = GetHyperlinkButtons(tb.Inlines).ToList();
+                var links = GetHyperlinkRuns(tb.Inlines).ToList();
                 Assert.True(
-                    links.Any(h => (h.Content?.ToString() ?? h.NavigateUri?.Host ?? "")
-                        .Contains("skymu.app", StringComparison.OrdinalIgnoreCase)),
-                    "Expected a HyperlinkButton referencing skymu.app.");
+                    links.Any(h => h.Target.Contains("skymu.app", StringComparison.OrdinalIgnoreCase)),
+                    "Expected a hyperlink Run referencing skymu.app.");
+                Assert.Contains(links, h => h.Text == "Skymu");
+                Assert.DoesNotContain(
+                    tb.Inlines.OfType<InlineUIContainer>(),
+                    ui => ui.Child is HyperlinkButton);
             });
         }
 
@@ -268,6 +286,64 @@ namespace Skytest
                 Assert.True(flat.Contains("skymu.app"),
                     "Expected warning Run to contain the real destination host.");
             });
+        }
+
+        [Theory]
+        [InlineData("https://media.tenor.com/abc123/cat.gif")]
+        [InlineData("https://media.giphy.com/media/abc123/giphy.gif")]
+        [InlineData("https://static2.klipy.com/ii/c3a19a0b747a76e98651f2b9a3cca5ff/ae/91/gsxOAoVI.gif")]
+        public void Parse_DirectGifUrl_ProducesInlineGifControl(string url)
+        {
+            Sta.Run(() =>
+            {
+                var tb = Formatter.Parse(url);
+                Assert.True(HasInlineGifControl(tb.Inlines), "Expected an inline GIF control.");
+                Assert.False(HasHyperlinkRun(tb.Inlines), "Expected the URL not to remain a plain hyperlink.");
+            });
+        }
+
+        [Fact]
+        public void Parse_MarkdownDirectGifUrl_ProducesInlineGifControl()
+        {
+            Sta.Run(() =>
+            {
+                var tb = Formatter.Parse("[cat](https://static2.klipy.com/ii/c3a19a0b747a76e98651f2b9a3cca5ff/ae/91/gsxOAoVI.gif)");
+                Assert.True(HasInlineGifControl(tb.Inlines), "Expected an inline GIF control.");
+            });
+        }
+
+        [Theory]
+        [InlineData("https://klipy.com/gifs/rules-cat")]
+        [InlineData("https://tenor.com/view/cat-gif-123")]
+        [InlineData("https://giphy.com/gifs/cat-abc123")]
+        [InlineData("https://example.com/cat.gif")]
+        public void Parse_UnsupportedGifUrl_ProducesHyperlink(string url)
+        {
+            Sta.Run(() =>
+            {
+                var tb = Formatter.Parse(url);
+                Assert.True(HasHyperlinkRun(tb.Inlines), "Expected the URL to remain a hyperlink.");
+                Assert.False(HasInlineGifControl(tb.Inlines), "Expected no inline GIF control.");
+            });
+        }
+
+        [Theory]
+        [InlineData("https://media1.tenor.com/abc123/cat.gif", "media1.tenor.com")]
+        [InlineData("https://media.giphy.com/media/abc123/giphy.gif", "media.giphy.com")]
+        [InlineData("https://static2.klipy.com/ii/c3a19a0b747a76e98651f2b9a3cca5ff/ae/91/gsxOAoVI.gif", "static2.klipy.com")]
+        public void InlineGifUrlResolver_ResolvesDirectMedia(string url, string host)
+        {
+            Assert.True(InlineGifUrlResolver.TryResolve(url, out var mediaUrl));
+            Assert.Equal(host, mediaUrl.Host);
+        }
+
+        [Theory]
+        [InlineData("http://media.tenor.com/abc123/cat.gif")]
+        [InlineData("https://media.tenor.com/abc123/cat.mp4")]
+        [InlineData("https://klipy.com/gifs/rules-cat")]
+        public void InlineGifUrlResolver_RejectsUnsupportedUrls(string url)
+        {
+            Assert.False(InlineGifUrlResolver.TryResolve(url, out _));
         }
 
 
@@ -350,8 +426,8 @@ namespace Skytest
             {
                 var tb = Formatter.ProcessLangText(
                     "<a href=\"https://skymu.app\">click</a>", Array.Empty<object>());
-                Assert.True(HasHyperlinkButton(tb.Inlines),
-                    "Expected a HyperlinkButton from <a> tag.");
+                Assert.True(HasHyperlinkRun(tb.Inlines),
+                    "Expected a hyperlink Run from <a> tag.");
             });
         }
 

@@ -33,6 +33,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -56,6 +57,7 @@ namespace Skymu.ViewModels
         // this is an OC for now because only one conversation is loaded at any given time, must rework once "Split Window Mode"
         // is added and obviously we'll have multiple conversations loaded at the same time then
         public ObservableCollection<ConversationItem> ActiveConversation { get; }
+        public ObservableCollection<object> DisplayConversation { get; }
 
         // OC's for the three types of lists shown in the UI that can be bound to in Avalonia
         public ObservableCollection<DirectMessage> ContactList;
@@ -316,6 +318,8 @@ namespace Skymu.ViewModels
             Universal.ActiveViewModel = this;
 
             ActiveConversation = new ObservableCollection<ConversationItem>();
+            DisplayConversation = new ObservableCollection<object>();
+            ActiveConversation.CollectionChanged += (sender, args) => SyncDisplayConversation(args);
 
             // just in case something tries to use these lists before they've been populated, don't crash the app with NullReferenceException
             ContactList = new ObservableCollection<DirectMessage>();
@@ -362,7 +366,51 @@ namespace Skymu.ViewModels
             /* CallCommand = new AsyncRelayCommand(HandleCall); */
         }
 
+        private void SyncDisplayConversation(NotifyCollectionChangedEventArgs args = null)
+        {
+            if (
+                args.Action == NotifyCollectionChangedAction.Add
+                && args.NewItems != null
+                && args.NewStartingIndex >= 0
+                && args.NewStartingIndex + args.NewItems.Count == ActiveConversation.Count
+            )
+            {
+                ConversationItem previous = null;
+                for (int i = DisplayConversation.Count - 1; i >= 0; i--)
+                {
+                    if (DisplayConversation[i] is ConversationItem item)
+                    {
+                        previous = item;
+                        break;
+                    }
+                }
 
+                foreach (ConversationItem item in args.NewItems)
+                {
+                    AppendDisplayItem(item, previous);
+                    previous = item;
+                }
+                return;
+            }
+
+            DisplayConversation.Clear();
+            ConversationItem last = null;
+            foreach (ConversationItem item in ActiveConversation)
+            {
+                AppendDisplayItem(item, last);
+                last = item;
+            }
+        }
+
+        private void AppendDisplayItem(ConversationItem item, ConversationItem previous)
+        {
+            if (previous == null || item.Time.Date != previous.Time.Date)
+                DisplayConversation.Add(new DateHeaderItem
+                {
+                    DateText = item.Time.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture)
+                });
+            DisplayConversation.Add(item);
+        }
 
         public async Task InitSidebar()
         {

@@ -20,6 +20,7 @@ using Avalonia;
 // using Emoji.Wpf; // Color Emoji Textblock. CAUSES PERFORMANCE DELAYS, DO NOT USE
 using Avalonia.Controls; // Standard Textblock with unicode emoji in tahoma
 using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -44,8 +45,49 @@ using static QRCoder.PayloadGenerator;
 
 namespace Skymu.Formatting
 {
+    public sealed class HyperlinkRun : Run
+    {
+        public string Target { get; }
+        public bool UseSafetyPrompt { get; }
+        public bool IsInternal { get; }
+
+        public HyperlinkRun(string text, string target, bool useSafetyPrompt = false, bool isInternal = false)
+            : base(text)
+        {
+            Target = target;
+            UseSafetyPrompt = useSafetyPrompt;
+            IsInternal = isInternal;
+            Foreground = Application.Current?.FindResource("Text.Hyperlink") as IBrush ?? Brushes.Blue;
+            TextDecorations = Avalonia.Media.TextDecorations.Underline;
+        }
+
+        public void Invoke()
+        {
+            if (string.IsNullOrEmpty(Target))
+                return;
+            if (IsInternal)
+                Universal.URIHandler(Target);
+            else
+                Universal.OpenURL(Target, UseSafetyPrompt);
+        }
+    }
+
     public class Formatter
     {
+        private sealed class LinkRange
+        {
+            public int Start { get; }
+            public int End { get; }
+            public HyperlinkRun Run { get; }
+
+            public LinkRange(int start, int end, HyperlinkRun run)
+            {
+                Start = start;
+                End = end;
+                Run = run;
+            }
+        }
+
         public static class BrushesStatic
         {
             // Gradient background
@@ -138,9 +180,101 @@ namespace Skymu.Formatting
             // then add all the emoji-fied, linked, and markdown'ed inlines to the textblock
             var document = Markdown.Parse(input, _pipeline);
             ProcessMarkdigBlocks(textBlock.Inlines, document, input);
+            AttachHyperlinkClickHandler(textBlock);
 
             // Return
             return textBlock;
+        }
+
+        private static Cursor _handCursor;
+        private static Cursor HandCursor
+        {
+            get
+            {
+                try
+                {
+                    return _handCursor ??= new Cursor(StandardCursorType.Hand);
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+        }
+
+        private static void AttachHyperlinkClickHandler(TextBlock textBlock)
+        {
+            var ranges = new List<LinkRange>();
+            int offset = 0;
+            CollectLinkRanges(textBlock.Inlines, ranges, ref offset);
+            if (ranges.Count == 0)
+                return;
+
+            textBlock.PointerPressed += (sender, e) =>
+            {
+                if (!e.GetCurrentPoint(textBlock).Properties.IsLeftButtonPressed)
+                    return;
+                var link = FindHyperlink(textBlock, e.GetPosition(textBlock), ranges);
+                if (link == null)
+                    return;
+                e.Handled = true;
+                link.Invoke();
+            };
+            textBlock.PointerMoved += (sender, e) =>
+                textBlock.Cursor = FindHyperlink(textBlock, e.GetPosition(textBlock), ranges) != null
+                    ? HandCursor
+                    : null;
+            textBlock.PointerExited += (sender, e) => textBlock.Cursor = null;
+        }
+
+        private static void CollectLinkRanges(
+            IEnumerable<AvaloniaInline> inlines,
+            List<LinkRange> ranges,
+            ref int offset
+        )
+        {
+            foreach (var inline in inlines)
+            {
+                switch (inline)
+                {
+                    case HyperlinkRun link:
+                        int linkLength = link.Text?.Length ?? 0;
+                        ranges.Add(new LinkRange(offset, offset + linkLength, link));
+                        offset += linkLength;
+                        break;
+                    case Run run:
+                        offset += run.Text?.Length ?? 0;
+                        break;
+                    case Span span:
+                        CollectLinkRanges(span.Inlines, ranges, ref offset);
+                        break;
+                    case LineBreak:
+                        offset += Environment.NewLine.Length;
+                        break;
+                    case InlineUIContainer:
+                        offset += 1;
+                        break;
+                }
+            }
+        }
+
+        private static HyperlinkRun FindHyperlink(
+            TextBlock textBlock,
+            Point point,
+            IReadOnlyList<LinkRange> ranges
+        )
+        {
+            var padding = textBlock.Padding;
+            var hit = textBlock.TextLayout.HitTestPoint(
+                new Point(point.X - padding.Left, point.Y - padding.Top)
+            );
+            if (!hit.IsInside)
+                return null;
+
+            foreach (var range in ranges)
+                if (hit.TextPosition >= range.Start && hit.TextPosition < range.End)
+                    return range.Run;
+            return null;
         }
 
         // loop for ProcessMarkdigBlock for all blocks
@@ -497,12 +631,10 @@ namespace Skymu.Formatting
                                 Uri.TryCreate(display, UriKind.Absolute, out Uri displayUri) // thanks epicness
                                 && displayUri.Host != uri.Host;
                             string label = string.IsNullOrEmpty(display) ? url : display;
-                            var hyperlink = new HyperlinkButton() { Content = uri }; // TODO : Find a way to add ", ToolTip = uri" back in there . -SK
-                            hyperlink.Click += (s, e) =>
-                            {
-                                Universal.OpenURL(uri.AbsoluteUri, true);
-                            };
-                            inlines.Add(hyperlink);
+                            if (InlineGifUrlResolver.TryResolve(uri, out var gifUri))
+                                inlines.Add(MakeInlineGif(gifUri.AbsoluteUri, label, true));
+                            else
+                                inlines.Add(new HyperlinkRun(label, uri.AbsoluteUri, true));
                             if (displayLooksLikeUrl)
                                 inlines.Add(
                                     new Run($" (warning, actual destination → {url})")
@@ -609,13 +741,10 @@ namespace Skymu.Formatting
                         string url = nextLink.Groups[1].Value.TrimEnd(punctuation); // Standard links
                         if (Uri.TryCreate(url, UriKind.Absolute, out Uri uri))
                         {
-                            var hyperlink = new HyperlinkButton() { Content = uri }; // TODO : Do tooltip stuff, adding uri as tooltip if Avalonia don't do it itself, check the rest plz . -SK
-                            hyperlink.Click += (s, e) =>
-                            {
-                                Universal.OpenURL(uri.AbsoluteUri);
-                            };
-                            // inlines.Add(hyperlink); // TODO : Check please, i will do turbo carabistouilles là to make this work, let's pray Shrek so it work . -SK
-                            inlines.Add(new InlineUIContainer(hyperlink)); // Uhhhh, let's hope it will work .
+                            if (InlineGifUrlResolver.TryResolve(uri, out var gifUri))
+                                inlines.Add(MakeInlineGif(gifUri.AbsoluteUri, url));
+                            else
+                                inlines.Add(new HyperlinkRun(url, uri.AbsoluteUri));
                         }
                         else
                         {
@@ -662,9 +791,7 @@ namespace Skymu.Formatting
                         end = text.Length;
                     }
 
-                    var hyperlink = new HyperlinkButton() { Content = clickableText };
-                    // TODO: handle clickable type actions if needed
-                    inlines.Add(new InlineUIContainer(hyperlink)); // TODO : Check this thingy to see if it show correctly . -SK
+                    inlines.Add(new HyperlinkRun(clickableText, string.Empty));
 
                     position = end;
                     continue;
@@ -682,6 +809,14 @@ namespace Skymu.Formatting
             AddTextOrLinkOrClickable(temp, text);
             foreach (var il in temp)
                 inlines.Add(il);
+        }
+
+        internal static InlineUIContainer MakeInlineGif(string url, string label, bool useSafetyPrompt = false)
+        {
+            return new InlineUIContainer(new InlineGifControl(url, label, useSafetyPrompt))
+            {
+                BaselineAlignment = BaselineAlignment.TextBottom,
+            };
         }
 
         internal static SliceControl MakeEmoji(string emojiName)
@@ -838,7 +973,8 @@ namespace Skymu.Formatting
                                 inlines.Add(span);
                                 break;
                             case "a":
-                                var hyperlink = new HyperlinkButton() { Content = elem.Value };
+                                string target = string.Empty;
+                                bool internalLink = false;
                                 var href = elem.Attribute("href")?.Value;
                                 if (href != null)
                                 {
@@ -855,7 +991,6 @@ namespace Skymu.Formatting
                                     }
                                     else if (href == "#")
                                     {
-                                        // Since only use case is for Flash, we redirect to... nowhere! This is Skymu, we don't use Flash
                                     }
                                     else if (href.StartsWith("{%") && href.EndsWith("%}"))
                                     {
@@ -864,27 +999,23 @@ namespace Skymu.Formatting
                                             href = dic[key]?.ToString() ?? "null";
                                     }
                                     if (href.StartsWith($"{Universal.NAME.ToLowerInvariant()}:"))
-                                        // handle internal skymu links here if needed
-                                        hyperlink.Click += (s, e) => Universal.URIHandler(href.Substring(6));
-                                    else if (Uri.TryCreate(href, UriKind.Absolute, out Uri uri))
                                     {
-                                        hyperlink.NavigateUri = uri;
-                                        hyperlink.Click += (s, e) =>
-                                            Universal.OpenURL(uri.AbsoluteUri, true);
+                                        target = href;
+                                        internalLink = true;
                                     }
-                                    // hyperlink.ToolTip = href; // TODO : Same tooltip thingy as the other ... -SK
+                                    else if (Uri.TryCreate(href, UriKind.Absolute, out Uri uri))
+                                        target = uri.AbsoluteUri;
                                 }
                                 else
                                 {
                                     var name = elem.Attribute("name")?.Value;
                                     if (name != null)
                                     {
-                                        var uri = $"{Universal.NAME.ToLowerInvariant()}:#{name}";
-                                        // hyperlink.ToolTip = uri; // TODO : Same tooltip thingy as the other ... -SK
-                                        hyperlink.Click += (s, e) => Universal.URIHandler(uri);
+                                        target = $"{Universal.NAME.ToLowerInvariant()}:#{name}";
+                                        internalLink = true;
                                     }
                                 }
-                                inlines.Add(hyperlink);
+                                inlines.Add(new HyperlinkRun(elem.Value, target, true, internalLink));
                                 break;
                             case "img":
                                 var id = elem.Attribute("id")?.Value;
@@ -934,6 +1065,7 @@ namespace Skymu.Formatting
 
             int argi = 0;
             ProcessLangNode(langtext, tb.Inlines, args, ref argi);
+            AttachHyperlinkClickHandler(tb);
 
             return tb;
         }

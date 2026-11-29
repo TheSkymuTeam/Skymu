@@ -13,11 +13,14 @@
 
 using System;
 using System.Globalization;
+using Avalonia;
 using Avalonia.Data;
 using Avalonia.Media;
 using Skymu.Converters;
+using Skymu.ViewModels;
 using Xunit;
 using Yggdrasil.Enumerations;
+using Yggdrasil.Models;
 
 namespace Skytest.Converters
 {
@@ -135,6 +138,48 @@ namespace Skytest.Converters
             ));
 
             Assert.Equal(Color.FromRgb(0x33, 0x66, 0x99), brush.Color);
+        }
+
+        [Fact]
+        public void SenderToColorConverter_UsesMeColorForServerWithoutRoleColor()
+        {
+            StubApp.Ensure();
+            var vm = new MainViewModel();
+            vm.SelectedConversation = new ServerChannel("general", "c1", "s1", 0, ChannelType.Standard);
+            var me = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+            var other = new SolidColorBrush(Color.FromRgb(4, 5, 6));
+            Application.Current.Resources["Message.Author.Me"] = me;
+            Application.Current.Resources["Message.Author.Other"] = other;
+
+            var brush = Sta.Run(() => new SenderToColorConverter().Convert(
+                new object[] { "u2", false, 0u },
+                typeof(SolidColorBrush),
+                null,
+                Culture
+            ));
+
+            Assert.Same(me, brush);
+        }
+
+        [Fact]
+        public void SenderToColorConverter_UsesOtherColorOutsideServerWithoutRoleColor()
+        {
+            StubApp.Ensure();
+            var vm = new MainViewModel();
+            vm.SelectedConversation = Make.DM();
+            var me = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+            var other = new SolidColorBrush(Color.FromRgb(4, 5, 6));
+            Application.Current.Resources["Message.Author.Me"] = me;
+            Application.Current.Resources["Message.Author.Other"] = other;
+
+            var brush = Sta.Run(() => new SenderToColorConverter().Convert(
+                new object[] { "u3", false, 0u },
+                typeof(SolidColorBrush),
+                null,
+                Culture
+            ));
+
+            Assert.Same(other, brush);
         }
     }
 }

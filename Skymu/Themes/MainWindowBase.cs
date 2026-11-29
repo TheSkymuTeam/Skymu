@@ -144,6 +144,7 @@ namespace Skymu.Theming
         protected WindowType current_window = WindowType.Chat;
         private string PlaceholderTextMTB = string.Empty;
         private SliceControl _activeSidebarTab;
+        private readonly Dictionary<string, string> _lastConversationByTab = new Dictionary<string, string>();
         private string _searchQuery = string.Empty;
         public event EventHandler Ready;
 
@@ -204,9 +205,8 @@ namespace Skymu.Theming
                 CallDropdown.IsVisible = visible;
         }
 
-        protected virtual void SetWindow(WindowType type, bool force = false)
+        private void ConfigureCallButton()
         {
-            CallButton.UpdateLayout();
             if (vmodel.SelectedConversation is Group)
             {
                 VideoCallButton.IsVisible = true;
@@ -236,6 +236,15 @@ namespace Skymu.Theming
                 SetCallDropdownVisibility(true);
                 CallButton.Text = Universal.Lang["sZAPBUTTON_CALL"];
             }
+
+            CallButton.Width = double.NaN;
+            CallButton.InvalidateMeasure();
+            CallButton.UpdateLayout();
+        }
+
+        protected virtual void SetWindow(WindowType type, bool force = false)
+        {
+            ConfigureCallButton();
 
             if (type == current_window && !force)
                 return;
@@ -683,6 +692,7 @@ namespace Skymu.Theming
             vmodel.ConversationChanged += async (s, e) =>
             {
                 if (!(s is Conversation sc)) return;
+                RememberConversation(sc);
                 DirectMessage sdm = null;
                 if (sc is DirectMessage)
                     sdm = sc as DirectMessage;
@@ -900,6 +910,7 @@ namespace Skymu.Theming
 
             ChatArea.DataContext = selected_item;
             vmodel.SelectedConversation = (Conversation)selected_item;
+            RememberConversation(vmodel.SelectedConversation);
             if (selected_item is Group group)
                 _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
             await SetConversation();
@@ -915,6 +926,7 @@ namespace Skymu.Theming
             if (value is ServerChannel channel)
             {
                 vmodel.SelectedConversation = channel;
+                RememberConversation(channel);
                 await SetConversation();
             }
         }
@@ -1082,6 +1094,106 @@ namespace Skymu.Theming
             }
 
             ConfigureCompactRecentsList();
+        }
+
+        private static string SidebarTabKey(SliceControl tab)
+        {
+            switch (tab?.Name)
+            {
+                case "btnContacts":
+                case "btnRecents":
+                case "btnServers":
+                    return tab.Name;
+                default:
+                    return null;
+            }
+        }
+
+        private void RememberConversation(Conversation conversation)
+        {
+            if (conversation == null || string.IsNullOrEmpty(conversation.Identifier))
+                return;
+
+            string tabKey = SidebarTabKey(_activeSidebarTab);
+            if (conversation is ServerChannel)
+                tabKey = "btnServers";
+            else if (tabKey == "btnServers")
+                tabKey = conversation is DirectMessage ? "btnContacts" : "btnRecents";
+            if (tabKey == null)
+                return;
+
+            _lastConversationByTab[tabKey] = conversation.Identifier;
+        }
+
+        private void RememberCurrentConversation()
+        {
+            RememberConversation(vmodel?.SelectedConversation);
+        }
+
+        private Conversation FindRememberedConversation(SliceControl tab, string identifier)
+        {
+            if (string.IsNullOrEmpty(identifier))
+                return null;
+
+            if (tab?.Name == "btnServers")
+            {
+                return vmodel.ServerList?
+                    .SelectMany(server => server.Channels ?? Enumerable.Empty<ServerChannel>())
+                    .FirstOrDefault(channel => channel.Identifier == identifier);
+            }
+
+            return ConversationList.Items
+                .OfType<Conversation>()
+                .FirstOrDefault(conversation => conversation.Identifier == identifier);
+        }
+
+        private async Task RestoreConversation(SliceControl tab, Conversation conversation)
+        {
+            ConversationList.SelectedItem = null;
+            ClearTreeSelection(ServersList);
+            SelectedContact = conversation as Metadata;
+            ChatArea.DataContext = conversation;
+            vmodel.SelectedConversation = conversation;
+
+            if (tab?.Name == "btnServers")
+                ServersList.SelectedItem = conversation;
+            else
+                ConversationList.SelectedItem = ConversationList.Items
+                    .OfType<Conversation>()
+                    .FirstOrDefault(item => item.Identifier == conversation.Identifier);
+
+            if (conversation is Group group)
+                _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
+
+            await SetConversation();
+        }
+
+        private async Task SwitchSidebarTab(SliceControl tab)
+        {
+            string tabKey = SidebarTabKey(tab);
+            if (tab == null || tabKey == null || tab == _activeSidebarTab)
+                return;
+
+            RememberCurrentConversation();
+            await SelectTab(tab);
+
+            if (!_lastConversationByTab.TryGetValue(tabKey, out var identifier))
+            {
+                vmodel.SelectedConversation = null;
+                SetWindow(WindowType.Home, true);
+                return;
+            }
+
+            Conversation conversation = FindRememberedConversation(tab, identifier);
+            if (conversation == null)
+            {
+                _lastConversationByTab.Remove(tabKey);
+                vmodel.SelectedConversation = null;
+                SetWindow(WindowType.Home, true);
+                return;
+            }
+
+            await RestoreConversation(tab, conversation);
         }
 
         protected async Task SelectTab(SliceControl tab_to_select)
@@ -1359,7 +1471,7 @@ namespace Skymu.Theming
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            await SelectTab(sender as SliceControl);
+            await SwitchSidebarTab(sender as SliceControl);
         }
 
         protected void TitleButton_Click(object sender, PointerReleasedEventArgs e)
@@ -1424,12 +1536,12 @@ namespace Skymu.Theming
 
         protected void OnContacts(object sender, RoutedEventArgs e)
         {
-            _ = SelectTab(btnContacts);
+            _ = SwitchSidebarTab(btnContacts);
         }
 
         protected void OnRecent(object sender, RoutedEventArgs e)
         {
-            _ = SelectTab(btnRecents);
+            _ = SwitchSidebarTab(btnRecents);
         }
 
         protected void OnHome(object sender, RoutedEventArgs e) => SetWindow(WindowType.Home);
@@ -2021,10 +2133,31 @@ namespace Skymu.Theming
             if (vmodel.SelectedConversation == null)
                 return;
 
-            ConversationItemsList.ItemsSource = vmodel.ActiveConversation;
+            ConversationItemsList.ItemsSource = vmodel.DisplayConversation;
             Spinner.IsVisible = false;
-            _conversationScrollViewer?.ScrollToEnd();
+            ScrollConversationToEnd();
             UpdateMessageSendButtonState();
+        }
+
+        private void ScrollConversationToEnd()
+        {
+            var conversation = vmodel.SelectedConversation;
+            var lastItem = vmodel.DisplayConversation.LastOrDefault();
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (vmodel.SelectedConversation != conversation)
+                    return;
+                if (_conversationScrollViewer == null)
+                    HandleConversationItems();
+                if (lastItem != null)
+                    ConversationItemsList.ScrollIntoView(lastItem);
+                _conversationScrollViewer?.ScrollToEnd();
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (vmodel.SelectedConversation == conversation)
+                        _conversationScrollViewer?.ScrollToEnd();
+                }, DispatcherPriority.Loaded);
+            }, DispatcherPriority.Loaded);
         }
 
         private void HandleConversationItems()
@@ -2048,6 +2181,8 @@ namespace Skymu.Theming
 
             _conversationScrollResolveAttempts = 0;
             _conversationScrollViewer.ScrollChanged += ConversationScrollChanged;
+            if (!IsLoadingConversation && !_userScrolledUp)
+                _conversationScrollViewer.ScrollToEnd();
             OnConversationItemsBound();
         }
 

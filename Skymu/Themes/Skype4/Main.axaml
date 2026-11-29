@@ -144,7 +144,7 @@
             Stretch="Fill" />
         <converters:BoolToBrushConverter
             x:Key="SelectedToSelectionBrush"
-            FalseBrush="{x:Null}"
+            FalseBrush="Transparent"
             TrueBrush="{StaticResource SBrush}" />
         <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
         <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
@@ -254,6 +254,37 @@
 
     </Window.Resources>
     <Window.DataTemplates>
+        <DataTemplate DataType="{x:Type global:DateHeaderItem}">
+            <Grid
+                MaxWidth="650"
+                Margin="12,12,12,8"
+                HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Grid.Column="0"
+                    Height="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Text.LowContrast}" />
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="12,0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource Text.LowContrast}"
+                    Text="{Binding DateText}" />
+                <Border
+                    Grid.Column="2"
+                    Height="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Text.LowContrast}" />
+            </Grid>
+        </DataTemplate>
         <!--  User template  -->
         <DataTemplate DataType="{x:Type yggdrasil:DirectMessage}">
             <Grid Height="32" Margin="2,4,0,4">
@@ -425,7 +456,7 @@
                 <controls:SliceControl
                     Grid.Column="0"
                     Width="14"
-                    Margin="10,0,0,0"
+                    Margin="8,0,0,0"
                     HorizontalAlignment="Left"
                     DefaultIndex="{Binding ChannelType, Converter={StaticResource ChannelTypeConverter}}"
                     ElementCount="11"
@@ -437,7 +468,7 @@
                 <TextBlock
                     x:Name="channelText"
                     Grid.Column="1"
-                    Margin="10,0,0,0"
+                    Margin="8,0,0,0"
                     VerticalAlignment="Center"
                     Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}, Converter={StaticResource SelectedToWhite}}"
                     Text="{Binding DisplayName}"
@@ -1299,6 +1330,7 @@
                                             </ListBox.ItemsPanel>
                                             <ListBox.Styles>
                                                 <Style Selector="ListBoxItem">
+                                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
                                                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                                     <Setter Property="Padding" Value="0" />
                                                     <Setter Property="Focusable" Value="True" />
@@ -1322,6 +1354,8 @@
                                         </ListBox>
                                         <TreeView
                                             x:Name="ServersList"
+                                            Margin="0"
+                                            Padding="0"
                                             Background="White"
                                             BorderThickness="0"
                                             IsVisible="False"
@@ -1330,6 +1364,8 @@
                                             <TreeView.Styles>
                                                 <Style Selector="TreeViewItem">
                                                     <Setter Property="IsExpanded" Value="False" />
+                                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                                    <Setter Property="Margin" Value="0" />
                                                     <Setter Property="Padding" Value="0" />
                                                     <Setter Property="BorderThickness" Value="0" />
 
@@ -1340,17 +1376,26 @@
                                                                     <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
                                                                         <ContentPresenter
                                                                             Name="PART_HeaderPresenter"
+                                                                            HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
                                                                             Content="{TemplateBinding Header}"
                                                                             ContentTemplate="{TemplateBinding HeaderTemplate}" />
                                                                     </Border>
                                                                     <ItemsPresenter
                                                                         Name="PART_ItemsPresenter"
+                                                                        Margin="0"
                                                                         IsVisible="{TemplateBinding IsExpanded}"
                                                                         ItemsPanel="{TemplateBinding ItemsPanel}" />
                                                                 </StackPanel>
                                                             </ControlTemplate>
                                                         </Setter.Value>
                                                     </Setter>
+                                                </Style>
+                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeControlHighlightMidBrush}" />
+                                                </Style>
+                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
+                                                    <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
                                                 </Style>
                                             </TreeView.Styles>
                                         </TreeView>

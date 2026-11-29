@@ -55,6 +55,8 @@ namespace Skymu.Converters
                 return (SolidColorBrush)Application.Current.FindResource("Message.Author.Me");
             else if (isForwarded)
                 return (SolidColorBrush)Application.Current.FindResource("Message.Author.Forward");
+            else if (Universal.ActiveViewModel?.SelectedConversation is ServerChannel)
+                return (SolidColorBrush)Application.Current.FindResource("Message.Author.Me");
             else
                 return (SolidColorBrush)Application.Current.FindResource("Message.Author.Other");
         }

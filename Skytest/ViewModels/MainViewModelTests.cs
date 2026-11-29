@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -39,10 +40,44 @@ namespace Skytest.ViewModels
             var vm = NewViewModel();
             Assert.Same(vm, Universal.ActiveViewModel);
             Assert.NotNull(vm.ActiveConversation);
+            Assert.NotNull(vm.DisplayConversation);
             Assert.NotNull(vm.ContactList);
             Assert.NotNull(vm.ServerList);
             Assert.NotNull(vm.ConversationList);
             Assert.Empty(vm.ActiveConversation);
+            Assert.Empty(vm.DisplayConversation);
+        }
+
+        [Fact]
+        public void DisplayConversation_GroupsMessagesByDate()
+        {
+            var vm = NewViewModel();
+            var firstDate = new DateTime(2022, 1, 2, 10, 0, 0);
+            var messages = new[]
+            {
+                Make.TextMessage("msg-1", time: firstDate),
+                Make.TextMessage("msg-2", time: firstDate.AddHours(1)),
+                Make.TextMessage("msg-3", time: firstDate.AddDays(1))
+            };
+
+            foreach (var message in messages)
+                vm.ActiveConversation.Add(message);
+
+            var firstHeader = Assert.IsType<DateHeaderItem>(vm.DisplayConversation[0]);
+            Assert.Equal(firstDate.ToString("dddd, MMMM d, yyyy"), firstHeader.DateText);
+            Assert.Same(messages[0], vm.DisplayConversation[1]);
+            Assert.Same(messages[1], vm.DisplayConversation[2]);
+            var secondHeader = Assert.IsType<DateHeaderItem>(vm.DisplayConversation[3]);
+            Assert.Equal(messages[2].Time.ToString("dddd, MMMM d, yyyy"), secondHeader.DateText);
+            Assert.Same(messages[2], vm.DisplayConversation[4]);
+            Assert.Equal(5, vm.DisplayConversation.Count);
+
+            vm.ActiveConversation.Remove(messages[0]);
+            Assert.Same(messages[1], vm.DisplayConversation[1]);
+            Assert.Equal(secondHeader.DateText, Assert.IsType<DateHeaderItem>(vm.DisplayConversation[2]).DateText);
+
+            vm.ClearActiveConversation();
+            Assert.Empty(vm.DisplayConversation);
         }
 
         [Fact]
