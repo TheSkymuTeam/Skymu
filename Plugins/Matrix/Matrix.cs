@@ -932,6 +932,8 @@ namespace Matrix
             _initialSyncDone = false;
         }
 
+        public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
+
         private void StartSyncLoop()
         {
             _syncCancellationTokenSource?.Cancel();

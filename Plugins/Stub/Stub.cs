@@ -78,6 +78,8 @@ namespace Stub
             _out = null;
         }
 
+        public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
+
         public Task<LoginResult> Authenticate(
             AuthenticationMethod authType,
             string username,

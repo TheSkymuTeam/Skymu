@@ -378,6 +378,8 @@ namespace ChatCompletions
             _client = null;
         }
 
+        public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
+
         #endregion
     }
 }

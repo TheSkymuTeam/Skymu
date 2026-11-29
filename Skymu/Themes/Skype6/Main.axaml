@@ -496,7 +496,7 @@
         <!--  CONVERSATION ITEM TEMPLATES START  -->
         <!--  MessageItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:ActionMessage}">
-            <Grid HorizontalAlignment="Stretch">
+            <Grid HorizontalAlignment="Stretch" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
@@ -532,7 +532,6 @@
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
-                            LineHeight="1"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
@@ -590,7 +589,7 @@
             <Grid
                 HorizontalAlignment="Stretch"
                 ContextMenu="{DynamicResource MessageContextMenu}"
-                Tag="{DynamicResource Lang}">
+                Tag="{DynamicResource Lang}" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
@@ -655,7 +654,6 @@
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
-                            LineHeight="1"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
@@ -711,7 +709,7 @@
         </DataTemplate>
         <!--  CallStartedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-            <Grid Margin="0,9.5,0,0">
+            <Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="114" />
                     <ColumnDefinition Width="430" />
@@ -731,7 +729,7 @@
         </DataTemplate>
         <!--  CallEndedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-            <Grid Margin="0,9.5,0,0">
+            <Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="114" />
                     <ColumnDefinition Width="430" />
@@ -1649,7 +1647,7 @@
                                         RenderTransformOrigin="0.5,0.5"
                                         Source="Assets/Universal/Animations/spinner.png" />
                                     <ListBox
-                                        x:Name="ConversationItemsList"
+                                        x:Name="ConversationItemsList" Focusable="False" SelectionChanged="ConversationItemsList_SelectionChanged"
                                         Grid.Row="2"
                                         Grid.RowSpan="2"
                                         Margin="0,0,0,0"
@@ -1666,6 +1664,7 @@
                                         </ListBox.ItemsPanel>
                                         <ListBox.Styles>
                                             <Style Selector="ListBoxItem">
+                                                <Setter Property="Focusable" Value="False" />
                                                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                                                 <Setter Property="Padding" Value="0" />
                                                 <Setter Property="Template">

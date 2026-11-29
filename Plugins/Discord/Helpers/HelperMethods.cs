@@ -32,12 +32,6 @@ namespace Discord.Helpers
         // Global avatar size used for fetching the profile pictures
         private const int AVATAR_SIZE = 128;
 
-        private static string GetPath(string dir)
-        {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return Path.Combine(appData, "Skymu", "discord", "LegacyAvatarCache", dir);
-        }
-
         public enum DiscordChannelType
         {
             DirectMessage,
@@ -45,40 +39,23 @@ namespace Discord.Helpers
             Server
         }
 
-        // So we don't have to fetch the data everytime
-        public static async Task<byte[]> GetCachedAvatarAsync(string userId, string hash, DiscordChannelType channel_type)
+        public static async Task<byte[]> FetchAvatarAsync(string userId, string hash, DiscordChannelType channel_type)
         {
-            string cacheDirName = channel_type == DiscordChannelType.Group ? "group"
-                    : channel_type == DiscordChannelType.Server ? "server"
-                    : "user";
+            if (string.IsNullOrEmpty(hash) || string.IsNullOrEmpty(userId))
+                return null;
 
-            string avatar_cache_dir = GetPath(cacheDirName);
-            if (!Directory.Exists(avatar_cache_dir)) Directory.CreateDirectory(avatar_cache_dir);
-            if (String.IsNullOrEmpty(hash)) return null;
-            string cachedFile = Path.Combine(avatar_cache_dir, $"{hash}-{userId}.png");
-            if (File.Exists(cachedFile))
-                return File.ReadAllBytes(cachedFile);
-            string pattern = $"*-{userId}.png";
-            foreach (var file in Directory.GetFiles(avatar_cache_dir, pattern))
-            {
-                if (file != cachedFile)
-                    File.Delete(file);
-            }
             string url = GetAvatarUrl(userId, hash, channel_type);
             byte[] data = null;
             try
             {
                 using (var stream = await Core.Client.InternalHttpClient.GetStreamAsync(url).ConfigureAwait(false))
+                using (var ms = new MemoryStream())
                 {
-                    using (var ms = new MemoryStream())
-                    {
-                        await stream.CopyToAsync(ms);
-                        data = ms.ToArray();
-                        File.WriteAllBytes(cachedFile, data);
-                    }
+                    await stream.CopyToAsync(ms);
+                    data = ms.ToArray();
                 }
             }
-            catch { Debug.WriteLine("Unable to fetch avatar from URL - GetCachedAvatarAsync(). The URL in question is: " + url); }
+            catch { Debug.WriteLine("Unable to fetch avatar from URL - FetchAvatarAsync(). The URL in question is: " + url); }
             return data;
         }
 

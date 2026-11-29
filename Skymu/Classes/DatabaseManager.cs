@@ -42,7 +42,7 @@ using Yggdrasil.Enumerations;
 
 namespace Skymu.Databases
 {
-    public class DatabaseManager
+    public partial class DatabaseManager
     {
         #region Definitions
 
@@ -99,6 +99,7 @@ SanitizeFolderName(user.Identifier)
             Participants = new ParticipantsTable(this);
             Messages = new MessagesTable(this);
             Servers = new ServersTable(this);
+            Avatars = new AvatarsTable(this);
 
             using (SqliteConnection connection = CreateConnection())
             {
@@ -110,6 +111,8 @@ SanitizeFolderName(user.Identifier)
 
                 EnsureTablesInternal(connection);
             }
+
+            Avatars.BackfillLegacy();
         }
         #endregion
 
@@ -247,7 +250,7 @@ SanitizeFolderName(user.Identifier)
             return result;
         }
 
-        private static User UserFromReader(SqliteDataReader reader, int offset = 0)
+        private User UserFromReader(SqliteDataReader reader, int offset = 0)
         {
             string identifier = reader.IsDBNull(offset + 0)
                 ? null
@@ -258,7 +261,19 @@ SanitizeFolderName(user.Identifier)
             if (avatar != null && avatar.Length > 0 && avatar[0] == 0x00)
                 avatar = avatar.Skip(1).ToArray();
             string status = reader.IsDBNull(offset + 4) ? null : reader.GetString(offset + 4);
-            return new User(displayName, username, identifier, status, avatar: avatar);
+
+            AvatarRecord cached = Avatars?.Read(AvatarKind.User, identifier);
+            if (cached?.Image != null && cached.Image.Length > 0)
+                avatar = cached.Image;
+
+            return new User(
+                displayName,
+                username,
+                identifier,
+                status,
+                avatar: avatar,
+                avatar_hash: cached?.Hash
+            );
         }
 
         private static User StubUser(string identifier)
@@ -275,6 +290,14 @@ SanitizeFolderName(user.Identifier)
             {
                 cmd.CommandText =
                     @"
+                    CREATE TABLE IF NOT EXISTS Avatars (
+                        kind                            TEXT NOT NULL,
+                        identity                        TEXT NOT NULL,
+                        hash                            TEXT,
+                        image                           BLOB,
+                        PRIMARY KEY(kind, identity)
+                    );
+
                     CREATE TABLE IF NOT EXISTS Accounts (
                         id                          INTEGER NOT NULL PRIMARY KEY,
                         is_permanent                INTEGER,
@@ -1236,7 +1259,7 @@ SanitizeFolderName(user.Identifier)
                                     displayname          = excluded.displayname,
                                     mood_text            = excluded.mood_text,
                                     rich_mood_text       = excluded.rich_mood_text,
-                                    avatar_image         = excluded.avatar_image,
+                                    avatar_image         = COALESCE(excluded.avatar_image, Accounts.avatar_image),
                                     liveid_membername    = excluded.liveid_membername,
                                     availability         = excluded.availability,
                                     lastonline_timestamp = excluded.lastonline_timestamp,
@@ -1321,7 +1344,7 @@ SanitizeFolderName(user.Identifier)
                         "SELECT skypename, username, displayname, avatar_image, mood_text FROM Contacts;";
                     using (SqliteDataReader reader = cmd.ExecuteReader())
                         while (reader.Read())
-                            users.Add(UserFromReader(reader));
+                            users.Add(_db.UserFromReader(reader));
                 }
                 return users.ToArray();
             }
@@ -1337,7 +1360,7 @@ SanitizeFolderName(user.Identifier)
                         identifier
                     );
                     using (SqliteDataReader reader = cmd.ExecuteReader())
-                        return reader.Read() ? UserFromReader(reader) : null;
+                        return reader.Read() ? _db.UserFromReader(reader) : null;
                 }
             }
 
@@ -1385,7 +1408,7 @@ SanitizeFolderName(user.Identifier)
                                     fullname          = excluded.fullname,
                                     displayname       = excluded.displayname,
                                     given_displayname = excluded.given_displayname,
-                                    avatar_image      = excluded.avatar_image,
+                                    avatar_image      = COALESCE(excluded.avatar_image, Contacts.avatar_image),
                                     mood_text         = excluded.mood_text,
                                     skypename         = excluded.skypename;";
 
@@ -1636,7 +1659,7 @@ SanitizeFolderName(user.Identifier)
                 );
             }
 
-            private static Group BuildGroup(
+            private Group BuildGroup(
                 string skymuConvoId,
                 string displayName,
                 int unread,
@@ -1652,12 +1675,20 @@ SanitizeFolderName(user.Identifier)
                         contactMap.TryGetValue(mid, out User m);
                         members.Add(m ?? StubUser(mid));
                     }
+
+                AvatarRecord cached = _db.Avatars?.Read(AvatarKind.Group, skymuConvoId);
+                byte[] image = cached?.Image != null && cached.Image.Length > 0
+                    ? cached.Image
+                    : null;
+
                 return new Group(
                     displayName,
                     skymuConvoId,
                     unread,
                     members.ToArray(),
-                    last_message_time: lastTime
+                    image,
+                    lastTime,
+                    cached?.Hash
                 );
             }
 
@@ -1691,7 +1722,7 @@ SanitizeFolderName(user.Identifier)
                                     displayname             = excluded.displayname,
                                     given_displayname       = excluded.given_displayname,
                                     meta_topic              = excluded.meta_topic,
-                                    meta_picture            = excluded.meta_picture,
+                                    meta_picture            = COALESCE(excluded.meta_picture, Conversations.meta_picture),
                                     dialog_partner          = excluded.dialog_partner;";
 
                             cmd.Parameters.Add("@is_permanent", SqliteType.Integer);
@@ -1802,6 +1833,10 @@ SanitizeFolderName(user.Identifier)
                             int memberCount = reader.IsDBNull(8) ? 0 : reader.GetInt32(8);
                             int position = reader.IsDBNull(9) ? 0 : reader.GetInt32(9);
 
+                            AvatarRecord cached = _db.Avatars?.Read(AvatarKind.Server, identity);
+                            if (cached?.Image != null && cached.Image.Length > 0)
+                                icon = cached.Image;
+
                             Server server = new Server(
                                 name,
                                 identity,
@@ -1813,7 +1848,8 @@ SanitizeFolderName(user.Identifier)
                                 memberCount,
                                 description,
                                 position,
-                                invite
+                                invite,
+                                cached?.Hash
                             );
 
 
@@ -1848,7 +1884,7 @@ SanitizeFolderName(user.Identifier)
                                 ON CONFLICT(identity) DO UPDATE SET
                                     name                    = excluded.name,
                                     folder_id               = excluded.folder_id,
-                                    icon                    = excluded.icon,
+                                    icon                    = COALESCE(excluded.icon, Servers.icon),
                                     banner                  = excluded.banner,
                                     description             = excluded.description,
                                     invite                  = excluded.invite,

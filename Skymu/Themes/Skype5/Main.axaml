@@ -530,7 +530,7 @@ mc:Ignorable="d">
 		<!--  CONVERSATION ITEM TEMPLATES START  -->
 		<!--  MessageItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:ActionMessage}">
-			<Grid HorizontalAlignment="Stretch">
+			<Grid HorizontalAlignment="Stretch" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
 				<Grid
 				x:Name="ConversationGrid"
 				MaxWidth="626"
@@ -569,7 +569,6 @@ mc:Ignorable="d">
 
 
 						Foreground="{DynamicResource Text.LowContrast}"
-						LineHeight="1"
 						TextTrimming="CharacterEllipsis"
 						TextWrapping="NoWrap">
 							<TextBlock.Text>
@@ -627,7 +626,7 @@ mc:Ignorable="d">
 			</Grid>
 		</DataTemplate>
 		<DataTemplate DataType="{x:Type yggdrasil:Message}">
-			<Grid HorizontalAlignment="Stretch" Tag="{DynamicResource Lang}">
+			<Grid HorizontalAlignment="Stretch" Tag="{DynamicResource Lang}" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
 				<Grid
 				x:Name="ConversationGrid"
 				MaxWidth="626"
@@ -735,7 +734,6 @@ mc:Ignorable="d">
 
 
 						Foreground="{DynamicResource Text.LowContrast}"
-						LineHeight="1"
 						TextTrimming="CharacterEllipsis"
 						TextWrapping="NoWrap">
 							<TextBlock.Text>
@@ -794,7 +792,7 @@ mc:Ignorable="d">
 		</DataTemplate>
 		<!--  CallStartedItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-			<Grid Margin="0,9.5,0,0">
+			<Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="114" />
 					<ColumnDefinition Width="430" />
@@ -818,7 +816,7 @@ mc:Ignorable="d">
 		</DataTemplate>
 		<!--  CallEndedItem Template  -->
 		<DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-			<Grid Margin="0,9.5,0,0">
+			<Grid Margin="0,9.5,0,0" PointerPressed="MessageItem_PointerPressed" PointerReleased="MessageItem_PointerReleased">
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="114" />
 					<ColumnDefinition Width="430" />
@@ -1946,7 +1944,7 @@ mc:Ignorable="d">
 										IsVisible="True">
 										</Image>
 										<ListBox
-										x:Name="ConversationItemsList"
+										x:Name="ConversationItemsList" Focusable="False" SelectionChanged="ConversationItemsList_SelectionChanged"
 										Grid.Row="2"
 										Margin="0,0,0,0"
 										VerticalAlignment="Bottom"
@@ -1961,6 +1959,7 @@ mc:Ignorable="d">
 											</ListBox.ItemsPanel>
 											<ListBox.Styles>
 												<Style Selector="ListBoxItem">
+													<Setter Property="Focusable" Value="False" />
 													<Setter Property="HorizontalAlignment" Value="Stretch" />
 													<Setter Property="Padding" Value="0" />
 													<Setter Property="Template">

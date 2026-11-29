@@ -22,17 +22,14 @@ namespace Discord.Users
     {
         private static readonly ConcurrentDictionary<string, User> _users = new ConcurrentDictionary<string, User>();
 
-        public static async Task<User> GetOrCreateWithAvatar(string userId, string displayName, string username, string avatarHash = null)
+        public static Task<User> GetOrCreateWithAvatar(string userId, string displayName, string username, string avatarHash = null)
         {
             var user = GetOrCreate(userId, displayName, username);
 
-            if (user.Avatar is null && avatarHash != null)
-            {
-                var avatar = await HelperMethods.GetCachedAvatarAsync(userId, avatarHash, HelperMethods.DiscordChannelType.DirectMessage);
-                if (avatar != null) user.Avatar = avatar;
-            }
+            if (!string.IsNullOrEmpty(avatarHash) && user.AvatarHash != avatarHash)
+                user.AvatarHash = avatarHash;
 
-            return user;
+            return Task.FromResult(user);
         }
 
         public static User GetOrCreate(string userId, string displayName, string username)

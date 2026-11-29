@@ -397,8 +397,14 @@ namespace Discord
                 string username = parsedUser["username"]?.GetValue<string>() ?? "Anonymous";
                 string displayName = parsedUser["global_name"]?.GetValue<string>() ?? username;
                 string avatarHash = parsedUser["avatar"]?.GetValue<string>();
-                byte[] avatar = await HelperMethods.GetCachedAvatarAsync(id, avatarHash, HelperMethods.DiscordChannelType.DirectMessage);
-                _currentUser = new User(displayName, username, id, null, PresenceStatus.Offline, avatar); // temp just for StoreCredential
+                _currentUser = new User(
+                    displayName,
+                    username,
+                    id,
+                    null,
+                    PresenceStatus.Offline,
+                    avatar_hash: avatarHash
+                );
                 return LoginResult.Success;
             }
             else
@@ -473,6 +479,10 @@ namespace Discord
                     return null;
                 }
 
+                string avatarHash = parsedDetails["avatar"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(avatarHash))
+                    _currentUser.AvatarHash = avatarHash;
+
                 _currentUser.ConnectionStatus = UserStore.Get("0")?.ConnectionStatus ?? PresenceStatus.Offline;
                 _currentUser.Status = UserStore.Get(_currentUser.Identifier)?.Status;
 
@@ -511,8 +521,6 @@ namespace Discord
                     int.TryParse(guildNode["member_count"]?.ToString(), out memberCount);
 
                     if (string.IsNullOrWhiteSpace(guildId)) continue;
-
-                    byte[] guildAvatar = await HelperMethods.GetCachedAvatarAsync(guildId, iconHash, HelperMethods.DiscordChannelType.Server);
 
                     var channelList = new List<ServerChannel>();
                     var categoryMap = new Dictionary<string, string>();
@@ -653,14 +661,28 @@ namespace Discord
                                 }
                             }
 
-                            var memberUser = UserStore.GetOrCreate(memberId, displayName, username);
+                            var memberUser = await UserStore.GetOrCreateWithAvatar(
+                                memberId,
+                                displayName,
+                                username,
+                                userNode?["avatar"]?.GetValue<string>()
+                            );
                             memberList.Add(new ServerMember(memberUser, memberRoles, nickname));
                         }
                     }
 
                     GuildRoleStore.CacheGuild(guildId, roleList, channelList);
 
-                    results.Add(new Server(guildName, guildId, memberList, roleList, channelList, guildAvatar, categoryMap, memberCount));
+                    results.Add(new Server(
+                        guildName,
+                        guildId,
+                        memberList,
+                        roleList,
+                        channelList,
+                        category_map: categoryMap,
+                        member_count: memberCount,
+                        avatar_hash: iconHash
+                    ));
                 }
             }
             catch (Exception ex)
@@ -725,7 +747,8 @@ namespace Discord
                                     .Select(async r => await UserStore.GetOrCreateWithAvatar(
                                         r["id"]?.GetValue<string>() ?? "0",
                                         r["global_name"]?.GetValue<string>() ?? r["username"]?.GetValue<string>() ?? "Unknown",
-                                        r["username"]?.GetValue<string>() ?? "Unknown"
+                                        r["username"]?.GetValue<string>() ?? "Unknown",
+                                        r["avatar"]?.GetValue<string>()
                                     ))
                             );
 
@@ -754,10 +777,16 @@ namespace Discord
                             catch { DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Error constructing group name.")); }
                         }
 
-                        byte[] avatarImage = await HelperMethods.GetCachedAvatarAsync(channelId, avatarHash, HelperMethods.DiscordChannelType.Group);
                         DateTime lastMessageTime = GetTimestampFromSnowflake(channel["last_message_id"]?.GetValue<string>());
 
-                        results.Add(new Group(groupName, channelId, 0, members, avatarImage, lastMessageTime));
+                        results.Add(new Group(
+                            groupName,
+                            channelId,
+                            0,
+                            members,
+                            last_message_time: lastMessageTime,
+                            avatar_hash: avatarHash
+                        ));
                     }
                 }
             }
@@ -1302,6 +1331,47 @@ namespace Discord
             return true;
         }
         public Task<bool> SetVideoEnabled(ActiveCall call, bool enabled) => Task.FromResult(false);
+
+        #endregion
+
+        #region Avatars
+
+        public async Task PopulateAvatarImage(Metadata owner)
+        {
+            if (owner == null || string.IsNullOrEmpty(owner.AvatarHash))
+                return;
+
+            byte[] image = null;
+            switch (owner)
+            {
+                case User user:
+                    image = await HelperMethods.FetchAvatarAsync(
+                        user.Identifier,
+                        user.AvatarHash,
+                        HelperMethods.DiscordChannelType.DirectMessage
+                    );
+                    break;
+                case Group group:
+                    image = await HelperMethods.FetchAvatarAsync(
+                        group.Identifier,
+                        group.AvatarHash,
+                        HelperMethods.DiscordChannelType.Group
+                    );
+                    break;
+                case Server server:
+                    image = await HelperMethods.FetchAvatarAsync(
+                        server.Identifier,
+                        server.AvatarHash,
+                        HelperMethods.DiscordChannelType.Server
+                    );
+                    break;
+                default:
+                    return;
+            }
+
+            if (image != null && image.Length > 0)
+                owner.Avatar = image;
+        }
 
         #endregion
 

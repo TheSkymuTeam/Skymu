@@ -102,6 +102,8 @@ namespace Tox
         IntPtr user_data;
 
         public void Dispose() => IDispose();
+        public Task PopulateAvatarImage(Metadata owner) => Task.CompletedTask;
+
         private void IDispose(bool save = true)
         {
             Debug.WriteLine("Tox: Flushing");

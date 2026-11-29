@@ -53,15 +53,20 @@ namespace Discord.Helpers
             Message parent = ParseReply(message["referenced_message"]);
             User sender = UserStore.Get(authorId);
             var (displayName, username) = GetAuthorInfo(message);
+            string avatarHash = message["author"]?["avatar"]?.GetValue<string>();
             if (sender is null)
             {
-                sender = UserStore.GetOrCreate(authorId, displayName, username);
+                sender = await UserStore.GetOrCreateWithAvatar(authorId, displayName, username, avatarHash);
             }
             else if (
                 string.IsNullOrEmpty(sender.DisplayName) || string.IsNullOrEmpty(sender.Username)
             )
             {
-                sender = UserStore.GetOrCreate(authorId, displayName, username);
+                sender = await UserStore.GetOrCreateWithAvatar(authorId, displayName, username, avatarHash);
+            }
+            else if (!string.IsNullOrEmpty(avatarHash) && sender.AvatarHash != avatarHash)
+            {
+                sender = await UserStore.GetOrCreateWithAvatar(authorId, displayName, username, avatarHash);
             }
 
             return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor);
@@ -100,9 +105,13 @@ namespace Discord.Helpers
             );
             var (displayName, username) = GetAuthorInfo(refMsg);
             string authorId = refMsg["author"]?["id"]?.GetValue<string>() ?? "0";
+            string avatarHash = refMsg["author"]?["avatar"]?.GetValue<string>();
+            User author = UserStore.GetOrCreate(authorId, displayName, username);
+            if (!string.IsNullOrEmpty(avatarHash) && author.AvatarHash != avatarHash)
+                author.AvatarHash = avatarHash;
             return new Message(
                 refMsg["id"]?.GetValue<string>() ?? "0",
-                UserStore.GetOrCreate(authorId, displayName, username),
+                author,
                 ParseTimestamp(refMsg["timestamp"]?.GetValue<string>()),
                 replyContent
             );

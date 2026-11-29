@@ -384,6 +384,16 @@ namespace Skymu.ViewModels
             ContactList = new ObservableCollection<DirectMessage>(await Universal.Plugin.FetchContacts());
             _database?.Contacts.Write(ContactList);
 
+            await AvatarHydrator.HydrateMany(
+                _database,
+                new[] { (Metadata)Universal.CurrentUser }
+                    .Concat(ConversationList.Where(c => c is Group).Cast<Metadata>())
+            );
+            await AvatarHydrator.HydrateDirectMessages(
+                _database,
+                ContactList.Concat(ConversationList.OfType<DirectMessage>())
+            );
+
             _ = LoadAndCacheServers();
 
             UserCountText = Universal.Lang["sCALLPHONES_RATES_LOADING"];
@@ -446,6 +456,7 @@ namespace Skymu.ViewModels
             {
                 var servers = await Universal.Plugin.FetchServers() ?? new List<Server>();
                 _database?.Servers.Write(servers);
+                await AvatarHydrator.HydrateServers(_database, servers);
                 ServerList = new ObservableCollection<Server>(servers);
             }
             catch (Exception ex) { Universal.ExceptionHandler(ex); }

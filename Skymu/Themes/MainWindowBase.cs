@@ -133,6 +133,7 @@ namespace Skymu.Theming
         private bool noCloseEvent;
         private ScrollViewer _conversationScrollViewer;
         private int _conversationScrollResolveAttempts;
+        private bool _clearingMessageSelection;
         private bool _userScrolledUp = false;
         private Bitmap img_maximize,
             img_restore,
@@ -697,6 +698,8 @@ namespace Skymu.Theming
                         if (item is Conversation c && c.Identifier == sc.Identifier)
                         { ConversationList.SelectedItem = item as Conversation; break; }
                 }
+                if (sc is Group group)
+                    _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
                 _ = SetConversation();
             };
 
@@ -842,6 +845,8 @@ namespace Skymu.Theming
 
             ChatArea.DataContext = selected_item;
             vmodel.SelectedConversation = (Conversation)selected_item;
+            if (selected_item is Group group)
+                _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
             await SetConversation();
         }
 
@@ -1269,6 +1274,27 @@ namespace Skymu.Theming
         protected void ConversationItemsList_Loaded(object sender, RoutedEventArgs e)
         {
             HandleConversationItems();
+        }
+
+        protected void MessageItem_PointerPressed(object sender, PointerPressedEventArgs e) => e.Handled = true;
+
+        protected void MessageItem_PointerReleased(object sender, PointerReleasedEventArgs e) => e.Handled = true;
+
+        protected void ConversationItemsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_clearingMessageSelection || e.AddedItems.Count == 0)
+                return;
+
+            _clearingMessageSelection = true;
+            try
+            {
+                if (sender is ListBox listBox)
+                    listBox.SelectedItem = null;
+            }
+            finally
+            {
+                _clearingMessageSelection = false;
+            }
         }
 
         protected virtual void SearchBox_Focused(object sender, GotFocusEventArgs e)

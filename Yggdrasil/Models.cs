@@ -20,6 +20,7 @@ namespace Yggdrasil.Models
         private string _displayName;
         private string _description;
         private byte[] _avatar;
+        private string _avatarHash;
 
         public string Identifier { get; set; }
 
@@ -35,17 +36,34 @@ namespace Yggdrasil.Models
             set => Set(ref _avatar, value, nameof(Avatar));
         }
 
+        /// <summary>
+        /// Hash of the image behind Avatar. Null or empty means the image must not be
+        /// refreshed or reset by the host's avatar hydrator.
+        /// </summary>
+        public string AvatarHash
+        {
+            get => _avatarHash;
+            set => Set(ref _avatarHash, value, nameof(AvatarHash));
+        }
+
         public string Description
         {
             get => _description;
             set => Set(ref _description, value, nameof(Description));
         }
 
-        protected Metadata(string displayName, string identifier, byte[] avatar = null, string description = null)
+        protected Metadata(
+            string displayName,
+            string identifier,
+            byte[] avatar = null,
+            string description = null,
+            string avatar_hash = null
+        )
         {
             _displayName = displayName;
             Identifier = identifier;
             _avatar = avatar;
+            _avatarHash = avatar_hash;
             _description = description;
         }
 
@@ -62,8 +80,8 @@ namespace Yggdrasil.Models
 
     public abstract class Participant : Metadata
     {
-        protected Participant(string displayName, string identifier, byte[] avatar = null)
-            : base(displayName, identifier, avatar) { }
+        protected Participant(string displayName, string identifier, byte[] avatar = null, string avatar_hash = null)
+            : base(displayName, identifier, avatar, null, avatar_hash) { }
     }
 
     public class Role : Metadata
@@ -118,8 +136,9 @@ namespace Yggdrasil.Models
             bool hoist = false,
             bool mentionable = false,
             int position = 0,
-            ulong permissions = 0
-        ) : base(title, identifier, avatar)
+            ulong permissions = 0,
+            string avatar_hash = null
+        ) : base(title, identifier, avatar, null, avatar_hash)
         {
             _hex_color = hex_color;
             _hoist = hoist;
@@ -182,9 +201,10 @@ namespace Yggdrasil.Models
             string identifier,
             string status = null,
             PresenceStatus presence_status = PresenceStatus.Offline,
-            byte[] avatar = null
+            byte[] avatar = null,
+            string avatar_hash = null
         )
-            : base(display_name, identifier, avatar)
+            : base(display_name, identifier, avatar, avatar_hash)
         {
             _username = username;
             _status = status;
@@ -215,9 +235,10 @@ namespace Yggdrasil.Models
             int unread_count,
             byte[] profile_picture = null,
             DateTime? last_message_time = null,
-            string description = null
+            string description = null,
+            string avatar_hash = null
         )
-            : base(display_name, identifier, profile_picture, description)
+            : base(display_name, identifier, profile_picture, description, avatar_hash)
         {
             _unreadCount = unread_count;
             _lastMessageTime = last_message_time ?? DateTime.Now;
@@ -239,7 +260,9 @@ namespace Yggdrasil.Models
                 identifier,
                 unread_count,
                 partner.Avatar,
-                last_message_time
+                last_message_time,
+                null,
+                partner.AvatarHash
             )
         {
             Partner = partner;
@@ -262,9 +285,10 @@ namespace Yggdrasil.Models
             int unread_count,
             User[] members,
             byte[] profile_picture = null,
-            DateTime? last_message_time = null
+            DateTime? last_message_time = null,
+            string avatar_hash = null
         )
-            : base(name, identifier, unread_count, profile_picture, last_message_time)
+            : base(name, identifier, unread_count, profile_picture, last_message_time, null, avatar_hash)
         {
             _members = members;
         }
@@ -335,9 +359,10 @@ namespace Yggdrasil.Models
             int member_count = 0,
             string description = null,
             int position = 0,
-            string invite = null
+            string invite = null,
+            string avatar_hash = null
         )
-            : base(name, identifier, profile_picture, description)
+            : base(name, identifier, profile_picture, description, avatar_hash)
         {
             _members = members;
             _roles = roles;

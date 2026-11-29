@@ -119,6 +119,11 @@ namespace Yggdrasil
         /// </summary>
         void Dispose(); 
         /// <summary>
+        ///  Fetches a fresh avatar image for the given model object and assigns it to owner.Avatar.
+        ///  Implementations must leave the object untouched when owner.AvatarHash is null or empty.
+        /// </summary>
+        Task PopulateAvatarImage(Metadata owner);
+        /// <summary>
         ///  Configurations for various types of clickable items (hyperlinks) in messages that correspond to protocol commands, like user profile, link to a certain channel, etc.
         /// </summary>
         ClickableConfiguration[] ClickableConfigurations { get; } 
