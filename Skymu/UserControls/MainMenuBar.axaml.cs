@@ -145,9 +145,8 @@ namespace Skymu.Controls
         private void OnClose(object? sender, EventArgs e) => Universal.Close();
         private async void OnAbout(object? sender, EventArgs e) 
         {
-            //new About().Show();
-            string token = await hCaptcha.SolveAsync("10000000-ffff-ffff-ffff-000000000001", host: "localhost");
-            Universal.ShowMessage("Token: " + token);
+            new About().Show();
+            // easy testing ground to call new functions on demand
         }
         private void OnPrivacyPolicy(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_PRIVACY);
         private void OnOptions(object? sender, EventArgs e) => new Options().Show();

@@ -55,11 +55,12 @@ namespace Skymu.Credentials
                 XDocument doc = XDocument.Load(FilePath);
                 if (doc.Root != null && doc.Root.Name == "Credentials")
                 {
-                    if (
-                        int.TryParse((string)doc.Root.Attribute("revision"), out int revision)
-                        && revision == CredentialRevision
-                    )
-                        return doc;
+                    if (int.TryParse((string)doc.Root.Attribute("revision"), out int revision))
+                    {
+                       if (revision < 1) revision = 1;
+                       if (revision == CredentialRevision) return doc;
+                    }
+                        
 
                     stale = true;
                 }
