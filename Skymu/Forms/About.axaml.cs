@@ -14,6 +14,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using System.Collections.Generic;
 
 namespace Skymu.Forms
 {
@@ -23,7 +24,7 @@ namespace Skymu.Forms
         public About()
         {
             InitializeComponent();
-            BuildVersion.Text = Universal.BUILD_INFO.GetVersionString() + " " + Universal.BUILD_INFO.GetCodeName();
+            BuildVersion.Text = "v" + Universal.BUILD_INFO.GetVersionString(false) + " " + Universal.BUILD_INFO.GetCodeName() + " " + (Universal.BUILD_INFO.IsBeta ? $"Beta {Universal.BUILD_INFO.BetaNumber}" : string.Empty);
             AddHandler(PointerPressedEvent, (_, __) => RequestClose(), RoutingStrategies.Tunnel);
             Deactivated += (_, __) => RequestClose();
         }

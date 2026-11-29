@@ -60,13 +60,13 @@ namespace Skymu
 
         public const string NAME = "Skymu";
         public static readonly BuildInfo BUILD_INFO = new BuildInfo(
-            major: 4,
-            minor: 9,
+            major: 0,
+            minor: 5,
             patch: 0,
-            major_name: "Elgon",
-            minor_name: "Jell-O",
-            is_beta: false,
-            beta_number: 0
+            major_name: "Fuji",
+            minor_name: "Affogato",
+            is_beta: true,
+            beta_number: 8
             );
 
         // -----------------------------------------------------------------------------
