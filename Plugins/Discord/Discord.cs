@@ -60,7 +60,7 @@ namespace Discord
             {
                 return new[]
                 {
-                    new AuthTypeInfo(AuthenticationMethod.Password, "Email", null),
+                    /* new AuthTypeInfo(AuthenticationMethod.Password, "Email", null), */ // this seems to be tempdisabling users, let's not have it for now
                     new AuthTypeInfo(AuthenticationMethod.Token, "Token"),
                     new AuthTypeInfo(AuthenticationMethod.QRCode, "Username")
                 };
