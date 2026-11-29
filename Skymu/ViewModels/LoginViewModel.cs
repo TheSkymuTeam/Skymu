@@ -304,7 +304,11 @@ namespace Skymu.ViewModels
             {
                 string message = null;
 
-                if (Universal.Platform.NTVersion < 6.1)
+                if (Universal.Platform.NTVersion == 5.1)
+                {
+                    message = Settings.BrandingName + " does not officially support Windows XP. However, if you're on Projek01 or another Windows 10 mod which misreports the NT version as Windows XP, you should be fine.";
+                }
+                else if (Universal.Platform.NTVersion < 6.1)
                 {
                     message = Settings.BrandingName + " does not officially support Windows Vista or below. You may encounter bugs.";
                 }
@@ -326,7 +330,7 @@ namespace Skymu.ViewModels
                     // 6 is the last version to reliably support Windows 8.1 and below, so it's the best recommendation
                     newNetLink = Universal.NET_SIX_DOWNLOAD_LINK;
                 }
-                else if (Universal.Platform.NTVersion >= 10 && netVersion < 10) // Windows 10 and greater
+                else if (Universal.Platform.NTVersion >= 10 && netVersion < 11) // Windows 10 and greater
                 {
                     newNetLink = Universal.NET_DOWNLOAD_LINK;
                 }
