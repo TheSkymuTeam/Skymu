@@ -65,6 +65,36 @@ namespace Skymu.Crossplatform
                 FileAttributeNormal,
                 ref info,
                 (uint)Marshal.SizeOf(info),
+                ShgfiSysIconIndex | ShgfiUseFileAttributes
+            );
+
+            if (result != IntPtr.Zero)
+            {
+                Guid iid = IidImageList;
+                if (SHGetImageList(ShilExtraLarge, ref iid, out IImageList list) == 0 && list != null)
+                {
+                    try
+                    {
+                        IntPtr hIcon = IntPtr.Zero;
+                        if (list.GetIcon(info.iIcon, IldTransparent, ref hIcon) == 0 && hIcon != IntPtr.Zero)
+                        {
+                            try { return BitmapFromHIcon(hIcon); }
+                            finally { DestroyIcon(hIcon); }
+                        }
+                    }
+                    finally
+                    {
+                        Marshal.ReleaseComObject(list);
+                    }
+                }
+            }
+
+            info = new ShFileInfo();
+            result = SHGetFileInfo(
+                "file" + extension,
+                FileAttributeNormal,
+                ref info,
+                (uint)Marshal.SizeOf(info),
                 ShgfiIcon | ShgfiUseFileAttributes | ShgfiLargeIcon
             );
             if (result == IntPtr.Zero || info.hIcon == IntPtr.Zero)
@@ -72,18 +102,24 @@ namespace Skymu.Crossplatform
 
             try
             {
-                using (System.Drawing.Icon drawingIcon = System.Drawing.Icon.FromHandle(info.hIcon))
-                using (System.Drawing.Bitmap drawingBitmap = drawingIcon.ToBitmap())
-                using (var stream = new MemoryStream())
-                {
-                    drawingBitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
-                    stream.Position = 0;
-                    return new Bitmap(stream);
-                }
+                return BitmapFromHIcon(info.hIcon);
             }
             finally
             {
                 DestroyIcon(info.hIcon);
+            }
+        }
+
+        [SupportedOSPlatform("windows")]
+        private static Bitmap BitmapFromHIcon(IntPtr hIcon)
+        {
+            using (System.Drawing.Icon drawingIcon = System.Drawing.Icon.FromHandle(hIcon))
+            using (System.Drawing.Bitmap drawingBitmap = drawingIcon.ToBitmap())
+            using (var stream = new MemoryStream())
+            {
+                drawingBitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                stream.Position = 0;
+                return new Bitmap(stream);
             }
         }
 
@@ -561,6 +597,27 @@ namespace Skymu.Crossplatform
 
         [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
         private static extern nuint SendNUInt(IntPtr receiver, IntPtr selector);
+
+        [ComImport, Guid("46EB5926-582E-4017-9FDF-E8998DAA0950"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IImageList
+        {
+            [PreserveSig] int Add(IntPtr hbmImage, IntPtr hbmMask, ref int pi);
+            [PreserveSig] int ReplaceIcon(int i, IntPtr hicon, ref int pi);
+            [PreserveSig] int SetOverlayImage(int iImage, int iOverlay);
+            [PreserveSig] int Replace(int i, IntPtr hbmImage, IntPtr hbmMask);
+            [PreserveSig] int AddMasked(IntPtr hbmImage, int crMask, ref int pi);
+            [PreserveSig] int Draw(IntPtr pimldp);
+            [PreserveSig] int Remove(int i);
+            [PreserveSig] int GetIcon(int i, int flags, ref IntPtr picon);
+        }
+
+        [DllImport("shell32.dll")]
+        private static extern int SHGetImageList(int iImageList, ref Guid riid, out IImageList ppv);
+
+        private static readonly Guid IidImageList = new Guid("46EB5926-582E-4017-9FDF-E8998DAA0950");
+        private const uint ShgfiSysIconIndex = 0x4000;
+        private const int ShilExtraLarge = 0x2;
+        private const int IldTransparent = 0x1;
 
         private const uint FileAttributeNormal = 0x80;
         private const uint ShgfiIcon = 0x100;

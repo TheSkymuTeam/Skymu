@@ -38,7 +38,7 @@
         <ScrollViewer
             Grid.Row="1"
             Margin="0,20"
-            Background="#0A0A0A"
+            Background="{DynamicResource Text.HighContrast}"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
             <TextBox
@@ -46,7 +46,7 @@
                 Padding="5"
                 Background="Transparent"
                 BorderThickness="0"
-                Foreground="#888888"
+                Foreground="{DynamicResource Text.LowContrast}"
                 IsReadOnly="True"
                 Text="Error details go here"
                 TextWrapping="Wrap" />
