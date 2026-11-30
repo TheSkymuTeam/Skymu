@@ -3,11 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Skia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -22,6 +24,19 @@ namespace Skymu.AvaloniaTools
         {
             if (GetMainWindow()?.Clipboard is { } clipboard)
                 await clipboard.SetTextAsync(text);
+        }
+
+        public static async Task<byte[]> ReadStorageFile(IStorageItem item)
+        {
+            if (item is not IStorageFile file)
+                return null;
+
+            using (var stream = await file.OpenReadAsync())
+            using (var memory = new MemoryStream())
+            {
+                await stream.CopyToAsync(memory);
+                return memory.ToArray();
+            }
         }
 
         public static void ShutdownApp()

@@ -17,11 +17,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -44,7 +46,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -818,7 +820,7 @@ namespace Skymu.Theming
                     Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
                 }
                 SetWindow(WindowType.Home);
-                WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
+                WindowTitle = Settings.BrandingName + "© - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
                 if (Settings.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);
@@ -1651,6 +1653,14 @@ namespace Skymu.Theming
 
         protected async void MessageTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            bool pasteModifier = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+            if (e.Key == Key.V && pasteModifier)
+            {
+                e.Handled = true;
+                await PasteClipboardContent();
+                return;
+            }
+
             if (e.Key != Key.Enter)
                 return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
@@ -1658,6 +1668,70 @@ namespace Skymu.Theming
 
             e.Handled = true;
             await SendMessage();
+        }
+
+        private async Task PasteClipboardContent()
+        {
+            var clipboard = Clipboard ?? AvaloniaHelpers.GetMainWindow()?.Clipboard;
+            if (clipboard == null)
+                return;
+
+            try
+            {
+                IStorageItem clipboardFile = null;
+                var files = await clipboard.TryGetFilesAsync();
+                if (files != null)
+                {
+                    var fileList = files.ToList();
+                    if (fileList.Count > 0)
+                        clipboardFile = fileList[0];
+                }
+                clipboardFile ??= await clipboard.TryGetFileAsync();
+
+                if (clipboardFile != null)
+                {
+                    byte[] data = await AvaloniaHelpers.ReadStorageFile(clipboardFile);
+                    if (data != null)
+                    {
+                        await vmodel.SendAttachment(data, clipboardFile.Name ?? "file");
+                        return;
+                    }
+                }
+
+                using (Bitmap bitmap = await clipboard.TryGetBitmapAsync())
+                {
+                    if (bitmap != null)
+                    {
+                        using (var stream = new MemoryStream())
+                        {
+                            bitmap.Save(stream);
+                            await vmodel.SendAttachment(stream.ToArray(), "clipboard-image.png");
+                        }
+                        return;
+                    }
+                }
+
+                string text = await clipboard.TryGetTextAsync();
+                if (!string.IsNullOrEmpty(text))
+                    InsertTextAtCaret(text);
+            }
+            catch { }
+        }
+
+        private void InsertTextAtCaret(string text)
+        {
+            if (MessageTextBox == null)
+                return;
+
+            string current = MessageTextBox.Text ?? string.Empty;
+            int start = Math.Max(0, Math.Min(MessageTextBox.SelectionStart, current.Length));
+            int end = Math.Max(0, Math.Min(MessageTextBox.SelectionEnd, current.Length));
+            if (end < start)
+                start = end;
+            int length = end - start;
+
+            MessageTextBox.Text = current.Remove(start, length).Insert(start, text);
+            MessageTextBox.CaretIndex = start + text.Length;
         }
 
         protected void WindowArea_PointerPressed(object sender, PointerPressedEventArgs e)

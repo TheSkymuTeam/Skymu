@@ -1104,7 +1104,7 @@ namespace Discord
             }
         }
 
-        public async Task<bool> SendMessage(Conversation conversation, string text, Attachment attachment, string parent_message_identifier, bool action)
+        public async Task<bool> SendMessage(Conversation conversation, string text, Attachment attachment, string parent_message_identifier, bool action, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(conversation.Identifier) || (string.IsNullOrWhiteSpace(text) && attachment is null))
                 return false;
@@ -1218,7 +1218,7 @@ namespace Discord
                     fileName = attachment?.Name ?? "file";
                 }
 
-                string msgResponse = await Client.Send($"/channels/{channelId}/messages", HttpMethod.Post, DiscordToken, payloadJson, attachment != null ? attachment.File : null, fileName, discordOpts).ConfigureAwait(false);
+                string msgResponse = await Client.Send($"/channels/{channelId}/messages", HttpMethod.Post, DiscordToken, payloadJson, attachment != null ? attachment.File : null, fileName, discordOpts, cancellationToken).ConfigureAwait(false);
                 return !string.IsNullOrEmpty(msgResponse) && !msgResponse.Contains("error");
             }
             catch (Exception ex)

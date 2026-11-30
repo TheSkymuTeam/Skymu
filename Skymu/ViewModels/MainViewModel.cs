@@ -811,7 +811,9 @@ namespace Skymu.ViewModels
                     {
                         var match =
                             _pendingPreviewMessages.Values.LastOrDefault(p =>
-                                p.Text == message.Text
+                                p.Text == message.Text && HasSameFirstAttachment(p, message)
+                            ) ?? _pendingPreviewMessages.Values.LastOrDefault(p =>
+                                HasSameFirstAttachment(p, message)
                             ) ?? _pendingPreviewMessages.Values.LastOrDefault();
 
                         if (match != null)
@@ -852,6 +854,13 @@ namespace Skymu.ViewModels
             };
 
             ActiveConversation.CollectionChanged += _conversationCollectionHandler;
+        }
+
+        private static bool HasSameFirstAttachment(Message left, Message right)
+        {
+            Attachment leftAttachment = left?.Attachments?.FirstOrDefault();
+            Attachment rightAttachment = right?.Attachments?.FirstOrDefault();
+            return leftAttachment != null && rightAttachment != null && leftAttachment.Name == rightAttachment.Name;
         }
 
         public void ClearActiveConversation()
@@ -1251,6 +1260,8 @@ namespace Skymu.ViewModels
 
         public async Task SendFile()
         {
+            if (SelectedConversation == null) return;
+
             var window = AvaloniaHelpers.GetMainWindow();
             if (window == null) return;
 
@@ -1273,8 +1284,99 @@ namespace Skymu.ViewModels
                 data = ms.ToArray();
             }
 
-            Attachment file = new Attachment(data, fileName);
-            await Universal.Plugin.SendMessage(SelectedConversation, null, file);
+            await SendAttachment(data, fileName);
+        }
+
+        public async Task SendAttachment(byte[] data, string fileName)
+        {
+            if (data == null || SelectedConversation == null)
+                return;
+
+            await UploadAttachment(new Attachment(data, fileName ?? "file"));
+        }
+
+        private async Task UploadAttachment(Attachment attachment)
+        {
+            Conversation conversation = SelectedConversation;
+            if (conversation == null || attachment == null)
+                return;
+
+            StopTyping();
+
+            string tempId = SKYMU_SENDING + "/" + Guid.NewGuid().ToString();
+            var preview = new Message(
+                tempId,
+                Universal.CurrentUser,
+                DateTime.Now,
+                null,
+                new[] { attachment },
+                null
+            );
+
+            attachment.IsUploading = true;
+            attachment.UploadProgress = 0;
+
+            _pendingPreviewMessages[tempId] = preview;
+            ActiveConversation.Add(preview);
+
+            while (_pendingPreviewMessages.Count > MaxPendingPreviews)
+            {
+                var oldest = _pendingPreviewMessages.Values.FirstOrDefault();
+                if (oldest == null)
+                    break;
+                _pendingPreviewMessages.Remove(oldest.Identifier);
+                ActiveConversation.Remove(oldest);
+            }
+
+            using (var cts = new CancellationTokenSource())
+            {
+                attachment.CancelUpload = () => cts.Cancel();
+
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+                EventHandler tickHandler = (_, _) =>
+                {
+                    if (attachment.IsUploading && attachment.UploadProgress < 90)
+                        attachment.UploadProgress = Math.Min(90, attachment.UploadProgress + 2);
+                };
+                timer.Tick += tickHandler;
+                timer.Start();
+
+                bool sent = false;
+                bool cancelled = false;
+                try
+                {
+                    sent = await Universal.Plugin.SendMessage(conversation, null, attachment, null, false, cts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled = true;
+                }
+                catch { }
+
+                timer.Stop();
+                timer.Tick -= tickHandler;
+
+                cancelled |= cts.IsCancellationRequested;
+                sent = sent && !cancelled;
+
+                attachment.CancelUpload = null;
+                attachment.UploadProgress = sent ? 100 : 0;
+                attachment.IsUploading = false;
+
+                if (sent)
+                    await Task.Delay(200);
+
+                RemovePendingPreview(tempId, preview);
+
+                if (!sent && !cancelled)
+                    Universal.ShowMessage("Error sending message.");
+            }
+        }
+
+        private void RemovePendingPreview(string identifier, Message preview)
+        {
+            _pendingPreviewMessages.Remove(identifier);
+            Dispatcher.UIThread.Post(() => ActiveConversation.Remove(preview));
         }
 
         public DateTime lastTypingActivity = DateTime.MinValue;

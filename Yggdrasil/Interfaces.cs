@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Models;
 using Yggdrasil.Enumerations;
@@ -80,7 +81,7 @@ namespace Yggdrasil
         /// <summary>
         ///  Sends a message. Returns true on success.
         /// </summary>
-        Task<bool> SendMessage(Conversation conversation, string text = null, Attachment attachment = null, string parent_message_id = null, bool action = false); 
+        Task<bool> SendMessage(Conversation conversation, string text = null, Attachment attachment = null, string parent_message_id = null, bool action = false, CancellationToken cancellationToken = default);
         /// <summary>
         ///  Edits a message. Returns true on success.
         /// </summary>

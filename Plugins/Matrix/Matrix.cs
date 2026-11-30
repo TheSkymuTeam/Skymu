@@ -674,7 +674,8 @@ namespace Matrix
             string text,
             Attachment attachment = null,
             string parent_message_identifier = null,
-            bool action = false) // TODO: Action messages (on this plugin that nobody cares about)
+            bool action = false,
+            CancellationToken cancellationToken = default) // TODO: Action messages (on this plugin that nobody cares about)
         {
             if (string.IsNullOrEmpty(conversation.Identifier))
                 return false;

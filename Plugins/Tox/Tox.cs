@@ -689,7 +689,7 @@ namespace Tox
 
         #region Actions
 
-        public Task<bool> SendMessage(Conversation conversation, string text, Attachment attachment, string parent_message_identifier, bool action)
+        public Task<bool> SendMessage(Conversation conversation, string text, Attachment attachment, string parent_message_identifier, bool action, CancellationToken cancellationToken = default)
         {
             // Shitty /me impl that JUST WORKS!!!
             var type = action ? Tox_Message_Type.ACTION : Tox_Message_Type.NORMAL;

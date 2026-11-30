@@ -420,8 +420,13 @@ namespace Yggdrasil.Models
 
     }
 
-    public class Attachment
+    public class Attachment : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private bool _isUploading;
+        private double _uploadProgress;
+
         public string Name { get; set; }
         public byte[] File { get; set; }
         public string Url { get; set; }
@@ -430,6 +435,30 @@ namespace Yggdrasil.Models
         public bool IsDownloaded { get; set; }
         public string FilePath { get; set; }
         public string MessageIdentifier { get; set; }
+        public Action CancelUpload { get; set; }
+
+        public bool IsUploading
+        {
+            get => _isUploading;
+            set
+            {
+                if (_isUploading == value) return;
+                _isUploading = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsUploading)));
+            }
+        }
+
+        public double UploadProgress
+        {
+            get => _uploadProgress;
+            set
+            {
+                double clamped = Math.Max(0, Math.Min(100, value));
+                if (_uploadProgress == clamped) return;
+                _uploadProgress = clamped;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UploadProgress)));
+            }
+        }
 
         public Attachment(byte[] file, string name)
         {

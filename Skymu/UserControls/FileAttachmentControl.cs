@@ -123,7 +123,7 @@ namespace Skymu.Controls
 
             var button = new Button
             {
-                Content = hasLocalFile ? "Open" : "Download",
+                Content = attachment?.IsUploading == true ? "Cancel" : (hasLocalFile ? "Open" : "Download"),
                 Foreground = ResourceBrush("Text.VeryHighContrast", Brushes.Black),
                 Background = Brushes.Transparent,
                 BorderBrush = ResourceBrush("Text.LowContrast", Brushes.Gray),
@@ -138,7 +138,7 @@ namespace Skymu.Controls
 
             var sizeText = new TextBlock
             {
-                Text = size > 0 ? "Size: " + FormatSize(size) : "Size: Unknown",
+                Text = attachment?.IsUploading == true ? "Uploading " + FormatSize(size) : (size > 0 ? "Size: " + FormatSize(size) : "Size: Unknown"),
                 Foreground = ResourceBrush("Text.LowContrast", Brushes.Gray),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 4, 8, 0)
@@ -150,7 +150,7 @@ namespace Skymu.Controls
             {
                 Maximum = 100,
                 Minimum = 0,
-                Value = hasLocalFile ? 100 : 0,
+                Value = attachment?.IsUploading == true ? attachment.UploadProgress : (hasLocalFile ? 100 : 0),
                 Height = 6,
                 MinWidth = 80,
                 IsVisible = true,
@@ -161,7 +161,40 @@ namespace Skymu.Controls
             Grid.SetColumn(progress, progressColumn);
             Grid.SetColumnSpan(progress, 2);
 
-            button.Click += async (_, _) => await OnAttachmentAction(attachment, downloadPath, button, progress);
+            void UpdateUploadState()
+            {
+                bool uploading = attachment?.IsUploading == true;
+                button.Content = uploading ? "Cancel" : (hasLocalFile ? "Open" : "Download");
+                sizeText.Text = uploading
+                    ? "Uploading " + FormatSize(size)
+                    : (size > 0 ? "Size: " + FormatSize(size) : "Size: Unknown");
+                progress.Value = uploading || attachment.UploadProgress >= 100
+                    ? attachment.UploadProgress
+                    : (hasLocalFile ? 100 : 0);
+                progress.IsIndeterminate = false;
+                progress.IsVisible = true;
+            }
+
+            UpdateUploadState();
+
+            if (attachment != null)
+            {
+                attachment.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(Attachment.IsUploading) || args.PropertyName == nameof(Attachment.UploadProgress))
+                        Dispatcher.UIThread.Post(UpdateUploadState);
+                };
+            }
+
+            button.Click += async (_, _) =>
+            {
+                if (attachment?.IsUploading == true)
+                {
+                    attachment.CancelUpload?.Invoke();
+                    return;
+                }
+                await OnAttachmentAction(attachment, downloadPath, button, progress);
+            };
 
             grid.Children.Add(name);
             grid.Children.Add(button);

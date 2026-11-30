@@ -236,7 +236,8 @@ namespace Stub
             string text,
             Attachment attachment,
             string parent_message_identifier,
-            bool action
+            bool action,
+            CancellationToken cancellationToken = default
         )
         {
             if (_disposed)

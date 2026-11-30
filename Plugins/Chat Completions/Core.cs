@@ -251,7 +251,8 @@ namespace ChatCompletions
             string text,
             Attachment attachment,
             string parentMessageId,
-            bool action)
+            bool action,
+            CancellationToken cancellationToken = default)
         {
             string conversationId = conversation.Identifier;
             CancellationToken sendToken;
