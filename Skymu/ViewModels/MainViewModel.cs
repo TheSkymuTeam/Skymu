@@ -920,41 +920,32 @@ namespace Skymu.ViewModels
                     }
                     if (eR.SentInServerChannel)
                     {
+                        if ((Settings.NotificationTrigger & NotificationTriggerType.PING) == 0)
+                            return;
+
                         // for server channels (guild channels), only notify if:
                         // 1. replied to
                         // 2. pinged
-
-                        if (
+                        bool isReply =
                             message.ParentMessage?.Author?.Identifier
-                            == Universal.CurrentUser?.Identifier
-                        )
-                        { /* case 1 is true, continue */
-                        }
-                        else if (
+                            == Universal.CurrentUser?.Identifier;
+                        bool isPing =
                             !string.IsNullOrEmpty(message.Text)
                             && !string.IsNullOrEmpty(Universal.CurrentUser?.DisplayName)
-                            && message.Text.Contains($"<@{Universal.CurrentUser.DisplayName}>")
-                        )
-                        { /* case 2 is true, continue */
-                        }
-                        else
-                        {
-                            return;
-                        }
-                        if ((Settings.NotificationTrigger & NotificationTriggerType.PING) != 0)
+                            && message.Text.Contains($"<@{Universal.CurrentUser.DisplayName}>");
+
+                        if (isReply || isPing)
                             new Notification(eR);
+                        return;
                     }
-                    else
+
+                    if ((Settings.NotificationTrigger & NotificationTriggerType.DM) != 0)
                     {
-                        if ((Settings.NotificationTrigger & NotificationTriggerType.DM) != 0
+                        if (
+                            !IsWindowActive
+                            || SelectedConversation?.Identifier != eR.ConversationId
                         )
-                        {
-                            if (
-                                !IsWindowActive
-                                || SelectedConversation?.Identifier != eR.ConversationId
-                            )
-                                new Notification(eR);
-                        }
+                            new Notification(eR);
                     }
                 }
             }
