@@ -30,6 +30,9 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:AssetLoader x:Key="AssetLoader" />
+    </UserControl.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -47,6 +50,6 @@
             Grid.Row="1"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
-            Source="../../../Skype5/Assets/Universal/Home/footer.png" />
+            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/footer.png}" />
     </Grid>
 </UserControl>

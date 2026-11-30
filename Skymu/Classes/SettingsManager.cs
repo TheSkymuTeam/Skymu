@@ -235,12 +235,6 @@ namespace Skymu.Preferences
             get => SELECT("Theme", "Skype5", "Skymu/Appearance");
             set => WRITE("Theme", value, nameof(Theme), "Skymu/Appearance");
         }
-
-        public static bool UseClearType
-        {
-            get => SELECT("UseClearType", true, "Skymu/Appearance");
-            set => WRITE("UseClearType", value, nameof(UseClearType), "Skymu/Appearance");
-        }
         public static bool DynamicSidebarTabs
         {
             get => SELECT("DynamicSidebarTabs", true, "Skymu/Appearance");

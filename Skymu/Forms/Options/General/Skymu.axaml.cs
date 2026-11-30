@@ -36,11 +36,6 @@ namespace Skymu.Forms.OptionPages.General
 
 #region Radio button stuff
 
-        private void UseDefaultFontRenderingRadio_Checked(object sender, RoutedEventArgs e) =>
-            Settings.UseClearType = false;
-        private void UseClearTypeRadio_Checked(object sender, RoutedEventArgs e) =>
-            Settings.UseClearType = true;
-
         private void StaticSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
             Settings.DynamicSidebarTabs = false;
         private void DynamicSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
