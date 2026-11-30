@@ -63,7 +63,7 @@ namespace Skymu.Controls
         private static Control BuildFileCard(Attachment attachment)
         {
             string fileName = ResolveFileName(attachment);
-            long size = attachment.File?.Length ?? 0;
+            long size = attachment.Size > 0 ? attachment.Size : (attachment.File?.Length ?? 0);
 
             var grid = new Grid { Width = 260 };
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

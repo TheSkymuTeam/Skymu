@@ -2326,7 +2326,7 @@ namespace Skymu.Databases
                 return mediaDir;
             }
 
-            private void WriteImageAttachments(
+            private void WriteAttachments(
                 IEnumerable<ConversationItem> items,
                 Conversation conversation,
                 long conversationIncrementalId,
@@ -2349,16 +2349,22 @@ namespace Skymu.Databases
                 bytestransferred, convo_id, pk_id, fullsize_url, chatmsg_index,
                 last_activity, flags
             )
-            VALUES (
+            SELECT
                 1, @type, @partner_handle, @partner_dispname,
-                8, @starttime, @finishtime,
+                @status, @starttime, @finishtime,
                 @filepath, @filename, @filesize,
-                @filesize, @convo_id, @pk_id, @fullsize_url, @chatmsg_index,
+                @bytestransferred, @convo_id, @pk_id, @fullsize_url, @chatmsg_index,
                 @finishtime, 0
-            )
-            ON CONFLICT DO NOTHING;";
+            WHERE NOT EXISTS (
+                SELECT 1 FROM Transfers
+                WHERE convo_id = @convo_id
+                  AND pk_id = @pk_id
+                  AND chatmsg_index = @chatmsg_index
+                  AND type = @type
+            );";
 
                     cmd.Parameters.Add("@type", SqliteType.Integer);
+                    cmd.Parameters.Add("@status", SqliteType.Integer);
                     cmd.Parameters.Add("@partner_handle", SqliteType.Text);
                     cmd.Parameters.Add("@partner_dispname", SqliteType.Text);
                     cmd.Parameters.Add("@starttime", SqliteType.Integer);
@@ -2366,6 +2372,7 @@ namespace Skymu.Databases
                     cmd.Parameters.Add("@filepath", SqliteType.Text);
                     cmd.Parameters.Add("@filename", SqliteType.Text);
                     cmd.Parameters.Add("@filesize", SqliteType.Text);
+                    cmd.Parameters.Add("@bytestransferred", SqliteType.Text);
                     cmd.Parameters.Add("@convo_id", SqliteType.Integer);
                     cmd.Parameters.Add("@pk_id", SqliteType.Integer);
                     cmd.Parameters.Add("@fullsize_url", SqliteType.Text);
@@ -2383,27 +2390,51 @@ namespace Skymu.Databases
                         int attachmentIndex = 0;
                         foreach (Attachment attachment in message.Attachments)
                         {
-                            if (
-                                (attachment?.Type != AttachmentType.Image)
-                                && (attachment?.Type != AttachmentType.ThumbnailImage)
-                            )
-                                continue;
-                            if (attachment.File == null || attachment.File.Length == 0)
+                            if (attachment == null)
                                 continue;
 
-                            string rawName = string.IsNullOrWhiteSpace(attachment.Name)
-                                ? "image"
-                                : string.Concat(
-                                    attachment.Name.Split(Path.GetInvalidFileNameChars())
-                                );
-                            string safeName = ImageHelper.ResolveExtension(attachment.File, rawName);
+                            bool isImage = attachment.Type == AttachmentType.Image
+                                || attachment.Type == AttachmentType.ThumbnailImage;
+                            bool hasBytes = attachment.File != null && attachment.File.Length > 0;
+                            bool isRemoteFile = !isImage && !string.IsNullOrWhiteSpace(attachment.Url);
+                            if (!hasBytes && !isRemoteFile)
+                                continue;
 
-                            string fileName = $"{message.Identifier}_{attachmentIndex}_{safeName}";
-                            string filePath = Path.Combine(mediaDir, fileName);
+                            int type = isImage ? 1 : 2;
+                            string filePath = string.Empty;
+                            string safeName;
+                            string fileSize;
+                            string transferred;
 
-                            File.WriteAllBytes(filePath, attachment.File);
+                            if (hasBytes)
+                            {
+                                string rawName = string.IsNullOrWhiteSpace(attachment.Name)
+                                    ? "image"
+                                    : string.Concat(
+                                        attachment.Name.Split(Path.GetInvalidFileNameChars())
+                                    );
+                                safeName = isImage
+                                    ? ImageHelper.ResolveExtension(attachment.File, rawName)
+                                    : rawName;
+                                string fileName = $"{message.Identifier}_{attachmentIndex}_{safeName}";
+                                filePath = Path.Combine(mediaDir, fileName);
+                                File.WriteAllBytes(filePath, attachment.File);
+                                fileSize = attachment.File.Length.ToString();
+                                transferred = fileSize;
+                            }
+                            else
+                            {
+                                safeName = string.IsNullOrWhiteSpace(attachment.Name)
+                                    ? "file"
+                                    : string.Concat(
+                                        attachment.Name.Split(Path.GetInvalidFileNameChars())
+                                    );
+                                fileSize = attachment.Size > 0 ? attachment.Size.ToString() : "0";
+                                transferred = "0";
+                            }
 
-                            cmd.Parameters["@type"].Value = 1; // incoming image
+                            cmd.Parameters["@type"].Value = type;
+                            cmd.Parameters["@status"].Value = hasBytes ? 8 : 0;
                             cmd.Parameters["@partner_handle"].Value =
                                 (object)ConvertIdentifier(dialogPartner) ?? DBNull.Value;
                             cmd.Parameters["@partner_dispname"].Value =
@@ -2416,7 +2447,8 @@ namespace Skymu.Databases
                             cmd.Parameters["@finishtime"].Value = tsSeconds;
                             cmd.Parameters["@filepath"].Value = filePath;
                             cmd.Parameters["@filename"].Value = safeName;
-                            cmd.Parameters["@filesize"].Value = attachment.File.Length.ToString();
+                            cmd.Parameters["@filesize"].Value = fileSize;
+                            cmd.Parameters["@bytestransferred"].Value = transferred;
                             cmd.Parameters["@convo_id"].Value = conversationIncrementalId;
                             cmd.Parameters["@pk_id"].Value =
                                 (object)message.Identifier ?? DBNull.Value;
@@ -2430,7 +2462,7 @@ namespace Skymu.Databases
                 }
             }
 
-            private static Dictionary<string, Attachment[]> ReadImageAttachments(
+            private static Dictionary<string, Attachment[]> ReadAttachments(
                 long convoId,
                 HashSet<string> messageIds,
                 SqliteConnection connection
@@ -2443,9 +2475,9 @@ namespace Skymu.Databases
                 using (SqliteCommand cmd = connection.CreateCommand())
                 {
                     cmd.CommandText =
-                        @"SELECT pk_id, filepath, filename, fullsize_url
+                        @"SELECT pk_id, type, filepath, filename, filesize, fullsize_url
               FROM Transfers
-              WHERE convo_id = @convo_id AND type = 1
+              WHERE convo_id = @convo_id AND type IN (1, 2)
               ORDER BY pk_id ASC, chatmsg_index ASC;";
                     cmd.Parameters.Add("@convo_id", SqliteType.Integer).Value = convoId;
 
@@ -2456,36 +2488,43 @@ namespace Skymu.Databases
                             string pkId = reader.IsDBNull(0) ? null : reader.GetInt64(0).ToString();
                             if (pkId == null || !messageIds.Contains(pkId))
                                 continue;
-                            string filePath = reader.IsDBNull(1) ? null : reader.GetString(1);
-                            string fileName = reader.IsDBNull(2) ? null : reader.GetString(2);
-                            string url = reader.IsDBNull(3) ? null : reader.GetString(3);
 
-                            if (pkId == null || filePath == null)
-                                continue;
-                            if (!File.Exists(filePath))
-                                continue;
+                            int type = reader.IsDBNull(1) ? 0 : reader.GetInt32(1);
+                            string filePath = reader.IsDBNull(2) ? null : reader.GetString(2);
+                            string fileName = reader.IsDBNull(3) ? null : reader.GetString(3);
+                            long.TryParse(reader.IsDBNull(4) ? null : reader.GetString(4), out long size);
+                            string url = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                            byte[] bytes = File.ReadAllBytes(filePath);
-                            Attachment attachment;
-                            if (!String.IsNullOrEmpty(url))
+                            Attachment attachment = null;
+                            if (type == 1)
                             {
-                                attachment = new Attachment(
-                                    bytes,
-                                    fileName,
-                                    url,
-                                    AttachmentType.ThumbnailImage
-                                );
+                                if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                                    continue;
+                                byte[] bytes = File.ReadAllBytes(filePath);
+                                attachment = !string.IsNullOrEmpty(url)
+                                    ? new Attachment(bytes, fileName, url, AttachmentType.ThumbnailImage)
+                                    : new Attachment(bytes, fileName, null, AttachmentType.Image);
                             }
-                            else
+                            else if (type == 2)
                             {
-                                attachment = new Attachment(
-                                    bytes,
-                                    fileName,
-                                    null,
-                                    AttachmentType.Image
-                                );
+                                bool hasLocalFile = !string.IsNullOrEmpty(filePath) && File.Exists(filePath);
+                                if (!hasLocalFile && string.IsNullOrEmpty(url))
+                                    continue;
+
+                                string name = string.IsNullOrWhiteSpace(fileName) ? "file" : fileName;
+                                if (hasLocalFile)
+                                {
+                                    byte[] bytes = File.ReadAllBytes(filePath);
+                                    attachment = new Attachment(bytes, name, url, AttachmentType.File, size > 0 ? size : bytes.Length);
+                                }
+                                else
+                                {
+                                    attachment = new Attachment(url, name, AttachmentType.File, size);
+                                }
                             }
 
+                            if (attachment == null)
+                                continue;
                             if (!result.TryGetValue(pkId, out var list))
                                 result[pkId] = list = new List<Attachment>();
                             list.Add(attachment);
@@ -2598,7 +2637,7 @@ namespace Skymu.Databases
                         }
                     }
 
-                    var attachmentMap = ReadImageAttachments(convoId, messageIds, connection);
+                    var attachmentMap = ReadAttachments(convoId, messageIds, connection);
 
                     // Non-contact authors are looked up once per read, not once per message.
                     var nonContactAuthors = new Dictionary<string, User>(StringComparer.Ordinal);
@@ -2936,7 +2975,7 @@ namespace Skymu.Databases
                                 cmd.ExecuteNonQuery();
                             }
                         }
-                        WriteImageAttachments(
+                        WriteAttachments(
                             items,
                             conversation,
                             conversation_incremental_id,

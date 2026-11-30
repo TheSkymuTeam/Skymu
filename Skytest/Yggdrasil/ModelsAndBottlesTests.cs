@@ -131,10 +131,16 @@ namespace Skytest.YggdrasilTests
             var bytes = new byte[] { 1, 2, 3 };
             var file = new Attachment(bytes, "file.bin");
             var remote = new Attachment("https://example.invalid/a.png", "remote.png");
+            var remoteFile = new Attachment("https://example.invalid/report.pdf", "report.pdf", AttachmentType.File, 4096);
             Assert.Equal(AttachmentType.File, file.Type);
             Assert.Equal(bytes, file.File);
+            Assert.Equal(3, file.Size);
+            Assert.True(file.IsDownloaded);
             Assert.Equal("remote.png", remote.Name);
             Assert.Equal("https://example.invalid/a.png", remote.Url);
+            Assert.Equal(AttachmentType.File, remoteFile.Type);
+            Assert.Equal(4096, remoteFile.Size);
+            Assert.False(remoteFile.IsDownloaded);
         }
 
         [Fact]

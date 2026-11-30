@@ -43,16 +43,7 @@ namespace Discord.Helpers
             );
             DateTime timestamp = ParseTimestamp(message["timestamp"]?.GetValue<string>());
             uint roleColor = ResolveRoleColor(message, isForwarded);
-            var (url, data) = await ParseMessageMedia(message, cancellationToken);
-            Attachment[] media = new Attachment[1]
-            {
-                new Attachment(
-                    data,
-                    "discord-image",
-                    url,
-                    AttachmentType.ThumbnailImage
-                ),
-            };
+            Attachment[] media = await ParseAttachments(message, cancellationToken).ConfigureAwait(false);
             Message parent = ParseReply(message["referenced_message"]);
             User sender = UserStore.Get(authorId);
             var (displayName, username) = GetAuthorInfo(message);
@@ -133,23 +124,41 @@ namespace Discord.Helpers
             return (displayName, username);
         }
 
-        public static async Task<(string Url, byte[] Data)> ParseMessageMedia(JsonNode message, CancellationToken cancellationToken = default)
+        public static async Task<Attachment[]> ParseAttachments(JsonNode message, CancellationToken cancellationToken = default)
         {
-            if (!(message["attachments"] is JsonArray attachments) || attachments.Count == 0)
-                return (null, null);
+            if (!(message?["attachments"] is JsonArray attachments) || attachments.Count == 0)
+                return Array.Empty<Attachment>();
 
-            if (!(attachments[0] is JsonObject obj)) // TODO make support multiple attachments
-                return (null, null);
+            var result = new List<Attachment>();
+            foreach (JsonNode attachmentNode in attachments)
+            {
+                if (!(attachmentNode is JsonObject obj))
+                    continue;
 
-            string contentType = obj["content_type"]?.GetValue<string>(); // TODO make support media other than image
-            if (string.IsNullOrEmpty(contentType) || !contentType.StartsWith("image/"))
-                return (null, null);
+                string url = obj["url"]?.GetValue<string>() ?? obj["proxy_url"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(url))
+                    continue;
 
-            string originalUrl = obj["url"]?.GetValue<string>();
+                string name = obj["filename"]?.GetValue<string>() ?? "discord-file";
+                long.TryParse(obj["size"]?.ToString(), out long size);
+                string contentType = obj["content_type"]?.GetValue<string>();
 
-            if (string.IsNullOrEmpty(originalUrl))
-                return (null, null);
+                if (!string.IsNullOrEmpty(contentType) && contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                {
+                    byte[] data = await DownloadImageBytes(url, obj, cancellationToken).ConfigureAwait(false);
+                    result.Add(new Attachment(data, name, url, AttachmentType.ThumbnailImage, size));
+                }
+                else
+                {
+                    result.Add(new Attachment(url, name, AttachmentType.File, size));
+                }
+            }
 
+            return result.ToArray();
+        }
+
+        private static async Task<byte[]> DownloadImageBytes(string originalUrl, JsonObject obj, CancellationToken cancellationToken)
+        {
             int maxSize = 400;
             int? width = obj["width"]?.GetValue<int>();
             int? height = obj["height"]?.GetValue<int>();
@@ -170,10 +179,10 @@ namespace Discord.Helpers
             string sizeParams = (width.HasValue && height.HasValue) ? $"&width={width}&height={height}" : string.Empty;
             string url = originalUrl.Replace("cdn.discordapp.com", "media.discordapp.net") + $"&=&format=png{sizeParams}";
 
-            try // skip double buffering and thusly extra RAM usage
+            try
             {
                 using (var response = await Core.Client.InternalHttpClient.GetAsync(
-                    url, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+                    url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
                 {
                     response.EnsureSuccessStatusCode();
                     using (var stream = await response.Content.ReadAsStreamAsync())
@@ -184,11 +193,11 @@ namespace Discord.Helpers
                         {
                             int read;
                             while ((read = await stream.ReadAsync(
-                                buffer, 0, buffer.Length, cancellationToken)) > 0)
+                                buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
                             {
                                 ms.Write(buffer, 0, read);
                             }
-                            return (originalUrl, ms.ToArray());
+                            return ms.ToArray();
                         }
                         finally
                         {
@@ -203,7 +212,7 @@ namespace Discord.Helpers
             }
             catch
             {
-                return (originalUrl, null);
+                return null;
             }
         }
 

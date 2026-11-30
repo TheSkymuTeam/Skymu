@@ -528,6 +528,39 @@ namespace Skytest
         }
 
         [Fact]
+        public void Read_UrlOnlyFileAttachment_RestoredOnRead()
+        {
+            var dm = Make.DM("dm-urlfile", "alice");
+            SeedConvo(dm);
+            var msg = new Message(
+                "m-urlfile",
+                Make.User("alice"),
+                DateTime.UtcNow,
+                attachments: new[]
+                {
+                    new Attachment(
+                        "https://example.invalid/report.pdf",
+                        "report.pdf",
+                        AttachmentType.File,
+                        4096
+                    )
+                }
+            );
+
+            _fx.DB.Messages.WriteRow(msg, dm);
+
+            var result = _fx.DB.Messages.Read(dm);
+            var readMsg = Assert.IsType<Message>(Assert.Single(result));
+            var attachment = Assert.Single(readMsg.Attachments);
+            Assert.Equal(AttachmentType.File, attachment.Type);
+            Assert.Equal("report.pdf", attachment.Name);
+            Assert.Equal("https://example.invalid/report.pdf", attachment.Url);
+            Assert.Equal(4096, attachment.Size);
+            Assert.False(attachment.IsDownloaded);
+            Assert.Null(attachment.File);
+        }
+
+        [Fact]
         public void Write_MessageWithParent_DoesNotThrow()
         {
             var dm = Make.DM("dm-reply", "alice");
