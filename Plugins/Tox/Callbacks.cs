@@ -164,16 +164,21 @@ namespace Tox
             Core core = GC(user_data);
             if (connection_status != Tox_Connection.NONE)
             {
-                if (core.pfpSent.ContainsKey(fid)) return;
-                core.pfpSent.TryAdd(fid, 0);
-                Debug.WriteLine($"Tox: Sending my PFP to {fid} as a {connection_status} connection was established");
-                byte[] pfp = core._currentUser.Avatar;
-                byte[] hash = new byte[tox_hash_length()];
-                tox_hash(hash, pfp, (UIntPtr)pfp.Length);
-                UInt32 trid = tox_file_send(tox, fid, Tox_File_Kind.AVATAR, (UInt64)pfp.Length, 0, Encoding.ASCII.GetString(hash), (UIntPtr)tox_hash_length(), out var _);
-                core.UnregisterTransfer(trid);
-                if (!core.TryRegisterTransfer(trid, core._currentUser.Avatar, Tox_File_Kind.AVATAR, "", MaxTransfers))
-                    tox_file_control(tox, fid, trid, Tox_File_Control.CANCEL, out _);
+                if (!core.pfpSent.ContainsKey(fid))
+                {
+                    core.pfpSent.TryAdd(fid, 0);
+                    byte[] pfp = core._currentUser?.Avatar;
+                    if (pfp != null && pfp.Length > 0)
+                    {
+                        Debug.WriteLine($"Tox: Sending my PFP to {fid} as a {connection_status} connection was established");
+                        byte[] hash = new byte[tox_hash_length()];
+                        tox_hash(hash, pfp, (UIntPtr)pfp.Length);
+                        UInt32 trid = tox_file_send(tox, fid, Tox_File_Kind.AVATAR, (UInt64)pfp.Length, 0, Encoding.ASCII.GetString(hash), (UIntPtr)tox_hash_length(), out var _);
+                        core.UnregisterTransfer(trid);
+                        if (!core.TryRegisterTransfer(trid, pfp, Tox_File_Kind.AVATAR, "", MaxTransfers))
+                            tox_file_control(tox, fid, trid, Tox_File_Control.CANCEL, out _);
+                    }
+                }
                 if (core.pendingSendFriend.TryGetValue(fid, out var ls))
                 {
                     var f = new Friend(tox, fid);
