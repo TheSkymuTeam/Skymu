@@ -166,6 +166,9 @@ namespace Skymu.Sounds
                 Load("CALL_OUT.WAV");
                 Load("CALL_RECONNECT_FRONT.WAV");
                 Load("CALL_IN.WAV");
+                Load("INCOMING_FILE.WAV");
+                Load("FT_COMPLETE.WAV");
+                Load("FT_FAILED.WAV");
                 Load("HANGUP.WAV");
                 Load("LOGIN.WAV");
                 Load("LOGOUT.WAV");

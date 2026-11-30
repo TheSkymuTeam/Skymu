@@ -1363,8 +1363,14 @@ namespace Skymu.ViewModels
                 attachment.UploadProgress = sent ? 100 : 0;
                 attachment.IsUploading = false;
 
+
+
                 if (sent)
+                {
+                    SoundManager.Play("FT_COMPLETE");
                     await Task.Delay(200);
+                }
+                else SoundManager.Play("FT_FAILED");
 
                 RemovePendingPreview(tempId, preview);
 
