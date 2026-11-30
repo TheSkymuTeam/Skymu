@@ -14,6 +14,7 @@
 using Discord.Users;
 using System;
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
@@ -27,6 +28,9 @@ namespace Discord.Helpers
 {
     internal class MessageParser
     {
+        private const int MaxCachedStickers = 64;
+        private static readonly ConcurrentDictionary<string, byte[]> StickerCache = new ConcurrentDictionary<string, byte[]>();
+
         public static async Task<Message> ParseMessage(JsonNode message, bool isForwarded = false, CancellationToken cancellationToken = default)
         {
             if (message is null)
@@ -43,7 +47,11 @@ namespace Discord.Helpers
             );
             DateTime timestamp = ParseTimestamp(message["timestamp"]?.GetValue<string>());
             uint roleColor = ResolveRoleColor(message, isForwarded);
-            Attachment[] media = await ParseAttachments(message, cancellationToken).ConfigureAwait(false);
+            Attachment[] attachments = await ParseAttachments(message, cancellationToken).ConfigureAwait(false);
+            Attachment[] stickers = await ParseStickers(message, cancellationToken).ConfigureAwait(false);
+            Attachment[] media = new Attachment[stickers.Length + attachments.Length];
+            Array.Copy(stickers, 0, media, 0, stickers.Length);
+            Array.Copy(attachments, 0, media, stickers.Length, attachments.Length);
             foreach (Attachment attachment in media)
                 attachment.MessageIdentifier = messageId;
             Message parent = ParseReply(message["referenced_message"]);
@@ -159,6 +167,99 @@ namespace Discord.Helpers
             return result.ToArray();
         }
 
+        public static async Task<Attachment[]> ParseStickers(JsonNode message, CancellationToken cancellationToken = default)
+        {
+            JsonArray stickerItems = message?["sticker_items"] as JsonArray;
+            JsonArray stickers = message?["stickers"] as JsonArray;
+            if ((stickerItems == null || stickerItems.Count == 0) && (stickers == null || stickers.Count == 0))
+                return Array.Empty<Attachment>();
+
+            var result = new List<Attachment>();
+            var seen = new HashSet<string>();
+            await AddStickers(stickerItems, seen, result, cancellationToken).ConfigureAwait(false);
+            await AddStickers(stickers, seen, result, cancellationToken).ConfigureAwait(false);
+            return result.ToArray();
+        }
+
+        private static async Task AddStickers(
+            JsonArray stickerNodes,
+            HashSet<string> seen,
+            List<Attachment> result,
+            CancellationToken cancellationToken
+        )
+        {
+            if (stickerNodes == null)
+                return;
+
+            foreach (JsonNode stickerNode in stickerNodes)
+            {
+                if (!(stickerNode is JsonObject obj))
+                    continue;
+
+                string stickerId = obj["id"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(stickerId) || !seen.Add(stickerId))
+                    continue;
+
+                string url = GetStickerUrl(stickerId, obj);
+                if (url == null)
+                    continue;
+
+                byte[] data = await FetchSticker(url, cancellationToken).ConfigureAwait(false);
+                if (data == null || data.Length == 0)
+                    continue;
+
+                string extension = url.Substring(url.LastIndexOf('.') + 1);
+                string name = obj["name"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(name))
+                    name = "sticker";
+                if (!name.EndsWith("." + extension, StringComparison.OrdinalIgnoreCase))
+                    name = name + "." + extension;
+
+                result.Add(new Attachment(data, name, url, AttachmentType.ThumbnailImage, data.Length));
+            }
+        }
+
+        private static string GetStickerUrl(string stickerId, JsonObject obj)
+        {
+            int formatType = 1;
+            if (obj["format_type"] != null)
+                int.TryParse(obj["format_type"].ToString(), out formatType);
+
+            string extension;
+            switch (formatType)
+            {
+                case 1:
+                case 2:
+                    extension = "png";
+                    break;
+                case 4:
+                    extension = "gif";
+                    break;
+                default:
+                    return null;
+            }
+
+            if (extension == "gif")
+                return "https://media.discordapp.net/stickers/" + stickerId + ".gif";
+            return "https://cdn.discordapp.com/stickers/" + stickerId + ".png";
+        }
+
+        private static async Task<byte[]> FetchSticker(string url, CancellationToken cancellationToken)
+        {
+            byte[] cached;
+            if (StickerCache.TryGetValue(url, out cached))
+                return cached;
+
+            byte[] data = await DownloadBytes(url, cancellationToken).ConfigureAwait(false);
+            if (data == null || data.Length == 0)
+                return null;
+
+            if (StickerCache.Count >= MaxCachedStickers)
+                StickerCache.Clear();
+            StickerCache[url] = data;
+            return data;
+        }
+
         private static async Task<byte[]> DownloadImageBytes(string originalUrl, JsonObject obj, CancellationToken cancellationToken)
         {
             int maxSize = 400;
@@ -181,6 +282,11 @@ namespace Discord.Helpers
             string sizeParams = (width.HasValue && height.HasValue) ? $"&width={width}&height={height}" : string.Empty;
             string url = originalUrl.Replace("cdn.discordapp.com", "media.discordapp.net") + $"&=&format=png{sizeParams}";
 
+            return await DownloadBytes(url, cancellationToken).ConfigureAwait(false);
+        }
+
+        private static async Task<byte[]> DownloadBytes(string url, CancellationToken cancellationToken)
+        {
             try
             {
                 using (var response = await Core.Client.InternalHttpClient.GetAsync(
