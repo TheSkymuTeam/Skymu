@@ -654,6 +654,9 @@ mc:Ignorable="d">
 						PointerReleased="OpenImage_Click"
 						IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}">
 						</Image>
+						<controls:FileAttachmentControl
+							Margin="0,4,0,0"
+							Attachments="{Binding Attachments}" />
 					</StackPanel>
 					<!--  Timestamp  -->
 					<Grid
@@ -825,6 +828,9 @@ mc:Ignorable="d">
 						PointerReleased="OpenImage_Click"
 						IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}">
 						</Image>
+						<controls:FileAttachmentControl
+							Margin="0,4,0,0"
+							Attachments="{Binding Attachments}" />
 					</StackPanel>
 					<!--  Timestamp  -->
 					<Grid

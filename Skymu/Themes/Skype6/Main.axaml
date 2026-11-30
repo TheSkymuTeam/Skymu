@@ -613,6 +613,9 @@
                             PointerReleased="OpenImage_Click"
                             Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
                             Stretch="Uniform" />
+                        <controls:FileAttachmentControl
+                            Margin="0,4,0,0"
+                            Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -741,6 +744,9 @@
                             PointerReleased="OpenImage_Click"
                             Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
                             Stretch="Uniform" />
+                        <controls:FileAttachmentControl
+                            Margin="0,4,0,0"
+                            Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
