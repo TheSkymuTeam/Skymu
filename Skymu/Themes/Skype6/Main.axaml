@@ -142,6 +142,7 @@
             TrueValue="90" />
         <converters:StatusToTextConverter x:Key="StatIntToText" />
         <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+        <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
         <converters:HalfValueConverter x:Key="HalfValueConverter" />
         <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
         <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
@@ -586,7 +587,10 @@
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
-                                    <Binding Path="ParentMessage.Author.DisplayName" />
+                                    <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                        <Binding Path="ParentMessage.Author" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
                             </TextBlock.Text>
@@ -672,7 +676,10 @@
                         </TextBlock.Foreground>
                         <TextBlock.Text>
                             <MultiBinding Converter="{StaticResource ForwardedMessageStatusConverter}">
-                                <Binding Path="Author.DisplayName" />
+                                <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                    <Binding Path="Author" />
+                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                </MultiBinding>
                                 <Binding Path="IsForwarded" />
                             </MultiBinding>
                         </TextBlock.Text>
@@ -708,7 +715,10 @@
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
-                                    <Binding Path="ParentMessage.Author.DisplayName" />
+                                    <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                        <Binding Path="ParentMessage.Author" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
                             </TextBlock.Text>

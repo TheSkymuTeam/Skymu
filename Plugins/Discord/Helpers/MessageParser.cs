@@ -122,12 +122,10 @@ namespace Discord.Helpers
 
         public static (string displayName, string username) GetAuthorInfo(JsonNode node)
         {
-            var member = node?["member"];
             var author = node?["author"];
 
             string displayName =
-                member?["nick"]?.GetValue<string>()
-                ?? author?["global_name"]?.GetValue<string>()
+                author?["global_name"]?.GetValue<string>()
                 ?? author?["username"]?.GetValue<string>()
                 ?? "Anonymous";
             string username = author?["username"]?.GetValue<string>() ?? "Anonymous";

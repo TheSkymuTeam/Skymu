@@ -317,6 +317,12 @@ namespace Skymu.Preferences
             set => WRITE("AllowImplicitMentions", value, nameof(AllowImplicitMentions), "Skymu/Messaging");
         }
 
+        public static bool ShowServerNicknames
+        {
+            get => SELECT("ShowServerNicknames", false, "Skymu/Messaging");
+            set => WRITE("ShowServerNicknames", value, nameof(ShowServerNicknames), "Skymu/Messaging");
+        }
+
         public static bool ShowInlineLinkWarning
         {
             get => SELECT("ShowInlineLinkWarning", true, "Skymu/Messaging");

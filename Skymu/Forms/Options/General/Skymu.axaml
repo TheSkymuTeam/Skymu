@@ -475,6 +475,12 @@
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
+                Content="Show server nicknames instead of real display names in server messages"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[ShowServerNicknames], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
                 Content="Force active notifications to be blue instead of the accurate orange"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
                 IsChecked="{Binding Path=[BlueNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />

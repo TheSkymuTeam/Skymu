@@ -21,6 +21,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theming="clr-namespace:Skymu.Theming"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
@@ -166,6 +167,7 @@
             FalseValue="0"
             TrueValue="90" />
         <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+        <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
         <converters:HalfValueConverter x:Key="HalfValueConverter" />
         <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
         <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
@@ -608,7 +610,10 @@
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
-                                    <Binding Path="ParentMessage.Author.DisplayName" />
+                                    <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                        <Binding Path="ParentMessage.Author" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
                             </TextBlock.Text>
@@ -694,7 +699,10 @@
                         </TextBlock.Foreground>
                         <TextBlock.Text>
                             <MultiBinding Converter="{StaticResource ForwardedMessageStatusConverter}">
-                                <Binding Path="Author.DisplayName" />
+                                <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                    <Binding Path="Author" />
+                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                </MultiBinding>
                                 <Binding Path="IsForwarded" />
                             </MultiBinding>
                         </TextBlock.Text>
@@ -730,7 +738,10 @@
                             TextWrapping="NoWrap">
                             <TextBlock.Text>
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
-                                    <Binding Path="ParentMessage.Author.DisplayName" />
+                                    <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                        <Binding Path="ParentMessage.Author" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
                             </TextBlock.Text>

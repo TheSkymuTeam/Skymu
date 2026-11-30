@@ -695,8 +695,7 @@ namespace Discord
                             if (string.IsNullOrWhiteSpace(memberId) || !seenMembers.Add(memberId)) continue;
 
                             string nickname = m["nick"]?.GetValue<string>();
-                            string displayName = nickname
-                                ?? userNode["global_name"]?.GetValue<string>()
+                            string displayName = userNode["global_name"]?.GetValue<string>()
                                 ?? userNode["username"]?.GetValue<string>()
                                 ?? memberId;
                             string username = userNode["username"]?.GetValue<string>() ?? memberId;
