@@ -319,7 +319,7 @@ namespace Tox
             // savepass is filled = encrypted save = saving the pass goes against the point of encrypting it
             if (string.IsNullOrEmpty(savepass))
                 return Task.FromResult(new SavedCredential(_currentUser, profile, AuthenticationMethod.Token, InternalName));
-            return null;
+            return Task.FromResult<SavedCredential>(null);
         }
 
         const string FileLockedErrS = "Tox profile is locked";
