@@ -915,7 +915,38 @@ namespace Discord
                 { "note", note }
             };
 
-            string response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload).ConfigureAwait(false);
+            string response = null;
+            Dictionary<string, string> captchaHeaders = null;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload, headers: captchaHeaders).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(response))
+                    break;
+
+                JsonObject errorNode = null;
+                try { errorNode = JsonNode.Parse(response) as JsonObject; } catch { }
+                Func<CaptchaRequest, Task<string>> solver = CaptchaSolver;
+                if (errorNode?["captcha_key"] == null || solver == null)
+                    break;
+
+                string solved = await solver(new CaptchaRequest
+                {
+                    SiteKey = errorNode["captcha_sitekey"]?.GetValue<string>(),
+                    RqData = errorNode["captcha_rqdata"]?.GetValue<string>(),
+                    RqToken = errorNode["captcha_rqtoken"]?.GetValue<string>(),
+                    Service = errorNode["captcha_service"]?.GetValue<string>(),
+                    Host = "discord.com"
+                }).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(solved))
+                    return false;
+
+                captchaHeaders = new Dictionary<string, string>
+                {
+                    ["X-Captcha-Key"] = solved,
+                    ["X-Captcha-Rqtoken"] = errorNode["captcha_rqtoken"]?.GetValue<string>() ?? ""
+                };
+            }
+
             if (!string.IsNullOrEmpty(response))
             {
                 string reason = response;
