@@ -185,7 +185,6 @@ namespace Discord.Networking
 
         internal void SetMute(bool muted)
         {
-            if (_isMuted == muted) return;
             _isMuted = muted;
             _callUDP?.SetMuted(muted);
         }
@@ -431,6 +430,7 @@ namespace Discord.Networking
 
                         // Start listening into the call using UDP
                         _callUDP = new CallUDP(_udpClient, null, _ssrc);
+                        _callUDP.SetMuted(_isMuted);
                         _callUDP.Start();
 
                         // Not sure what this does, if anyone could let me know, please do!

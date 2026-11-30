@@ -43,6 +43,7 @@ namespace Discord
         public event EventHandler<CallBottle> CallStateChangedTube;
         private CallSocket _callSocket = null;
         private readonly object _callSocketGate = new object();
+        private bool _desiredCallMuted;
         private EventHandler<JsonNode> _incomingCallHandler;
         private volatile bool _disposed;
 
@@ -1513,6 +1514,12 @@ namespace Discord
 
         public async Task<ActiveCall> InitiateCall(bool is_answering_call, Conversation conversation, bool is_video_call = false, bool start_muted = true)
         {
+            lock (_callSocketGate)
+            {
+                if (_callSocket == null)
+                    _desiredCallMuted = start_muted;
+            }
+
             var callCts = new CancellationTokenSource();
             var call_established = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var call_picked_up = new TaskCompletionSource<WebSocket.VoiceServerUpdateEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1532,7 +1539,10 @@ namespace Discord
                     _ = Client.Send($"channels/{conversation.Identifier}/call/ring", HttpMethod.Post, DiscordToken, new { recipients = (string[])null });
                 call_established.TrySetResult(true);
 
-                var socket = new CallSocket(e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, start_muted, callCts.Token);
+                bool initialMuted;
+                lock (_callSocketGate)
+                    initialMuted = _desiredCallMuted;
+                var socket = new CallSocket(e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, initialMuted, callCts.Token);
                 lock (vsTaskGate)
                     ownedSocket = socket;
                 socket.OnCallEstablished += () => call_picked_up.TrySetResult(e);
@@ -1641,7 +1651,13 @@ namespace Discord
         }
         public async Task<bool> SetMuted(ActiveCall call, bool muted)
         {
-            _callSocket?.SetMute(muted);
+            CallSocket socket;
+            lock (_callSocketGate)
+            {
+                _desiredCallMuted = muted;
+                socket = _callSocket;
+            }
+            socket?.SetMute(muted);
             string server_id = (string)null;
             if (call.Conversation is ServerChannel sc) server_id = sc.ParentServerID;
             await WebSocketManager.SendPayload(JsonSerializer.Serialize(new

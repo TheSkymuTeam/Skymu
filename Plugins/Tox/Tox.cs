@@ -1025,6 +1025,7 @@ namespace Tox
                     caller = new ToxCall(av, call.Identifier);
                     call.caller = caller;
                     avACall = call;
+                    caller.SetMuted(start_muted);
                     caller.Start();
                 }
 
@@ -1114,7 +1115,16 @@ namespace Tox
             return Task.FromResult(suc);
         }
 
-        public Task<bool> SetMuted(ActiveCall call, bool muted) => Task.FromResult(false);
+        public Task<bool> SetMuted(ActiveCall call, bool muted)
+        {
+            lock (_nativeGate)
+            {
+                if (_disposed || _nativeStopped || av == IntPtr.Zero || !avACall.Active || avACall.caller == null)
+                    return Task.FromResult(false);
+                avACall.caller.SetMuted(muted);
+                return Task.FromResult(toxav_call_control(av, avACall.Identifier, muted ? Toxav_Call_Control.MUTE_AUDIO : Toxav_Call_Control.UNMUTE_AUDIO, out _));
+            }
+        }
         public Task<bool> SetVideoEnabled(ActiveCall call, bool enabled) => Task.FromResult(false);
 
         #endregion
