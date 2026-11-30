@@ -200,58 +200,89 @@ namespace Discord.Helpers
                 if (string.IsNullOrWhiteSpace(stickerId) || !seen.Add(stickerId))
                     continue;
 
-                string url = GetStickerUrl(stickerId, obj);
-                if (url == null)
-                    continue;
+                Attachment sticker = await CreateStickerAttachment(
+                    stickerId, obj, cancellationToken).ConfigureAwait(false);
+                if (sticker != null)
+                    result.Add(sticker);
+            }
+        }
 
-                byte[] data = await FetchSticker(url, cancellationToken).ConfigureAwait(false);
+        private static async Task<Attachment> CreateStickerAttachment(
+            string stickerId,
+            JsonObject obj,
+            CancellationToken cancellationToken
+        )
+        {
+            foreach ((string url, string extension) in GetStickerSources(stickerId, obj))
+            {
+                byte[] data = await FetchSticker(url, extension, cancellationToken).ConfigureAwait(false);
                 if (data == null || data.Length == 0)
                     continue;
 
-                string extension = url.Substring(url.LastIndexOf('.') + 1);
                 string name = obj["name"]?.GetValue<string>();
                 if (string.IsNullOrWhiteSpace(name))
                     name = "sticker";
                 if (!name.EndsWith("." + extension, StringComparison.OrdinalIgnoreCase))
                     name = name + "." + extension;
 
-                result.Add(new Attachment(data, name, url, AttachmentType.ThumbnailImage, data.Length));
+                return new Attachment(data, name, url, AttachmentType.ThumbnailImage, data.Length);
             }
+
+            return null;
         }
 
-        private static string GetStickerUrl(string stickerId, JsonObject obj)
+        private static IEnumerable<(string Url, string Extension)> GetStickerSources(string stickerId, JsonObject obj)
         {
             int formatType = 1;
             if (obj["format_type"] != null)
                 int.TryParse(obj["format_type"].ToString(), out formatType);
 
-            string extension;
-            switch (formatType)
-            {
-                case 1:
-                case 2:
-                    extension = "png";
-                    break;
-                case 4:
-                    extension = "gif";
-                    break;
-                default:
-                    return null;
-            }
+            yield return (
+                "https://cdn.discordapp.com/stickers/" + stickerId + ".png?size=96",
+                "png"
+            );
 
-            if (extension == "gif")
-                return "https://media.discordapp.net/stickers/" + stickerId + ".gif";
-            return "https://cdn.discordapp.com/stickers/" + stickerId + ".png";
+            if (formatType == 4)
+            {
+                yield return (
+                    "https://media.discordapp.net/stickers/" + stickerId + ".gif",
+                    "gif"
+                );
+            }
         }
 
-        private static async Task<byte[]> FetchSticker(string url, CancellationToken cancellationToken)
+        private static bool IsSupportedStickerData(byte[] data, string extension)
+        {
+            if (data == null || data.Length < 8)
+                return false;
+
+            if (extension == "png")
+            {
+                return data[0] == 0x89
+                    && data[1] == 0x50
+                    && data[2] == 0x4E
+                    && data[3] == 0x47
+                    && data[4] == 0x0D
+                    && data[5] == 0x0A
+                    && data[6] == 0x1A
+                    && data[7] == 0x0A;
+            }
+
+            return extension == "gif"
+                && data[0] == (byte)'G'
+                && data[1] == (byte)'I'
+                && data[2] == (byte)'F'
+                && (data[3] == (byte)'8' || data[3] == (byte)'9');
+        }
+
+        private static async Task<byte[]> FetchSticker(string url, string extension, CancellationToken cancellationToken)
         {
             byte[] cached;
             if (StickerCache.TryGetValue(url, out cached))
                 return cached;
 
             byte[] data = await DownloadBytes(url, cancellationToken).ConfigureAwait(false);
-            if (data == null || data.Length == 0)
+            if (!IsSupportedStickerData(data, extension))
                 return null;
 
             if (StickerCache.Count >= MaxCachedStickers)
