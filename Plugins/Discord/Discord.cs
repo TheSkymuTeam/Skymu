@@ -876,18 +876,25 @@ namespace Discord
             username = value;
         }
 
-        public Task<Metadata[]> FindNewContact(string query)
+        public async Task<Metadata[]> FindNewContact(string query)
         {
+            TaskCompletionSource<bool> tcs = new TaskCompletionSource<bool>();
+            DialogTube?.Invoke(this, new DialogBottle(DialogType.Choice,
+    "ADDING FRIENDS FLAGS AND MAY TEMPORARILY DISABLE YOUR DISCORD ACCOUNT. Would you like to continue? Only click Yes if you are a developer or using a throwaway account.",
+    (yes) => tcs.TrySetResult(yes)));
+            var choiceTask = tcs.Task;
+            if (await Task.WhenAny(choiceTask, Task.Delay(TimeSpan.FromSeconds(60))) != choiceTask)
+                return Array.Empty<Metadata>();
             SplitDiscordUsername(query, out string username, out _);
             if (string.IsNullOrWhiteSpace(username))
-                return Task.FromResult(Array.Empty<Metadata>());
+                return Array.Empty<Metadata>();
 
             User cached = UserStore.FindByUsername(username);
             if (cached != null)
-                return Task.FromResult(new Metadata[] { cached });
+                return new Metadata[] { cached };
 
             string lookup = query.Trim();
-            return Task.FromResult(new Metadata[] { new User(username, lookup, lookup) });
+            return new Metadata[] { new User(username, lookup, lookup) };
         }
 
         public async Task<bool> AddContact(Metadata metadata, string message)
