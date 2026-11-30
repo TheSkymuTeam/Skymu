@@ -427,7 +427,6 @@ namespace Yggdrasil.Models
         public string Url { get; set; }
         public AttachmentType Type { get; set; }
         public long Size { get; set; }
-        public bool IsDownloaded { get; set; }
 
         public Attachment(byte[] file, string name)
         {
@@ -435,7 +434,6 @@ namespace Yggdrasil.Models
             Name = name;
             Type = AttachmentType.File;
             Size = file?.Length ?? 0;
-            IsDownloaded = file != null && file.Length > 0;
         }
 
         public Attachment(byte[] file, string name, string url, AttachmentType type)
@@ -448,7 +446,6 @@ namespace Yggdrasil.Models
             Url = url;
             Type = type;
             Size = size > 0 ? size : (file?.Length ?? 0);
-            IsDownloaded = file != null && file.Length > 0;
         }
 
         public Attachment(string location_url, string name)
@@ -456,7 +453,6 @@ namespace Yggdrasil.Models
             Url = location_url;
             Name = name;
             Size = 0;
-            IsDownloaded = false;
         }
 
         public Attachment(string location_url, string name, AttachmentType type, long size = 0)
@@ -465,7 +461,6 @@ namespace Yggdrasil.Models
             Name = name;
             Type = type;
             Size = size;
-            IsDownloaded = false;
         }
     }
 

@@ -2351,9 +2351,9 @@ namespace Skymu.Databases
             )
             SELECT
                 1, @type, @partner_handle, @partner_dispname,
-                @status, @starttime, @finishtime,
+                8, @starttime, @finishtime,
                 @filepath, @filename, @filesize,
-                @bytestransferred, @convo_id, @pk_id, @fullsize_url, @chatmsg_index,
+                @filesize, @convo_id, @pk_id, @fullsize_url, @chatmsg_index,
                 @finishtime, 0
             WHERE NOT EXISTS (
                 SELECT 1 FROM Transfers
@@ -2364,7 +2364,6 @@ namespace Skymu.Databases
             );";
 
                     cmd.Parameters.Add("@type", SqliteType.Integer);
-                    cmd.Parameters.Add("@status", SqliteType.Integer);
                     cmd.Parameters.Add("@partner_handle", SqliteType.Text);
                     cmd.Parameters.Add("@partner_dispname", SqliteType.Text);
                     cmd.Parameters.Add("@starttime", SqliteType.Integer);
@@ -2372,7 +2371,6 @@ namespace Skymu.Databases
                     cmd.Parameters.Add("@filepath", SqliteType.Text);
                     cmd.Parameters.Add("@filename", SqliteType.Text);
                     cmd.Parameters.Add("@filesize", SqliteType.Text);
-                    cmd.Parameters.Add("@bytestransferred", SqliteType.Text);
                     cmd.Parameters.Add("@convo_id", SqliteType.Integer);
                     cmd.Parameters.Add("@pk_id", SqliteType.Integer);
                     cmd.Parameters.Add("@fullsize_url", SqliteType.Text);
@@ -2404,7 +2402,6 @@ namespace Skymu.Databases
                             string filePath = string.Empty;
                             string safeName;
                             string fileSize;
-                            string transferred;
 
                             if (hasBytes)
                             {
@@ -2420,7 +2417,6 @@ namespace Skymu.Databases
                                 filePath = Path.Combine(mediaDir, fileName);
                                 File.WriteAllBytes(filePath, attachment.File);
                                 fileSize = attachment.File.Length.ToString();
-                                transferred = fileSize;
                             }
                             else
                             {
@@ -2430,11 +2426,9 @@ namespace Skymu.Databases
                                         attachment.Name.Split(Path.GetInvalidFileNameChars())
                                     );
                                 fileSize = attachment.Size > 0 ? attachment.Size.ToString() : "0";
-                                transferred = "0";
                             }
 
                             cmd.Parameters["@type"].Value = type;
-                            cmd.Parameters["@status"].Value = hasBytes ? 8 : 0;
                             cmd.Parameters["@partner_handle"].Value =
                                 (object)ConvertIdentifier(dialogPartner) ?? DBNull.Value;
                             cmd.Parameters["@partner_dispname"].Value =
@@ -2448,7 +2442,6 @@ namespace Skymu.Databases
                             cmd.Parameters["@filepath"].Value = filePath;
                             cmd.Parameters["@filename"].Value = safeName;
                             cmd.Parameters["@filesize"].Value = fileSize;
-                            cmd.Parameters["@bytestransferred"].Value = transferred;
                             cmd.Parameters["@convo_id"].Value = conversationIncrementalId;
                             cmd.Parameters["@pk_id"].Value =
                                 (object)message.Identifier ?? DBNull.Value;

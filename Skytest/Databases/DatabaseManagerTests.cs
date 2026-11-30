@@ -556,7 +556,6 @@ namespace Skytest
             Assert.Equal("report.pdf", attachment.Name);
             Assert.Equal("https://example.invalid/report.pdf", attachment.Url);
             Assert.Equal(4096, attachment.Size);
-            Assert.False(attachment.IsDownloaded);
             Assert.Null(attachment.File);
         }
 

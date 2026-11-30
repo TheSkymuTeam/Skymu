@@ -3,10 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using Skymu.AvaloniaTools;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -85,10 +84,12 @@ namespace Skymu.Controls
             Grid.SetColumn(name, 0);
             Grid.SetColumnSpan(name, 2);
 
+            string downloadPath = GetDownloadPath(fileName);
+
             var button = new Button
             {
-                Content = "Download",
-                Foreground = ResourceBrush("Text.Hyperlink", Brushes.Blue),
+                Content = File.Exists(downloadPath) ? "Open" : "Download",
+                Foreground = ResourceBrush("Text.VeryHighContrast", Brushes.Black),
                 Background = Brushes.Transparent,
                 BorderBrush = ResourceBrush("Text.LowContrast", Brushes.Gray),
                 BorderThickness = new Thickness(1),
@@ -114,10 +115,10 @@ namespace Skymu.Controls
             {
                 Maximum = 100,
                 Minimum = 0,
-                Value = 0,
+                Value = File.Exists(downloadPath) ? 100 : 0,
                 Height = 6,
                 MinWidth = 80,
-                IsVisible = false,
+                IsVisible = true,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 4, 0, 0)
             };
@@ -125,7 +126,7 @@ namespace Skymu.Controls
             Grid.SetColumn(progress, 1);
             Grid.SetColumnSpan(progress, 2);
 
-            button.Click += async (_, _) => await DownloadAttachment(attachment, fileName, button, progress);
+            button.Click += async (_, _) => await OnAttachmentAction(attachment, downloadPath, button, progress);
 
             grid.Children.Add(name);
             grid.Children.Add(button);
@@ -146,14 +147,23 @@ namespace Skymu.Controls
             };
         }
 
-        private static async Task DownloadAttachment(Attachment attachment, string fileName, Button button, ProgressBar progress)
+        private static async Task OnAttachmentAction(Attachment attachment, string path, Button button, ProgressBar progress)
         {
             if (attachment == null)
                 return;
 
-            string path = await GetSavePath(fileName);
-            if (path == null)
+            if (File.Exists(path))
+            {
+                try
+                {
+                    OpenFile(path);
+                }
+                catch (Exception ex)
+                {
+                    Universal.ExceptionHandler(ex);
+                }
                 return;
+            }
 
             button.IsEnabled = false;
             button.Content = "Downloading...";
@@ -170,11 +180,11 @@ namespace Skymu.Controls
                 else
                     throw new InvalidOperationException("Attachment contains no downloadable data.");
 
-                button.Content = "Downloaded";
+                button.Content = "Open";
             }
             catch (Exception ex)
             {
-                progress.IsVisible = false;
+                progress.Value = 0;
                 button.Content = "Retry";
                 Universal.ExceptionHandler(ex);
             }
@@ -184,19 +194,30 @@ namespace Skymu.Controls
             }
         }
 
-        private static async Task<string> GetSavePath(string fileName)
+        private static string GetDownloadPath(string fileName)
         {
-            Window window = AvaloniaHelpers.GetMainWindow();
-            if (window == null)
-                return null;
+            string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string downloads = Path.Combine(profile, "Downloads");
+            Directory.CreateDirectory(downloads);
 
-            IStorageFile file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            string safeName = SanitizeFileName(fileName);
+            string path = Path.Combine(downloads, safeName);
+            if (!File.Exists(path))
+                return path;
+
+            string baseName = Path.GetFileNameWithoutExtension(safeName);
+            string extension = Path.GetExtension(safeName);
+            for (int i = 1; ; i++)
             {
-                Title = "Download " + fileName,
-                SuggestedFileName = fileName
-            });
+                string candidate = Path.Combine(downloads, $"{baseName} ({i}){extension}");
+                if (!File.Exists(candidate))
+                    return candidate;
+            }
+        }
 
-            return file?.TryGetLocalPath();
+        private static void OpenFile(string path)
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
 
         private static async Task WriteBytes(byte[] data, string path, ProgressBar progress)
@@ -259,7 +280,11 @@ namespace Skymu.Controls
 
         private static string ResolveFileName(Attachment attachment)
         {
-            string name = attachment?.Name;
+            return SanitizeFileName(attachment?.Name);
+        }
+
+        private static string SanitizeFileName(string name)
+        {
             if (string.IsNullOrWhiteSpace(name))
                 return "download";
 
