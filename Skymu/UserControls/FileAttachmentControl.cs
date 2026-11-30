@@ -20,6 +20,8 @@ namespace Skymu.Controls
         public static readonly StyledProperty<Attachment[]> AttachmentsProperty =
             AvaloniaProperty.Register<FileAttachmentControl, Attachment[]>(nameof(Attachments));
 
+        public static Action<Attachment, string> DownloadCompleted;
+
         private readonly ItemsControl _items;
 
         public Attachment[] Attachments
@@ -84,11 +86,14 @@ namespace Skymu.Controls
             Grid.SetColumn(name, 0);
             Grid.SetColumnSpan(name, 2);
 
-            string downloadPath = GetDownloadPath(fileName);
+            string storedPath = attachment?.FilePath;
+            string downloadPath = !string.IsNullOrWhiteSpace(storedPath) ? storedPath : GetDownloadPath(fileName);
+            bool isDownloaded = attachment != null && attachment.IsDownloaded;
+            bool hasLocalFile = isDownloaded && File.Exists(downloadPath);
 
             var button = new Button
             {
-                Content = File.Exists(downloadPath) ? "Open" : "Download",
+                Content = hasLocalFile ? "Open" : "Download",
                 Foreground = ResourceBrush("Text.VeryHighContrast", Brushes.Black),
                 Background = Brushes.Transparent,
                 BorderBrush = ResourceBrush("Text.LowContrast", Brushes.Gray),
@@ -115,7 +120,7 @@ namespace Skymu.Controls
             {
                 Maximum = 100,
                 Minimum = 0,
-                Value = File.Exists(downloadPath) ? 100 : 0,
+                Value = hasLocalFile ? 100 : 0,
                 Height = 6,
                 MinWidth = 80,
                 IsVisible = true,
@@ -152,7 +157,7 @@ namespace Skymu.Controls
             if (attachment == null)
                 return;
 
-            if (File.Exists(path))
+            if (attachment.IsDownloaded && File.Exists(path))
             {
                 try
                 {
@@ -164,6 +169,10 @@ namespace Skymu.Controls
                 }
                 return;
             }
+
+            string directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
 
             button.IsEnabled = false;
             button.Content = "Downloading...";
@@ -180,6 +189,9 @@ namespace Skymu.Controls
                 else
                     throw new InvalidOperationException("Attachment contains no downloadable data.");
 
+                attachment.IsDownloaded = true;
+                attachment.FilePath = path;
+                DownloadCompleted?.Invoke(attachment, path);
                 button.Content = "Open";
             }
             catch (Exception ex)

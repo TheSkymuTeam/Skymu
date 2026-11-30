@@ -44,6 +44,8 @@ namespace Discord.Helpers
             DateTime timestamp = ParseTimestamp(message["timestamp"]?.GetValue<string>());
             uint roleColor = ResolveRoleColor(message, isForwarded);
             Attachment[] media = await ParseAttachments(message, cancellationToken).ConfigureAwait(false);
+            foreach (Attachment attachment in media)
+                attachment.MessageIdentifier = messageId;
             Message parent = ParseReply(message["referenced_message"]);
             User sender = UserStore.Get(authorId);
             var (displayName, username) = GetAuthorInfo(message);

@@ -135,10 +135,12 @@ namespace Skytest.YggdrasilTests
             Assert.Equal(AttachmentType.File, file.Type);
             Assert.Equal(bytes, file.File);
             Assert.Equal(3, file.Size);
+            Assert.True(file.IsDownloaded);
             Assert.Equal("remote.png", remote.Name);
             Assert.Equal("https://example.invalid/a.png", remote.Url);
             Assert.Equal(AttachmentType.File, remoteFile.Type);
             Assert.Equal(4096, remoteFile.Size);
+            Assert.False(remoteFile.IsDownloaded);
         }
 
         [Fact]

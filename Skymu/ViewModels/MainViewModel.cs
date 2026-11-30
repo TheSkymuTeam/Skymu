@@ -17,6 +17,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using Skymu.AvaloniaTools;
+using Skymu.Controls;
 using Skymu.Crossplatform;
 using Skymu.Credentials;
 using Skymu.Databases;
@@ -428,6 +429,7 @@ namespace Skymu.ViewModels
                 if (_disposed)
                     return;
                 _disposed = true;
+                FileAttachmentControl.DownloadCompleted = null;
                 currentUserHandler = _currentUserHandler;
                 _currentUserHandler = null;
                 listTubeHandler = _listTubeHandler;
@@ -522,6 +524,8 @@ namespace Skymu.ViewModels
 
             Universal.CurrentUser = session.User;
             _database = session.Database;
+            FileAttachmentControl.DownloadCompleted = (attachment, path) =>
+                _database.Messages.MarkAttachmentDownloaded(attachment, path);
             EnsureAvatarHydrated(session.User);
 
             ContactList.Clear();

@@ -556,7 +556,76 @@ namespace Skytest
             Assert.Equal("report.pdf", attachment.Name);
             Assert.Equal("https://example.invalid/report.pdf", attachment.Url);
             Assert.Equal(4096, attachment.Size);
+            Assert.False(attachment.IsDownloaded);
+            Assert.Null(attachment.FilePath);
             Assert.Null(attachment.File);
+        }
+
+        [Fact]
+        public void MarkAttachmentDownloaded_PersistsPathAndDownloadedState()
+        {
+            var dm = Make.DM("dm-urlfile-dl", "alice");
+            SeedConvo(dm);
+            var attachment = new Attachment(
+                "https://example.invalid/report.pdf",
+                "report.pdf",
+                AttachmentType.File,
+                4096
+            );
+            var msg = new Message(
+                "m-urlfile-dl",
+                Make.User("alice"),
+                DateTime.UtcNow,
+                attachments: new[] { attachment }
+            );
+            _fx.DB.Messages.WriteRow(msg, dm);
+
+            string savedPath = Path.Combine(_fx.FolderPath, "Downloads", "report.pdf");
+            Assert.True(_fx.DB.Messages.MarkAttachmentDownloaded(attachment, savedPath));
+
+            var result = _fx.DB.Messages.Read(dm);
+            var readMsg = Assert.IsType<Message>(Assert.Single(result));
+            var restored = Assert.Single(readMsg.Attachments);
+            Assert.True(restored.IsDownloaded);
+            Assert.Equal(savedPath, restored.FilePath);
+            Assert.Equal("https://example.invalid/report.pdf", restored.Url);
+            Assert.Equal(4096, restored.Size);
+        }
+
+        [Fact]
+        public void MarkAttachmentDownloaded_OnlyUpdatesRequestedAttachment()
+        {
+            var dm = Make.DM("dm-urlfiles-dl", "alice");
+            SeedConvo(dm);
+            var first = new Attachment(
+                "https://example.invalid/first.pdf",
+                "first.pdf",
+                AttachmentType.File,
+                100
+            );
+            var second = new Attachment(
+                "https://example.invalid/second.pdf",
+                "second.pdf",
+                AttachmentType.File,
+                200
+            );
+            var msg = new Message(
+                "m-urlfiles-dl",
+                Make.User("alice"),
+                DateTime.UtcNow,
+                attachments: new[] { first, second }
+            );
+            _fx.DB.Messages.WriteRow(msg, dm);
+
+            string savedPath = Path.Combine(_fx.FolderPath, "Downloads", "first.pdf");
+            Assert.True(_fx.DB.Messages.MarkAttachmentDownloaded(first, savedPath));
+
+            var restored = Assert.IsType<Message>(Assert.Single(_fx.DB.Messages.Read(dm))).Attachments;
+            Assert.Equal(2, restored.Length);
+            Assert.True(restored[0].IsDownloaded);
+            Assert.Equal(savedPath, restored[0].FilePath);
+            Assert.False(restored[1].IsDownloaded);
+            Assert.Null(restored[1].FilePath);
         }
 
         [Fact]
