@@ -35,7 +35,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha
+    public class Core : ICore, ICall, ICaptcha, IListManagement
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -857,6 +857,124 @@ namespace Discord
                 return new List<Conversation>();
             }
             return results;
+        }
+
+        private static void SplitDiscordUsername(string query, out string username, out string discriminator)
+        {
+            string value = (query ?? string.Empty).Trim().TrimStart('@');
+            discriminator = null;
+            int hash = value.LastIndexOf('#');
+            if (hash > 0 && hash < value.Length - 1)
+            {
+                string candidate = value.Substring(hash + 1);
+                if (candidate.Length == 4 && candidate.All(c => c >= '0' && c <= '9'))
+                {
+                    discriminator = candidate;
+                    value = value.Substring(0, hash);
+                }
+            }
+            username = value;
+        }
+
+        public Task<Metadata[]> FindNewContact(string query)
+        {
+            SplitDiscordUsername(query, out string username, out _);
+            if (string.IsNullOrWhiteSpace(username))
+                return Task.FromResult(Array.Empty<Metadata>());
+
+            User cached = UserStore.FindByUsername(username);
+            if (cached != null)
+                return Task.FromResult(new Metadata[] { cached });
+
+            string lookup = query.Trim();
+            return Task.FromResult(new Metadata[] { new User(username, lookup, lookup) });
+        }
+
+        public async Task<bool> AddContact(Metadata metadata, string message)
+        {
+            if (!(metadata is User user))
+            {
+                DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Select a Discord user to add."));
+                return false;
+            }
+
+            SplitDiscordUsername(user.Username, out string username, out string discriminator);
+            if (string.IsNullOrWhiteSpace(username))
+                SplitDiscordUsername(user.Identifier, out username, out discriminator);
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Enter a Discord username to add."));
+                return false;
+            }
+
+            string note = string.IsNullOrEmpty(message) ? null : message.Length > 120 ? message.Substring(0, 120) : message;
+            var payload = new Dictionary<string, object>
+            {
+                { "username", username },
+                { "discriminator", discriminator },
+                { "note", note }
+            };
+
+            string response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(response))
+            {
+                string reason = response;
+                try
+                {
+                    JsonNode node = JsonNode.Parse(response);
+                    reason = node?["message"]?.GetValue<string>() ?? node?["errors"]?.ToJsonString() ?? response;
+                }
+                catch { }
+                DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Could not add {username} on Discord: {reason}"));
+                return false;
+            }
+
+            User added = await ResolveAddedUser(username).ConfigureAwait(false) ?? user;
+            added = UserStore.GetOrCreate(
+                added.Identifier,
+                added.DisplayName ?? added.Username ?? username,
+                added.Username ?? username
+            );
+            string channelId = UserIdToChannelId.TryGetValue(added.Identifier, out string mappedChannelId) ? mappedChannelId : added.Identifier;
+            var dm = new DirectMessage(added, 0, channelId);
+            ListTube?.Invoke(this, new ListItemUpdatedBottle(Yggdrasil.Enumerations.ListType.Contacts, dm));
+            ListTube?.Invoke(this, new ListItemUpdatedBottle(Yggdrasil.Enumerations.ListType.Conversations, dm));
+            return true;
+        }
+
+        private async Task<User> ResolveAddedUser(string username)
+        {
+            string response = await Client.Send("users/@me/relationships", HttpMethod.Get, DiscordToken).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(response))
+                return null;
+
+            try
+            {
+                if (!(JsonNode.Parse(response) is JsonArray relationships))
+                    return null;
+
+                foreach (var node in relationships.OfType<JsonObject>())
+                {
+                    int type = node["type"]?.GetValue<int>() ?? 0;
+                    JsonObject target = node["user"] as JsonObject;
+                    string targetUsername = target?["username"]?.GetValue<string>();
+                    if ((type != 1 && type != 4) || !string.Equals(targetUsername, username, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    string id = target["id"]?.GetValue<string>();
+                    if (string.IsNullOrWhiteSpace(id))
+                        continue;
+
+                    return await UserStore.GetOrCreateWithAvatar(
+                        id,
+                        target["global_name"]?.GetValue<string>() ?? targetUsername,
+                        targetUsername,
+                        target["avatar"]?.GetValue<string>()
+                    ).ConfigureAwait(false);
+                }
+            }
+            catch { }
+            return null;
         }
 
         #endregion

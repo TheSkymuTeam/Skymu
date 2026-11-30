@@ -12,6 +12,7 @@
 /*==========================================================*/
 
 using Discord.Helpers;
+using System;
 using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
@@ -97,6 +98,22 @@ namespace Discord.Users
                 return null;
             Touch(userId);
             return u;
+        }
+
+        public static User FindByUsername(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                return null;
+
+            foreach (var pair in _users)
+            {
+                if (string.Equals(pair.Value.Username, username, StringComparison.OrdinalIgnoreCase))
+                {
+                    Touch(pair.Key);
+                    return pair.Value;
+                }
+            }
+            return null;
         }
 
         public static void Clear()
