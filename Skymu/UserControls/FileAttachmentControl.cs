@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Skymu.Crossplatform;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
@@ -69,6 +70,35 @@ namespace Skymu.Controls
             var grid = new Grid { Width = 260 };
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            int textColumn = 0;
+            int progressColumn = 1;
+            int buttonColumn = 2;
+
+            var icon = FileIconHelper.GetIcon(fileName);
+            if (icon != null)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var iconImage = new Image
+                {
+                    Source = icon,
+                    Width = 40,
+                    Height = 40,
+                    Margin = new Thickness(0, 0, 8, 0),
+                    Stretch = Stretch.Uniform,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                Grid.SetRow(iconImage, 0);
+                Grid.SetRowSpan(iconImage, 2);
+                Grid.SetColumn(iconImage, 0);
+                grid.Children.Add(iconImage);
+
+                textColumn = 1;
+                progressColumn = 2;
+                buttonColumn = 3;
+            }
+
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -83,7 +113,7 @@ namespace Skymu.Controls
                 Margin = new Thickness(0, 0, 8, 0)
             };
             Grid.SetRow(name, 0);
-            Grid.SetColumn(name, 0);
+            Grid.SetColumn(name, textColumn);
             Grid.SetColumnSpan(name, 2);
 
             string storedPath = attachment?.FilePath;
@@ -104,7 +134,7 @@ namespace Skymu.Controls
                 HorizontalAlignment = HorizontalAlignment.Right
             };
             Grid.SetRow(button, 0);
-            Grid.SetColumn(button, 2);
+            Grid.SetColumn(button, buttonColumn);
 
             var sizeText = new TextBlock
             {
@@ -114,7 +144,7 @@ namespace Skymu.Controls
                 Margin = new Thickness(0, 4, 8, 0)
             };
             Grid.SetRow(sizeText, 1);
-            Grid.SetColumn(sizeText, 0);
+            Grid.SetColumn(sizeText, textColumn);
 
             var progress = new ProgressBar
             {
@@ -128,7 +158,7 @@ namespace Skymu.Controls
                 Margin = new Thickness(0, 4, 0, 0)
             };
             Grid.SetRow(progress, 1);
-            Grid.SetColumn(progress, 1);
+            Grid.SetColumn(progress, progressColumn);
             Grid.SetColumnSpan(progress, 2);
 
             button.Click += async (_, _) => await OnAttachmentAction(attachment, downloadPath, button, progress);
