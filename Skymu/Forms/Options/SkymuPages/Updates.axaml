@@ -1,0 +1,41 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    License: https://skymu.app/legal/license
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Forms.OptionPages.SkymuPages.Updates"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    DataContext="{StaticResource Lang}"
+    Foreground="{DynamicResource Text.VeryHighContrast}"
+    mc:Ignorable="d">
+
+    <ScrollViewer Margin="10">
+        <StackPanel Orientation="Vertical">
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Check for updates to Skymu (highly recommended to keep this enabled!)"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[CheckUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Inform me when a new beta update is available, in addition to new stable updates"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[AllowBetaBuildUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

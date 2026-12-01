@@ -1,0 +1,229 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the project license agreement.
+    If you do not comply with those terms, you may not
+    modify or distribute any original code from the project.
+    ============================================================
+    License: https://skymu.app/legal/license
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Forms.OptionPages.SkymuPages.LookAndFeel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enums="clr-namespace:Skymu.Enumerations"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    DataContext="{StaticResource Lang}"
+    Foreground="{DynamicResource Text.VeryHighContrast}"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
+        <converters:BoolInverterConverter x:Key="BoolInverterConverter" />
+    </UserControl.Resources>
+
+    <ScrollViewer Margin="10">
+        <StackPanel Orientation="Vertical">
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock
+                    Padding="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Text="Branding name" />
+                <TextBox
+                    x:Name="SC_BrandingNameBox"
+                    Width="250"
+                    Text="{Binding Path=[BrandingName], Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock
+                    Padding="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Text="{Binding [sF_USERINFO_LABEL_LANGUAGE]}" />
+                <ComboBox
+                    Width="250"
+                    ItemsSource="{Binding Languages}"
+                    SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Key}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <CheckBox
+                    Padding="6,0"
+                    Content="Follow system regional variances (time format, date format, units)"
+                    Foreground="{DynamicResource Text.VeryHighContrast}"
+                    IsChecked="{Binding Path=[UseSystemCulture], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource Text.MediumContrast}"
+                    Text="(Requires restart)" />
+            </StackPanel>
+            <Rectangle
+                Height="1"
+                Margin="0,10,10,10"
+                Fill="{DynamicResource Card.Border}" />
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock
+                    Padding="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Text="Window chrome" />
+                <ComboBox
+                    Width="250"
+                    SelectedValue="{Binding Path=[WindowChrome], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValueBinding="{Binding Tag}">
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype Aero"
+                        Tag="{x:Static enums:WindowChrome.SkypeAero}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype XP"
+                        Tag="{x:Static enums:WindowChrome.SkypeXP}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype Aero with acrylic blur"
+                        Tag="{x:Static enums:WindowChrome.Acrylic}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Use the system window chrome"
+                        Tag="{x:Static enums:WindowChrome.Native}" />
+                </ComboBox>
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource Text.MediumContrast}"
+                    Text="(Requires restart)" />
+            </StackPanel>
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock
+                    Padding="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Text="Base theme (scrollbar, buttons, etc)" />
+                <ComboBox
+                    Width="250"
+                    SelectedValue="{Binding Path=[AvaloniaTheme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValueBinding="{Binding Tag}">
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Draw native-styled controls (recommended)"
+                        Tag="Native" />
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Avalonia Fluent"
+                        Tag="Avalonia.Fluent.Dynamic" />
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Avalonia Simple"
+                        Tag="Avalonia.Simple" />
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Classic.Avalonia"
+                        Tag="Classic.Avalonia" />
+                </ComboBox>
+            </StackPanel>
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Use a sky-blue background color instead of the dynamic colors on Skype 4 and 5"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[FallbackFillColors], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Replace all dialog icons with 'Niko' from the game 'Oneshot'"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[NikoIcons], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="{Binding [s_OPTIONS_WATERMARK]}"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[Watermark], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <Rectangle
+                Height="1"
+                Margin="0,10,10,10"
+                Fill="{DynamicResource Card.Border}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Remember positioning (window size, location, sidebar size)"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[SaveWindowPosition], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <StackPanel Margin="0,5,0,5" Grid.IsSharedSizeScope="True">
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SidebarRadioCol" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SidebarLabelCol" />
+                    </Grid.ColumnDefinitions>
+
+                    <RadioButton
+                        x:Name="StaticSidebarTabsRadio"
+                        Grid.Column="0"
+                        Margin="0,3,0,0"
+                        VerticalAlignment="Top"
+                        Checked="StaticSidebarTabsRadio_Checked"
+                        GroupName="SidebarTabSizeModeGroup" />
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="5,1,10,0"
+                        VerticalAlignment="Center">
+                        <TextBlock Text="Static sidebar tabs: do not resize tab width based on selection state" />
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SidebarRadioCol" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SidebarLabelCol" />
+                    </Grid.ColumnDefinitions>
+
+                    <RadioButton
+                        x:Name="DynamicSidebarTabsRadio"
+                        Grid.Column="0"
+                        Margin="0,3,0,0"
+                        VerticalAlignment="Top"
+                        Checked="DynamicSidebarTabsRadio_Checked"
+                        GroupName="SidebarTabSizeModeGroup" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="5,1,10,0"
+                        VerticalAlignment="Center">
+                        <TextBlock Text="Accurate sidebar tabs: dynamically resize width based on selection state" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
