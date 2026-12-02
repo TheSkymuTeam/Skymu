@@ -682,12 +682,10 @@ namespace Skymu.Theming
             {
                 if (e.Container is ListBoxItem item)
                 {
-                    if (item.DataContext is DateHeaderItem)
-                    {
-                        item.IsEnabled = false;
-                        item.Focusable = false;
-                    }
-                    else if (item.DataContext is DirectMessage dm)
+                    bool isHeader = item.DataContext is DateHeaderItem;
+                    item.IsEnabled = !isHeader;
+                    item.Focusable = !isHeader;
+                    if (item.DataContext is DirectMessage dm)
                         vmodel.EnsureDirectMessageAvatarHydrated(dm);
                     else if (item.DataContext is Group group)
                         vmodel.EnsureAvatarHydrated(group);
