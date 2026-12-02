@@ -64,8 +64,8 @@ namespace Skymu
             update: 5,
             revision: 0,
             patch: 0,
-            major_name: "Fuji",
-            minor_name: "Affogato",
+            update_name: "Fuji",
+            revision_name: "Affogato",
             is_beta: true,
             beta_number: 9
             );

@@ -49,13 +49,11 @@ namespace Skymu.Versioning {
         /// <summary>
         /// Basically the Update name.
         /// </summary>
-        public string MajorName { get; private set; }
+        public string UpdateName { get; private set; }
         /// <summary>
         /// Basically the Revision name.
         /// </summary>
-        public string MinorName { get; private set; }
-
-
+        public string RevisionName { get; private set; }
         /// <summary>
         /// This mean the version isn't ready yet, basically a snapshot, you can release several betas before making the release to try new features even if unfinished.
         /// </summary>
@@ -72,20 +70,20 @@ namespace Skymu.Versioning {
         public int BetaNumber { get; private set; }
 
 
-        public BuildInfo(int major, int update, int revision, int patch, string major_name, string minor_name, bool is_beta = false, bool is_rc = false, int beta_number = 0) {
+        public BuildInfo(int major, int update, int revision, int patch, string update_name, string revision_name, bool is_beta = false, bool is_rc = false, int beta_number = 0) {
             Major = major;
             Update = update;
             Revision = revision;
             Patch = patch;
-            MajorName = major_name;
-            MinorName = minor_name;
+            UpdateName = update_name;
+            RevisionName = revision_name;
             IsBeta = is_beta;
             IsReleaseCandidate = is_rc;
             BetaNumber = beta_number;
         }
         public BuildInfo(string tag, string major_name, string minor_name) {
-            MajorName = major_name;
-            MinorName = minor_name;
+            UpdateName = major_name;
+            RevisionName = minor_name;
             if (tag is null || tag == "") { return; }
 
             // Short tags are still supported, but goes into the legacy parser instead, that's why the split is here.
@@ -192,7 +190,7 @@ namespace Skymu.Versioning {
         }
 
         public string GetCodeName() {
-            return MajorName + " " + MinorName;
+            return UpdateName + " " + RevisionName;
         }
 
         public bool IsNewerThan(BuildInfo other) {
