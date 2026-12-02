@@ -49,31 +49,11 @@ namespace Skymu.Forms.OptionPages.SkymuPages
                 _syncing = false;
             }
 
-            if (OperatingSystem.IsWindows())
-                AddNativeViewToolbar();
-            else
-                // non-Windows: radios
                 BtnViewList.IsChecked = true;
 
             SetView(list: true);
         }
 
-        // native toolbar instead of radios
-        private void AddNativeViewToolbar()
-        {
-            BtnViewDropdown.IsVisible = false;
-            BtnViewList.IsVisible = false;
-
-            // 1 = dropdown, 2 = list
-            var toolbar = new NativeToolbar(new[] { 1, 2 })
-            {
-                Width = 48,
-                Height = 24,
-            };
-            toolbar.ButtonClicked += id => SetView(list: id == 2);
-            toolbar.CheckButton(2);
-            ViewToggleHost.Children.Add(toolbar);
-        }
 
         private void ShowDropdownView(object sender, RoutedEventArgs e) => SetView(list: false);
 

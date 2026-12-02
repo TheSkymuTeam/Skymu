@@ -317,7 +317,7 @@ namespace Skymu
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
-            Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => { new SkypeAeroFrame(window).Apply(); }); // diddy.exe
+            //Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => { new SkypeAeroFrame(window).Apply(); }); // diddy.exe
         }
 
         private Bitmap GenerateAvatarImage(string avatar)

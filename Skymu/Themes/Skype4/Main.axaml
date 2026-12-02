@@ -43,7 +43,7 @@
             <Setter Property="VerticalAlignment" Value="Top" />
             <Setter Property="Height" Value="18" />
             <Setter Property="Margin" Value="-1,0,0,0" />
-            <Setter Property="HoverTransition" Value="True" />			
+            <Setter Property="HoverTransition" Value="True" />
             <Setter Property="SliceMode" Value="0" />
             <Setter Property="ElementCount" Value="4" />
             <Setter Property="StackDirection" Value="Vertical" />
@@ -119,7 +119,7 @@
         </ControlTheme>
         <ControlTheme x:Key="LongIconStyle" TargetType="Image">
             <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Center" />			
+            <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Height" Value="16" />
             <Setter Property="Width" Value="36" />
         </ControlTheme>
@@ -636,9 +636,7 @@
                             PointerReleased="OpenImage_Click"
                             Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
                             Stretch="Uniform" />
-                        <controls:FileAttachmentControl
-                            Margin="0,4,0,0"
-                            Attachments="{Binding Attachments}" />
+                        <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -767,9 +765,7 @@
                             PointerReleased="OpenImage_Click"
                             Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
                             Stretch="Uniform" />
-                        <controls:FileAttachmentControl
-                            Margin="0,4,0,0"
-                            Attachments="{Binding Attachments}" />
+                        <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -1378,12 +1374,12 @@
                                             IsVisible="False"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                             ScrollViewer.VerticalScrollBarVisibility="Visible">
-                                                                                        <TreeView.ItemsPanel>
+                                            <TreeView.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <VirtualizingStackPanel />
                                                 </ItemsPanelTemplate>
                                             </TreeView.ItemsPanel>
-<TreeView.Styles>
+                                            <TreeView.Styles>
                                                 <Style Selector="TreeViewItem">
                                                     <Setter Property="IsExpanded" Value="False" />
                                                     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -1592,12 +1588,12 @@
                                     Height="222"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Bottom"
-                                    Source="Assets/Universal/Home/footer.png" />
+                                    Source="Assets/Universal/Options/footer.png" />
                                 <!--  TODO: Localize. Requires Skype 4 lang files.  -->
                                 <StackPanel Margin="30,175,0,0" Orientation="Vertical">
                                     <controls:SliceControl
                                         x:Name="SplashHeader"
-                                        Source="Assets/Universal/Home/leftarrow.png"
+                                        Source="Assets/Universal/Main/leftarrow.png"
                                         TextColor="{DynamicResource Text.HighContrast}"
                                         TextFont="Arial"
                                         TextLeftMargin="40"
@@ -1616,7 +1612,7 @@
                                     VerticalAlignment="Bottom"
                                     Orientation="Vertical">
                                     <controls:SliceControl
-                                        Source="Assets/Universal/Home/leftarrow.png"
+                                        Source="Assets/Universal/Main/leftarrow.png"
                                         Text="Phones and SMS"
                                         TextColor="{DynamicResource Text.HighContrast}"
                                         TextFont="Arial"
