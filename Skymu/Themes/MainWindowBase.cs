@@ -820,7 +820,8 @@ namespace Skymu.Theming
                     Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
                 }
                 SetWindow(WindowType.Home);
-                WindowTitle = Settings.BrandingName + "© - " + Universal.CurrentUser.Username;
+                // this is the TM (trademark) symbol, not the (C) (copyright) symbol
+                WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
                 if (Settings.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);
