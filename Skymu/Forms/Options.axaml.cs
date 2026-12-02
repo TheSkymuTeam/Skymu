@@ -60,7 +60,6 @@ namespace Skymu.Forms
                 { Skymu_CallsSounds, () => new OptionPages.Skymu.CallsSounds() },
                 { Skymu_Notifications, () => new OptionPages.Skymu.Notifications() },
                 { Skymu_PrivacyServices, () => new OptionPages.Skymu.PrivacyServices() },
-                { Skymu_Updates, () => new OptionPages.Skymu.Updates() },
                 { Skymu_Themes, () => new OptionPages.Skymu.Themes() },
                 { Advanced_Debug, () => new OptionPages.Advanced.Debug() },
                 { General_Main, () => new OptionPages.General.Main() }
@@ -78,7 +77,6 @@ namespace Skymu.Forms
                 { Skymu_CallsSounds, "<b>Calls & Sounds:</b> Call interface and sound settings" },
                 { Skymu_Notifications, "<b>Notifications:</b> Choose when and how Skymu notifies you" },
                 { Skymu_PrivacyServices, "<b>Privacy & Services:</b> Privacy options and Skymu web services" },
-                { Skymu_Updates, "<b>Updates:</b> Control how Skymu checks for updates" },
                 { Skymu_Themes, "<b>Themes & Packs:</b> Skype eras, color themes, and community texture packs" },
                 { Privacy_Main, "sF_OPTIONS_LBC_PRIVACY" },
                 { Privacy_Blocked, "sF_OPTIONS_TNTB8" },

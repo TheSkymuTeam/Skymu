@@ -66,6 +66,26 @@
                 <TextBox Width="40" Text="{Binding [MsgLoadCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
+            <Rectangle
+                Height="1"
+                Margin="0,10,10,10"
+                Fill="{DynamicResource Card.Border}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Check for updates to Skymu (highly recommended to keep this enabled!)"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[CheckUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Inform me when a new beta update is available, in addition to new stable updates"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[AllowBetaBuildUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

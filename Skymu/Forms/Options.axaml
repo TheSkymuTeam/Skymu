@@ -388,12 +388,6 @@
                             Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/privacy_settings.png}"
                             Text="Privacy &amp; Services" />
                         <controls:SliceControl
-                            x:Name="Skymu_Updates"
-                            Classes="sidebarButton"
-                            PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/updates.png}"
-                            Text="Updates" />
-                        <controls:SliceControl
                             x:Name="Skymu_Themes"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
