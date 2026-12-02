@@ -45,6 +45,7 @@ namespace Skymu.Forms
             catToGrid = new Dictionary<SliceControl, Grid>
             {
                 { HGeneral, GGeneral },
+                { HSkymu, GSkymu },
                 { HPrivacy, GPrivacy },
                 { HNotifications, GNotifications },
                 { HCalls, GCalls },
@@ -53,7 +54,14 @@ namespace Skymu.Forms
             };
             tabDispenser = new Dictionary<SliceControl, Func<UserControl>>
             {
-                { General_Skymu, () => new OptionPages.General.Skymu() },
+                { Skymu_LookAndFeel, () => new OptionPages.SkymuPages.LookAndFeel() },
+                { Skymu_StartupBehavior, () => new OptionPages.SkymuPages.StartupBehavior() },
+                { Skymu_Account, () => new OptionPages.SkymuPages.Account() },
+                { Skymu_CallsSounds, () => new OptionPages.SkymuPages.CallsSounds() },
+                { Skymu_Notifications, () => new OptionPages.SkymuPages.Notifications() },
+                { Skymu_PrivacyServices, () => new OptionPages.SkymuPages.PrivacyServices() },
+                { Skymu_Updates, () => new OptionPages.SkymuPages.Updates() },
+                { Skymu_ThemesPacks, () => new OptionPages.SkymuPages.ThemesPacks() },
                 { Advanced_Debug, () => new OptionPages.Advanced.Debug() },
                 { General_Main, () => new OptionPages.General.Main() }
             };
@@ -64,10 +72,14 @@ namespace Skymu.Forms
                 { General_Sounds, "sF_OPTIONS_SOUNDS_CAPTION" },
                 { General_Video, "sF_OPTIONS_LBC_VIDEO" },
                 { General_Access, "sF_OPTIONS_LBC_SKYACCESS" },
-                {
-                    General_Skymu,
-                    "<b>Skymu Customization:</b> Modify the way Skymu looks, feels, and behaves"
-                },
+                { Skymu_LookAndFeel, "<b>Look & Feel:</b> Modify the way Skymu looks and feels" },
+                { Skymu_StartupBehavior, "<b>Startup & Behavior:</b> Control how Skymu starts and behaves" },
+                { Skymu_Account, "<b>Account:</b> Saved credentials, login, and visual-only account details" },
+                { Skymu_CallsSounds, "<b>Calls & Sounds:</b> Call interface and sound settings" },
+                { Skymu_Notifications, "<b>Notifications:</b> Choose when and how Skymu notifies you" },
+                { Skymu_PrivacyServices, "<b>Privacy & Services:</b> Privacy options and Skymu web services" },
+                { Skymu_Updates, "<b>Updates:</b> Control how Skymu checks for updates" },
+                { Skymu_ThemesPacks, "<b>Themes & Packs:</b> Skype eras, color themes, and community texture packs" },
                 { Privacy_Main, "sF_OPTIONS_LBC_PRIVACY" },
                 { Privacy_Blocked, "sF_OPTIONS_TNTB8" },
                 { Notifications_Main, "sF_OPTIONS_NOTIFICATIONS_CAPTION" },
@@ -98,7 +110,8 @@ namespace Skymu.Forms
                     foreach (SliceControl tab in (cat.Value.Children[1] as StackPanel).Children)
                         tab.ApplyTemplate();
                 }
-                TabSelect(General_Skymu, null);
+                SelectCategory(HSkymu);
+                TabSelect(Skymu_LookAndFeel, null);
             };
 
 #if DEBUG
@@ -110,7 +123,11 @@ namespace Skymu.Forms
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            var sc = (SliceControl)sender;
+            SelectCategory((SliceControl)sender);
+        }
+
+        private void SelectCategory(SliceControl sc)
+        {
             foreach (var cat in catToGrid)
             {
                 if (ReferenceEquals(cat.Key, sc))

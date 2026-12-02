@@ -178,13 +178,6 @@
                             PointerPressed="TabSelect"
                             Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/access.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_SKYACCESS]}" />
-                        <!--  Skymu original  -->
-                        <controls:SliceControl
-                            x:Name="General_Skymu"
-                            Classes="sidebarButton"
-                            PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
-                            Text="Skymu" />
                     </StackPanel>
                 </Grid>
                 <controls:SliceControl
@@ -346,6 +339,65 @@
                             PointerPressed="TabSelect"
                             Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/advanced.png}"
                             Text="Debug" />
+                    </StackPanel>
+                </Grid>
+                <controls:SliceControl
+                    x:Name="HSkymu"
+                    Classes="sidebarHeader"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
+                    PointerReleased="CatSelect"
+                    Text="Skymu" />
+                <Grid x:Name="GSkymu" IsVisible="False">
+                    <controls:SliceControl Classes="sidebarItemContainer" />
+                    <StackPanel Grid.Row="1" Orientation="Vertical">
+                        <controls:SliceControl
+                            x:Name="Skymu_LookAndFeel"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/appearance.png}"
+                            Text="Look &amp; Feel" />
+                        <controls:SliceControl
+                            x:Name="Skymu_StartupBehavior"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/general.png}"
+                            Text="Startup &amp; Behavior" />
+                        <controls:SliceControl
+                            x:Name="Skymu_Account"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/access.png}"
+                            Text="Account" />
+                        <controls:SliceControl
+                            x:Name="Skymu_CallsSounds"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/sounds.png}"
+                            Text="Calls &amp; Sounds" />
+                        <controls:SliceControl
+                            x:Name="Skymu_Notifications"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/notifications.png}"
+                            Text="Notifications" />
+                        <controls:SliceControl
+                            x:Name="Skymu_PrivacyServices"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/privacy_settings.png}"
+                            Text="Privacy &amp; Services" />
+                        <controls:SliceControl
+                            x:Name="Skymu_Updates"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/updates.png}"
+                            Text="Updates" />
+                        <controls:SliceControl
+                            x:Name="Skymu_ThemesPacks"
+                            Classes="sidebarButton"
+                            PointerPressed="TabSelect"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
+                            Text="Themes &amp; Packs" />
                     </StackPanel>
                 </Grid>
             </StackPanel>

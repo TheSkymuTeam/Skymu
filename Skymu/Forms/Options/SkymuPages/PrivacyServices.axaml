@@ -1,0 +1,63 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    License: https://skymu.app/legal/license
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Forms.OptionPages.SkymuPages.PrivacyServices"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    DataContext="{StaticResource Lang}"
+    Foreground="{DynamicResource Text.VeryHighContrast}"
+    mc:Ignorable="d">
+
+    <ScrollViewer Margin="10">
+        <StackPanel Orientation="Vertical">
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Retain original versions of edited and deleted messages"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[MessageLogger], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <Rectangle
+                Height="1"
+                Margin="0,10,10,10"
+                Fill="{DynamicResource Card.Border}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Do not display community ads while using Skymu Home"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[EnableAdBlock], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Anonymize my username and display name in Skymu's connected user statistics"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[Anonymize], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+            <CheckBox
+                MaxWidth="450"
+                Margin="0,5"
+                HorizontalAlignment="Left"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[DisableSWS], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}">
+                <TextBlock Margin="2,0" TextWrapping="Wrap"><Run Text="Disable Skymu Web Services (warning: not recommended, doing this breaks features in the Skymu client!)" /></TextBlock>
+            </CheckBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

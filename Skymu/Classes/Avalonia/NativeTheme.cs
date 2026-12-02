@@ -12,12 +12,13 @@
 /*==========================================================*/
 
 // SO FAR COVERED : Button, CheckBox, RadioButton, TextBox, ProgressBar, ScrollBar, ComboBox (+ComboBoxItem), TabControl (top placement only), Slider, Menu, MenuItem, ContextMenu, Separator
-// Everything else falls through to SimpleTheme, not PIK la ...
-// TODO(omega, patrick, hubaxe): Finish all the controls .
+// Everything else falls through to SimpleTheme, not PIK la...
+// TODO(omega, patrick, hubaxe): Finish all the controls.
+// TODO(FOR OMEGA USING " ."): STOP COPYING ME LA PTN - SK
 
-// To add a control, you must add a NativePartKind, map it in Describe()/State(), and then finally add a ControlTheme in BuildXaml() .
+// To add a control, you must add a NativePartKind, map it in Describe()/State(), and then finally add a ControlTheme in BuildXaml().
 
-// TODO(omega): After this is done, make it a library instead of bundling the code with Skymu, it's more sensible ...
+// TODO(omega): After this is done, make it a library instead of bundling the code with Skymu, it's more sensible...
 
 using System;
 using System.Collections.Generic;
@@ -137,7 +138,7 @@ namespace Skymu.AvaloniaTools
         static INativeThemeBackend? _backend;
         static bool _backendResolved;
 
-        /// <summary>Raised after Invalidate() , ThemePart controls will repaint themselves .</summary>
+        /// <summary>Raised after Invalidate() , ThemePart controls will repaint themselves.</summary>
         public static event Action? Changed;
 
         internal static INativeThemeBackend? Backend
@@ -163,7 +164,7 @@ namespace Skymu.AvaloniaTools
 
         public static bool IsSupported => Backend?.IsSupported ?? false;
 
-        /// <summary>Call it when the Windows visual style or DPI settings change .</summary>
+        /// <summary>Call it when the Windows visual style or DPI settings change.</summary>
         public static void Invalidate()
         {
             lock (_lock)
@@ -212,7 +213,7 @@ namespace Skymu.AvaloniaTools
             }
         }
 
-        /// <summary>Returns the finally theme, and then the SimpleTheme is included underneath for uncovered controls .</summary>
+        /// <summary>Returns the finally theme, and then the SimpleTheme is included underneath for uncovered controls.</summary>
         public static IStyle Generate()
         {
             var styles = new Styles();
