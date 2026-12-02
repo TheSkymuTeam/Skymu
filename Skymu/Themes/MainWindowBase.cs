@@ -1504,8 +1504,16 @@ namespace Skymu.Theming
             if (sender is not Control c) return;
             if (!c.TryFindResource("MessageMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
 
-            menu.DataContext = vmodel;
-            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+            // find the message under the pointer 
+            Message msg = null;
+            for (var el = e.Source as StyledElement; el != null; el = el.Parent)
+            {
+                if (el.DataContext is Message m) { msg = m; break; }
+            }
+            if (msg == null)
+                return; // date header, empty space, etc.
+
+            menu.DataContext = msg;
             menu.Open(c);
         }
 
