@@ -187,7 +187,7 @@ namespace Skymu.Theming
             var preferred = _viewModel.GetPreferredDefaultListing();
             if (preferred != null)
                 ProtocolComboBox.SelectedItem = preferred;
-            else
+            else if (ProtocolComboBox.Items.Count > 0)
                 ProtocolComboBox.SelectedIndex = 0;
         }
 
@@ -232,16 +232,20 @@ namespace Skymu.Theming
 
         protected void ProtocolSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var listing = (LoginViewModel.PluginListing)ProtocolComboBox.SelectedItem;
-            foreach (var cred in _viewModel.SavedCredentials)
+            if (ProtocolComboBox.SelectedItem is not LoginViewModel.PluginListing listing)
+                return;
+            if (_viewModel.SavedCredentials != null)
             {
-                if (cred.Plugin.ToLowerInvariant() == listing.InternalName.ToLowerInvariant())
+                foreach (var cred in _viewModel.SavedCredentials)
                 {
-                    SetProtocolSelection(listing, cred);
+                    if (cred.Plugin != null
+                        && cred.Plugin.Equals(listing.InternalName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        SetProtocolSelection(listing, cred);
+                    }
                 }
             }
-            if (listing != null)
-                _viewModel.HandleProtocolSelected(listing);
+            _viewModel.HandleProtocolSelected(listing);
         }
 
         private void LoginToggleAnimation(bool anim)
