@@ -24,7 +24,7 @@
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:theming="clr-namespace:Skymu.Theming"
     Width="716"
-    Height="612"
+    Height="652"
     HorizontalAlignment="Left"
     VerticalAlignment="Top"
     Background="#d4e2f2"
@@ -132,16 +132,12 @@
                 <!--  TODO: only use SidebarItmeContainer or SidebarHeader  -->
                 <controls:SliceControl
                     x:Name="HGeneral"
-                    ButtonStateOnInit="Pressed"
                     Classes="sidebarHeader"
-                    DefaultIndex="3"
-                    HoverIndex="-1"
                     IconHeight="24"
                     IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/general.png}"
                     PointerReleased="CatSelect"
-                    PressedIndex="-1"
                     Text="{Binding [sF_OPTIONS_PAGE_GENERAL]}" />
-                <Grid x:Name="GGeneral">
+                <Grid x:Name="GGeneral" IsVisible="False">
                     <controls:SliceControl Classes="sidebarItemContainer" />
                     <StackPanel
                         Grid.Row="1"
@@ -343,15 +339,20 @@
                 </Grid>
                 <controls:SliceControl
                     x:Name="HSkymu"
+                    ButtonStateOnInit="Pressed"
                     Classes="sidebarHeader"
+                    DefaultIndex="3"
+                    HoverIndex="-1"
                     IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
                     PointerReleased="CatSelect"
+                    PressedIndex="-1"
                     Text="Skymu" />
-                <Grid x:Name="GSkymu" IsVisible="False">
+                <Grid x:Name="GSkymu">
                     <controls:SliceControl Classes="sidebarItemContainer" />
                     <StackPanel Grid.Row="1" Orientation="Vertical">
                         <controls:SliceControl
                             x:Name="Skymu_LookAndFeel"
+                            ButtonStateOnInit="Pressed"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
                             Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/appearance.png}"

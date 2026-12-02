@@ -110,7 +110,6 @@ namespace Skymu.Forms
                     foreach (SliceControl tab in (cat.Value.Children[1] as StackPanel).Children)
                         tab.ApplyTemplate();
                 }
-                SelectCategory(HSkymu);
                 TabSelect(Skymu_LookAndFeel, null);
             };
 
