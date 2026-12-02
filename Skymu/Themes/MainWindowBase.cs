@@ -2276,16 +2276,19 @@ namespace Skymu.Theming
             if (vmodel.SelectedConversation == null)
                 return;
 
-            ConversationItemsList.ItemsSource = vmodel.DisplayConversation;
+            ConversationItemsList.ItemsSource = ResolveConversationItems();
             Spinner.IsVisible = false;
             ScrollConversationToEnd();
             UpdateMessageSendButtonState();
         }
 
+        protected virtual System.Collections.IEnumerable ResolveConversationItems() => vmodel.DisplayConversation;
+
         private void ScrollConversationToEnd()
         {
             var conversation = vmodel.SelectedConversation;
-            var lastItem = vmodel.DisplayConversation.LastOrDefault();
+            var lastItem = (ConversationItemsList?.ItemsSource as System.Collections.IEnumerable)
+                ?.Cast<object>().LastOrDefault();
             Dispatcher.UIThread.Post(() =>
             {
                 if (vmodel.SelectedConversation != conversation)
