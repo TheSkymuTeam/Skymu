@@ -8,16 +8,16 @@
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net8.0</TargetFramework>
 		<RollForward>LatestMajor</RollForward>
-		<ApplicationManifest Condition="$([MSBuild]::IsOSPlatform('Windows'))">app.manifest</ApplicationManifest>
-		<ApplicationIcon Condition="$([MSBuild]::IsOSPlatform('Windows'))">Icons\skype.ico</ApplicationIcon>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<NoWarn>$(NoWarn);NETSDK1138;MVVMTKCFG0001</NoWarn>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<TieredPGO>true</TieredPGO>
+		<!-- Contains app manifest. TODO port multiicon to a crossplatfrom implementation -->
+		<Win32Resource Condition="$([MSBuild]::IsOSPlatform('Windows'))">Icons\Win32\skype.res</Win32Resource>
+		<!--ApplicationManifest Condition="$([MSBuild]::IsOSPlatform('Windows'))">app.manifest</ApplicationManifest-->
 		<PublishReadyToRun>true</PublishReadyToRun>
-		<!-- Output locations (order matters: later lines override earlier ones) -->
 		<OutputPath>bin\$(Configuration)\</OutputPath>
 		<IntermediateOutputPath Condition="'$(InnerFolder)' != ''">obj\$(Configuration)\$(InnerFolder)\</IntermediateOutputPath>
 	</PropertyGroup>
