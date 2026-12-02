@@ -13,11 +13,11 @@
 
 using Avalonia.Controls;
 
-namespace Skymu.Forms.OptionPages.SkymuPages
+namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class PrivacyServices : UserControl
+    public partial class Account : UserControl
     {
-        public PrivacyServices()
+        public Account()
         {
             InitializeComponent();
         }

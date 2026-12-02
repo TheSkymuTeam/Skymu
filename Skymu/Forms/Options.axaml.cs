@@ -54,14 +54,14 @@ namespace Skymu.Forms
             };
             tabDispenser = new Dictionary<SliceControl, Func<UserControl>>
             {
-                { Skymu_LookAndFeel, () => new OptionPages.SkymuPages.LookAndFeel() },
-                { Skymu_StartupBehavior, () => new OptionPages.SkymuPages.StartupBehavior() },
-                { Skymu_Account, () => new OptionPages.SkymuPages.Account() },
-                { Skymu_CallsSounds, () => new OptionPages.SkymuPages.CallsSounds() },
-                { Skymu_Notifications, () => new OptionPages.SkymuPages.Notifications() },
-                { Skymu_PrivacyServices, () => new OptionPages.SkymuPages.PrivacyServices() },
-                { Skymu_Updates, () => new OptionPages.SkymuPages.Updates() },
-                { Skymu_ThemesPacks, () => new OptionPages.SkymuPages.ThemesPacks() },
+                { Skymu_LookAndFeel, () => new OptionPages.Skymu.LookAndFeel() },
+                { Skymu_StartupBehavior, () => new OptionPages.Skymu.StartupBehavior() },
+                { Skymu_Account, () => new OptionPages.Skymu.Account() },
+                { Skymu_CallsSounds, () => new OptionPages.Skymu.CallsSounds() },
+                { Skymu_Notifications, () => new OptionPages.Skymu.Notifications() },
+                { Skymu_PrivacyServices, () => new OptionPages.Skymu.PrivacyServices() },
+                { Skymu_Updates, () => new OptionPages.Skymu.Updates() },
+                { Skymu_Themes, () => new OptionPages.Skymu.Themes() },
                 { Advanced_Debug, () => new OptionPages.Advanced.Debug() },
                 { General_Main, () => new OptionPages.General.Main() }
             };
@@ -79,7 +79,7 @@ namespace Skymu.Forms
                 { Skymu_Notifications, "<b>Notifications:</b> Choose when and how Skymu notifies you" },
                 { Skymu_PrivacyServices, "<b>Privacy & Services:</b> Privacy options and Skymu web services" },
                 { Skymu_Updates, "<b>Updates:</b> Control how Skymu checks for updates" },
-                { Skymu_ThemesPacks, "<b>Themes & Packs:</b> Skype eras, color themes, and community texture packs" },
+                { Skymu_Themes, "<b>Themes & Packs:</b> Skype eras, color themes, and community texture packs" },
                 { Privacy_Main, "sF_OPTIONS_LBC_PRIVACY" },
                 { Privacy_Blocked, "sF_OPTIONS_TNTB8" },
                 { Notifications_Main, "sF_OPTIONS_NOTIFICATIONS_CAPTION" },

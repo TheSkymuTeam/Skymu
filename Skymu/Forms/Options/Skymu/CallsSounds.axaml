@@ -8,11 +8,11 @@
     ============================================================
 -->
 <UserControl
-    x:Class="Skymu.Forms.OptionPages.SkymuPages.Account"
+    x:Class="Skymu.Forms.OptionPages.Skymu.CallsSounds"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enums="clr-namespace:Skymu.Enumerations"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     HorizontalAlignment="Stretch"
@@ -21,25 +21,21 @@
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
 
-    <UserControl.Resources>
-        <converters:StringToIntegerConverter x:Key="StringToIntegerConverter" />
-    </UserControl.Resources>
-
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
 
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
-                Content="Save credentials to file (credentials.xml)"
+                Content="Use the unreleased 'room-style' call UI from the mid-2012 Skype 5.5 mockups"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[RoomCallUI], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
-                Content="Enable automatic login if credentials are saved"
+                Content="Use the call reconnecting sound instead of the outgoing call sound when placing a call"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AutoLogin], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[CallOutToReconnectSound], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
 
             <Rectangle
                 Height="1"
@@ -50,16 +46,33 @@
                 <TextBlock
                     Padding="0,0,10,0"
                     VerticalAlignment="Center"
-                    Text="Amount of Skype Credit (visual only)" />
-                <TextBox Width="80" Text="{Binding Path=[CredsText], Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
+                    Text="Sound pack" />
+                <ComboBox
+                    x:Name="ComboSoundPack"
+                    Width="250"
+                    SelectedValue="{Binding Path=[SoundPack], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValueBinding="{Binding Tag}">
 
-            <StackPanel Margin="0,5" Orientation="Horizontal">
-                <TextBlock
-                    Padding="0,0,10,0"
-                    VerticalAlignment="Center"
-                    Text="Amount of Skype subscriptions (visual only)" />
-                <TextBox Width="40" Text="{Binding [CredsSubCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Enhanced"
+                        Tag="{x:Static enums:Soundpack.Enhanced}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype 1 and 2"
+                        Tag="{x:Static enums:Soundpack.Skype2}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype 3 to 7"
+                        Tag="{x:Static enums:Soundpack.Skype7}" />
+
+                    <ComboBoxItem
+                        Padding="6,0"
+                        Content="Skype 8"
+                        Tag="{x:Static enums:Soundpack.Skype8}" />
+                </ComboBox>
             </StackPanel>
 
         </StackPanel>

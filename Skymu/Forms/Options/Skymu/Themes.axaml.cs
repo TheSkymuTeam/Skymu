@@ -19,14 +19,14 @@ using Avalonia.Media;
 using Skymu.Crossplatform;
 using Skymu.Preferences;
 
-namespace Skymu.Forms.OptionPages.SkymuPages
+namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class ThemesPacks : UserControl
+    public partial class Themes : UserControl
     {
         // don't write settings while the lists sync on load! It opens the restart prompt
         private bool _syncing;
 
-        public ThemesPacks()
+        public Themes()
         {
             InitializeComponent();
 

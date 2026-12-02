@@ -15,7 +15,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Skymu.Preferences;
 
-namespace Skymu.Forms.OptionPages.SkymuPages
+namespace Skymu.Forms.OptionPages.Skymu
 {
     public partial class LookAndFeel : UserControl
     {

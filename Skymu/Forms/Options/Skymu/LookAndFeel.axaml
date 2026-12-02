@@ -13,7 +13,7 @@
     ============================================================
 -->
 <UserControl
-    x:Class="Skymu.Forms.OptionPages.SkymuPages.LookAndFeel"
+    x:Class="Skymu.Forms.OptionPages.Skymu.LookAndFeel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:Skymu.Converters"

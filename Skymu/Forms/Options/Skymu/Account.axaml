@@ -8,7 +8,7 @@
     ============================================================
 -->
 <UserControl
-    x:Class="Skymu.Forms.OptionPages.SkymuPages.StartupBehavior"
+    x:Class="Skymu.Forms.OptionPages.Skymu.Account"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:Skymu.Converters"
@@ -31,27 +31,15 @@
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
-                Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
+                Content="Save credentials to file (credentials.xml)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
-                Content="Start with the window minimized"
+                Content="Enable automatic login if credentials are saved"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[StartMinimized], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
-            <CheckBox
-                Margin="0,5"
-                Padding="6,0"
-                Content="Allow multiple instances of the application to run at the same time (disabling this is experimental)"
-                Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AllowMultipleInstances], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
-            <CheckBox
-                Margin="0,5"
-                Padding="6,0"
-                Content="Run the speed test on each startup (uses 10 MB of bandwidth for no real benefit)"
-                Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[CheckSpeedOnStartup], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AutoLogin], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
 
             <Rectangle
                 Height="1"
@@ -62,8 +50,16 @@
                 <TextBlock
                     Padding="0,0,10,0"
                     VerticalAlignment="Center"
-                    Text="Amount of messages to fetch during initial conversation load" />
-                <TextBox Width="40" Text="{Binding [MsgLoadCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                    Text="Amount of Skype Credit (visual only)" />
+                <TextBox Width="80" Text="{Binding Path=[CredsText], Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock
+                    Padding="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Text="Amount of Skype subscriptions (visual only)" />
+                <TextBox Width="40" Text="{Binding [CredsSubCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
         </StackPanel>

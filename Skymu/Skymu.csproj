@@ -142,4 +142,10 @@
 	  <Folder Include="Themes\Skype7\Assets\Themeable\" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Compile Update="Forms\Options\Skymu\Themes.axaml.cs">
+	    <DependentUpon>Themes.axaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
 </Project>
