@@ -712,6 +712,21 @@ namespace Skymu.ViewModels
             await SetConversation();
         }
 
+        private void HydrateMessageAuthors(IEnumerable<ConversationItem> items)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (ConversationItem item in items)
+            {
+                if (item is Message msg
+                    && msg.Author != null
+                    && !string.IsNullOrEmpty(msg.Author.Identifier)
+                    && seen.Add(msg.Author.Identifier))
+                {
+                    EnsureAvatarHydrated(msg.Author);
+                }
+            }
+        }
+
         public async Task SetConversation()
         {
             if (SelectedConversation == null)
@@ -765,6 +780,8 @@ namespace Skymu.ViewModels
             {
                 foreach (ConversationItem item in items)
                     ActiveConversation.Add(item);
+
+                HydrateMessageAuthors(items);
 
                 // Back-fill PreviousMessageIdentifier
                 for (int i = 0; i < ActiveConversation.Count; i++)
