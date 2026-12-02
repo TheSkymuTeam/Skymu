@@ -745,7 +745,63 @@ namespace Discord
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Failed to populate servers: {ex.Message}"));
                 return new List<Server>();
             }
-            return results;
+
+            return await OrderServers(results).ConfigureAwait(false);
+        }
+
+        private async Task<List<Server>> OrderServers(List<Server> servers)
+        {
+            if (servers == null || servers.Count < 2 || proto == null)
+                return servers;
+
+            try
+            {
+                if (proto._proto == null)
+                    proto._proto = await proto.FetchProtoSettings().ConfigureAwait(false);
+
+                var folders = proto._proto?.GuildFolders;
+                var ranked = new List<string>();
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+
+                if (folders != null)
+                {
+                    foreach (var folder in folders.Folders)
+                        foreach (var id in folder.GuildIds)
+                            if (seen.Add(id.ToString()))
+                                ranked.Add(id.ToString());
+
+                    foreach (var id in folders.GuildPositions)
+                        if (seen.Add(id.ToString()))
+                            ranked.Add(id.ToString());
+                }
+
+                var byId = new Dictionary<string, int>(StringComparer.Ordinal);
+                for (int i = 0; i < ranked.Count; i++)
+                    byId[ranked[i]] = i;
+
+                int next = ranked.Count;
+                var ordered = servers
+                    .Select((server, readyIndex) => new
+                    {
+                        Server = server,
+                        Rank = byId.TryGetValue(server.Identifier, out int rank) ? rank : int.MaxValue,
+                        ReadyIndex = readyIndex,
+                    })
+                    .OrderBy(x => x.Rank == int.MaxValue ? next : x.Rank)
+                    .ThenBy(x => x.ReadyIndex)
+                    .Select(x => x.Server)
+                    .ToList();
+
+                for (int i = 0; i < ordered.Count; i++)
+                    ordered[i].Position = i;
+
+                return ordered;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] Could not read guild folder order: " + ex.Message);
+                return servers;
+            }
         }
 
         private async Task<List<Conversation>> FetchContactsOrConversations(ListType listType)
