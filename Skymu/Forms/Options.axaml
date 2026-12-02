@@ -24,7 +24,7 @@
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:theming="clr-namespace:Skymu.Theming"
     Width="716"
-    Height="652"
+    Height="612"
     HorizontalAlignment="Left"
     VerticalAlignment="Top"
     Background="#d4e2f2"
