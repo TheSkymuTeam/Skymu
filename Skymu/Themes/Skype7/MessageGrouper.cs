@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
+using Avalonia.Layout;
 using Skymu;
 using System;
 using System.Collections.Generic;
@@ -59,7 +60,6 @@ namespace Skymu.Skype7
                         foreach(var item in e.NewItems) {
                             if(item is Message msg)
                                 Append(msg, isGroupOrServer);
-                            // non-Message items (CallStartedNotice etc) don't appear in Skype7
                         }
                         break;
 
@@ -219,6 +219,14 @@ namespace Skymu.Skype7
                 return false;
             }
         }
+
+        public Message FirstMessage => Messages.Count > 0 ? Messages[0] : null;
+
+        public bool IncomingTail => !IsSelf && !IsImageGroup;
+        public bool OutgoingTail => IsSelf && !IsImageGroup;
+
+        public HorizontalAlignment ImageAlignment =>
+            IsSelf ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
         public MessageGroup(IList<Message> messages, bool showSenderName, bool isSelf)
         {

@@ -917,7 +917,8 @@ namespace Skymu.Theming
         protected void OpenImage_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left) return;
-            var message = (sender as Image)?.DataContext as Message;
+            var context = (sender as Image)?.DataContext;
+            var message = context as Message ?? (context as Skymu.Skype7.MessageGroup)?.FirstMessage;
             if (message != null)
                 Universal.ActiveViewModel.OpenImageCommand.Execute(message.Attachments);
         }

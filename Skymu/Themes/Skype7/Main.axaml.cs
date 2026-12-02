@@ -20,6 +20,7 @@ using Skymu.Theming;
 using Skymu.WebServices;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -55,6 +56,7 @@ namespace Skymu.Skype7
         private SliceControl _currentTab;
 
         protected override bool ResizesTabColumns => false;
+        protected override bool KeepConversationOnTabSwitch => true;
 
         static readonly SolidColorBrush TabBlue = new(Color.FromRgb(0x00, 0x95, 0xCC));
         static readonly SolidColorBrush TabDark = new(Color.FromRgb(0x2B, 0x2B, 0x30));
@@ -111,21 +113,7 @@ namespace Skymu.Skype7
             CallButton.Text = "";
             CallDropdown.Opacity = 0;
             HeaderStar.IsVisible = true;
-            if (vmodel.SelectedConversation is DirectMessage dm)
-            {
-                string status = dm.Partner?.Status;
-                HeaderSubtitle.Text = string.IsNullOrWhiteSpace(status)
-                    || status.IndexOf("participant", StringComparison.OrdinalIgnoreCase) >= 0
-                    ? ""
-                    : status;
-            }
-            else
-            {
-                var group = vmodel.SelectedConversation as Group;
-                HeaderSubtitle.Text = group?.Members == null
-                    ? ""
-                    : group.Members.Length + " participants";
-            }
+            UpdateHeaderSubtitle();
             ParticipantStrip.IsVisible = false;
             ParticipantStrip.Height = 0;
 
@@ -283,18 +271,45 @@ namespace Skymu.Skype7
         protected override void OnConversationSelecting()
         {
             Topbar.Text = vmodel.SelectedConversation?.DisplayName;
+            UpdateHeaderSubtitle();
+        }
+
+        private void UpdateHeaderSubtitle()
+        {
+            if (vmodel.SelectedConversation is DirectMessage dm)
+            {
+                string status = dm.Partner?.Status;
+                HeaderSubtitle.Text = string.IsNullOrWhiteSpace(status)
+                    || status.IndexOf("participant", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? ""
+                    : status;
+            }
+            else if (vmodel.SelectedConversation is Group group)
+            {
+                HeaderSubtitle.Text = group.Members == null
+                    ? ""
+                    : group.Members.Length + " participants";
+            }
+            else
+            {
+                HeaderSubtitle.Text = "";
+            }
+        }
+
+        protected override System.Collections.IEnumerable ResolveConversationItems()
+        {
+            var conversation = vmodel.SelectedConversation;
+            if (conversation == null || vmodel.ActiveConversation == null)
+                return vmodel.DisplayConversation;
+
+            _messageGrouper?.Clear();
+            _messageGrouper = new MessageGrouper(vmodel.ActiveConversation);
+            _messageGrouper.Build(conversation);
+            return _messageGrouper.Grouped;
         }
 
         protected override void OnConversationItemsBound()
         {
-            _messageGrouper?.Clear();
-            var conversation = vmodel.SelectedConversation;
-            if (conversation == null || vmodel.ActiveConversation == null)
-                return;
-
-            _messageGrouper = new MessageGrouper(vmodel.ActiveConversation);
-            _messageGrouper.Build(conversation);
-            ConversationItemsList.ItemsSource = _messageGrouper.Grouped;
             UseComposerHint();
             LayoutChatColumn();
         }
@@ -369,6 +384,28 @@ namespace Skymu.Skype7
         protected override void ShowOwnName(string name)
         {
             StatusBox.Text = name;
+            var user = Universal.CurrentUser;
+            if (user != null)
+            {
+                user.PropertyChanged -= OnOwnAvatarChanged;
+                user.PropertyChanged += OnOwnAvatarChanged;
+            }
+            ApplyOwnAvatar();
+        }
+
+        private void OnOwnAvatarChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(Yggdrasil.Models.User.Avatar) && e.PropertyName != null)
+                return;
+            Dispatcher.UIThread.Post(ApplyOwnAvatar);
+        }
+
+        private void ApplyOwnAvatar()
+        {
+            var avatar = Universal.CurrentUser?.Avatar;
+            if (avatar == null || avatar.Length == 0 || SelfAvatar == null)
+                return;
+            SelfAvatar.Source = ImageHelper.GenerateFromArray(avatar);
         }
 
         protected override Task GenerateHome()
