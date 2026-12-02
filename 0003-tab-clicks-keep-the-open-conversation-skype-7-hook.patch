@@ -1,0 +1,57 @@
+From 41810cd7381a35439048ba59b04f53dd3dd0d2aa Mon Sep 17 00:00:00 2001
+From: Skymu fixes <fixes@localhost>
+Date: Wed, 2 Dec 2026 23:49:07 +0100
+Subject: [PATCH 03/10] tab clicks keep the open conversation (skype 7 hook)
+
+---
+ Skymu/Themes/MainWindowBase.cs | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/Skymu/Themes/MainWindowBase.cs b/Skymu/Themes/MainWindowBase.cs
+index 0ae2608c..14dc46ae 100644
+--- a/Skymu/Themes/MainWindowBase.cs
++++ b/Skymu/Themes/MainWindowBase.cs
+@@ -1509,11 +1509,24 @@ namespace Skymu.Theming
+             menu.Open(c);
+         }
+ 
++        protected virtual bool KeepConversationOnTabSwitch => false;
++
++        private Task ChangeSidebarTab(SliceControl tab)
++        {
++            if (KeepConversationOnTabSwitch)
++            {
++                if (tab == null || tab == _activeSidebarTab)
++                    return Task.CompletedTask;
++                return SelectTab(tab);
++            }
++            return SwitchSidebarTab(tab);
++        }
++
+         protected async void SidebarTab_BtnDown(object sender, PointerReleasedEventArgs e)
+         {
+             if (e.InitialPressMouseButton != MouseButton.Left)
+                 return;
+-            await SwitchSidebarTab(sender as SliceControl);
++            await ChangeSidebarTab(sender as SliceControl);
+         }
+ 
+         protected void TitleButton_Click(object sender, PointerReleasedEventArgs e)
+@@ -1585,12 +1598,12 @@ namespace Skymu.Theming
+ 
+         protected void OnContacts(object sender, RoutedEventArgs e)
+         {
+-            _ = SwitchSidebarTab(btnContacts);
++            _ = ChangeSidebarTab(btnContacts);
+         }
+ 
+         protected void OnRecent(object sender, RoutedEventArgs e)
+         {
+-            _ = SwitchSidebarTab(btnRecents);
++            _ = ChangeSidebarTab(btnRecents);
+         }
+ 
+         protected void OnHome(object sender, RoutedEventArgs e) => SetWindow(WindowType.Home);
+-- 
+2.52.0.windows.1
+

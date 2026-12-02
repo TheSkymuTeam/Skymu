@@ -1,0 +1,47 @@
+From 9e9bc20b101b6e8c4d6e8d632026d31805f42a25 Mon Sep 17 00:00:00 2001
+From: Skymu fixes <fixes@localhost>
+Date: Wed, 2 Dec 2026 23:49:09 +0100
+Subject: [PATCH 06/10] load message authors avatars when a conversation opens
+
+---
+ Skymu/ViewModels/MainViewModel.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/Skymu/ViewModels/MainViewModel.cs b/Skymu/ViewModels/MainViewModel.cs
+index 6e419de8..2cd7161c 100644
+--- a/Skymu/ViewModels/MainViewModel.cs
++++ b/Skymu/ViewModels/MainViewModel.cs
+@@ -712,6 +712,21 @@ namespace Skymu.ViewModels
+             await SetConversation();
+         }
+ 
++        private void HydrateMessageAuthors(IEnumerable<ConversationItem> items)
++        {
++            var seen = new HashSet<string>(StringComparer.Ordinal);
++            foreach (ConversationItem item in items)
++            {
++                if (item is Message msg
++                    && msg.Author != null
++                    && !string.IsNullOrEmpty(msg.Author.Identifier)
++                    && seen.Add(msg.Author.Identifier))
++                {
++                    EnsureAvatarHydrated(msg.Author);
++                }
++            }
++        }
++
+         public async Task SetConversation()
+         {
+             if (SelectedConversation == null)
+@@ -766,6 +781,8 @@ namespace Skymu.ViewModels
+                 foreach (ConversationItem item in items)
+                     ActiveConversation.Add(item);
+ 
++                HydrateMessageAuthors(items);
++
+                 // Back-fill PreviousMessageIdentifier
+                 for (int i = 0; i < ActiveConversation.Count; i++)
+                 {
+-- 
+2.52.0.windows.1
+

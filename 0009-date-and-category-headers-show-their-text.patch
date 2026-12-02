@@ -1,0 +1,32 @@
+From b1e82492b8289d8562c7506f9b69b4c5400ce696 Mon Sep 17 00:00:00 2001
+From: Skymu fixes <fixes@localhost>
+Date: Wed, 2 Dec 2026 23:49:23 +0100
+Subject: [PATCH 09/10] date and category headers show their text
+
+---
+ Skymu/Classes/HeadHelper.cs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Skymu/Classes/HeadHelper.cs b/Skymu/Classes/HeadHelper.cs
+index 6ae790d1..d38a2d53 100644
+--- a/Skymu/Classes/HeadHelper.cs
++++ b/Skymu/Classes/HeadHelper.cs
+@@ -23,11 +23,15 @@ namespace Skymu
+     public class DateHeaderItem
+     {
+         public string DateText { get; set; }
++
++        public override string ToString() => DateText ?? string.Empty;
+     }
+ 
+     public class CategoryHeaderItem
+     {
+         public string CategoryName { get; set; }
++
++        public override string ToString() => CategoryName ?? string.Empty;
+     }
+ 
+     public class CompactRecentsHelper
+-- 
+2.52.0.windows.1
+

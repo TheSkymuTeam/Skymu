@@ -1,0 +1,33 @@
+From dc1b70be94b035ed2b2a83ef5a8e5841526cc9eb Mon Sep 17 00:00:00 2001
+From: Skymu fixes <fixes@localhost>
+Date: Wed, 2 Dec 2026 23:49:08 +0100
+Subject: [PATCH 05/10] recycled list rows stay clickable after date headers
+
+---
+ Skymu/Themes/MainWindowBase.cs | 10 ++++------
+ 1 file changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/Skymu/Themes/MainWindowBase.cs b/Skymu/Themes/MainWindowBase.cs
+index c6c15620..bcf6d4c0 100644
+--- a/Skymu/Themes/MainWindowBase.cs
++++ b/Skymu/Themes/MainWindowBase.cs
+@@ -682,12 +682,10 @@ namespace Skymu.Theming
+             {
+                 if (e.Container is ListBoxItem item)
+                 {
+-                    if (item.DataContext is DateHeaderItem)
+-                    {
+-                        item.IsEnabled = false;
+-                        item.Focusable = false;
+-                    }
+-                    else if (item.DataContext is DirectMessage dm)
++                    bool isHeader = item.DataContext is DateHeaderItem;
++                    item.IsEnabled = !isHeader;
++                    item.Focusable = !isHeader;
++                    if (item.DataContext is DirectMessage dm)
+                         vmodel.EnsureDirectMessageAvatarHydrated(dm);
+                     else if (item.DataContext is Group group)
+                         vmodel.EnsureAvatarHydrated(group);
+-- 
+2.52.0.windows.1
+
