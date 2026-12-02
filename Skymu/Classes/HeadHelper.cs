@@ -23,11 +23,15 @@ namespace Skymu
     public class DateHeaderItem
     {
         public string DateText { get; set; }
+
+        public override string ToString() => DateText ?? string.Empty;
     }
 
     public class CategoryHeaderItem
     {
         public string CategoryName { get; set; }
+
+        public override string ToString() => CategoryName ?? string.Empty;
     }
 
     public class CompactRecentsHelper
