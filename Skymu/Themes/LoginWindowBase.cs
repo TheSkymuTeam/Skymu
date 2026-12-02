@@ -1,5 +1,5 @@
-/*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+ï»¿/*==========================================================*/
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed

@@ -78,6 +78,7 @@
 		<AvaloniaResource Include="Themes\Skype4\Assets\**\*" Link="Themes\Skype4\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
 		<AvaloniaResource Include="Themes\Skype5\Assets\**\*" Link="Themes\Skype5\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
 		<AvaloniaResource Include="Themes\Skype6\Assets\**\*" Link="Themes\Skype6\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+		<AvaloniaResource Include="Themes\Skype7\Assets\**\*" Link="Themes\Skype7\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<!-- Emoji -->
 		<None Remove="Emoji\**\*" />

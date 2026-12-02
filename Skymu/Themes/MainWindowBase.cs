@@ -1,5 +1,5 @@
-/*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+ï»¿/*==========================================================*/
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -820,7 +820,7 @@ namespace Skymu.Theming
                     Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
                 }
                 SetWindow(WindowType.Home);
-                WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
+                WindowTitle = Settings.BrandingName + "ï¿½ - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
                 if (Settings.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);

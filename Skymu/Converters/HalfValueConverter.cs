@@ -22,6 +22,12 @@ namespace Skymu.Converters
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             double height = value is double d ? d : 0;
+            if (parameter is string mode && mode == "bubble")
+            {
+                if (height < 120)
+                    return 594d;
+                return Math.Max(height - 145d, 320d);
+            }
             return Math.Max((height / 2) - 30, 0);
         }
 

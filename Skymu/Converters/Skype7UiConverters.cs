@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Skymu;
@@ -131,6 +132,7 @@ namespace Skymu.Converters
         {
             var unread = values.Count > 0 && values[0] is int c && c > 0;
             var selected = values.Count > 1 && values[1] is true;
+            // opening the chat clears the bold , only an unread row that isn't open stays bold
             return unread && !selected ? FontWeight.Bold : FontWeight.Normal;
         }
     }
@@ -143,6 +145,36 @@ namespace Skymu.Converters
             var isSelf = values.Count > 1 && values[1] is true;
             return showSender && !isSelf;
         }
+    }
+
+    public sealed class SelfAvatarColumnConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => new GridLength(value is true ? 108 : 72);
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    public sealed class PresenceCutoutBrushConverter : IValueConverter
+    {
+        private static readonly IBrush Idle = new SolidColorBrush(Color.Parse("#F5FCFE"));
+        private static readonly IBrush Selected = new SolidColorBrush(Color.Parse("#C7EDFC"));
+
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is true ? Selected : Idle;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    public sealed class NotBoolConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is not true;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
     }
 
     public sealed class SelfMessageBubbleBrushConverter : IValueConverter
@@ -167,6 +199,34 @@ namespace Skymu.Converters
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotImplementedException();
+    }
+
+    public sealed class SidebarSubtitleConverter : IMultiValueConverter
+    {
+        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+        {
+            var text = Pick(values);
+            if (targetType == typeof(bool))
+                return !string.IsNullOrWhiteSpace(text);
+            return text;
+        }
+
+        private static string Pick(IList<object?> values)
+        {
+            if (values == null)
+                return "";
+            foreach (var value in values)
+            {
+                if (value is string s && !string.IsNullOrWhiteSpace(s)
+                    && s.IndexOf("participant", StringComparison.OrdinalIgnoreCase) < 0)
+                    return s;
+                if (value is Array arr)
+                    return arr.Length == 1 ? "1 member" : $"{arr.Length} members";
+                if (value is int n)
+                    return n == 1 ? "1 member" : $"{n} members";
+            }
+            return "";
+        }
     }
 
     public sealed class TextBoxHintVisibilityConverter : IMultiValueConverter

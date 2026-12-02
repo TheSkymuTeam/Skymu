@@ -130,6 +130,7 @@ namespace Skymu.ViewModels
         #endregion
 
         #region Events for the View
+        public event EventHandler Ready;
 
         public event EventHandler ConversationLoaded;
 

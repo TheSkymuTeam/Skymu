@@ -1,0 +1,218 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the project license agreement.
+    If you do not comply with those terms, you may not
+    modify or distribute any original code from the project.
+    ============================================================
+    License: https://skymu.app/legal/license
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    ============================================================
+-->
+<theming:LoginWindowBase
+    x:Class="Skymu.Skype7.Login"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    Title="{Binding [sMAINMENU_SKYPE]}"
+    Width="526"
+    Height="429"
+    Background="{DynamicResource Accent}"
+    Closing="Login_Closing"
+    DataContext="{StaticResource Lang}"
+    
+    
+    Loaded="Login_Loaded"
+    CanResize="False"
+    
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+<Window.Styles>
+    <Style Selector="HyperlinkButton">
+        <Setter Property="Foreground" Value="{DynamicResource Text.Hyperlink}" />
+    </Style>
+</Window.Styles>
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition  Height="20" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Rectangle
+            Grid.RowSpan="3"
+            Grid.ColumnSpan="3"
+            Width="300"
+            HorizontalAlignment="Center"
+            Fill="{DynamicResource Card.Background}"
+            Stretch="Fill" />
+         <controls:LoginMenuBar Grid.Row="0" x:Name="MenuBar"/>
+        <Grid Grid.Row="1">
+            <Image
+                Width="510"
+                Height="371"
+                Stretch="Fill" />
+            <Image
+                x:Name="Spinner"
+                Width="128"
+                Height="128"
+                Margin="0,0,0,48"
+                RenderTransformOrigin="0.50785,0.5001"
+                Source="Assets/Universal/Animations/spinner.png"
+                IsVisible="False">
+            </Image>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="270" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="68" />
+                    <RowDefinition Height="18" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                    x:Name="header"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    FontFamily="Arial"
+                    FontSize="20"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource Accent}"
+                    Text="{Binding [sF_LOGIN_WELCOME]}" />
+                <Grid
+                    x:Name="LoginControls"
+                    Grid.Row="2"
+                    Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="71" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Width="240">
+                        <!--  Protocol box  -->
+                        <TextBlock
+                            x:Name="ProtocolText"
+                            Margin="0,10,0,4"
+                            FontWeight="Normal"
+                            Text="Messaging service" />
+                        <ComboBox
+                            x:Name="ProtocolComboBox"
+                            Width="240"
+                            Height="21"
+                            Margin="0,0,0,6"
+                            Padding="6,3"
+                            IsEditable="False"
+                            SelectionChanged="ProtocolSelectionChanged" />
+
+                        <!--  Username box  -->
+                        <TextBlock
+                            x:Name="SkypeName"
+                            Margin="0,0,0,4"
+                            FontWeight="Normal"
+                            Text="{Binding [sF_USERENTRY_LABEL_USERNAME]}" />
+                        <TextBox
+                            x:Name="UsernameBox"
+                            Width="240"
+                            Height="21"
+                            Margin="0,0,0,6" />
+
+                        <!--  Password box  -->
+                        <TextBlock
+                            x:Name="PasswordLabel"
+                            Margin="0,0,0,4"
+                            FontWeight="Normal"
+                            Text="{Binding [sF_USERENTRY_LABEL_PASSWORD]}" />
+						<TextBox
+                            x:Name="PasswordTokenBox"
+                            PasswordChar="●"
+                            Width="240"
+                            Height="21"
+                            Margin="0,0,0,7" />
+<HyperlinkButton
+    x:Name="ForgotPasswordLink"
+    Height="28"
+    Margin="0,0,0,0"
+    FontWeight="Normal"
+    Content="Unable to login? Ask for help here!"
+    Click="Hyperlink_Click" />
+
+                        <!--  Sign-in button  -->
+
+
+                    </StackPanel>
+                    <controls:SliceControl
+                        x:Name="LoginButton"
+                        Grid.Row="1"
+                        Width="240"
+                        Margin="0,0,0,20"
+                        Cursor="Hand"
+                        DefaultIndex="0"
+                        DisabledIndex="0"
+                        ElementCount="5"
+                        HoverIndex="1"
+                        IsEnabled="False"
+                        LeftWidth="15"
+                        PressedIndex="4"
+                        RightWidth="15"
+                        Source="Assets/Themeable/Login/pill.png"
+                        StackDirection="Vertical"
+                        Text="{Binding [sZAPBUTTON_SIGNIN]}"
+                        TextColor="{DynamicResource Text.HighContrast}"
+                        TextFont="Tahoma"
+                        TextHorizontalAlignment="Center"
+                        TextSize="11"
+                        TextWeight="Bold"
+                        Themeable="True" />
+                    <!--  Footer panel  -->
+                    <Border
+                        x:Name="FooterPanel"
+                        Grid.Row="3"
+                        Width="270"
+                        Height="55"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource Accent}"
+                        CornerRadius="5">
+                        <StackPanel
+                            Grid.Row="1"
+                            Margin="15,0"
+                            VerticalAlignment="Center">
+                            <CheckBox
+                                x:Name="SaveCredentials"
+                                Height="16"
+                                Margin="0,0,0,5"
+                                Padding="5,0,0,0"
+                                Content="{Binding [sF_USERENTRY_CB_STOREPASSWORD]}"
+                                
+                                
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                            <CheckBox
+                                x:Name="StartOnWinStart"
+                                Height="16"
+                                Padding="5,0,0,0"
+                                Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
+                                
+                                
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</theming:LoginWindowBase>
+
+

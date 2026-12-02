@@ -397,10 +397,10 @@ namespace Skymu
             switch (Theme)
             {
                 case "Skype7":
-                    Universal.Theme = "Skype6";
+                    Universal.Theme = "Skype7";
                     Application.Current.Resources["Settings.ActiveTab"] = new SolidColorBrush(Color.Parse("#0095cc"));
                     Application.Current.Resources["Settings.ActiveTabText"] = new SolidColorBrush(Colors.White);
-                    new Skype6.Login().Show();
+                    new Skype7.Login().Show();
                     break;
                 case "Skype6":
                     // TODO: Make a better fix
