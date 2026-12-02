@@ -313,7 +313,11 @@ namespace Skymu
             mutex = null;
         }
 
-        public override void Initialize() => AvaloniaXamlLoader.Load(this);
+        public override void Initialize()
+        {
+            AvaloniaXamlLoader.Load(this);
+            Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => { new SkypeAeroFrame(window).Apply(); }); // diddy.exe
+        }
 
         private Bitmap GenerateAvatarImage(string avatar)
         {
