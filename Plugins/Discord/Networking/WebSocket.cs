@@ -59,6 +59,47 @@ namespace Discord.Networking
         internal Task ShutdownTask => _shutdownTcs.Task;
 
         internal JsonArray PrivateChannels { get; private set; } = new JsonArray();
+
+        internal Dictionary<string, string> ReadStates { get; private set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        internal bool IsUnread(string channelId, string lastMessageId)
+        {
+            if (channelId == null || lastMessageId == null)
+                return false;
+            if (!ReadStates.TryGetValue(channelId, out string lastRead))
+                return false;
+            if (lastRead == null)
+                return true;
+            if (!ulong.TryParse(lastMessageId, out ulong last) || !ulong.TryParse(lastRead, out ulong read))
+                return false;
+            return last > read;
+        }
+
+        internal static Dictionary<string, string> ParseReadStates(JsonNode ready)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            JsonNode node = ready?["read_state"];
+            if (node is JsonObject wrapped)
+                node = wrapped["entries"] ?? ready?["read_states"];
+            if (node == null)
+                node = ready?["read_states"];
+
+            if (node is JsonArray entries)
+            {
+                foreach (var entry in entries.OfType<JsonObject>())
+                {
+                    try
+                    {
+                        string id = entry["id"]?.GetValue<string>();
+                        string last = entry["last_message_id"]?.GetValue<string>();
+                        if (!string.IsNullOrEmpty(id))
+                            map[id] = last;
+                    }
+                    catch { }
+                }
+            }
+            return map;
+        }
         internal JsonArray Guilds { get; private set; } = new JsonArray();
 
         // Used for sending the first payload required
@@ -362,6 +403,7 @@ namespace Discord.Networking
                                 var readyData = json["d"];
 
                                 PrivateChannels = readyData?["private_channels"]?.DeepClone() as JsonArray ?? new JsonArray();
+                                ReadStates = ParseReadStates(readyData);
                                 Guilds = readyData?["guilds"]?.DeepClone() as JsonArray ?? new JsonArray();
                                 Ready?.Invoke(this, EventArgs.Empty);
                                 break;

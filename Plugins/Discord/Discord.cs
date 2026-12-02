@@ -84,6 +84,9 @@ namespace Discord
         public SynchronizationContext _uiContext;
         // This is to verify what users is in the recents list, used for message handling in WebSockets so we can refresh the list
         public Dictionary<string, string> _recentChannelMap = new Dictionary<string, string>();
+        private readonly Dictionary<string, Conversation> _dmPreviews = new Dictionary<string, Conversation>();
+        private readonly Dictionary<string, string> _dmPreviewMessageIds = new Dictionary<string, string>();
+        private readonly object _previewGate = new object();
         // The current user
         private User _currentUser;
 
@@ -748,6 +751,7 @@ namespace Discord
         private async Task<List<Conversation>> FetchContactsOrConversations(ListType listType)
         {
             var results = new List<Conversation>();
+            var previewTargets = listType == ListType.Recents ? new List<Conversation>() : null;
             try
             {
                 var dscChannels = HelperMethods.GetUserChannels(listType == ListType.Recents);
@@ -790,7 +794,12 @@ namespace Discord
                         DateTime lastMessageTime = GetTimestampFromSnowflake(channel["last_message_id"]?.GetValue<string>());
 
                         if (listType == ListType.Recents)
-                            results.Add(new DirectMessage(profileData, 0, channelId, lastMessageTime));
+                        {
+                            var dm = new DirectMessage(profileData, IsUnreadChannel(channel) ? 1 : 0, channelId, lastMessageTime);
+                            results.Add(dm);
+                            if (lastMessageTime != DateTime.MinValue)
+                                previewTargets.Add(dm);
+                        }
                         else
                             results.Add(new DirectMessage(profileData, 0, channelId));
                     }
@@ -841,14 +850,17 @@ namespace Discord
 
                         DateTime lastMessageTime = GetTimestampFromSnowflake(channel["last_message_id"]?.GetValue<string>());
 
-                        results.Add(new Group(
+                        var group = new Group(
                             groupName,
                             channelId,
-                            0,
+                            IsUnreadChannel(channel) ? 1 : 0,
                             members,
                             last_message_time: lastMessageTime,
                             avatar_hash: avatarHash
-                        ));
+                        );
+                        results.Add(group);
+                        if (lastMessageTime != DateTime.MinValue)
+                            previewTargets.Add(group);
                     }
                 }
             }
@@ -857,7 +869,305 @@ namespace Discord
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Error while fetching list: {ex.Message}"));
                 return new List<Conversation>();
             }
+
+            if (previewTargets != null && previewTargets.Count > 0)
+                await ApplyDmPreviews(previewTargets).ConfigureAwait(false);
+
             return results;
+        }
+
+        private static bool IsUnreadChannel(JsonObject channel)
+        {
+            string channelId = channel["id"]?.GetValue<string>();
+            string lastMessageId = channel["last_message_id"]?.GetValue<string>();
+            if (channelId == null || lastMessageId == null)
+                return false;
+            return WebSocketManager.IsUnread(channelId, lastMessageId);
+        }
+
+        private const int PreviewBatchSize = 30;
+
+        private async Task ApplyDmPreviews(List<Conversation> targets)
+        {
+            lock (_previewGate)
+            {
+                _dmPreviews.Clear();
+                _dmPreviewMessageIds.Clear();
+                foreach (var conversation in targets)
+                    _dmPreviews[conversation.Identifier] = conversation;
+            }
+
+            for (int offset = 0; offset < targets.Count; offset += PreviewBatchSize)
+            {
+                int count = Math.Min(PreviewBatchSize, targets.Count - offset);
+                var ids = new string[count];
+                for (int i = 0; i < count; i++)
+                    ids[i] = targets[offset + i].Identifier;
+
+                JsonArray messages = await PostPreloadMessages(ids).ConfigureAwait(false);
+                if (messages == null)
+                    return;
+
+                foreach (var node in messages)
+                {
+                    var message = node as JsonObject;
+                    if (message == null)
+                        continue;
+
+                    string channelId = ReadString(message, "channel_id");
+                    Conversation conversation;
+                    lock (_previewGate)
+                    {
+                        if (channelId == null || !_dmPreviews.TryGetValue(channelId, out conversation))
+                            continue;
+                    }
+
+                        try
+                    {
+                        AssignPreview(conversation, ReadString(message, "id"), FormatPreview(message), false);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine("[Discord] Skipped one message preview: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        private async Task<JsonArray> PostPreloadMessages(string[] channelIds)
+        {
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                string resp = await Client.Send(
+                    "channels/preload-messages",
+                    HttpMethod.Post,
+                    DiscordToken,
+                    new { channel_ids = channelIds }).ConfigureAwait(false);
+
+                if (string.IsNullOrEmpty(resp) || resp.StartsWith("[API/", StringComparison.Ordinal))
+                {
+                    Debug.WriteLine("[Discord] preload-messages was not sent");
+                    return null;
+                }
+
+                JsonNode parsed;
+                try
+                {
+                    parsed = JsonNode.Parse(resp);
+                }
+                catch
+                {
+                    Debug.WriteLine("[Discord] preload-messages returned a body that was not JSON");
+                    return null;
+                }
+
+                var messages = parsed as JsonArray;
+                if (messages != null)
+                    return messages;
+
+                var error = parsed as JsonObject;
+                double retryAfter = -1;
+                if (error != null && error["retry_after"] != null)
+                {
+                    try { retryAfter = error["retry_after"].GetValue<double>(); }
+                    catch { retryAfter = 1; }
+                }
+
+                if (retryAfter >= 0 && attempt == 0)
+                {
+                    int delayMs = (int)Math.Min(5000, Math.Max(0, retryAfter * 1000));
+                    await Task.Delay(delayMs).ConfigureAwait(false);
+                    continue;
+                }
+
+                Debug.WriteLine("[Discord] preload-messages was declined. Remaining previews were left blank.");
+                return null;
+            }
+
+            return null;
+        }
+
+        private string FormatPreview(JsonObject message)
+        {
+            string authorId = ReadString(message["author"] as JsonObject, "id");
+            string label = authorId != null && authorId == _currentUser?.Identifier
+                ? "You"
+                : ReadString(message["author"] as JsonObject, "global_name")
+                    ?? ReadString(message["author"] as JsonObject, "username")
+                    ?? "Someone";
+
+            string content = ReadString(message, "content");
+            if (message["mentions"] is JsonArray mentions)
+                content = HelperMethods.ReplaceIDWithName(mentions, content);
+            content = OneLine(content);
+
+            if (content == null && message["attachments"] is JsonArray attachments && attachments.Count > 0)
+                content = OneLine(ReadString(attachments[0] as JsonObject, "filename"));
+
+            if (content == null)
+            {
+                var stickers = message["sticker_items"] as JsonArray ?? message["stickers"] as JsonArray;
+                if (stickers != null && stickers.Count > 0)
+                    content = OneLine(ReadString(stickers[0] as JsonObject, "name"));
+            }
+
+            if (content == null)
+                return null;
+            return label + ": " + content;
+        }
+
+        private static string ReadString(JsonObject obj, string key)
+        {
+            if (obj == null)
+                return null;
+            try
+            {
+                return obj[key]?.GetValue<string>();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static string OneLine(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return null;
+
+            var line = new StringBuilder(text.Length);
+            bool pendingSpace = false;
+            foreach (char c in text)
+            {
+                if (char.IsWhiteSpace(c))
+                {
+                    if (line.Length > 0)
+                        pendingSpace = true;
+                    continue;
+                }
+
+                if (pendingSpace)
+                {
+                    line.Append(' ');
+                    pendingSpace = false;
+                }
+                line.Append(c);
+            }
+
+            return line.Length == 0 ? null : line.ToString();
+        }
+
+        private void RememberLivePreview(HelperClasses.DiscordMessageReceivedEventArgs e, bool onlyIfCurrent)
+        {
+            Conversation conversation;
+            lock (_previewGate)
+            {
+                if (!_dmPreviews.TryGetValue(e.ChannelId, out conversation))
+                    return;
+                if (onlyIfCurrent)
+                {
+                    string currentId;
+                    if (!_dmPreviewMessageIds.TryGetValue(e.ChannelId, out currentId) || currentId != e.Identifier)
+                        return;
+                }
+            }
+
+            string body = OneLine(e.Text);
+            if (body == null && e.Attachments != null && e.Attachments.Length > 0)
+                body = OneLine(e.Attachments[0]?.Name) ?? "Attachment";
+            if (body == null)
+                return;
+
+            string label = e.Sender != null && e.Sender.Identifier == _currentUser?.Identifier
+                ? "You"
+                : e.Sender?.DisplayName ?? "Someone";
+            AssignPreview(conversation, e.Identifier, label + ": " + body, true);
+        }
+
+        private void RefreshPreviewIfRemoved(string channelId, string messageId)
+        {
+            lock (_previewGate)
+            {
+                string currentId;
+                if (!_dmPreviews.ContainsKey(channelId)
+                    || !_dmPreviewMessageIds.TryGetValue(channelId, out currentId)
+                    || currentId != messageId)
+                    return;
+            }
+
+            _ = RefreshOnePreview(channelId);
+        }
+
+        private async Task RefreshOnePreview(string channelId)
+        {
+            try
+            {
+                JsonArray messages = await PostPreloadMessages(new[] { channelId }).ConfigureAwait(false);
+                if (messages == null)
+                    return;
+
+                Conversation conversation;
+                lock (_previewGate)
+                {
+                    if (!_dmPreviews.TryGetValue(channelId, out conversation))
+                        return;
+                }
+
+                JsonObject match = null;
+                foreach (var node in messages)
+                {
+                    var message = node as JsonObject;
+                    if (message != null && ReadString(message, "channel_id") == channelId)
+                    {
+                        match = message;
+                        break;
+                    }
+                }
+
+                if (match == null)
+                    AssignPreview(conversation, null, null, true);
+                else
+                    AssignPreview(conversation, ReadString(match, "id"), FormatPreview(match), true);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] Could not refresh one message preview: " + ex.Message);
+            }
+        }
+
+        private void AssignPreview(Conversation conversation, string messageId, string preview, bool replaceExisting)
+        {
+            void Apply()
+            {
+                lock (_previewGate)
+                {
+                    if (_dmPreviews.TryGetValue(conversation.Identifier, out var current) && !ReferenceEquals(current, conversation))
+                        return;
+                    if (!replaceExisting && messageId != null
+                        && _dmPreviewMessageIds.TryGetValue(conversation.Identifier, out var existing)
+                        && IsNewerSnowflake(existing, messageId))
+                        return;
+                    if (messageId != null)
+                        _dmPreviewMessageIds[conversation.Identifier] = messageId;
+                    else
+                        _dmPreviewMessageIds.Remove(conversation.Identifier);
+                }
+                conversation.Description = preview;
+            }
+
+            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
+                _uiContext.Post(_ => Apply(), null);
+            else
+                Apply();
+        }
+
+        private static bool IsNewerSnowflake(string left, string right)
+        {
+            ulong current;
+            ulong incoming;
+            if (!ulong.TryParse(left, out current) || !ulong.TryParse(right, out incoming))
+                return false;
+            return current > incoming;
         }
 
         private static void SplitDiscordUsername(string query, out string username, out string discriminator)
@@ -1448,23 +1758,29 @@ namespace Discord
 
                             var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
                             MessageTube?.Invoke(this, new MessageRecievedBottle(e.ChannelId, message, CheckIfGuildChannel(e)));
+                            RememberLivePreview(e, false);
                             break;
                         }
                     case MessageEventType.Update:
                         {
                             var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
                             MessageTube?.Invoke(this, new MessageEditedBottle(e.ChannelId, e.Identifier, message));
+                            RememberLivePreview(e, true);
                             break;
                         }
                     case MessageEventType.Delete:
                         {
                             MessageTube?.Invoke(this, new MessageDeletedBottle(e.ChannelId, e.Identifier));
+                            RefreshPreviewIfRemoved(e.ChannelId, e.Identifier);
                             break;
                         }
                     case MessageEventType.BulkDelete:
                         {
                             foreach (var id in e.BulkIdentifiers ?? Enumerable.Empty<string>())
+                            {
                                 MessageTube?.Invoke(this, new MessageDeletedBottle(e.ChannelId, id));
+                                RefreshPreviewIfRemoved(e.ChannelId, id);
+                            }
                             break;
                         }
                 }
@@ -1789,6 +2105,11 @@ namespace Discord
                 TypingUsersList.Clear();
             }
             UserIdToChannelId.Clear();
+            lock (_previewGate)
+            {
+                _dmPreviews.Clear();
+                _dmPreviewMessageIds.Clear();
+            }
 
             _recentChannelMap = new Dictionary<string, string>();
             UserIdToChannelId = new Dictionary<string, string>();

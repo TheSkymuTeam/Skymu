@@ -130,6 +130,11 @@ namespace Discord.Networking.Managers
             return Socket?.PrivateChannels?.DeepClone() as JsonArray ?? new JsonArray();
         }
 
+        public static bool IsUnread(string channelId, string lastMessageId)
+        {
+            return Socket?.IsUnread(channelId, lastMessageId) ?? false;
+        }
+
         public static JsonArray GetGuilds()
         {
             return Socket?.Guilds?.DeepClone() as JsonArray ?? new JsonArray();
