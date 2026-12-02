@@ -1518,11 +1518,24 @@ namespace Skymu.Theming
             menu.Open(c);
         }
 
+        protected virtual bool KeepConversationOnTabSwitch => false;
+
+        private Task ChangeSidebarTab(SliceControl tab)
+        {
+            if (KeepConversationOnTabSwitch)
+            {
+                if (tab == null || tab == _activeSidebarTab)
+                    return Task.CompletedTask;
+                return SelectTab(tab);
+            }
+            return SwitchSidebarTab(tab);
+        }
+
         protected async void SidebarTab_BtnDown(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            await SwitchSidebarTab(sender as SliceControl);
+            await ChangeSidebarTab(sender as SliceControl);
         }
 
         protected void TitleButton_Click(object sender, PointerReleasedEventArgs e)
@@ -1594,12 +1607,12 @@ namespace Skymu.Theming
 
         protected void OnContacts(object sender, RoutedEventArgs e)
         {
-            _ = SwitchSidebarTab(btnContacts);
+            _ = ChangeSidebarTab(btnContacts);
         }
 
         protected void OnRecent(object sender, RoutedEventArgs e)
         {
-            _ = SwitchSidebarTab(btnRecents);
+            _ = ChangeSidebarTab(btnRecents);
         }
 
         protected void OnHome(object sender, RoutedEventArgs e) => SetWindow(WindowType.Home);
