@@ -947,7 +947,7 @@ namespace Skymu.ViewModels
                 }
                 if (eR.Item is Message message)
                 {
-                    UpdateRecentsListOnNewMessage(e.ConversationId, message.Time);
+                    UpdateRecentsListOnNewMessage(e.ConversationId, message.Time, message.Author?.Identifier == Universal.CurrentUser?.Identifier);
                     if (message.Author?.Identifier == Universal.CurrentUser?.Identifier) return;
                     if ((Settings.NotificationTrigger & NotificationTriggerType.ALL) != 0)
                     {
@@ -1037,7 +1037,8 @@ namespace Skymu.ViewModels
 
         private void UpdateRecentsListOnNewMessage(
             string conversationId,
-            DateTime messageTimestamp
+            DateTime messageTimestamp,
+            bool fromSelf
         )
         {
             var conversation = ConversationList.FirstOrDefault(c =>
@@ -1047,6 +1048,8 @@ namespace Skymu.ViewModels
                 return;
 
             conversation.LastMessageTime = messageTimestamp;
+            if (!fromSelf && SelectedConversation?.Identifier != conversationId)
+                conversation.UnreadCount++;
             CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
         }
 
