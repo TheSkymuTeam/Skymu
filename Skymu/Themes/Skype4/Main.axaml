@@ -575,7 +575,8 @@
                     x:Name="ConversationGrid"
                     MaxWidth="626"
                     Margin="0,10,65,0"
-                    HorizontalAlignment="Stretch">
+                    HorizontalAlignment="Stretch"
+                    PointerReleased="ConversationGrid_PointerReleased">
                     <!--  148 + 428 + 50  -->
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

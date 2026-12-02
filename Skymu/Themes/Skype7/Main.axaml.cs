@@ -427,22 +427,6 @@ namespace Skymu.Skype7
                 };
             }
             AddHandler(KeyDownEvent, Window_Escape, RoutingStrategies.Tunnel, true);
-            if (ConversationItemsList != null)
-            {
-                ConversationItemsList.AddHandler(
-                    PointerReleasedEvent,
-                    Chat_RightClick,
-                    RoutingStrategies.Tunnel,
-                    true);
-            }
-            if (ConversationList != null)
-            {
-                ConversationList.AddHandler(
-                    PointerReleasedEvent,
-                    ConversationList_RightClick,
-                    RoutingStrategies.Tunnel,
-                    true);
-            }
 
             if (Universal.CallPlugin != null)
             {
@@ -851,62 +835,6 @@ namespace Skymu.Skype7
                 EmojiRecentEmpty.IsVisible = true;
         }
 
-        private void StatusBadge_Click(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            if (StatusArea == null)
-                return;
-            object res = null;
-            StatusArea.Resources.TryGetResource("StatusMenu", ActualThemeVariant, out res);
-            if (res is not Avalonia.Controls.ContextMenu)
-                StatusArea.TryFindResource("StatusMenu", ActualThemeVariant, out res);
-            if (res is not Avalonia.Controls.ContextMenu menu)
-                return;
-            e.Handled = true;
-            var host = StatusArea;
-            Dispatcher.UIThread.Post(() =>
-            {
-                try
-                {
-                    menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
-                    menu.Open(host);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine("[Skype7] status menu: " + ex);
-                }
-            });
-        }
-
-        private void Chat_RightClick(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Right)
-                return;
-            e.Handled = true;
-            Message message = MessageUnder(e.Source as Visual);
-            var screen = this.PointToScreen(e.GetPosition(this));
-            Dispatcher.UIThread.Post(() => ShowChatMenu(screen.X, screen.Y, message));
-        }
-
-        private void ConversationList_RightClick(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Right)
-                return;
-            e.Handled = true;
-            var screen = this.PointToScreen(e.GetPosition(this));
-            Dispatcher.UIThread.Post(() => ShowConversationMenu(screen.X, screen.Y));
-        }
-
-        private void Header_RightClick(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Right)
-                return;
-            e.Handled = true;
-            var screen = this.PointToScreen(e.GetPosition(this));
-            Dispatcher.UIThread.Post(() => ShowConversationMenu(screen.X, screen.Y));
-        }
-
         private static Message MessageUnder(Visual node)
         {
             while (node != null)
@@ -921,75 +849,6 @@ namespace Skymu.Skype7
         private IntPtr WindowHandle()
         {
             return TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
-        }
-
-        private void ShowChatMenu(int x, int y, Message message)
-        {
-            int command = NativeMenu.Show(WindowHandle(), x, y, new[]
-            {
-                NativeMenu.Item("Search with Bing", 1, false),
-                NativeMenu.Sep(),
-                NativeMenu.Item("Jump Back", 2),
-                NativeMenu.Sep(),
-                NativeMenu.Item("Copy Selection", 3, false),
-                NativeMenu.Item("Copy Message", 4, message != null),
-                NativeMenu.Item("Select All", 5),
-                NativeMenu.Sep(),
-                NativeMenu.Item("Move Bookmark Here", 6, message != null),
-            });
-            switch (command)
-            {
-                case 2:
-                    Universal.NotImplemented("Jump Back");
-                    break;
-                case 4:
-                    if (message != null)
-                        vmodel.CopyMessage(message);
-                    break;
-                case 6:
-                    if (message != null)
-                        vmodel.MoveBookmark(message);
-                    break;
-            }
-        }
-
-        private void ShowConversationMenu(int x, int y)
-        {
-            var entries = new List<NativeMenu.Entry>
-            {
-                NativeMenu.Item("Call Group", 1),
-                NativeMenu.Item("Video Call", 2),
-                NativeMenu.Item("Send IM", 3),
-                NativeMenu.Item("Send Video Message", 4),
-                NativeMenu.Item("Send SMS Message", 5),
-                NativeMenu.Item("Send Contacts...", 6),
-                NativeMenu.Item("Send files...", 7),
-                NativeMenu.Item("Share Screens...", 8),
-                NativeMenu.Sep(),
-                NativeMenu.Item("View Profile", 9, false),
-                NativeMenu.Item("Change topic...", 10, false),
-                NativeMenu.Item("Leave Conversation", 11, false),
-                NativeMenu.Sep(),
-                NativeMenu.Item("Add to Favorites", 12, false),
-                NativeMenu.Item("Add to List", 13, false),
-                NativeMenu.Item("Mark as Unread", 14, false),
-                NativeMenu.Item("View Old Messages", 15, false),
-                NativeMenu.Item("Save Group in Your Contacts", 16, false),
-                NativeMenu.Sep(),
-                NativeMenu.Item("Hide conversation", 17),
-            };
-            int command = NativeMenu.Show(WindowHandle(), x, y, entries.ToArray());
-            if (command <= 0)
-                return;
-            string[] names =
-            {
-                "", "Call Group", "Video Call", "Send IM", "Send Video Message", "Send SMS Message",
-                "Send Contacts", "Send files", "Share Screens", "View Profile", "Change topic",
-                "Leave Conversation", "Add to Favorites", "Add to List", "Mark as Unread",
-                "View Old Messages", "Save Group in Your Contacts", "Hide conversation",
-            };
-            if (command < names.Length)
-                Universal.NotImplemented(names[command]);
         }
 
         #endregion

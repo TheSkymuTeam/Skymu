@@ -154,6 +154,10 @@ namespace Skymu.ViewModels
 
         #region Commands
 
+        // Generic context menu stuff
+
+        public IRelayCommand<string> NotImplementedCommand { get; }
+
         // Status context menu stuff
         public IAsyncRelayCommand<string> SetStatusCommand { get; }
 
@@ -377,6 +381,7 @@ namespace Skymu.ViewModels
             MoveBookmarkCommand = new RelayCommand<Message>(MoveBookmark);
             CopyMessageCommand = new RelayCommand<Message>(CopyMessage);
             SetStatusCommand = new AsyncRelayCommand<string>(SetStatusAsync);
+            NotImplementedCommand = new RelayCommand<string>(name => Universal.NotImplemented(name));
             // end stuff
 
             SendMessageCommand = new AsyncRelayCommand<string>(SendMessage);

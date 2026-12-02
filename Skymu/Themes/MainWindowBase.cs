@@ -1,5 +1,5 @@
 ﻿/*==========================================================*/
-// Copyright � The Skymu Team and other contributors.
+// Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -820,7 +820,7 @@ namespace Skymu.Theming
                     Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
                 }
                 SetWindow(WindowType.Home);
-                WindowTitle = Settings.BrandingName + "� - " + Universal.CurrentUser.Username;
+                WindowTitle = Settings.BrandingName + "© - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
                 if (Settings.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);
@@ -1459,17 +1459,27 @@ namespace Skymu.Theming
 
         protected void ConversationList_ItemClicked(object sender, PointerReleasedEventArgs e)
         {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            var selected = ((ListBox)sender).SelectedItem;
-            if (selected is Metadata selectedMetadata)
-                SelectedContact = selectedMetadata;
-            if (selected is DateHeaderItem)
+            // load conversation
+            if (e.InitialPressMouseButton == MouseButton.Left)
             {
-                ((ListBox)sender).SelectedItem = null;
-                return;
+                var selected = ((ListBox)sender).SelectedItem;
+                if (selected is Metadata selectedMetadata)
+                    SelectedContact = selectedMetadata;
+                if (selected is DateHeaderItem)
+                {
+                    ((ListBox)sender).SelectedItem = null;
+                    return;
+                }
+                HandleConversationSelection(selected);
             }
-            HandleConversationSelection(selected);
+            // show context menu
+            else if (e.InitialPressMouseButton == MouseButton.Right)
+            {
+                if (sender is not Control c) return;
+                if (!c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+                menu.DataContext = vmodel;
+                menu.Open(c);
+            }
         }
 
         protected void Chat_Close(object sender, PointerReleasedEventArgs e)
@@ -1481,6 +1491,18 @@ namespace Skymu.Theming
         {
             if (sender is not Control c) return;
             if (!c.TryFindResource("StatusMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+
+            menu.DataContext = vmodel;
+            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+            menu.Open(c);
+        }
+
+        protected void ConversationGrid_PointerReleased(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Right)
+                return;
+            if (sender is not Control c) return;
+            if (!c.TryFindResource("MessageMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
 
             menu.DataContext = vmodel;
             menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
