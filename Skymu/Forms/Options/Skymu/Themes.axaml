@@ -180,7 +180,7 @@
                         Tag="Skype6" />
                     <ComboBoxItem
                         Padding="6,0"
-                        Content="Skype 7 (experimental)"
+                        Content="Skype 7"
                         Tag="Skype7" />
                 </ComboBox>
             </StackPanel>

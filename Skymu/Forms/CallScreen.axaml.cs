@@ -143,6 +143,7 @@ namespace Skymu.Forms
                 bottom_gradient.Opacity = 0.6;
                 _floorRow.Height = new GridLength(110);
             }
+            else _floorRow.Height = new GridLength(0);
 
             SetButtonSource(SidebarButton, location.SidebarToggle);
             SetButtonSource(ChatButton, location.ChatToggle);

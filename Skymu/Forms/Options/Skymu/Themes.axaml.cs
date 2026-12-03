@@ -38,7 +38,7 @@ namespace Skymu.Forms.OptionPages.Skymu
                     new EraItem("Skype4", "Skype 4", "Skymu Team"),
                     new EraItem("Skype5", "Skype 5", "Skymu Team"),
                     new EraItem("Skype6", "Skype 6", "Skymu Team"),
-                    new EraItem("Skype7", "Skype 7 (experimental)", "Skymu Team"),
+                    new EraItem("Skype7", "Skype 7", "Skymu Team"),
                 };
 
                 EraList.SelectedValue = Settings.Theme;

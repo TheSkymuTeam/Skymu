@@ -110,6 +110,8 @@ namespace Skymu.Controls {
                 };
             }
 
+            ClipToBounds = true;
+
             // Mouse events
             PointerEntered += (s, e) => {
                 if(!IsEnabled)
@@ -763,16 +765,18 @@ namespace Skymu.Controls {
             );
         }
 
-        private void SyncOverlayLayout() {
-            OverlayMiddle.Width = MiddleSlice.Bounds.Width;
-            OverlayMiddle.Height = MiddleSlice.Bounds.Height;
+        private void SyncOverlayLayout()
+        {
+            OverlayMiddle.Width = MiddleSlice.Width;   
+            OverlayMiddle.Height = MiddleSlice.Height;
             OverlayMiddle.IsVisible = MiddleSlice.IsVisible;
 
-            if(SliceMode > 0) {
-                OverlayLeft.Width = LeftSlice.Bounds.Width;
-                OverlayLeft.Height = LeftSlice.Bounds.Height;
-                OverlayRight.Width = RightSlice.Bounds.Width;
-                OverlayRight.Height = RightSlice.Bounds.Height;
+            if (SliceMode > 0)
+            {
+                OverlayLeft.Width = LeftSlice.Width;
+                OverlayLeft.Height = LeftSlice.Height;
+                OverlayRight.Width = RightSlice.Width;
+                OverlayRight.Height = RightSlice.Height;
                 OverlayLeft.IsVisible = LeftSlice.IsVisible;
                 OverlayRight.IsVisible = RightSlice.IsVisible;
             }
