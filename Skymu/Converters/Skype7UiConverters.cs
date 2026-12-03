@@ -22,6 +22,20 @@ namespace Skymu.Converters
             => throw new NotImplementedException();
     }
 
+    public sealed class IsSelfConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var id = value as string;
+            return !string.IsNullOrEmpty(id) && id == Universal.CurrentUser?.Identifier;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return AvaloniaProperty.UnsetValue;
+        }
+    }
+
     public sealed class NotSelfFromIdentifierConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

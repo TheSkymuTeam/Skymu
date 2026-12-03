@@ -131,11 +131,11 @@
         <converters:BoolToWhiteForegroundConverter
             x:Key="SelectedToWhite"
             FalseBrushResourceKey="Text.VeryHighContrast"
-            TrueBrush="{DynamicResource Card.Background}" />
+            TrueBrush="White" />
         <converters:BoolToWhiteForegroundConverter
             x:Key="SelectedToWhiteFromLow"
             FalseBrushResourceKey="Text.LowContrast"
-            TrueBrush="{DynamicResource Card.Background}" />
+            TrueBrush="White" />
         <converters:BoolToDoubleConverter
             x:Key="BoolToAngle"
             FalseValue="0"

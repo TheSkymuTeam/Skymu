@@ -184,7 +184,7 @@
         <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
         <converters:TextStatusConverter x:Key="TextStatusConverter" />
         <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
-        <local:IsSelfConverter x:Key="IsSelfConverter" />
+        <converters:IsSelfConverter x:Key="IsSelfConverter" />
         <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
         <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
         <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />

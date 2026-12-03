@@ -921,11 +921,6 @@ namespace Skymu.ViewModels
 
         #endregion
 
-        #region Image viewer
-        private void OpenImageViewer() { }
-
-        #endregion
-
         #region Incoming item handler
 
         public void HandleIncoming(MessageBottle e)

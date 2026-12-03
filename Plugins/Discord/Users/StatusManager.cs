@@ -61,11 +61,5 @@ namespace Discord.Users
 
             UserStore.UpdatePresence(userId, status, customStatus);
         }
-
-        public class StatusData
-        {
-            public string Status { get; set; }
-            public string CustomStatus { get; set; }
-        }
     }
 }
