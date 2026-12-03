@@ -1123,6 +1123,26 @@
                                             TextSize="13"
                                             TextWeight="Bold"
                                             Themeable="True" />
+                                        <Border
+                                            x:Name="btnServersUnread"
+                                            Grid.Column="1"
+                                            Height="18"
+                                            MinWidth="18"
+                                            Margin="0,0,4,0"
+                                            Padding="5,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource Unread.Badge.Background}"
+                                            CornerRadius="9"
+                                            IsVisible="False">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="11"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                                Text="" />
+                                        </Border>
                                         <controls:SliceControl
                                             x:Name="btnRecents"
                                             Grid.Column="2"
@@ -1145,6 +1165,26 @@
                                             TextSize="13"
                                             TextWeight="Bold"
                                             Themeable="True" />
+                                        <Border
+                                            x:Name="btnRecentsUnread"
+                                            Grid.Column="2"
+                                            Height="18"
+                                            MinWidth="18"
+                                            Margin="0,0,4,0"
+                                            Padding="5,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource Unread.Badge.Background}"
+                                            CornerRadius="9"
+                                            IsVisible="False">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="11"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                                Text="" />
+                                        </Border>
                                     </Grid>
                                 </Border>
                             </StackPanel>

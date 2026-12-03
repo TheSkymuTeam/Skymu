@@ -46,6 +46,18 @@ namespace Skymu.Skype5
         private readonly Bitmap recentsBtnImageEmpty = ImageHelper.Load(
             "Themeable/main_recents-empty.png"
         );
+        private readonly Bitmap recentsBtnImageUnreadEmpty = ImageHelper.Load(
+            "Themeable/main_recents-unread-empty.png"
+        );
+        private readonly Bitmap serversBtnImage = ImageHelper.Load(
+            "Themeable/main_servers.png"
+        );
+        private readonly Bitmap serversBtnImageEmpty = ImageHelper.Load(
+            "Themeable/main_servers-empty.png"
+        );
+        private readonly Bitmap serversBtnImageUnreadEmpty = ImageHelper.Load(
+            "Themeable/main_servers-unread-empty.png"
+        );
 
         #endregion
 
@@ -96,7 +108,9 @@ namespace Skymu.Skype5
                 if (SidebarColumn.Width.Value <= 185)
                 {
                     btnContacts.Source = contactsBtnImageEmpty;
-                    btnRecents.Source = recentsBtnImageEmpty;
+                    btnRecents.Source = btnRecents.GetState() == ButtonVisualState.Pressed
+                        ? recentsBtnImageUnreadEmpty
+                        : recentsBtnImageEmpty;
                     btnContacts.TextLeftMargin = 5;
                     btnRecents.TextLeftMargin = 5;
                     SidebarTabs.ColumnDefinitions[0].Width = GridLength.Auto;
@@ -114,6 +128,12 @@ namespace Skymu.Skype5
                     btnContacts.TextHorizontalAlignment = HorizontalAlignment.Left;
                 }
             }
+            if (SidebarColumn.Width.Value <= 185 && btnServers.IsVisible != false)
+                btnServers.Source = btnServers.GetState() == ButtonVisualState.Pressed
+                    ? serversBtnImageUnreadEmpty
+                    : serversBtnImageEmpty;
+            else if (btnServers.IsVisible != false)
+                btnServers.Source = serversBtnImage;
             if (SidebarColumn.Width.Value < 195)
             {
                 MakeGroupButton.OverlayText.IsVisible = false;

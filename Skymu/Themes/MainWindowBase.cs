@@ -44,6 +44,7 @@ using Skymu.ViewModels;
 using Skymu.WebServices;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -303,6 +304,183 @@ namespace Skymu.Theming
         {
             Application.Current.TryGetResource(key, ActualThemeVariant, out var resource);
             return (IBrush)resource;
+        }
+
+        private bool SidebarTabUnreadEnabled =>
+            Universal.Theme == "Skype4"
+            || Universal.Theme == "Skype5"
+            || Universal.Theme == "Skype6";
+
+        private bool SidebarTabUnreadSourceEnabled =>
+            Universal.Theme == "Skype5" || Universal.Theme == "Skype6";
+
+        private readonly List<Conversation> _trackedUnreadConversations =
+            new List<Conversation>();
+        private readonly Dictionary<SliceControl, Bitmap> _sidebarTabOriginalSources =
+            new Dictionary<SliceControl, Bitmap>();
+        private readonly Dictionary<SliceControl, Bitmap> _sidebarTabUnreadSources =
+            new Dictionary<SliceControl, Bitmap>();
+        private readonly Dictionary<SliceControl, IBrush> _sidebarTabOriginalTextColors =
+            new Dictionary<SliceControl, IBrush>();
+        private readonly Dictionary<SliceControl, IBrush> _sidebarTabOriginalTextPressedColors =
+            new Dictionary<SliceControl, IBrush>();
+
+        public void UpdateSidebarTabUnread()
+        {
+            if (!SidebarTabUnreadEnabled)
+                return;
+
+            SyncTrackedUnreadConversations();
+
+            int conversationCount = vmodel?.ConversationList?.Count(c =>
+                c != null && c.UnreadCount > 0
+            ) ?? 0;
+            int serverCount = CountUnreadServerChannels();
+
+            SetSidebarTabUnread(
+                btnRecents,
+                Part<Border>(nameof(btnRecents) + "Unread"),
+                conversationCount,
+                "Themeable/main_recents-unread.png"
+            );
+            SetSidebarTabUnread(
+                btnServers,
+                Part<Border>(nameof(btnServers) + "Unread"),
+                serverCount,
+                "Themeable/main_servers-unread.png"
+            );
+        }
+
+        private int CountUnreadServerChannels()
+        {
+            if (vmodel?.ServerList == null)
+                return 0;
+
+            int count = 0;
+            foreach (Server server in vmodel.ServerList)
+            {
+                if (server?.Channels == null)
+                    continue;
+                count += server.Channels.Count(c => c != null && c.UnreadCount > 0);
+            }
+            return count;
+        }
+
+        private void SetSidebarTabUnread(
+            SliceControl tab,
+            Border bubble,
+            int count,
+            string unreadSourcePath
+        )
+        {
+            bool unread = count > 0;
+            bool selected =
+                tab != null
+                && (
+                    ReferenceEquals(_activeSidebarTab, tab)
+                    || tab.GetState() == ButtonVisualState.Pressed
+                );
+            bool unreadTabSource =
+                unread && !selected && SidebarTabUnreadSourceEnabled;
+
+            if (bubble != null)
+            {
+                bubble.IsVisible = unread && !unreadTabSource;
+                if (bubble.Child is TextBlock text)
+                    text.Text = count.ToString();
+                bubble.Background = GetBrush("Unread.Badge.Background");
+                if (bubble.Child is TextBlock bubbleText)
+                    bubbleText.Foreground = GetBrush("Text.VeryLowContrast");
+            }
+
+            if (tab != null && SidebarTabUnreadSourceEnabled)
+                SetSidebarTabSource(tab, unreadTabSource, unreadSourcePath);
+        }
+
+        private void SetSidebarTabSource(
+            SliceControl tab,
+            bool unread,
+            string unreadSourcePath
+        )
+        {
+            if (!_sidebarTabOriginalSources.TryGetValue(tab, out Bitmap original))
+            {
+                original = tab.Source;
+                _sidebarTabOriginalSources[tab] = original;
+            }
+
+            Bitmap target;
+            if (unread)
+            {
+                if (!_sidebarTabUnreadSources.TryGetValue(tab, out Bitmap unreadSource))
+                {
+                    unreadSource = ImageHelper.Load(unreadSourcePath);
+                    _sidebarTabUnreadSources[tab] = unreadSource;
+                }
+                target = unreadSource;
+            }
+            else
+            {
+                target = original;
+            }
+
+            if (!ReferenceEquals(tab.Source, target))
+                tab.Source = target;
+
+            if (!_sidebarTabOriginalTextColors.TryGetValue(tab, out IBrush originalTextColor))
+            {
+                originalTextColor = tab.TextColor;
+                _sidebarTabOriginalTextColors[tab] = originalTextColor;
+            }
+            if (!_sidebarTabOriginalTextPressedColors.TryGetValue(tab, out IBrush originalTextPressedColor))
+            {
+                originalTextPressedColor = tab.TextColorPressed;
+                _sidebarTabOriginalTextPressedColors[tab] = originalTextPressedColor;
+            }
+
+            IBrush textColor = unread ? Brushes.White : originalTextColor;
+            IBrush textPressedColor = unread ? Brushes.White : originalTextPressedColor;
+            if (tab.TextColorPressed != textPressedColor)
+                tab.TextColorPressed = textPressedColor;
+            if (tab.TextColor != textColor)
+                tab.TextColor = textColor;
+            tab.SetState(tab.GetState());
+        }
+
+        private void SyncTrackedUnreadConversations()
+        {
+            foreach (Conversation conversation in _trackedUnreadConversations)
+                conversation.PropertyChanged -= OnTrackedUnreadPropertyChanged;
+            _trackedUnreadConversations.Clear();
+
+            if (vmodel?.ConversationList != null)
+                _trackedUnreadConversations.AddRange(
+                    vmodel.ConversationList.Where(c => c != null)
+                );
+
+            if (vmodel?.ServerList != null)
+            {
+                foreach (Server server in vmodel.ServerList)
+                {
+                    if (server?.Channels == null)
+                        continue;
+                    _trackedUnreadConversations.AddRange(
+                        server.Channels.Where(c => c != null)
+                    );
+                }
+            }
+
+            foreach (Conversation conversation in _trackedUnreadConversations)
+                conversation.PropertyChanged += OnTrackedUnreadPropertyChanged;
+        }
+
+        private void OnTrackedUnreadPropertyChanged(
+            object sender,
+            PropertyChangedEventArgs e
+        )
+        {
+            if (e.PropertyName == nameof(Conversation.UnreadCount) || e.PropertyName == null)
+                UpdateSidebarTabUnread();
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -623,6 +801,10 @@ namespace Skymu.Theming
 
             vmodel.ApplySession(session);
 
+            vmodel.ConversationList.CollectionChanged += (s, e) => UpdateSidebarTabUnread();
+            vmodel.ServerList.CollectionChanged += (s, e) => UpdateSidebarTabUnread();
+            UpdateSidebarTabUnread();
+
             vmodel.SignOutRequested += (s, e) =>
             {
                 ShowLogin();
@@ -645,10 +827,12 @@ namespace Skymu.Theming
                 {
                     ConfigureCompactRecentsList();
                 }
+                UpdateSidebarTabUnread();
             };
 
             vmodel.ConversationChanged += async (s, e) =>
             {
+                UpdateSidebarTabUnread();
                 if (!(s is Conversation sc)) return;
                 RememberConversation(sc);
                 DirectMessage sdm = null;
@@ -1281,6 +1465,7 @@ namespace Skymu.Theming
                     break;
             }
             OnTabSelected(tab_to_select);
+            UpdateSidebarTabUnread();
             if (
                 tab_to_select.Name != "btnServers"
                 && SelectedContact is Metadata SelectedMetadata
