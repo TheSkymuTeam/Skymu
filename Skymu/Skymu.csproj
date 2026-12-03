@@ -83,16 +83,21 @@
 		<!-- Emoji -->
 		<None Remove="Emoji\**\*" />
 		<AvaloniaResource Include="Emoji\**\*" />
+		<None Remove="Shaders\**" />
 
 		<!-- Sounds -->
 		<None Remove="Sounds*\**\*" />
 		<AvaloniaResource Include="Sounds*\**\*" />
+		<AvaloniaResource Remove="Shaders\**" />
+		<AvaloniaXaml Remove="Shaders\**" />
 
 		<!-- Languages as Content -->
 		<None Remove="Languages\**\*" />
 		<Page Remove="Languages\**\*" />
 		<EmbeddedResource Remove="Languages\**\*" />
+		<EmbeddedResource Remove="Shaders\**" />
 		<Compile Remove="Languages\**\*" />
+		<Compile Remove="Shaders\**" />
 		<Content Include="Languages\**\*">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
@@ -129,13 +134,6 @@
 		<Content Include="Colorways\**\*.axaml">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Remove="Shaders\Darken.ps" />
-		<None Remove="Shaders\DarkenLighten.ps" />
-		<AvaloniaResource Include="Shaders\Darken.ps" />
-		<AvaloniaResource Include="Shaders\DarkenLighten.ps" />
 	</ItemGroup>
 
 	<ItemGroup>

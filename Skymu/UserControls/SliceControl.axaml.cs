@@ -11,23 +11,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
-using Skymu.Shaders;
-using System;
-using Avalonia.Input;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using System.Windows.Input;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Skymu.Shaders;
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace Skymu.Controls {
     public enum SpriteStackDirection {
@@ -1120,14 +1122,62 @@ namespace Skymu.Controls {
                 brush.Source = Source;
 
             var newViewbox = new RelativeRect(x, y, Math.Max(0, w), Math.Max(0, h), RelativeUnit.Relative);
-            if(brush.SourceRect != newViewbox)
+            if (brush.SourceRect != newViewbox)
                 brush.SourceRect = newViewbox;
 
-            if(!ReferenceEquals(rect.Fill, brush))
-                rect.Fill = brush;
+            ApplyDarkSource(brush, Universal.IsDarkTheme && Themeable);
 
-            // if (Universal.IsDarkTheme && Themeable) rect.Effect = new DarkenShader();
-            else rect.Effect = null;
+            if (!ReferenceEquals(rect.Fill, brush))
+                rect.Fill = brush;
+        }
+
+        private readonly ConditionalWeakTable<Bitmap, Bitmap> _darkOf = new();
+        private readonly ConditionalWeakTable<Bitmap, Bitmap> _originalOf = new();
+
+        private void ApplyDarkSource(ImageBrush brush, bool dark)
+        {
+            if (brush.Source is not Bitmap current) return;
+
+            Bitmap target;
+            if (dark)
+            {
+                if (_originalOf.TryGetValue(current, out _)) return; // already the dark copy
+                target = _darkOf.GetValue(current, orig =>
+                {
+                    var d = DarkenBitmap(orig);
+                    _originalOf.Add(d, orig);
+                    return d;
+                });
+            }
+            else
+            {
+                if (!_originalOf.TryGetValue(current, out target)) return; // already the original
+            }
+
+            if (!ReferenceEquals(brush.Source, target))
+                brush.Source = target;
+        }
+
+        private unsafe Bitmap DarkenBitmap(Bitmap src, double intensity = 0.9)
+        {
+            int f = (int)((1.0 - intensity * 0.9) * 256); // 0.19 -> 48/256
+            var wb = new WriteableBitmap(src.PixelSize, src.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
+            using (var fb = wb.Lock())
+            {
+                src.CopyPixels(fb, AlphaFormat.Premul);
+                for (int y = 0; y < fb.Size.Height; y++)
+                {
+                    byte* row = (byte*)fb.Address + y * fb.RowBytes;
+                    for (int x = 0; x < fb.Size.Width; x++)
+                    {
+                        byte* p = row + x * 4; // B, G, R, A
+                        p[0] = (byte)((p[0] * f) >> 8);
+                        p[1] = (byte)((p[1] * f) >> 8);
+                        p[2] = (byte)((p[2] * f) >> 8);
+                    }
+                }
+            }
+            return wb;
         }
 
         private void SetNineSliceVisibility(bool visible) {
