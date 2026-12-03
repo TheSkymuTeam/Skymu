@@ -32,7 +32,7 @@
 
         <Grid
             Grid.Column="0"
-            Background="White"
+            Background="{DynamicResource Card.Background}"
             RowDefinitions="49,Auto,*">
 
             <Border
@@ -114,13 +114,13 @@
                             Padding="8,6"
                             VerticalContentAlignment="Top"
                             AcceptsReturn="False"
-                            Background="White"
-                            BorderBrush="#9DB7C9"
+                            Background="{DynamicResource Card.Background}"
+                            BorderBrush="{DynamicResource Card.Border}"
                             BorderThickness="1"
                             CornerRadius="3"
                             FontFamily="Helvetica, Arial"
                             FontSize="12"
-                            Foreground="#333"
+                            Foreground="{DynamicResource Text.HighContrast}"
                             KeyDown="MoodBox_KeyDown"
                             MaxLength="1000"
                             TextWrapping="Wrap"
@@ -167,7 +167,7 @@
                                                 Margin="0,6,0,0"
                                                 FontFamily="Helvetica, Arial"
                                                 FontSize="12"
-                                                Foreground="#333"
+                                                Foreground="{DynamicResource Text.HighContrast}"
                                                 Text="{Binding Name}"
                                                 TextAlignment="Center"
                                                 TextTrimming="CharacterEllipsis" />
