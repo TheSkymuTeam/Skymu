@@ -57,10 +57,8 @@ namespace Skymu.Forms.Pages
 
             if (update_info != null && (manual || (IsNullOrEmpty(Settings.SkippedVersion) && update_info?.info.GetVersionString() != Settings.SkippedVersion)))
             {
-                if (exwin != null)
-                    window = exwin;
-                else
-                    window = new SkinnedWindow(this);
+                if (exwin != null) window = exwin;
+                else window = new SkinnedWindow(this);
                 window.Width = 518;
                 window.Height = 394;
                 window.SizeToContent = SizeToContent.Manual;

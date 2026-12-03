@@ -1006,8 +1006,7 @@ namespace Discord
                 : seenUpToMessageId;
 
             conversation.UnreadCount = 0;
-            if (!(conversation is ServerChannel))
-                UnreadTube?.Invoke(this, new UnreadBottle(channelId, 0));
+            UnreadTube?.Invoke(this, new UnreadBottle(channelId, 0));
 
             if (string.IsNullOrEmpty(lastMessageId))
                 return true;

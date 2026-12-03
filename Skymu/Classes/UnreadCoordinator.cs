@@ -25,6 +25,8 @@ namespace Skymu.Infrastructure
 {
     public sealed class UnreadCoordinator : IDisposable
     {
+        public bool DisableServerUnread { get; set; } = true;
+        private bool SuppressUnread(Conversation c) => DisableServerUnread && (c is ServerChannel);
         private readonly object _gate = new object();
         private readonly Dictionary<string, string> _lastSeen = new Dictionary<string, string>(
             StringComparer.Ordinal
@@ -109,6 +111,8 @@ namespace Skymu.Infrastructure
             {
                 if (conversation == null || string.IsNullOrEmpty(conversation.Identifier))
                     continue;
+                if (SuppressUnread(conversation))
+                    continue;
                 if (stored.TryGetValue(conversation.Identifier, out int count) && count > 0)
                     conversation.UnreadCount = count;
             }
@@ -143,6 +147,9 @@ namespace Skymu.Infrastructure
                 return;
             }
 
+            if (SuppressUnread(conversation))
+                return;
+
             conversation.UnreadCount = Math.Max(0, conversation.UnreadCount) + 1;
             Persist(conversation);
         }
@@ -161,7 +168,7 @@ namespace Skymu.Infrastructure
             DirectMessage contact = _resolveContact?.Invoke(conversationId);
             if (contact != null && !ReferenceEquals(contact, conversation))
             {
-                contact.UnreadCount = Math.Max(0, count);
+                contact.UnreadCount = SuppressUnread(contact) ? 0 : Math.Max(0, count);
                 if (lastMessageTime.HasValue)
                     contact.LastMessageTime = lastMessageTime.Value;
             }
@@ -172,7 +179,7 @@ namespace Skymu.Infrastructure
             if (conversation == null || _disposed)
                 return;
 
-            conversation.UnreadCount = Math.Max(0, count);
+            conversation.UnreadCount = SuppressUnread(conversation) ? 0 : Math.Max(0, count);
             if (lastMessageTime.HasValue)
                 conversation.LastMessageTime = lastMessageTime.Value;
             Persist(conversation);
@@ -214,6 +221,9 @@ namespace Skymu.Infrastructure
         public void Persist(Conversation conversation)
         {
             if (_database == null || conversation == null || string.IsNullOrEmpty(conversation.Identifier))
+                return;
+
+            if (SuppressUnread(conversation))
                 return;
 
             try
