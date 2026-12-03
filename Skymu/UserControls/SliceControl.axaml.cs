@@ -23,7 +23,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Skymu.Shaders;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
