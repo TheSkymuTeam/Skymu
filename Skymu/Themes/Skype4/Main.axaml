@@ -157,11 +157,11 @@
         <converters:BoolToWhiteForegroundConverter
             x:Key="SelectedToWhite"
             FalseBrushResourceKey="Text.VeryHighContrast"
-            TrueBrush="White" />
+            TrueBrush="{DynamicResource Card.Background}" />
         <converters:BoolToWhiteForegroundConverter
             x:Key="SelectedToWhiteFromLow"
             FalseBrushResourceKey="Text.LowContrast"
-            TrueBrush="White" />
+            TrueBrush="{DynamicResource Card.Background}" />
         <converters:BoolToDoubleConverter
             x:Key="BoolToAngle"
             FalseValue="0"
@@ -1028,7 +1028,7 @@
                                                     Height="74"
                                                     HorizontalAlignment="Right"
                                                     VerticalAlignment="Center"
-                                                    Background="#FFFFFF">
+                                                    Background="{DynamicResource Card.Background}">
                                                     <Border Background="Transparent">
                                                         <Border.Effect>
                                                             <DropShadowEffect
@@ -1145,7 +1145,7 @@
                                             Margin="5,0,0,0"
                                             HorizontalAlignment="Stretch"
                                             VerticalAlignment="Center"
-                                            Foreground="#FFFFFF"
+                                            Foreground="{DynamicResource Card.Background}"
                                             Text="{Binding [sACCOUNT_PANEL_NO_SUBSCRIPTION], Source={StaticResource Lang}, StringFormat=$ 0.00 - {0}}" />
                                     </Grid>
                                     <Grid x:Name="ContactAddSearchRow" Margin="0,5,0,0">
@@ -1370,7 +1370,7 @@
                                             x:Name="ServersList"
                                             Margin="0"
                                             Padding="0"
-                                            Background="White"
+                                            Background="{DynamicResource Card.Background}"
                                             BorderThickness="0"
                                             IsVisible="False"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -2011,7 +2011,7 @@
                                                     Source="Assets/Universal/main_btn_call.png"
                                                     StackDirection="Vertical"
                                                     Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_CALL]}"
-                                                    TextColor="White"
+                                                    TextColor="{DynamicResource Card.Background}"
                                                     TextFont="Arial"
                                                     TextLeftMargin="26"
                                                     TextSize="13"
@@ -2031,7 +2031,7 @@
                                                     Source="Assets/Universal/main_btn_video_call.png"
                                                     StackDirection="Vertical"
                                                     Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_STARTVIDEOCALL]}"
-                                                    TextColor="White"
+                                                    TextColor="{DynamicResource Card.Background}"
                                                     TextFont="Arial"
                                                     TextLeftMargin="25"
                                                     TextRightMargin="9"
@@ -2221,7 +2221,7 @@
                                                 Source="Assets/Universal/main_msg-send-button-full.png"
                                                 StackDirection="Vertical"
                                                 Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_SENDMESSAGE]}"
-                                                TextColor="White"
+                                                TextColor="{DynamicResource Card.Background}"
                                                 TextFont="Arial"
                                                 TextLeftMargin="26"
                                                 TextSize="13"

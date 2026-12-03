@@ -193,7 +193,7 @@
                     <ListBox
                         x:Name="EraList"
                         Height="182"
-                        Background="#FFFFFF"
+                        Background="{DynamicResource Card.Background}"
                         ItemTemplate="{StaticResource EraRowTemplate}"
                         SelectedValueBinding="{Binding Id}"
                         SelectionChanged="EraList_SelectionChanged" />
@@ -241,7 +241,7 @@
                     <ListBox
                         x:Name="ColorList"
                         Height="182"
-                        Background="#FFFFFF"
+                        Background="{DynamicResource Card.Background}"
                         ItemTemplate="{StaticResource ColorRowTemplate}"
                         ItemsSource="{x:Static theming:Colorizer.Colorways}"
                         SelectedValueBinding="{Binding Key}"

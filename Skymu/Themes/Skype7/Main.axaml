@@ -59,7 +59,7 @@
             <Setter Property="Padding" Value="4,1" />
             <Setter Property="FontFamily" Value="Tahoma" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
             <Setter Property="IsHitTestVisible" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -1459,7 +1459,7 @@
                                                     Data="M0.5,0.5 L4,3.6 L7.5,0.5"
                                                     IsHitTestVisible="False"
                                                     IsVisible="False"
-                                                    Stroke="White"
+                                                    Stroke="{DynamicResource Card.Background}"
                                                     StrokeThickness="1.4" />
                                                 <controls:SliceControl
                                                     x:Name="StatusIcon"
@@ -2082,7 +2082,7 @@
                             Grid.Column="2"
                             Margin="0"
                             HorizontalAlignment="Stretch"
-                            Background="White"
+                            Background="{DynamicResource Card.Background}"
                             DataContext="{Binding SelectedItem, ElementName=ConversationList}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -2096,7 +2096,7 @@
                             <Border
                                 x:Name="ChatTopBarBorder"
                                 Grid.Row="0"
-                                Background="White"
+                                Background="{DynamicResource Card.Background}"
                                 BorderBrush="#E4ECEF"
                                 BorderThickness="0,0,0,1">
                                 <StackPanel>
@@ -2355,7 +2355,7 @@
                                     <Border
                                         x:Name="ParticipantStrip"
                                         Height="0"
-                                        Background="White"
+                                        Background="{DynamicResource Card.Background}"
                                         ClipToBounds="True"
                                         IsVisible="False">
                                         <ItemsControl
@@ -2381,7 +2381,7 @@
                                                                 Height="10"
                                                                 Margin="0,0,4,0"
                                                                 VerticalAlignment="Center"
-                                                                Fill="White" />
+                                                                Fill="{DynamicResource Card.Background}" />
                                                             <TextBlock
                                                                 VerticalAlignment="Center"
                                                                 FontFamily="Segoe UI"
@@ -2397,7 +2397,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Grid Grid.Row="1" Background="White">
+                            <Grid Grid.Row="1" Background="{DynamicResource Card.Background}">
                                 <ContentControl
                                     x:Name="HomeFrame"
                                     HorizontalAlignment="Stretch"
@@ -2409,9 +2409,9 @@
                                     VerticalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch"
-                                    Background="White"
+                                    Background="{DynamicResource Card.Background}"
                                     IsVisible="False">
-                                    <Border Background="White" />
+                                    <Border Background="{DynamicResource Card.Background}" />
                                 </ContentControl>
                                 <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
                                 <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}">
@@ -2682,7 +2682,7 @@
                                 x:Name="MessageWindow"
                                 Grid.Row="3"
                                 Margin="0"
-                                Background="White">
+                                Background="{DynamicResource Card.Background}">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="0" />
@@ -2778,7 +2778,7 @@
                                         Margin="0,0,0,32"
                                         Padding="0"
                                         VerticalAlignment="Stretch"
-                                        Background="White"
+                                        Background="{DynamicResource Card.Background}"
                                         BorderThickness="0"
                                         ClipToBounds="False"
                                         Loaded="ConversationItemsList_Loaded"
@@ -2818,7 +2818,7 @@
                                         Margin="0"
                                         VerticalAlignment="Bottom"
                                         Panel.ZIndex="3"
-                                        Background="White">
+                                        Background="{DynamicResource Card.Background}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -2858,7 +2858,7 @@
                                                 Grid.ColumnSpan="3"
                                                 Height="73"
                                                 HorizontalAlignment="Stretch"
-                                                Background="White"
+                                                Background="{DynamicResource Card.Background}"
                                                 BorderThickness="0">
                                                 <Grid>
                                                     <Border
@@ -3051,13 +3051,13 @@
                                                                 Width="269"
                                                                 Height="506"
                                                                 VerticalAlignment="Top"
-                                                                Background="White"
+                                                                Background="{DynamicResource Card.Background}"
                                                                 BorderBrush="#8AA8B7"
                                                                 BorderThickness="1">
                                                                 <DockPanel>
                                                                     <Border
                                                                         Height="42"
-                                                                        Background="White"
+                                                                        Background="{DynamicResource Card.Background}"
                                                                         BorderBrush="#F2F2F2"
                                                                         BorderThickness="0,1,0,0"
                                                                         DockPanel.Dock="Bottom">
@@ -3155,7 +3155,7 @@
                                                                 HorizontalAlignment="Right"
                                                                 VerticalAlignment="Bottom"
                                                                 Data="M0,0 L8,8 L16,0"
-                                                                Fill="White"
+                                                                Fill="{DynamicResource Card.Background}"
                                                                 Stroke="#8AA8B7"
                                                                 StrokeThickness="1" />
                                                         </Grid>

@@ -12,6 +12,7 @@
     SPDX-License-Identifier: AGPL-3.0-or-later
     ============================================================
 -->
+<!--  This form must not use the Skymu theming system.  -->
 <UserControl
     x:Class="Skymu.Forms.CallScreen"
     xmlns="https://github.com/avaloniaui"

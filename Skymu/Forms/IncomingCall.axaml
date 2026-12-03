@@ -12,6 +12,7 @@
     SPDX-License-Identifier: AGPL-3.0-or-later
     ============================================================
 -->
+<!--  This form must not use the Skymu theming system.  -->
 <Window
     x:Class="Skymu.Forms.IncomingCall"
     xmlns="https://github.com/avaloniaui"
@@ -33,7 +34,6 @@
     TransparencyLevelHint="Transparent"
     WindowStartupLocation="CenterScreen">
     <Window.Resources>
-
         <converters:AssetLoader x:Key="AssetLoader" />
     </Window.Resources>
     <Grid>
@@ -45,7 +45,7 @@
             LeftWidth="15"
             RightWidth="15"
             SliceMode="2"
-            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Incoming Call/background.png'}"
+            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_background.png'}"
             TopHeight="12" />
         <Grid Margin="11,8,11,14">
             <Grid.RowDefinitions>
@@ -77,13 +77,13 @@
                         PointerPressed="OnClose"
                         PressedIndex="2"
                         SliceMode="0"
-                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Incoming Call/round-button.png'}"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_round-button.png'}"
                         StackDirection="Vertical"
                         Tag="NoDrag" />
                     <Image
                         Width="12"
                         Height="16"
-                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Incoming Call/close.png'}"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_close.png'}"
                         Tag="NoDrag" />
                 </Grid>
 
@@ -123,7 +123,7 @@
                             PressedIndex="2"
                             RightWidth="14"
                             SliceMode="1"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Incoming Call/answer.png'}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_answer.png'}"
                             StackDirection="Vertical"
                             Tag="NoDrag"
                             Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_ANSWER]}"
@@ -143,7 +143,7 @@
                             PressedIndex="2"
                             RightWidth="14"
                             SliceMode="1"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Incoming Call/decline.png'}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_decline.png'}"
                             StackDirection="Vertical"
                             Tag="NoDrag"
                             Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_DECLINE]}"

@@ -7,7 +7,7 @@
     Height="348"
     CanResize="False"
     WindowStartupLocation="CenterOwner"
-    Background="White"
+    Background="{DynamicResource Card.Background}"
     FontFamily="Segoe UI">
     <Grid>
         <Border Width="220" Height="216" Margin="27,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#ABD4E3">

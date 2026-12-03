@@ -23,7 +23,7 @@
     xmlns:local="clr-namespace:Skymu.Forms.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
-    d:Background="#FFFFFF"
+    d:Background="{DynamicResource Card.Background}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
     <UserControl.Resources>
@@ -316,7 +316,7 @@
                 <Border
                     x:Name="FoundContactDetails"
                     Grid.Row="2"
-                    Background="#FFF"
+                    Background="{DynamicResource Card.Background}"
                     BorderBrush="{DynamicResource Card.Border}"
                     BorderThickness="1,0,1,1"
                     CornerRadius="0,0,4,4">

@@ -17,6 +17,7 @@
 		<!-- Contains app manifest. TODO port multiicon to a crossplatfrom implementation -->
 		<Win32Resource Condition="$([MSBuild]::IsOSPlatform('Windows'))">Icons\Win32\skype.res</Win32Resource>
 		<!--ApplicationManifest Condition="$([MSBuild]::IsOSPlatform('Windows'))">app.manifest</ApplicationManifest-->
+		<!--ApplicationIcon Condition="$([MSBuild]::IsOSPlatform('Windows'))">Icons\skype.ico</ApplicationIcon-->
 		<PublishReadyToRun>true</PublishReadyToRun>
 		<OutputPath>bin\$(Configuration)\</OutputPath>
 		<IntermediateOutputPath Condition="'$(InnerFolder)' != ''">obj\$(Configuration)\$(InnerFolder)\</IntermediateOutputPath>

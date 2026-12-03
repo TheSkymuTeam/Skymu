@@ -24,7 +24,7 @@
     xmlns:theming="clr-namespace:Skymu.Theming"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
-    d:Background="#FFFFFF"
+    d:Background="{DynamicResource Card.Background}"
     d:Height="505"
     d:Width="514"
     DataContext="{StaticResource Lang}"

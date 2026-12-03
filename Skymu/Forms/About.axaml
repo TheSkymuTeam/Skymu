@@ -12,6 +12,7 @@
     SPDX-License-Identifier: AGPL-3.0-or-later
     ============================================================
 -->
+<!--  TODO make this form use the Skymu theming system.  -->
 <Window
     x:Class="Skymu.Forms.About"
     xmlns="https://github.com/avaloniaui"
@@ -30,7 +31,6 @@
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <Window.Resources>
-
         <converters:AssetLoader x:Key="AssetLoader" />
     </Window.Resources>
     <Window.Background>
@@ -47,7 +47,7 @@
             FontFamily="Arial"
             FontSize="20"
             FontWeight="Bold"
-            Foreground="{DynamicResource Text.HighContrast}"
+            Foreground="#333"
             Text="Take another breath" />
         <TextBlock
             x:Name="BuildVersion"
