@@ -360,7 +360,6 @@ namespace Skymu
                     case "AvaloniaTheme":
                         ApplyAvaloniaTheme(Settings.AvaloniaTheme);
                         break;
-                    case "Colorway":
                     case "WindowFrame":
                     case "Theme":
                     case "NativeMenuBar":
