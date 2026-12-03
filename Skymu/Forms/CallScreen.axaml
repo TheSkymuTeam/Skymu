@@ -108,7 +108,7 @@
                 <Image
                     x:Name="PartnerAvatar"
                     Height="160"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_saul.png'}" />
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_man.png'}" />
                 <TextBlock
                     x:Name="PartnerDisplayName"
                     Margin="0,18,0,5"
@@ -136,7 +136,7 @@
                 <Image
                     x:Name="MyAvatar"
                     Height="160"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_waltuh.png'}" />
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_woman.png'}" />
             </StackPanel>
         </Grid>
 
