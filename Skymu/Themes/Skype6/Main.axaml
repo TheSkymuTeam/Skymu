@@ -168,11 +168,14 @@
                     Text="{Binding DateText}" />
             </Border>
         </DataTemplate>
+        <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
+        <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
         <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
             <Grid Height="22" Margin="8,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="18" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <controls:SliceControl
                     Grid.Column="0"
@@ -190,11 +193,37 @@
                 <TextBlock
                     x:Name="compactName"
                     Grid.Column="1"
-                    Margin="6,0,0,0"
+                    Margin="6,0,4,0"
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
                     Text="{Binding DisplayName}"
-                    TextTrimming="CharacterEllipsis" />
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactUnread"
+                    Grid.Column="2"
+                    Height="18"
+                    MinWidth="18"
+                    Margin="0"
+                    Padding="5,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Unread.Badge.Background}"
+                    CornerRadius="9"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Text.VeryLowContrast}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
@@ -202,6 +231,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="18" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <controls:SliceControl
                     Grid.Column="0"
@@ -219,11 +249,37 @@
                 <TextBlock
                     x:Name="compactGroupName"
                     Grid.Column="1"
-                    Margin="6,0,0,0"
+                    Margin="6,0,4,0"
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
                     Text="{Binding DisplayName}"
-                    TextTrimming="CharacterEllipsis" />
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactGroupUnread"
+                    Grid.Column="2"
+                    Height="18"
+                    MinWidth="18"
+                    Margin="0"
+                    Padding="5,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Unread.Badge.Background}"
+                    CornerRadius="9"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Text.VeryLowContrast}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
             </Grid>
         </DataTemplate>
         <!--  COMPACT RECENTS TEMPLATES END  -->

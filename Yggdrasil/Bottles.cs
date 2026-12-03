@@ -164,6 +164,24 @@ namespace Yggdrasil.Bottles
     }
 
     /// <summary>
+    ///  Event arguments used to report an authoritative unread count for a conversation.
+    ///  The count is absolute: 0 means read, any positive value replaces the host's cached count.
+    /// </summary>
+    public class UnreadBottle : EventArgs
+    {
+        public string ConversationId { get; }
+        public int UnreadCount { get; }
+        public DateTime? LastMessageTime { get; }
+
+        public UnreadBottle(string conversation_id, int unread_count, DateTime? last_message_time = null)
+        {
+            ConversationId = conversation_id;
+            UnreadCount = unread_count;
+            LastMessageTime = last_message_time;
+        }
+    }
+
+    /// <summary>
     ///  Event arguments that signal call state changes. Used when invoking OnIncomingCall and OnCallStateChanged (in ICall).
     /// </summary>
     public class CallBottle : EventArgs

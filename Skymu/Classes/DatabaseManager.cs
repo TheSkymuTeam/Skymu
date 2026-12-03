@@ -1915,6 +1915,52 @@ namespace Skymu.Databases
                 }
             }
 
+            public bool SetUnread(string conversationIdentifier, int count)
+            {
+                if (string.IsNullOrEmpty(conversationIdentifier))
+                    return false;
+
+                using (SqliteConnection connection = _db.CreateConnection())
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        @"
+                        UPDATE Conversations
+                        SET unconsumed_normal_messages = @unread
+                        WHERE conversation_id = @conversation_id;";
+                    cmd.Parameters.Add("@unread", SqliteType.Integer).Value = Math.Max(0, count);
+                    cmd.Parameters.Add("@conversation_id", SqliteType.Text).Value =
+                        ConvertIdentifier(conversationIdentifier);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+
+            public Dictionary<string, int> ReadUnreadCounts()
+            {
+                var result = new Dictionary<string, int>(StringComparer.Ordinal);
+
+                using (SqliteConnection connection = _db.CreateConnection())
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "SELECT conversation_id, unconsumed_normal_messages FROM Conversations;";
+                    using (SqliteDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.IsDBNull(0))
+                                continue;
+                            string identifier = UnconvertIdentifier(reader.GetString(0));
+                            int unread = reader.IsDBNull(1) ? 0 : reader.GetInt32(1);
+                            if (!string.IsNullOrEmpty(identifier))
+                                result[identifier] = unread;
+                        }
+                    }
+                }
+
+                return result;
+            }
+
             private Dictionary<long, List<string>> LoadParticipantMap()
             {
                 var map = new Dictionary<long, List<string>>();

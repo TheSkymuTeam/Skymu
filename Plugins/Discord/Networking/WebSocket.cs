@@ -75,6 +75,13 @@ namespace Discord.Networking
             return last > read;
         }
 
+        internal void MarkRead(string channelId, string lastMessageId)
+        {
+            if (string.IsNullOrEmpty(channelId))
+                return;
+            ReadStates[channelId] = lastMessageId;
+        }
+
         internal static Dictionary<string, string> ParseReadStates(JsonNode ready)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);

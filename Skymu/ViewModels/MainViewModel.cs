@@ -26,6 +26,7 @@ using Skymu.Enumerations;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.Helpers;
+using Skymu.Infrastructure;
 using Skymu.Preferences;
 using Skymu.Sounds;
 using Skymu.WebServices;
@@ -208,6 +209,8 @@ namespace Skymu.ViewModels
         #region Private state
 
         private DatabaseManager _database;
+        private readonly UnreadCoordinator _unread = new UnreadCoordinator();
+        private bool _hasBeenActivated;
         private readonly object _backgroundGate = new object();
         private readonly object _avatarGate = new object();
         private readonly HashSet<string> _hydratedAvatars = new HashSet<string>(StringComparer.Ordinal);
@@ -462,6 +465,8 @@ namespace Skymu.ViewModels
             if (listTubeHandler != null && listTubePlugin != null)
                 listTubePlugin.ListTube -= listTubeHandler;
 
+            _unread.Dispose();
+
             if (currentUserHandler != null && Universal.CurrentUser != null)
                 Universal.CurrentUser.PropertyChanged -= currentUserHandler;
 
@@ -529,6 +534,7 @@ namespace Skymu.ViewModels
 
             Universal.CurrentUser = session.User;
             _database = session.Database;
+            _unread.Configure(session.Database, () => SelectedConversation);
             FileAttachmentControl.DownloadCompleted = (attachment, path) =>
                 _database.Messages.MarkAttachmentDownloaded(attachment, path);
             EnsureAvatarHydrated(session.User);
@@ -542,6 +548,7 @@ namespace Skymu.ViewModels
                 ConversationList.Add(conversation);
 
             SubscribePluginListeners();
+            _unread.OnSessionLoaded(session.Conversations);
 
             UserCountText = Universal.Lang["sCALLPHONES_RATES_LOADING"];
             UserCountUpdated?.Invoke(UserCountText);
@@ -585,10 +592,10 @@ namespace Skymu.ViewModels
                             switch (ubot.List)
                             {
                                 case ListType.Contacts:
-                                    ContactList.Add(ubot.Item as DirectMessage);
+                                    UpsertContact(ubot.Item as DirectMessage);
                                     break;
                                 case ListType.Conversations:
-                                    ConversationList.Add(ubot.Item as Conversation);
+                                    UpsertConversation(ubot.Item as Conversation);
                                     break;
                             }
                         });
@@ -616,7 +623,175 @@ namespace Skymu.ViewModels
                     }
                 };
                 listPlugin.ListTube += _listTubeHandler;
+
+                _unread.Attach(
+                    listPlugin,
+                    ResolveConversation,
+                    id =>
+                        ContactList.FirstOrDefault(c =>
+                            c.Identifier == id || c.Partner?.Identifier == id
+                        )
+                );
             }
+        }
+
+        private Conversation ResolveConversation(string identifier)
+        {
+            if (string.IsNullOrEmpty(identifier))
+                return null;
+
+            Conversation conversation = ConversationList?.FirstOrDefault(c =>
+                c.Identifier == identifier
+            );
+            if (conversation != null)
+                return conversation;
+
+            return ServerList
+                ?.SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
+                .FirstOrDefault(c => c.Identifier == identifier);
+        }
+
+        private void UpsertContact(DirectMessage updated)
+        {
+            if (updated == null || string.IsNullOrEmpty(updated.Identifier))
+                return;
+
+            DirectMessage existing = ContactList.FirstOrDefault(c =>
+                c.Identifier == updated.Identifier
+            );
+            if (existing == null)
+            {
+                ContactList.Add(updated);
+                try
+                {
+                    _database?.Contacts.Write(new[] { updated });
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
+                }
+                return;
+            }
+
+            if (!ReferenceEquals(existing, updated))
+            {
+                CopyMetadata(existing, updated);
+                CopyUser(existing.Partner, updated.Partner);
+            }
+
+            EnsureAvatarHydrated(existing);
+            try
+            {
+                _database?.Contacts.Write(new[] { existing });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
+            }
+        }
+
+        private void UpsertConversation(Conversation updated)
+        {
+            if (updated == null || string.IsNullOrEmpty(updated.Identifier))
+                return;
+
+            Conversation existing = ConversationList.FirstOrDefault(c =>
+                c.Identifier == updated.Identifier
+            );
+            if (existing == null && updated is ServerChannel)
+            {
+                existing = ServerList
+                    ?.SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
+                    .FirstOrDefault(c => c.Identifier == updated.Identifier);
+            }
+
+            if (existing == null)
+            {
+                if (updated is ServerChannel channel)
+                {
+                    Server parent = ServerList?.FirstOrDefault(s =>
+                        s.Identifier == channel.ParentServerID
+                    );
+                    if (parent == null)
+                        return;
+
+                    parent.Channels ??= new List<ServerChannel>();
+                    parent.Channels.Add(channel);
+                    parent.GroupedChannels = ServerChannelHelper.GroupByCategory(
+                        parent.Channels,
+                        parent.CategoryMap
+                    );
+                }
+                else
+                {
+                    ConversationList.Add(updated);
+                }
+
+                try
+                {
+                    _database?.Conversations.Write(new[] { updated });
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
+                }
+
+                EnsureAvatarHydrated(updated);
+                _unread.OnSessionLoaded(new[] { updated });
+                CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+
+            if (!ReferenceEquals(existing, updated))
+            {
+                CopyMetadata(existing, updated);
+                if (existing is Group existingGroup && updated is Group updatedGroup)
+                    existingGroup.Members = updatedGroup.Members;
+                if (
+                    existing is DirectMessage existingDirect
+                    && updated is DirectMessage updatedDirect
+                )
+                    CopyUser(existingDirect.Partner, updatedDirect.Partner);
+            }
+
+            EnsureAvatarHydrated(existing);
+            try
+            {
+                _database?.Conversations.Write(new[] { existing });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
+            }
+            CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private static void CopyMetadata(Metadata target, Metadata source)
+        {
+            if (target == null || source == null)
+                return;
+
+            if (!string.IsNullOrEmpty(source.DisplayName))
+                target.DisplayName = source.DisplayName;
+            if (source.Description != null)
+                target.Description = source.Description;
+            if (source.Avatar != null && source.Avatar.Length > 0)
+                target.Avatar = source.Avatar;
+            if (!string.IsNullOrEmpty(source.AvatarHash))
+                target.AvatarHash = source.AvatarHash;
+        }
+
+        private static void CopyUser(User target, User source)
+        {
+            if (target == null || source == null)
+                return;
+
+            CopyMetadata(target, source);
+            if (!string.IsNullOrEmpty(source.Username))
+                target.Username = source.Username;
+            if (source.Status != null)
+                target.Status = source.Status;
+            target.ConnectionStatus = source.ConnectionStatus;
         }
 
         public void EnsureAvatarHydrated(Metadata owner)
@@ -692,6 +867,7 @@ namespace Skymu.ViewModels
         public void SelectConversation(Conversation conversation)
         {
             SelectedConversation = conversation;
+            MarkConversationRead(conversation);
             ConversationChanged?.Invoke(conversation, EventArgs.Empty);
         }
 
@@ -700,6 +876,7 @@ namespace Skymu.ViewModels
             if (selectedItem == null)
                 return;
             SelectedConversation = (Conversation)selectedItem;
+            MarkConversationRead(SelectedConversation);
             await SetConversation();
         }
 
@@ -708,7 +885,27 @@ namespace Skymu.ViewModels
             if (channel == null)
                 return;
             SelectedConversation = channel;
+            MarkConversationRead(channel);
             await SetConversation();
+        }
+
+        public void MarkConversationRead(Conversation conversation)
+        {
+            if (conversation == null)
+                return;
+
+            _unread.OnConversationOpened(conversation);
+        }
+
+        public void OnWindowActivated()
+        {
+            if (!_hasBeenActivated)
+            {
+                _hasBeenActivated = true;
+                return;
+            }
+
+            _unread.OnWindowActivated();
         }
 
         private void HydrateMessageAuthors(IEnumerable<ConversationItem> items)
@@ -941,7 +1138,12 @@ namespace Skymu.ViewModels
                 }
                 if (eR.Item is Message message)
                 {
-                    UpdateRecentsListOnNewMessage(e.ConversationId, message.Time, message.Author?.Identifier == Universal.CurrentUser?.Identifier);
+                    UpdateRecentsListOnNewMessage(
+                        e.ConversationId,
+                        message.Time,
+                        message.Author?.Identifier == Universal.CurrentUser?.Identifier,
+                        message.Identifier
+                    );
                     if (message.Author?.Identifier == Universal.CurrentUser?.Identifier) return;
                     if ((Settings.NotificationTrigger & NotificationTriggerType.ALL) != 0)
                     {
@@ -1032,18 +1234,16 @@ namespace Skymu.ViewModels
         private void UpdateRecentsListOnNewMessage(
             string conversationId,
             DateTime messageTimestamp,
-            bool fromSelf
+            bool fromSelf,
+            string messageId
         )
         {
-            var conversation = ConversationList.FirstOrDefault(c =>
-                c.Identifier == conversationId
-            );
+            Conversation conversation = ResolveConversation(conversationId);
             if (conversation == null)
                 return;
 
             conversation.LastMessageTime = messageTimestamp;
-            if (!fromSelf && SelectedConversation?.Identifier != conversationId)
-                conversation.UnreadCount++;
+            _unread.OnMessageReceived(conversation, messageId, fromSelf);
             CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
         }
 
@@ -1140,6 +1340,7 @@ namespace Skymu.ViewModels
             foreach (var server in ServerList)
             {
                 _database.Conversations.Write(server.Channels);
+                _unread.OnSessionLoaded(server.Channels);
                 server.GroupedChannels = ServerChannelHelper.GroupByCategory(
                     server.Channels,
                     server.CategoryMap

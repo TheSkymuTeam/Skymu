@@ -135,6 +135,11 @@ namespace Discord.Networking.Managers
             return Socket?.IsUnread(channelId, lastMessageId) ?? false;
         }
 
+        public static void MarkRead(string channelId, string lastMessageId)
+        {
+            Socket?.MarkRead(channelId, lastMessageId);
+        }
+
         public static JsonArray GetGuilds()
         {
             return Socket?.Guilds?.DeepClone() as JsonArray ?? new JsonArray();

@@ -30,13 +30,14 @@ using System.Linq;
 
 namespace Stub
 {
-    public class Core : ICore, ICall, IListManagement, IExtras
+    public class Core : ICore, ICall, IListManagement, IExtras, IUnread
     {
         #region Variables
 
         public event EventHandler<DialogBottle> DialogTube;
         public event EventHandler<MessageBottle> MessageTube;
         public event EventHandler<ListBottle> ListTube;
+        public event EventHandler<UnreadBottle> UnreadTube;
         public string Name
         {
             get { return "Stub plugin"; }
@@ -529,6 +530,16 @@ namespace Stub
                 )
             };
             return Task.FromResult(contacts);
+        }
+
+        public Task<bool> MarkAsRead(Conversation conversation, string seenUpToMessageId = null)
+        {
+            if (conversation == null)
+                return Task.FromResult(false);
+
+            conversation.UnreadCount = 0;
+            UnreadTube?.Invoke(this, new UnreadBottle(conversation.Identifier, 0));
+            return Task.FromResult(true);
         }
 
         public Task<List<Conversation>> FetchConversations()

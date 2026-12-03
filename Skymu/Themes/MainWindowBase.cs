@@ -468,7 +468,10 @@ namespace Skymu.Theming
         private void HandleWindowActivated()
         {
             if (vmodel != null)
+            {
                 vmodel.IsWindowActive = true;
+                vmodel.OnWindowActivated();
+            }
 
             if (!IsSkinned)
                 return;
@@ -930,7 +933,7 @@ namespace Skymu.Theming
 
             ChatArea.DataContext = selected_item;
             vmodel.SelectedConversation = (Conversation)selected_item;
-            vmodel.SelectedConversation.UnreadCount = 0;
+            vmodel.MarkConversationRead(vmodel.SelectedConversation);
             RememberConversation(vmodel.SelectedConversation);
             if (selected_item is Group group)
                 _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
@@ -947,6 +950,7 @@ namespace Skymu.Theming
             if (value is ServerChannel channel)
             {
                 vmodel.SelectedConversation = channel;
+                vmodel.MarkConversationRead(channel);
                 RememberConversation(channel);
                 await SetConversation();
             }

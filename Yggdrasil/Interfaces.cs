@@ -187,6 +187,26 @@ namespace Yggdrasil
 
 
     /// <summary>
+    ///  Optional interface for plugins whose protocol tracks unread state on the server.
+    ///  Implement this in addition to ICore. Plugins that do not implement it keep the
+    ///  host's local unread behaviour (increment on receive, clear when opened).
+    /// </summary>
+    public interface IUnread
+    {
+        /// <summary>
+        ///  Asks the service to mark a conversation as read. seenUpToMessageId is the last
+        ///  message the user has actually seen, for protocols that need an explicit id.
+        ///  Returns true when the service accepted the update.
+        /// </summary>
+        Task<bool> MarkAsRead(Conversation conversation, string seenUpToMessageId = null);
+        /// <summary>
+        ///  Invoked when the service reports an authoritative unread count for a conversation.
+        ///  The host treats the count as an absolute value, not an increment.
+        /// </summary>
+        event EventHandler<UnreadBottle> UnreadTube;
+    }
+
+    /// <summary>
     ///  Methods related to CAPTCHA solving. 
     /// </summary>
     public interface ICaptcha

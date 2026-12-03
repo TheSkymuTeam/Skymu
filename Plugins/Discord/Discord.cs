@@ -35,10 +35,11 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
+        public event EventHandler<UnreadBottle> UnreadTube;
         public event EventHandler<CallBottle> IncomingCallTube;
         public event EventHandler<CallBottle> CallStateChangedTube;
         private CallSocket _callSocket = null;
@@ -86,7 +87,9 @@ namespace Discord
         public Dictionary<string, string> _recentChannelMap = new Dictionary<string, string>();
         private readonly Dictionary<string, Conversation> _dmPreviews = new Dictionary<string, Conversation>();
         private readonly Dictionary<string, string> _dmPreviewMessageIds = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _lastMessageIds = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly object _previewGate = new object();
+        private readonly object _lastMessageGate = new object();
         // The current user
         private User _currentUser;
 
@@ -605,6 +608,7 @@ namespace Discord
                             string channelId = ch["id"]?.GetValue<string>();
                             string channelName = ch["name"]?.GetValue<string>();
                             if (string.IsNullOrWhiteSpace(channelId)) continue;
+                            TrackLastMessage(channelId, ch["last_message_id"]?.GetValue<string>());
 
                             int position = 0;
                             int.TryParse(ch["position"]?.ToString(), out position);
@@ -826,6 +830,7 @@ namespace Discord
 
                         string userId = recipient["id"]?.GetValue<string>();
                         string channelId = channel["id"]?.GetValue<string>();
+                        TrackLastMessage(channelId, channel["last_message_id"]?.GetValue<string>());
 
                         if (!UserIdToChannelId.ContainsKey(userId))
                         {
@@ -885,6 +890,7 @@ namespace Discord
                         string channelId = channel["id"]?.GetValue<string>();
                         string groupName = channel["name"]?.GetValue<string>();
                         string avatarHash = channel["icon"]?.GetValue<string>();
+                        TrackLastMessage(channelId, channel["last_message_id"]?.GetValue<string>());
 
                         if (!_recentChannelMap.ContainsKey(channelId) && _recentChannelMap.Count >= CACHE_LIMIT)
                             TrimMap(_recentChannelMap, channelId);
@@ -939,6 +945,65 @@ namespace Discord
             if (channelId == null || lastMessageId == null)
                 return false;
             return WebSocketManager.IsUnread(channelId, lastMessageId);
+        }
+
+        private void TrackLastMessage(string channelId, string messageId)
+        {
+            if (string.IsNullOrEmpty(channelId) || string.IsNullOrEmpty(messageId))
+                return;
+
+            lock (_lastMessageGate)
+                _lastMessageIds[channelId] = messageId;
+        }
+
+        private string GetLastMessageId(string channelId)
+        {
+            if (string.IsNullOrEmpty(channelId))
+                return null;
+
+            lock (_lastMessageGate)
+                return _lastMessageIds.TryGetValue(channelId, out string id) ? id : null;
+        }
+
+        public async Task<bool> MarkAsRead(Conversation conversation, string seenUpToMessageId = null)
+        {
+            if (conversation == null || string.IsNullOrEmpty(conversation.Identifier))
+                return false;
+
+            string channelId = conversation.Identifier;
+            string lastMessageId = string.IsNullOrEmpty(seenUpToMessageId)
+                ? GetLastMessageId(channelId)
+                : seenUpToMessageId;
+
+            conversation.UnreadCount = 0;
+            UnreadTube?.Invoke(this, new UnreadBottle(channelId, 0));
+
+            if (string.IsNullOrEmpty(lastMessageId))
+                return true;
+
+            try
+            {
+                string response = await Client.Send(
+                    $"channels/{channelId}/messages/{lastMessageId}/ack",
+                    HttpMethod.Post,
+                    DiscordToken,
+                    new { }
+                ).ConfigureAwait(false);
+
+                if (string.IsNullOrEmpty(response) || response.StartsWith("[API/", StringComparison.Ordinal))
+                {
+                    Debug.WriteLine("[Discord] Could not mark channel as read: " + response);
+                    return false;
+                }
+
+                WebSocketManager.MarkRead(channelId, lastMessageId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] MarkAsRead failed: " + ex.Message);
+                return false;
+            }
         }
 
         private const int PreviewBatchSize = 30;
@@ -1803,6 +1868,8 @@ namespace Discord
                 {
                     case MessageEventType.Create:
                         {
+                            TrackLastMessage(e.ChannelId, e.Identifier);
+
                             if (_uiContext != null)
                             {
                                 _uiContext.Post(_ => { if (!_disposed) RemoveTypingUser(e.ChannelId, e.Sender.Identifier); }, null);

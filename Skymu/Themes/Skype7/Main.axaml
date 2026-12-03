@@ -322,7 +322,7 @@
                 <Grid
                     Grid.Column="1"
                     Grid.ColumnSpan="2"
-                    Margin="-2,0,15,0"
+                    Margin="-2,0,10,0"
                     VerticalAlignment="Center">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -354,16 +354,25 @@
                                 </MultiBinding>
                             </TextBlock.Foreground>
                         </TextBlock>
-                        <TextBlock
+                        <Border
                             x:Name="compactUnread"
                             Grid.Column="1"
+                            Height="20"
+                            MinWidth="20"
+                            Padding="6,0"
                             VerticalAlignment="Center"
-                            FontFamily="Segoe UI"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Foreground="#FF8C00"
-                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}"
-                            Text="{Binding UnreadCount}" />
+                            Background="{DynamicResource Unread.Badge.Background}"
+                            CornerRadius="10"
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe UI"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Text="{Binding UnreadCount}" />
+                        </Border>
                     </Grid>
                     <TextBlock
                         Grid.Row="1"
@@ -424,7 +433,7 @@
                 <Grid
                     Grid.Column="1"
                     Grid.ColumnSpan="2"
-                    Margin="-2,0,15,0"
+                    Margin="-2,0,10,0"
                     VerticalAlignment="Center">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -456,16 +465,25 @@
                                 </MultiBinding>
                             </TextBlock.Foreground>
                         </TextBlock>
-                        <TextBlock
+                        <Border
                             x:Name="compactGroupUnread"
                             Grid.Column="1"
+                            Height="20"
+                            MinWidth="20"
+                            Padding="6,0"
                             VerticalAlignment="Center"
-                            FontFamily="Segoe UI"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Foreground="#FF8C00"
-                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}"
-                            Text="{Binding UnreadCount}" />
+                            Background="{DynamicResource Unread.Badge.Background}"
+                            CornerRadius="10"
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe UI"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Text="{Binding UnreadCount}" />
+                        </Border>
                     </Grid>
                     <TextBlock
                         Grid.Row="1"
