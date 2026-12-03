@@ -25,7 +25,9 @@ namespace Skymu.Infrastructure
 {
     public sealed class UnreadCoordinator : IDisposable
     {
-        public bool DisableServerUnread { get; set; } = true;
+        // server unread is buggy in the UI and coordinator for now, so we'll turn it off. It can be re-enabled in the future if we fix the issues.
+        public bool DisableServerUnread = true;
+        // instance methods
         private bool SuppressUnread(Conversation c) => DisableServerUnread && (c is ServerChannel);
         private readonly object _gate = new object();
         private readonly Dictionary<string, string> _lastSeen = new Dictionary<string, string>(
