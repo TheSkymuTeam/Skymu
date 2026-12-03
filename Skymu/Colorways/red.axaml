@@ -83,16 +83,16 @@
 
     <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
         <GradientStop Offset="0" Color="#FFFFFF" />
-        <GradientStop Offset="1" Color="#FFFFDC" />
+        <GradientStop Offset="1" Color="#FFE6E6" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
         <GradientStop Offset="0" Color="#FFFFFF" />
-        <GradientStop Offset="1" Color="#D9E8F0" />
+        <GradientStop Offset="1" Color="#F0D9D9" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Home.AlertsContainer.Border" Color="#DADDDE" />
-    <SolidColorBrush x:Key="Home.Column.Background" Color="#F8F8F8" />
-    <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#B6C2D0" />
-    <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#AAAAAA" />
+    <SolidColorBrush x:Key="Home.AlertsContainer.Border" Color="#E6D9D9" />
+    <SolidColorBrush x:Key="Home.Column.Background" Color="#F8F4F4" />
+    <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#D0B6B6" />
+    <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#AA9999" />
 
     <SolidColorBrush x:Key="Metro.Bubble" Color="#FDE8E8" />
     <SolidColorBrush x:Key="Metro.Bubble.Tinted" Color="#FCCFCF" />
