@@ -82,6 +82,13 @@ namespace Discord.Networking
             ReadStates[channelId] = lastMessageId;
         }
 
+        internal string GetLastReadId(string channelId)
+        {
+            if (channelId == null)
+                return null;
+            return ReadStates.TryGetValue(channelId, out string lastRead) ? lastRead : null;
+        }
+
         internal static Dictionary<string, string> ParseReadStates(JsonNode ready)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);

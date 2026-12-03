@@ -856,7 +856,7 @@ namespace Discord
 
                         if (listType == ListType.Recents)
                         {
-                            var dm = new DirectMessage(profileData, IsUnreadChannel(channel) ? 1 : 0, channelId, lastMessageTime);
+                            var dm = new DirectMessage(profileData, await CountUnreadChannel(channel), channelId, lastMessageTime);
                             results.Add(dm);
                             if (lastMessageTime != DateTime.MinValue)
                                 previewTargets.Add(dm);
@@ -915,7 +915,7 @@ namespace Discord
                         var group = new Group(
                             groupName,
                             channelId,
-                            IsUnreadChannel(channel) ? 1 : 0,
+                            await CountUnreadChannel(channel),
                             members,
                             last_message_time: lastMessageTime,
                             avatar_hash: avatarHash
@@ -938,13 +938,43 @@ namespace Discord
             return results;
         }
 
-        private static bool IsUnreadChannel(JsonObject channel)
+        private async Task<int> CountUnreadChannel(JsonObject channel)
         {
             string channelId = channel["id"]?.GetValue<string>();
             string lastMessageId = channel["last_message_id"]?.GetValue<string>();
             if (channelId == null || lastMessageId == null)
-                return false;
-            return WebSocketManager.IsUnread(channelId, lastMessageId);
+                return 0;
+            if (!WebSocketManager.IsUnread(channelId, lastMessageId))
+                return 0;
+
+            string lastReadId = WebSocketManager.GetLastReadId(channelId);
+            string parameters = $"/channels/{channelId}/messages?limit=100";
+            if (!string.IsNullOrEmpty(lastReadId))
+                parameters += "&after=" + lastReadId;
+
+            try
+            {
+                string encJson = await Client.Send(parameters, HttpMethod.Get, DiscordToken, null, null, null).ConfigureAwait(false);
+                JsonNode parsed = JsonNode.Parse(encJson);
+                if (!(parsed is JsonArray messages))
+                    return 1;
+
+                string selfId = _currentUser?.Identifier;
+                int count = 0;
+                foreach (var node in messages.OfType<JsonObject>())
+                {
+                    string authorId = ReadString(node["author"] as JsonObject, "id");
+                    if (authorId != null && authorId == selfId)
+                        continue;
+                    count++;
+                }
+                return count;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] Could not count unread messages: " + ex.Message);
+                return 1;
+            }
         }
 
         private void TrackLastMessage(string channelId, string messageId)
