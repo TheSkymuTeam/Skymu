@@ -127,6 +127,7 @@ namespace Skymu.ViewModels
         }
 
         public bool IsWindowActive = false;
+        public bool IsChatOpen = false;
 
         #endregion
 
@@ -534,7 +535,11 @@ namespace Skymu.ViewModels
 
             Universal.CurrentUser = session.User;
             _database = session.Database;
-            _unread.Configure(session.Database, () => SelectedConversation);
+            _unread.Configure(
+                session.Database,
+                () => SelectedConversation,
+                IsConversationOpen
+            );
             FileAttachmentControl.DownloadCompleted = (attachment, path) =>
                 _database.Messages.MarkAttachmentDownloaded(attachment, path);
             EnsureAvatarHydrated(session.User);
@@ -897,6 +902,14 @@ namespace Skymu.ViewModels
             _unread.OnConversationOpened(conversation);
         }
 
+        public bool IsConversationOpen(string conversationId)
+        {
+            return IsChatOpen
+                && IsWindowActive
+                && !string.IsNullOrEmpty(conversationId)
+                && SelectedConversation?.Identifier == conversationId;
+        }
+
         public void OnWindowActivated()
         {
             if (!_hasBeenActivated)
@@ -1173,10 +1186,7 @@ namespace Skymu.ViewModels
 
                     if ((Settings.NotificationTrigger & NotificationTriggerType.DM) != 0)
                     {
-                        if (
-                            !IsWindowActive
-                            || SelectedConversation?.Identifier != eR.ConversationId
-                        )
+                        if (!IsConversationOpen(eR.ConversationId))
                             new Notification(eR);
                     }
                 }

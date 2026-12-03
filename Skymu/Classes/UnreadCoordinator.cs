@@ -33,14 +33,20 @@ namespace Skymu.Infrastructure
         private IUnread _unreadPlugin;
         private DatabaseManager _database;
         private Func<Conversation> _selected;
+        private Func<string, bool> _isOpen;
         private Func<string, Conversation> _resolveConversation;
         private Func<string, DirectMessage> _resolveContact;
         private bool _disposed;
 
-        public void Configure(DatabaseManager database, Func<Conversation> selected)
+        public void Configure(
+            DatabaseManager database,
+            Func<Conversation> selected,
+            Func<string, bool> isOpen
+        )
         {
             _database = database;
             _selected = selected;
+            _isOpen = isOpen;
         }
 
         public void Attach(
@@ -116,7 +122,11 @@ namespace Skymu.Infrastructure
         public void OnWindowActivated()
         {
             Conversation selected = _selected?.Invoke();
-            if (selected != null && selected.UnreadCount > 0)
+            if (
+                selected != null
+                && selected.UnreadCount > 0
+                && _isOpen?.Invoke(selected.Identifier) == true
+            )
                 MarkRead(selected, null);
         }
 
@@ -125,7 +135,7 @@ namespace Skymu.Infrastructure
             if (conversation == null || fromSelf || _disposed)
                 return;
 
-            bool viewing = _selected?.Invoke()?.Identifier == conversation.Identifier;
+            bool viewing = _isOpen?.Invoke(conversation.Identifier) == true;
 
             if (viewing)
             {
@@ -256,6 +266,7 @@ namespace Skymu.Infrastructure
             Detach();
             _database = null;
             _selected = null;
+            _isOpen = null;
             lock (_gate)
                 _lastSeen.Clear();
         }

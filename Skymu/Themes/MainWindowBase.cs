@@ -253,6 +253,8 @@ namespace Skymu.Theming
                 return;
 
             current_window = type;
+            if (vmodel != null)
+                vmodel.IsChatOpen = type == WindowType.Chat;
             switch (type)
             {
                 case WindowType.Home:

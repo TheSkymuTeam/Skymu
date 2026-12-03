@@ -197,7 +197,7 @@
         <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
         <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
         <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
-            <Grid Height="22" Margin="8,1">
+            <Grid Height="22" Margin="8,1,2,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="18" />
                     <ColumnDefinition Width="*" />
@@ -253,7 +253,7 @@
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
-            <Grid Height="22" Margin="8,1">
+            <Grid Height="22" Margin="8,1,2,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="18" />
                     <ColumnDefinition Width="*" />
