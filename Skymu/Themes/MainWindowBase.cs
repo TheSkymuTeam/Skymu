@@ -1577,6 +1577,13 @@ namespace Skymu.Theming
             await EasterEgg(Egg.SkypeMemeVideo);
         }
 
+        protected void GlobalUserCount_Click(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Universal.OpenURL(Universal.SKYMU_WEBSITE_USERS);
+        }
+
         protected void StatusMenuItemClick(object sender, RoutedEventArgs e)
         {
             HandleStatusItemClick(sender as MenuItem, StatusIcon);

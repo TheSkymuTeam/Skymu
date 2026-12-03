@@ -1279,7 +1279,8 @@
                                         Grid.Row="1"
                                         Background="{DynamicResource Metro.Sidebar.UserCountTab}"
                                         BorderBrush="{DynamicResource Metro.Border}"
-                                        BorderThickness="0,1,0,0">
+                                        BorderThickness="0,1,0,0"
+                                        PointerReleased="GlobalUserCount_Click">
                                         <TextBlock
                                             x:Name="GlobalUserCount"
                                             Margin="7,0"

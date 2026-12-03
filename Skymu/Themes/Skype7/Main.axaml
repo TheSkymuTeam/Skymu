@@ -264,12 +264,20 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="40" Height="40" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid
+                    Width="40"
+                    Height="40"
+                    Margin="15,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
                     <Grid.Clip>
-                        <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                        <EllipseGeometry
+                            Center="20,20"
+                            RadiusX="20"
+                            RadiusY="20" />
                     </Grid.Clip>
                     <Ellipse Fill="#B9D7E4" />
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality">
+                    <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
                         <Image.Source>
                             <MultiBinding Converter="{StaticResource AvatarConverter}">
                                 <Binding Path="Avatar" />
@@ -286,8 +294,8 @@
                     Margin="41,31,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    IsHitTestVisible="False"
-                    Fill="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource PresenceCutoutBrushConverter}}" />
+                    Fill="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource PresenceCutoutBrushConverter}}"
+                    IsHitTestVisible="False" />
                 <controls:SliceControl
                     Grid.Column="0"
                     Width="14"
@@ -311,7 +319,11 @@
                     does show this preview text, so Patrick...or Omega look at the Discord mobile API
                     See Discord.cs FetchContactsOrConversations.
                 -->
-                <Grid Grid.Column="1" Grid.ColumnSpan="2" Margin="-2,0,15,0" VerticalAlignment="Center">
+                <Grid
+                    Grid.Column="1"
+                    Grid.ColumnSpan="2"
+                    Margin="-2,0,15,0"
+                    VerticalAlignment="Center">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -350,8 +362,8 @@
                             FontSize="13"
                             FontWeight="Bold"
                             Foreground="#FF8C00"
-                            Text="{Binding UnreadCount}"
-                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}" />
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            Text="{Binding UnreadCount}" />
                     </Grid>
                     <TextBlock
                         Grid.Row="1"
@@ -378,7 +390,7 @@
                     </TextBlock>
                 </Grid>
             </Grid>
-            
+
         </DataTemplate>
         <DataTemplate x:Key="CompactGroupTemplate" DataType="yggdrasil:Group">
             <Grid Height="50">
@@ -387,12 +399,20 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="40" Height="40" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid
+                    Width="40"
+                    Height="40"
+                    Margin="15,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
                     <Grid.Clip>
-                        <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                        <EllipseGeometry
+                            Center="20,20"
+                            RadiusX="20"
+                            RadiusY="20" />
                     </Grid.Clip>
                     <Ellipse Fill="#B9D7E4" />
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality">
+                    <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
                         <Image.Source>
                             <MultiBinding Converter="{StaticResource AvatarConverter}">
                                 <Binding Path="Avatar" />
@@ -401,7 +421,11 @@
                         </Image.Source>
                     </Image>
                 </Grid>
-                <Grid Grid.Column="1" Grid.ColumnSpan="2" Margin="-2,0,15,0" VerticalAlignment="Center">
+                <Grid
+                    Grid.Column="1"
+                    Grid.ColumnSpan="2"
+                    Margin="-2,0,15,0"
+                    VerticalAlignment="Center">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -440,8 +464,8 @@
                             FontSize="13"
                             FontWeight="Bold"
                             Foreground="#FF8C00"
-                            Text="{Binding UnreadCount}"
-                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}" />
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            Text="{Binding UnreadCount}" />
                     </Grid>
                     <TextBlock
                         Grid.Row="1"
@@ -468,7 +492,7 @@
                     </TextBlock>
                 </Grid>
             </Grid>
-            
+
         </DataTemplate>
         <!--  COMPACT RECENTS TEMPLATES END  -->
         <!--  CONVERSATION ITEM TEMPLATES START  -->
@@ -488,16 +512,23 @@
                             <Track
                                 x:Name="PART_Track"
                                 IsDirectionReversed="True"
-                                Orientation="{TemplateBinding Orientation}"
-                                Minimum="{TemplateBinding Minimum}"
                                 Maximum="{TemplateBinding Maximum}"
-                                Value="{TemplateBinding Value, Mode=TwoWay}"
-                                ViewportSize="{TemplateBinding ViewportSize}">
+                                Minimum="{TemplateBinding Minimum}"
+                                Orientation="{TemplateBinding Orientation}"
+                                ViewportSize="{TemplateBinding ViewportSize}"
+                                Value="{TemplateBinding Value,
+                                                        Mode=TwoWay}">
                                 <Track.DecreaseButton>
-                                    <RepeatButton Focusable="False" Background="Transparent" Opacity="0" />
+                                    <RepeatButton
+                                        Background="Transparent"
+                                        Focusable="False"
+                                        Opacity="0" />
                                 </Track.DecreaseButton>
                                 <Track.IncreaseButton>
-                                    <RepeatButton Focusable="False" Background="Transparent" Opacity="0" />
+                                    <RepeatButton
+                                        Background="Transparent"
+                                        Focusable="False"
+                                        Opacity="0" />
                                 </Track.IncreaseButton>
                                 <Track.Thumb>
                                     <Thumb>
@@ -762,12 +793,20 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="40" Height="40" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid
+                    Width="40"
+                    Height="40"
+                    Margin="15,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
                     <Grid.Clip>
-                        <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                        <EllipseGeometry
+                            Center="20,20"
+                            RadiusX="20"
+                            RadiusY="20" />
                     </Grid.Clip>
                     <Ellipse Fill="#B9D7E4" />
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality">
+                    <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
                         <Image.Source>
                             <MultiBinding Converter="{StaticResource AvatarConverter}">
                                 <Binding Path="Avatar" />
@@ -777,7 +816,10 @@
                     </Image>
                 </Grid>
 
-                <StackPanel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center">
                     <TextBlock
                         x:Name="usernameText"
                         FontFamily="Segoe UI"
@@ -820,7 +862,7 @@
                                     </Image.RenderTransform>
                                 </Image>
                             </Grid>
-                            
+
                         </ControlTemplate>
                     </ToggleButton.Template>
                 </ToggleButton>
@@ -966,142 +1008,145 @@
         </DataTemplate>
         <DataTemplate DataType="local:MessageGroup">
             <Border Margin="{Binding ChatContentMargin, RelativeSource={RelativeSource AncestorType=local:Main}}" Background="Transparent">
-            <Grid
-                x:Name="msgRoot"
-                Margin="0,6,8,6"
-                HorizontalAlignment="Stretch">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="{Binding IsSelf, Converter={StaticResource SelfAvatarColumnConverter}}" />
-                    <ColumnDefinition Width="*" MinWidth="0" />
-                    <ColumnDefinition Width="88" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
                 <Grid
-                    x:Name="msgAvatar"
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Width="36"
-                    Height="36"
-                    Margin="18,8,0,0"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    IsVisible="{Binding IsSelf, Converter={StaticResource NotBoolConverter}}">
-                    <Ellipse Fill="#B9D7E4" />
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality">
-                        <Image.Clip>
-                            <EllipseGeometry Center="18,18" RadiusX="18" RadiusY="18" />
-                        </Image.Clip>
-                        <Image.Source>
-                            <MultiBinding Converter="{StaticResource AvatarConverter}">
-                                <Binding Path="Sender.Avatar" />
-                                <Binding Source="user" />
-                            </MultiBinding>
-                        </Image.Source>
-                    </Image>
-                </Grid>
-                <TextBlock
-                    x:Name="msgName"
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Grid.ColumnSpan="2"
-                    Margin="0,0,0,4"
-                    Theme="{StaticResource ChatAuthorStyle}"
-                    Tag="transcript"
-                    Cursor="IBeam"
-                    IsVisible="{Binding ShowSenderName}"
-                    Text="{Binding Sender.DisplayName}" />
-                <Grid
-                    x:Name="bubbleHost"
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Center">
-                    <Image
-                        x:Name="msgImage"
-                        MaxWidth="300"
-                        MaxHeight="300"
-                        Margin="0"
-                        HorizontalAlignment="{Binding ImageAlignment}"
-                        VerticalAlignment="Center"
-                        Cursor="Hand"
-                        IsVisible="{Binding IsImageGroup}"
-                        PointerReleased="OpenImage_Click"
-                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                        Source="{Binding FirstMessage.Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
-                        Stretch="Uniform" />
-                    <Border
-                        x:Name="bubble"
-                        Margin="{Binding IsSelf, Converter={StaticResource SelfBubbleMarginConverter}}"
-                        Padding="17,9,17,9"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        IsVisible="{Binding IsImageGroup, Converter={StaticResource NotBoolConverter}}"
-                        Background="{Binding IsSelf, Converter={StaticResource SelfMessageBubbleBrushConverter}}"
-                        CornerRadius="4.5">
-                        <ItemsControl ItemsSource="{Binding Messages}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="yggdrasil:Message">
-                                    <TextBlock
-                                        Margin="0,2,0,0"
-                                        Tag="transcript"
-                                        Cursor="IBeam"
-                                        FontFamily="Segoe UI"
-                                        FontSize="13"
-                                        Foreground="#2B2B30"
-                                        Text="{Binding Text, Mode=OneWay}"
-                                        TextWrapping="Wrap" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                    <Path
-                        x:Name="tailIn"
-                        Width="7"
-                        Height="10"
-                        Margin="-6,12,0,0"
+                    x:Name="msgRoot"
+                    Margin="0,6,8,6"
+                    HorizontalAlignment="Stretch">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding IsSelf, Converter={StaticResource SelfAvatarColumnConverter}}" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="88" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid
+                        x:Name="msgAvatar"
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Width="36"
+                        Height="36"
+                        Margin="18,8,0,0"
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
-                        Data="M 7,0 L 0,5 L 7,10 Z"
-                        Fill="#C7EDFC"
-                        Stretch="Fill"
-                        IsVisible="{Binding IncomingTail}" />
-                    <Path
-                        x:Name="tailOut"
-                        Width="7"
-                        Height="10"
-                        Margin="0,12,-6,0"
+                        IsVisible="{Binding IsSelf, Converter={StaticResource NotBoolConverter}}">
+                        <Ellipse Fill="#B9D7E4" />
+                        <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
+                            <Image.Clip>
+                                <EllipseGeometry
+                                    Center="18,18"
+                                    RadiusX="18"
+                                    RadiusY="18" />
+                            </Image.Clip>
+                            <Image.Source>
+                                <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                    <Binding Path="Sender.Avatar" />
+                                    <Binding Source="user" />
+                                </MultiBinding>
+                            </Image.Source>
+                        </Image>
+                    </Grid>
+                    <TextBlock
+                        x:Name="msgName"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="2"
+                        Margin="0,0,0,4"
+                        Cursor="IBeam"
+                        IsVisible="{Binding ShowSenderName}"
+                        Tag="transcript"
+                        Text="{Binding Sender.DisplayName}"
+                        Theme="{StaticResource ChatAuthorStyle}" />
+                    <Grid
+                        x:Name="bubbleHost"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center">
+                        <Image
+                            x:Name="msgImage"
+                            MaxWidth="300"
+                            MaxHeight="300"
+                            Margin="0"
+                            HorizontalAlignment="{Binding ImageAlignment}"
+                            VerticalAlignment="Center"
+                            Cursor="Hand"
+                            IsVisible="{Binding IsImageGroup}"
+                            PointerReleased="OpenImage_Click"
+                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                            Source="{Binding FirstMessage.Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
+                            Stretch="Uniform" />
+                        <Border
+                            x:Name="bubble"
+                            Margin="{Binding IsSelf, Converter={StaticResource SelfBubbleMarginConverter}}"
+                            Padding="17,9,17,9"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Center"
+                            Background="{Binding IsSelf, Converter={StaticResource SelfMessageBubbleBrushConverter}}"
+                            CornerRadius="4.5"
+                            IsVisible="{Binding IsImageGroup, Converter={StaticResource NotBoolConverter}}">
+                            <ItemsControl ItemsSource="{Binding Messages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="yggdrasil:Message">
+                                        <TextBlock
+                                            Margin="0,2,0,0"
+                                            Cursor="IBeam"
+                                            FontFamily="Segoe UI"
+                                            FontSize="13"
+                                            Foreground="#2B2B30"
+                                            Tag="transcript"
+                                            Text="{Binding Text, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <Path
+                            x:Name="tailIn"
+                            Width="7"
+                            Height="10"
+                            Margin="-6,12,0,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Data="M 7,0 L 0,5 L 7,10 Z"
+                            Fill="#C7EDFC"
+                            IsVisible="{Binding IncomingTail}"
+                            Stretch="Fill" />
+                        <Path
+                            x:Name="tailOut"
+                            Width="7"
+                            Height="10"
+                            Margin="0,12,-6,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Data="M 0,0 L 7,5 L 0,10 Z"
+                            Fill="#E5F7FD"
+                            IsVisible="{Binding OutgoingTail}"
+                            Stretch="Fill" />
+                    </Grid>
+                    <TextBlock
+                        x:Name="msgTime"
+                        Grid.Row="1"
+                        Grid.Column="2"
+                        Margin="0,12,14,0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Data="M 0,0 L 7,5 L 0,10 Z"
-                        Fill="#E5F7FD"
-                        Stretch="Fill"
-                        IsVisible="{Binding OutgoingTail}" />
+                        Cursor="IBeam"
+                        FontFamily="Segoe UI"
+                        FontSize="11"
+                        FontWeight="Normal"
+                        Foreground="#A2C5D3"
+                        Tag="transcript"
+                        Text="{Binding Time, StringFormat=h:mm tt}" />
                 </Grid>
-                <TextBlock
-                    x:Name="msgTime"
-                    Grid.Row="1"
-                    Grid.Column="2"
-                    Margin="0,12,14,0"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    FontFamily="Segoe UI"
-                    FontSize="11"
-                    FontWeight="Normal"
-                    Foreground="#A2C5D3"
-                    Tag="transcript"
-                    Cursor="IBeam"
-                    Text="{Binding Time, StringFormat=h:mm tt}" />
-            </Grid>
             </Border>
-            
+
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:Message">
             <Border Margin="{Binding ChatContentMargin, RelativeSource={RelativeSource AncestorType=local:Main}}" Background="Transparent">
@@ -1610,31 +1655,37 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <Grid Grid.Column="0">
-                                            <Grid Width="65" Height="17" Margin="15,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0">
-                                            <controls:SliceControl
-                                                x:Name="btnContacts"
-                                                Cursor="Hand"
+                                            <Grid
                                                 Width="65"
                                                 Height="17"
-                                                HorizontalAlignment="Stretch"
-                                                VerticalAlignment="Stretch"
-                                                DefaultIndex="0"
-                                                ElementCount="5"
-                                                Background="Transparent"
-                                                BackgroundHover="Transparent"
-                                                BackgroundPressed="Transparent"
-                                                HoverIndex="-1"
-                                                IsRadioButton="True"
-                                                LeftWidth="25"
-                                                PointerEntered="SidebarTab_Hover"
-                                                PointerExited="SidebarTab_Leave"
-                                                PointerReleased="SidebarTab_BtnDown"
-                                                PressedIndex="2"
-                                                RightWidth="2"
-                                                Source="Assets/Themeable/Main/empty.png"
-                                                StackDirection="Vertical"
-                                                Text=""
-                                                Themeable="False" />
+                                                Margin="15,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
+                                                <controls:SliceControl
+                                                    x:Name="btnContacts"
+                                                    Width="65"
+                                                    Height="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BackgroundHover="Transparent"
+                                                    BackgroundPressed="Transparent"
+                                                    Cursor="Hand"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
+                                                    HoverIndex="-1"
+                                                    IsRadioButton="True"
+                                                    LeftWidth="25"
+                                                    PointerEntered="SidebarTab_Hover"
+                                                    PointerExited="SidebarTab_Leave"
+                                                    PointerReleased="SidebarTab_BtnDown"
+                                                    PressedIndex="2"
+                                                    RightWidth="2"
+                                                    Source="Assets/Themeable/Main/empty.png"
+                                                    StackDirection="Vertical"
+                                                    Text=""
+                                                    Themeable="False" />
                                             </Grid>
                                             <TextBlock
                                                 x:Name="TabContactsLabel"
@@ -1656,23 +1707,32 @@
                                                 VerticalAlignment="Bottom"
                                                 IsHitTestVisible="False"
                                                 IsVisible="False">
-                                                <Path Fill="#F5FCFE" Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" />
-                                                <Path Stroke="#D3E6EA" StrokeThickness="1" Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8" />
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
                                             </Grid>
                                         </Grid>
                                         <Grid Grid.Column="2">
-                                            <Grid Width="62" Height="17" Margin="0,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0">
+                                            <Grid
+                                                Width="62"
+                                                Height="17"
+                                                Margin="0,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
                                                 <controls:SliceControl
                                                     x:Name="btnServers"
                                                     Width="62"
                                                     Height="17"
                                                     HorizontalAlignment="Stretch"
                                                     VerticalAlignment="Stretch"
-                                                    DefaultIndex="0"
-                                                    ElementCount="5"
                                                     Background="Transparent"
                                                     BackgroundHover="Transparent"
                                                     BackgroundPressed="Transparent"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
                                                     HoverIndex="-1"
                                                     IsRadioButton="True"
                                                     LeftWidth="25"
@@ -1706,37 +1766,50 @@
                                                 VerticalAlignment="Bottom"
                                                 IsHitTestVisible="False"
                                                 IsVisible="False">
-                                                <Path Fill="#F5FCFE" Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" />
-                                                <Path Stroke="#D3E6EA" StrokeThickness="1" Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8" />
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
                                             </Grid>
                                         </Grid>
                                         <Grid Grid.Column="1">
-                                            <Grid Width="47" Height="17" Margin="0,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0">
-                                            <controls:SliceControl
-                                                x:Name="btnRecents"
+                                            <Grid
                                                 Width="47"
                                                 Height="17"
-                                                HorizontalAlignment="Stretch"
-                                                VerticalAlignment="Stretch"
-                                                DefaultIndex="0"
-                                                ElementCount="5"
-                                                Background="Transparent"
-                                                BackgroundHover="Transparent"
-                                                BackgroundPressed="Transparent"
-                                                HoverIndex="-1"
-                                                IsRadioButton="True"
-                                                LeftWidth="25"
-                                                PointerEntered="SidebarTab_Hover"
-                                                PointerExited="SidebarTab_Leave"
-                                                PointerReleased="SidebarTab_BtnDown"
-                                                PressedIndex="2"
-                                                RightWidth="2"
-                                                Source="Assets/Themeable/Main/empty.png"
-                                                StackDirection="Vertical"
-                                                Text=""
-                                                Themeable="False" />
+                                                Margin="0,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
+                                                <controls:SliceControl
+                                                    x:Name="btnRecents"
+                                                    Width="47"
+                                                    Height="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BackgroundHover="Transparent"
+                                                    BackgroundPressed="Transparent"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
+                                                    HoverIndex="-1"
+                                                    IsRadioButton="True"
+                                                    LeftWidth="25"
+                                                    PointerEntered="SidebarTab_Hover"
+                                                    PointerExited="SidebarTab_Leave"
+                                                    PointerReleased="SidebarTab_BtnDown"
+                                                    PressedIndex="2"
+                                                    RightWidth="2"
+                                                    Source="Assets/Themeable/Main/empty.png"
+                                                    StackDirection="Vertical"
+                                                    Text=""
+                                                    Themeable="False" />
                                             </Grid>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,6,0,0" IsHitTestVisible="False">
+                                            <StackPanel
+                                                Margin="0,6,0,0"
+                                                VerticalAlignment="Top"
+                                                IsHitTestVisible="False"
+                                                Orientation="Horizontal">
                                                 <TextBlock
                                                     x:Name="TabRecentsLabel"
                                                     FontFamily="Segoe UI"
@@ -1762,8 +1835,11 @@
                                                 HorizontalAlignment="Left"
                                                 VerticalAlignment="Bottom"
                                                 IsHitTestVisible="False">
-                                                <Path Fill="#F5FCFE" Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" />
-                                                <Path Stroke="#D3E6EA" StrokeThickness="1" Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8" />
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
                                             </Grid>
                                         </Grid>
                                         <StackPanel
@@ -1773,9 +1849,9 @@
                                             HorizontalAlignment="Left"
                                             VerticalAlignment="Top"
                                             Cursor="Hand"
-                                            ToolTip.Tip="Show unread conversations"
                                             Orientation="Horizontal"
-                                            PointerReleased="FilterAll_Click">
+                                            PointerReleased="FilterAll_Click"
+                                            ToolTip.Tip="Show unread conversations">
                                             <TextBlock
                                                 FontFamily="Segoe UI"
                                                 FontSize="12"
@@ -1812,9 +1888,9 @@
                                         <ListBox
                                             x:Name="ConversationList"
                                             BorderThickness="0"
+                                            Classes="skype7sidebar"
                                             PointerReleased="ConversationList_ItemClicked"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                            Classes="skype7sidebar"
                                             Theme="{StaticResource Skype7SidebarList}"
                                             mc:Ignorable="d">
                                             <ListBox.ItemsPanel>
@@ -1851,11 +1927,11 @@
                                         </ListBox>
                                         <TreeView
                                             x:Name="ServersList"
-                                            Classes="skype7sidebar"
                                             Grid.Row="1"
-                                            Background="#F5FCFE"
                                             Padding="0"
+                                            Background="#F5FCFE"
                                             BorderThickness="0"
+                                            Classes="skype7sidebar"
                                             IsVisible="False"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                             <TreeView.ItemContainerTheme>
@@ -1978,7 +2054,8 @@
                                         Background="{DynamicResource Metro.Sidebar.UserCountTab}"
                                         BorderBrush="{DynamicResource Metro.Border}"
                                         BorderThickness="0"
-                                        IsVisible="False">
+                                        IsVisible="False"
+                                        PointerReleased="GlobalUserCount_Click">
                                         <TextBlock
                                             x:Name="GlobalUserCount"
                                             IsVisible="False"
