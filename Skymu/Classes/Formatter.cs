@@ -11,37 +11,38 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text.RegularExpressions;
 using Avalonia;
 // using Emoji.Wpf; // Color Emoji Textblock. CAUSES PERFORMANCE DELAYS, DO NOT USE
 using Avalonia.Controls; // Standard Textblock with unicode emoji in tahoma
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
-using Avalonia.Layout;
-using System.Xml.Linq;
-using Skymu.Controls;
 using Markdig;
 using Markdig.Extensions.Mathematics;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Skymu.Controls;
 using Skymu.Emoji;
 using Skymu.Helpers;
 using Skymu.Preferences;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Yggdrasil.Models;
+using static QRCoder.PayloadGenerator;
+using AvaloniaInline = Avalonia.Controls.Documents.Inline;
 using MarkdigBlock = Markdig.Syntax.Block;
 using MarkdigInline = Markdig.Syntax.Inlines.Inline;
 using MdTable = Markdig.Extensions.Tables.Table;
 using MdTableCell = Markdig.Extensions.Tables.TableCell;
 using MdTableRow = Markdig.Extensions.Tables.TableRow;
-using AvaloniaInline = Avalonia.Controls.Documents.Inline;
-using static QRCoder.PayloadGenerator;
 
 namespace Skymu.Formatting
 {
@@ -841,51 +842,52 @@ namespace Skymu.Formatting
             return sliceControl;
         }
 
+        private static readonly FontFamily EmojiFallbackFont =
+            new FontFamily("Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji");
+
         private static void ProcessTextWithEmoji(IList<AvaloniaInline> inlines, string text) // This function replaces Unicode emojis in the text with sexy inline animated emoticons.
         {
-            StringInfo info = new StringInfo(text);
-            int loopCount = info.LengthInTextElements;
-            Run currentRun = new Run();
+            var sb = new StringBuilder();
 
-            for (int i = 0; i < loopCount; i++)
+            void FlushText()
             {
-                string element = info.SubstringByTextElements(i, 1);
+                if (sb.Length == 0) return;
+                inlines.Add(new Run(sb.ToString()));
+                sb.Clear();
+            }
 
-                if (IsEmojiTextElement(element))
+            var enumerator = StringInfo.GetTextElementEnumerator(text);
+            while (enumerator.MoveNext())
+            {
+                string element = (string)enumerator.Current;
+
+                if (!IsEmojiTextElement(element))
                 {
-                    if (!string.IsNullOrEmpty(currentRun.Text))
-                    {
-                        inlines.Add(currentRun);
-                        currentRun = new Run();
-                    }
+                    sb.Append(element);
+                    continue;
+                }
 
-                    string emojiKey = string.Join(
-                        "-",
-                        element.EnumerateRunes().Select(r => r.Value.ToString("X"))
-                    );
+                FlushText();
 
-                    if (EmojiDictionary.Map.TryGetValue(emojiKey, out var emojiFilename))
+                string emojiKey = string.Join(
+                    "-",
+                    element.EnumerateRunes().Select(r => r.Value.ToString("X"))
+                );
+
+                if (EmojiDictionary.Map.TryGetValue(emojiKey, out var emojiFilename))
+                {
+                    inlines.Add(new InlineUIContainer(MakeEmoji(emojiFilename))
                     {
-                        inlines.Add(
-                            new InlineUIContainer(MakeEmoji(emojiFilename))
-                            {
-                                BaselineAlignment = BaselineAlignment.TextBottom,
-                            }
-                        );
-                    }
-                    else
-                    {
-                        currentRun.Text += element;
-                    }
+                        BaselineAlignment = BaselineAlignment.TextBottom,
+                    });
                 }
                 else
                 {
-                    currentRun.Text += element;
+                    inlines.Add(new Run(element) { FontFamily = EmojiFallbackFont });
                 }
             }
 
-            if (!string.IsNullOrEmpty(currentRun.Text))
-                inlines.Add(currentRun);
+            FlushText();
         }
 
         // Note from omega - can we get a unit test for this and the emoji code? I have the feeling that some of this stuff 
