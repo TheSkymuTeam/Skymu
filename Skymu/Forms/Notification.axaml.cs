@@ -75,7 +75,7 @@ namespace Skymu.Forms
                     if (blue_background == null)
                     {
                         blue_background = ImageHelper.Load(
-                            "Themeable/Notifications/bubble-blue.png"
+                            "Themeable/notif_bubble-blue.png"
                         );
                     }
                     _activeNotification.bubble.Source = blue_background;
@@ -235,7 +235,7 @@ namespace Skymu.Forms
 
             SliceControl statusIcon = new SliceControl
             {
-                Source = Helpers.ImageHelper.Load("Universal/Icon/skype-status.png"),
+                Source = Helpers.ImageHelper.Load("Universal/icon_skype-status.png"),
                 ElementCount = 22,
                 StackDirection = SpriteStackDirection.Horizontal,
                 DefaultIndex = isGroupChat

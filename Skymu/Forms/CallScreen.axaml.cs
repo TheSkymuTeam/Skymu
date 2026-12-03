@@ -117,20 +117,20 @@ namespace Skymu.Forms
             isMuted = true;
 
             string prefix = "Universal/"; // TODO make less repetitive
-            rectangle = ImageHelper.Load(prefix + "Call Screen/rectangle.png");
-            pill = ImageHelper.Load(prefix + "Call Screen/pill.png");
-            logo_small = ImageHelper.Load(prefix + "Branding/logo-call-small.png");
-            logo_big = ImageHelper.Load(prefix + "Branding/logo-call-big.png");
-            unmuted = ImageHelper.Load(prefix + "Call Screen/btn_mic.png");
-            muted = ImageHelper.Load(prefix + "Call Screen/btn_mic_off.png");
-            chat_active = ImageHelper.Load(prefix + "Call Screen/btn_chat_active.png");
-            chat_inactive = ImageHelper.Load(prefix + "Call Screen/btn_chat_inactive.png");
-            sidebar_expand = ImageHelper.Load(prefix + "Call Screen/btn_sidebar_expand.png");
+            rectangle = ImageHelper.Load(prefix + "call_rectangle.png");
+            pill = ImageHelper.Load(prefix + "call_pill.png");
+            logo_small = ImageHelper.Load(prefix + "brand_logo-call-small.png");
+            logo_big = ImageHelper.Load(prefix + "brand_logo-call-big.png");
+            unmuted = ImageHelper.Load(prefix + "call_btn_mic.png");
+            muted = ImageHelper.Load(prefix + "call_btn_mic_off.png");
+            chat_active = ImageHelper.Load(prefix + "call_btn_chat_active.png");
+            chat_inactive = ImageHelper.Load(prefix + "call_btn_chat_inactive.png");
+            sidebar_expand = ImageHelper.Load(prefix + "call_btn_sidebar_expand.png");
             sidebar_collapse = ImageHelper.Load(
-                prefix + "Call Screen/btn_sidebar_collapse.png"
+                prefix + "call_btn_sidebar_collapse.png"
             );
-            screen_contract = ImageHelper.Load(prefix + "Call Screen/btn_screen_contract.png");
-            screen_expand = ImageHelper.Load(prefix + "Call Screen/btn_screen_expand.png");
+            screen_contract = ImageHelper.Load(prefix + "call_btn_screen_contract.png");
+            screen_expand = ImageHelper.Load(prefix + "call_btn_screen_expand.png");
 
 
             isPillMode = !(this.Bounds.Width >= 1025.0);

@@ -49,7 +49,7 @@
             IsHitTestVisible="False"
             PressedIndex="-1"
             SliceMode="0"
-            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Dialog/icons.png'}"
+            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/dialog_icons.png'}"
             StackDirection="Horizontal"
             ZIndex="10" />
         <!--  Top Header Section  -->

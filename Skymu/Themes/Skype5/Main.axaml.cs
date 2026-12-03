@@ -35,16 +35,16 @@ namespace Skymu.Skype5
         #region Variables
 
         private readonly Bitmap contactsBtnImage = ImageHelper.Load(
-            "Themeable/Main/contacts.png"
+            "Themeable/main_contacts.png"
         );
         private readonly Bitmap recentsBtnImage = ImageHelper.Load(
-            "Themeable/Main/recents.png"
+            "Themeable/main_recents.png"
         );
         private readonly Bitmap contactsBtnImageEmpty = ImageHelper.Load(
-            "Themeable/Main/contacts-empty.png"
+            "Themeable/main_contacts-empty.png"
         );
         private readonly Bitmap recentsBtnImageEmpty = ImageHelper.Load(
-            "Themeable/Main/recents-empty.png"
+            "Themeable/main_recents-empty.png"
         );
 
         #endregion

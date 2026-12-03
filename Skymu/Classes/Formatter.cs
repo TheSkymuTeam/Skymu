@@ -31,7 +31,7 @@ using Markdig;
 using Markdig.Extensions.Mathematics;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
-using Skymu.Emoticons;
+using Skymu.Emoji;
 using Skymu.Helpers;
 using Skymu.Preferences;
 using Yggdrasil.Models;
@@ -104,9 +104,14 @@ namespace Skymu.Formatting
             ); // #757575
 
             // Drop shadow color
-            public static readonly Brush ShadowGray = new SolidColorBrush(
-                Color.FromRgb(0xE2, 0xE2, 0xE2)
-            );
+            public static readonly Effect ShadowGray = new DropShadowEffect
+            {
+                Color = Colors.Gray,
+                BlurRadius = 3.5,
+                OffsetX = 0,
+                OffsetY = 0.5,
+                Opacity = 0.5,
+            };
         }
 
         private static bool IsEmojiTextElement(string element) // Checks if the selected text element is an emoji or not.
@@ -323,21 +328,12 @@ namespace Skymu.Formatting
                 VerticalAlignment = VerticalAlignment.Center,
 
                 Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops = new GradientStops {
+                    GradientStops = new GradientStops {
                                         new GradientStop(((SolidColorBrush)BrushesStatic.CodeBackgroundTop).Color, 0),
                                         new GradientStop(((SolidColorBrush)BrushesStatic.CodeBackgroundBottom).Color, 1)
                                     }
-                }, // TODO : Relative points ? WTF Idk what it mean, please see if it's correct . -SK
-
-                Effect = new DropShadowEffect
-                {
-                    Color = Colors.Gray,
-                    BlurRadius = 3.5,
-                    OffsetX = 0,
-                    OffsetY = 0.5,
-                    Opacity = 0.5,
-                },
-
+                }, // TODO : Relative points ? WTF Idk what it mean, please see if it's correct . -SK                
+                Effect = (IEffect)BrushesStatic.ShadowGray,
                 Child = new TextBlock
                 {
                     Text = codeText,

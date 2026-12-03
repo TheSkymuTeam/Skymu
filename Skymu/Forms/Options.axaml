@@ -51,7 +51,7 @@
             <Setter Property="DefaultIndex" Value="0" />
             <Setter Property="HoverIndex" Value="1" />
             <Setter Property="PressedIndex" Value="2" />
-            <Setter Property="Source" Value="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/Options/header_background.png}" />
+            <Setter Property="Source" Value="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/options_header_background.png}" />
             <Setter Property="Themeable" Value="True" />
             <Setter Property="IconLeftMargin" Value="10" />
             <Setter Property="IconWidth" Value="24" />
@@ -77,7 +77,7 @@
                             Interactive="False"
                             PressedIndex="-1"
                             SliceMode="2"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/Options/header_background.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/options_header_background.png}"
                             StackDirection="Vertical"
                             Themeable="True"
                             TopHeight="2" />
@@ -134,7 +134,7 @@
                     x:Name="HGeneral"
                     Classes="sidebarHeader"
                     IconHeight="24"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/general.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_general.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_PAGE_GENERAL]}" />
                 <Grid x:Name="GGeneral" IsVisible="False">
@@ -148,31 +148,31 @@
                             ButtonStateOnInit="Pressed"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skype.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_skype.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_GENERAL]}" />
                         <controls:SliceControl
                             x:Name="General_Devices"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/audio.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_audio.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_DEVICES]}" />
                         <controls:SliceControl
                             x:Name="General_Sounds"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/sounds.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_sounds.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_SOUNDS2]}" />
                         <controls:SliceControl
                             x:Name="General_Video"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/video.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_video.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_VIDEO]}" />
                         <controls:SliceControl
                             x:Name="General_Access"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/access.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_access.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_SKYACCESS]}" />
                     </StackPanel>
                 </Grid>
@@ -180,7 +180,7 @@
                     x:Name="HPrivacy"
                     Classes="sidebarHeader"
                     IconHeight="24"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/privacy.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_privacy.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_PAGE_PRIVACY]}" />
                 <Grid x:Name="GPrivacy" IsVisible="False">
@@ -190,13 +190,13 @@
                             x:Name="Privacy_Main"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/privacy_settings.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_privacy_settings.png}"
                             Text="{Binding [sF_OPTIONS_PRIVACY_SETTINGS]}" />
                         <controls:SliceControl
                             x:Name="Privacy_Blocked"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/blocked.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_blocked.png}"
                             Text="{Binding [sF_OPTIONS_BLOCKED_USERS]}" />
                     </StackPanel>
                 </Grid>
@@ -204,7 +204,7 @@
                     x:Name="HNotifications"
                     Classes="sidebarHeader"
                     IconHeight="24"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/notifications.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_notifications.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_PAGE_NOTIFICATIONS]}" />
                 <Grid x:Name="GNotifications" IsVisible="False">
@@ -214,26 +214,26 @@
                             x:Name="Notifications_Main"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/notifications.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_notifications.png}"
                             Text="{Binding [sF_OPTIONS_LBC_NOTIFICATIONS]}" />
                         <controls:SliceControl
                             x:Name="Notifications_Alerts"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/alerts.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_alerts.png}"
                             Text="{Binding [sF_OPTIONS_LBC_MESSAGES]}" />
                         <controls:SliceControl
                             x:Name="Notifications_Sounds"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/sounds.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_sounds.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_SOUNDS2]}" />
                     </StackPanel>
                 </Grid>
                 <controls:SliceControl
                     x:Name="HCalls"
                     Classes="sidebarHeader"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/calls.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_calls.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_CALLS]}" />
                 <Grid x:Name="GCalls" IsVisible="False">
@@ -243,32 +243,32 @@
                             x:Name="Calls_Main"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/calls.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_calls.png}"
                             Text="{Binding [sF_OPTIONS_LB_CALL]}" />
                         <controls:SliceControl
                             x:Name="Calls_Forwarding"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/forwarding.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_forwarding.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_FORWARDINGANDVOICEMAIL]}" />
                         <controls:SliceControl
                             x:Name="Calls_Voicemail"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/voicemail.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_voicemail.png}"
                             Text="{Binding [sF_OPTIONS_LBC_VOICEMAIL]}" />
                         <controls:SliceControl
                             x:Name="Calls_Video"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/video.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_video.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_VIDEO]}" />
                     </StackPanel>
                 </Grid>
                 <controls:SliceControl
                     x:Name="HChatsSMS"
                     Classes="sidebarHeader"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/im_and_sms.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_im_and_sms.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_CHATS_SMS]}" />
                 <Grid x:Name="GChatsSMS" IsVisible="False">
@@ -278,26 +278,26 @@
                             x:Name="Chats_Main"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/im.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_im.png}"
                             Text="{Binding [sF_OPTIONS_LB_CHAT_SETTINGS]}" />
                         <controls:SliceControl
                             x:Name="Chats_Appearance"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/appearance.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_appearance.png}"
                             Text="{Binding [sF_OPTIONS_CHAT_APPEARANCE]}" />
                         <controls:SliceControl
                             x:Name="Chats_SMS"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/sms.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_sms.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_SMS]}" />
                     </StackPanel>
                 </Grid>
                 <controls:SliceControl
                     x:Name="HAdvanced"
                     Classes="sidebarHeader"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/advanced.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_advanced.png}"
                     PointerReleased="CatSelect"
                     Text="{Binding [sF_OPTIONS_PAGE_DEBUG]}" />
                 <Grid x:Name="GAdvanced" IsVisible="False">
@@ -307,25 +307,25 @@
                             x:Name="Advanced_Main"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/advanced.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_advanced.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_UPDATES]}" />
                         <controls:SliceControl
                             x:Name="Advanced_Updates"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/updates.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_updates.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_UPGRATES]}" />
                         <controls:SliceControl
                             x:Name="Advanced_Connection"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/connection.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_connection.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_CONNECTION]}" />
                         <controls:SliceControl
                             x:Name="Advanced_Hotkeys"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/hotkeys.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_hotkeys.png}"
                             Text="{Binding [sF_OPTIONS_PAGE_KEYBOARD]}" />
                         <!--  Skymu original  -->
                         <controls:SliceControl
@@ -333,7 +333,7 @@
                             Classes="sidebarButton"
                             IsVisible="False"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/advanced.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_advanced.png}"
                             Text="Debug" />
                     </StackPanel>
                 </Grid>
@@ -343,7 +343,7 @@
                     Classes="sidebarHeader"
                     DefaultIndex="3"
                     HoverIndex="-1"
-                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
+                    IconSource="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_skymu.png}"
                     PointerReleased="CatSelect"
                     PressedIndex="-1"
                     Text="Skymu" />
@@ -355,43 +355,43 @@
                             ButtonStateOnInit="Pressed"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/appearance.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_appearance.png}"
                             Text="Look &amp; Feel" />
                         <controls:SliceControl
                             x:Name="Skymu_StartupBehavior"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/general.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_general.png}"
                             Text="Startup &amp; Behavior" />
                         <controls:SliceControl
                             x:Name="Skymu_Account"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/access.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_access.png}"
                             Text="Account" />
                         <controls:SliceControl
                             x:Name="Skymu_CallsSounds"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/sounds.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_sounds.png}"
                             Text="Calls &amp; Sounds" />
                         <controls:SliceControl
                             x:Name="Skymu_Notifications"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/notifications.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_notifications.png}"
                             Text="Notifications" />
                         <controls:SliceControl
                             x:Name="Skymu_PrivacyServices"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/privacy_settings.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_privacy_settings.png}"
                             Text="Privacy &amp; Services" />
                         <controls:SliceControl
                             x:Name="Skymu_Themes"
                             Classes="sidebarButton"
                             PointerPressed="TabSelect"
-                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/Options/skymu.png}"
+                            Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Universal/options_skymu.png}"
                             Text="Themes &amp; Packs" />
                     </StackPanel>
                 </Grid>
@@ -413,7 +413,7 @@
                         ElementSpan="2"
                         Interactive="False"
                         SliceMode="2"
-                        Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/Options/header_background.png}"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source=Assets/Themeable/options_header_background.png}"
                         StackDirection="Vertical"
                         Themeable="True"
                         TopHeight="37" />

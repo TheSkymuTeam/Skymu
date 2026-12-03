@@ -105,7 +105,7 @@ namespace Skymu.Controls
         {
             try
             {
-                using var sheet = ImageHelper.Load("Universal/Icon/skype-status-small.png");
+                using var sheet = ImageHelper.Load("Universal/icon_skype-status-small.png");
 
                 int frames = 22;
                 int w = sheet.PixelSize.Width / frames;

@@ -13,7 +13,7 @@
 
 using System.Collections.Generic;
 
-namespace Skymu.Emoticons
+namespace Skymu.Emoji
 {
     public static class EmojiDictionary
     {

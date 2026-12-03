@@ -66,7 +66,7 @@
                 Height="128"
                 Margin="0,0,0,48"
                 RenderTransformOrigin="0.50785,0.5001"
-                Source="Assets/Universal/Animations/spinner.png"
+                Source="Assets/Universal/anim_spinner.png"
                 IsVisible="False">
             </Image>
             <Grid>
@@ -166,7 +166,7 @@
                         LeftWidth="15"
                         PressedIndex="4"
                         RightWidth="15"
-                        Source="Assets/Themeable/Login/pill.png"
+                        Source="Assets/Themeable/login_pill.png"
                         StackDirection="Vertical"
                         Text="{Binding [sZAPBUTTON_SIGNIN]}"
                         TextColor="{DynamicResource Text.HighContrast}"

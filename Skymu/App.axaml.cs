@@ -323,7 +323,7 @@ namespace Skymu
 
         private Bitmap GenerateAvatarImage(string avatar)
         {
-            return ImageHelper.Load("Themeable/Profile Pictures/" + avatar + ".png");
+            return ImageHelper.Load("Themeable/profile_pictures_" + avatar + ".png");
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -346,7 +346,6 @@ namespace Skymu
             }
             Dispatcher.UIThread.UnhandledException += App_DispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
-            AutoLaunch.Get(); // XXX to initialize the setting just in case
             if (!Colorizer.Scan())
                 Universal.ExceptionHandler(
                     new Exception("Could not find any compatible colorways in directory /Colorways.")

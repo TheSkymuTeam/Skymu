@@ -60,14 +60,14 @@
             <!--  top gradient  -->
             <Image
                 Grid.Row="0"
-                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/gradient_top.png'}"
+                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_gradient_top.png'}"
                 Stretch="Fill" />
             <!--  bottom gradient  -->
             <Image
                 x:Name="bottom_gradient"
                 Grid.Row="1"
                 Opacity="1"
-                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/gradient_bottom.png'}"
+                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_gradient_bottom.png'}"
                 Stretch="Fill" />
             <Rectangle
                 Grid.Row="2"
@@ -88,7 +88,7 @@
                     <ImageBrush
                         DestinationRect="0,0,32,32"
                         Opacity="0.05"
-                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/noise.png'}"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_noise.png'}"
                         Stretch="None"
                         TileMode="Tile" />
                 </Rectangle.Fill>
@@ -100,7 +100,7 @@
                 Width="169"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Branding/logo-call-big.png'}" />
+                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/brand_logo-call-big.png'}" />
             <StackPanel
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
@@ -108,7 +108,7 @@
                 <Image
                     x:Name="PartnerAvatar"
                     Height="160"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/Profile Pictures/saul.png'}" />
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_saul.png'}" />
                 <TextBlock
                     x:Name="PartnerDisplayName"
                     Margin="0,18,0,5"
@@ -131,12 +131,12 @@
                     HoverIndex="1"
                     IsAnimation="True"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/connection_anim.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_connection_anim.png'}"
                     StackDirection="Vertical" />
                 <Image
                     x:Name="MyAvatar"
                     Height="160"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/Profile Pictures/waltuh.png'}" />
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_waltuh.png'}" />
             </StackPanel>
         </Grid>
 
@@ -163,7 +163,7 @@
                 Grid.ColumnSpan="3"
                 BottomHeight="33"
                 SliceMode="1"
-                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/pill.png'}"
+                Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_pill.png'}"
                 TopHeight="3" />
             <StackPanel
                 Grid.Column="0"
@@ -174,13 +174,13 @@
                 <controls:SliceControl
                     x:Name="SidebarButton"
                     PointerReleased="OnSidebarToggled"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_sidebar_expand.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_sidebar_expand.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
                 <controls:SliceControl
                     x:Name="ChatButton"
                     Margin="8,0,0,0"
                     PointerReleased="OnChatToggled"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_chat_inactive.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_chat_inactive.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
             </StackPanel>
             <StackPanel
@@ -192,20 +192,20 @@
                     x:Name="MuteButton"
                     Margin="4,0"
                     PointerReleased="OnMuteToggled"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_mic_off.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_mic_off.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
                 <controls:SliceControl
                     Margin="4,0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_dialpad.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_dialpad.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
                 <controls:SliceControl
                     Margin="4,0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_add.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_add.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
                 <controls:SliceControl
                     Margin="4,0"
                     PointerReleased="OnHangUp"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_hangup.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_hangup.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
             </StackPanel>
             <StackPanel
@@ -216,12 +216,12 @@
                 Orientation="Horizontal">
                 <controls:SliceControl
                     Margin="0,0,8,0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_connection_4.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_connection_4.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
                 <controls:SliceControl
                     x:Name="FullscreenButton"
                     PointerReleased="OnFullscreenToggled"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Call Screen/btn_screen_expand.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/call_btn_screen_expand.png'}"
                     Theme="{StaticResource ActionButtonStyle}" />
             </StackPanel>
         </Grid>

@@ -148,7 +148,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
@@ -164,7 +164,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
@@ -180,7 +180,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
@@ -196,7 +196,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
@@ -213,7 +213,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
@@ -230,7 +230,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Icon/skype-status-small.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status-small.png'}"
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>

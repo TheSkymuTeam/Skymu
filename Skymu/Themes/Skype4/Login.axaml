@@ -38,7 +38,7 @@
         </Style>
     </Window.Styles>
     <Window.Background>
-        <ImageBrush Source="Assets/Themeable/Backgrounds/login.png" Stretch="Fill" />
+        <ImageBrush Source="Assets/Themeable/backgrounds_login.png" Stretch="Fill" />
     </Window.Background>
     <Grid>
         <Grid.RowDefinitions>
@@ -57,7 +57,7 @@
                 Height="128"
                 Margin="0,0,0,48"
                 IsVisible="False"
-                Source="Assets/Universal/Animations/spinner.png" />
+                Source="Assets/Universal/anim_spinner.png" />
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -155,7 +155,7 @@
                         LeftWidth="15"
                         PressedIndex="4"
                         RightWidth="15"
-                        Source="Assets/Themeable/Login/pill.png"
+                        Source="Assets/Themeable/login_pill.png"
                         StackDirection="Vertical"
                         Text="{Binding [sZAPBUTTON_SIGNIN]}"
                         TextColor="#FF393A48"

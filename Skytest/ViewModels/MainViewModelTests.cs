@@ -193,7 +193,7 @@ namespace Skytest.ViewModels
 
             await vm.RunSpeedTest(client);
 
-            Assert.Equal("Themeable/Main/network-none.png", icons.Last());
+            Assert.Equal("Themeable/main_network-none.png", icons.Last());
         }
 
         private sealed class FailingHandler : HttpMessageHandler

@@ -112,7 +112,7 @@ namespace Skymu.Controls
             _isAttached = true;
 
             if (_spinner.Source == null)
-                _spinner.Source = ImageHelper.Load("Universal/Animations/spinner.png");
+                _spinner.Source = ImageHelper.Load("Universal/anim_spinner.png");
 
             if (_loadedBytes != null)
             {

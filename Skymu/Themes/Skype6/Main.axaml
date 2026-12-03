@@ -116,7 +116,7 @@
         </ControlTheme>
         <ImageBrush
             x:Key="SBrush"
-            Source="Assets/Themeable/Main/selection-background.png"
+            Source="Assets/Themeable/main_selection-background.png"
             Stretch="Fill" />
         <converters:BoolToBrushConverter
             x:Key="SelectedToSelectionBrush"
@@ -185,7 +185,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-status-small.png"
+                    Source="Assets/Universal/icon_skype-status-small.png"
                     StackDirection="Horizontal" />
                 <TextBlock
                     x:Name="compactName"
@@ -214,7 +214,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-status-small.png"
+                    Source="Assets/Universal/icon_skype-status-small.png"
                     StackDirection="Horizontal" />
                 <TextBlock
                     x:Name="compactGroupName"
@@ -316,7 +316,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-status-small.png"
+                    Source="Assets/Universal/icon_skype-status-small.png"
                     StackDirection="Horizontal" />
                 <!--  Name + status text  -->
                 <TextBlock
@@ -391,7 +391,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-status-small.png"
+                    Source="Assets/Universal/icon_skype-status-small.png"
                     StackDirection="Horizontal" />
                 <!--  Name + member count  -->
                 <TextBlock
@@ -441,7 +441,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-channel.png"
+                    Source="Assets/Universal/icon_skype-channel.png"
                     StackDirection="Horizontal" />
                 <TextBlock
                     x:Name="channelText"
@@ -526,13 +526,13 @@
                                 <Image
                                     Width="12"
                                     Height="12"
-                                    Source="Assets/Universal/Main/collapse-toggle-background.png" />
+                                    Source="Assets/Universal/main_collapse-toggle-background.png" />
                                 <Image
                                     x:Name="ToggleImage"
                                     Width="12"
                                     Height="12"
                                     RenderTransformOrigin="0.5,0.5"
-                                    Source="Assets/Universal/Main/collapse-toggle-arrow.png">
+                                    Source="Assets/Universal/main_collapse-toggle-arrow.png">
                                     <Image.RenderTransform>
                                         <RotateTransform Angle="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}, Converter={StaticResource BoolToAngle}}" />
                                     </Image.RenderTransform>
@@ -580,7 +580,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/Main/reply-arrow.png" />
+                            Source="Assets/Themeable/main_reply-arrow.png" />
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
@@ -635,7 +635,7 @@
                             IsAnimation="True"
                             IsVisible="{Binding Identifier, Converter={StaticResource PreviewVisibilityConverter}}"
                             SliceMode="0"
-                            Source="Assets/Universal/Main/loading.png"
+                            Source="Assets/Universal/main_loading.png"
                             StackDirection="Vertical" />
                     </Grid>
                 </Grid>
@@ -709,7 +709,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/Main/reply-arrow.png" />
+                            Source="Assets/Themeable/main_reply-arrow.png" />
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
@@ -764,7 +764,7 @@
                             IsAnimation="True"
                             IsVisible="{Binding Identifier, Converter={StaticResource PreviewVisibilityConverter}}"
                             SliceMode="0"
-                            Source="Assets/Universal/Main/loading.png"
+                            Source="Assets/Universal/main_loading.png"
                             StackDirection="Vertical" />
                     </Grid>
                 </Grid>
@@ -860,7 +860,7 @@
                                             HoverIndex="1"
                                             IsRadioButton="False"
                                             PressedIndex="2"
-                                            Source="Assets/Themeable/Main/header.png"
+                                            Source="Assets/Themeable/main_header.png"
                                             StackDirection="Vertical"
                                             Text="Saul Goodman"
                                             TextColor="{DynamicResource Text.HighContrast}"
@@ -888,7 +888,7 @@
                                                 HoverIndex="-1"
                                                 PressedIndex="-1"
                                                 SliceMode="0"
-                                                Source="Assets/Universal/Icon/skype-status.png"
+                                                Source="Assets/Universal/icon_skype-status.png"
                                                 StackDirection="Horizontal" />
                                             <Image
                                                 Grid.Row="0"
@@ -896,7 +896,7 @@
                                                 Height="16"
                                                 Margin="0,0,0,0"
                                                 HorizontalAlignment="Left"
-                                                Source="Assets/Themeable/Main/dropdown.png" />
+                                                Source="Assets/Themeable/main_dropdown.png" />
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -927,7 +927,7 @@
                                         PointerReleased="HomeButton_Click"
                                         PressedIndex="2"
                                         SliceMode="0"
-                                        Source="Assets/Themeable/Main/home.png"
+                                        Source="Assets/Themeable/main_home.png"
                                         StackDirection="Vertical"
                                         Themeable="True" />
                                     <controls:SliceControl
@@ -939,7 +939,7 @@
                                         PointerReleased="CallPhones_Click"
                                         PressedIndex="2"
                                         SliceMode="0"
-                                        Source="Assets/Themeable/Main/calls.png"
+                                        Source="Assets/Themeable/main_calls.png"
                                         StackDirection="Vertical"
                                         Themeable="True" />
                                     <controls:SliceControl
@@ -950,7 +950,7 @@
                                         HoverIndex="1"
                                         PressedIndex="2"
                                         SliceMode="0"
-                                        Source="Assets/Themeable/Main/group.png"
+                                        Source="Assets/Themeable/main_group.png"
                                         StackDirection="Vertical"
                                         Themeable="True" />
                                     <controls:SliceControl
@@ -964,7 +964,7 @@
                                         PointerReleased="AddContact_Click"
                                         PressedIndex="2"
                                         SliceMode="0"
-                                        Source="Assets/Themeable/Main/add-contact.png"
+                                        Source="Assets/Themeable/main_add-contact.png"
                                         StackDirection="Vertical"
                                         Themeable="True" />
                                 </Grid>
@@ -979,7 +979,7 @@
                                         ElementCount="2"
                                         Interactive="False"
                                         PressedIndex="1"
-                                        Source="Assets/Themeable/Main/search-box.png"
+                                        Source="Assets/Themeable/main_search-box.png"
                                         StackDirection="Vertical"
                                         Themeable="True" />
                                     <TextBox
@@ -1037,7 +1037,7 @@
                                             PointerReleased="SidebarTab_BtnDown"
                                             PressedIndex="2"
                                             RightWidth="2"
-                                            Source="Assets/Themeable/Main/contacts.png"
+                                            Source="Assets/Themeable/main_contacts.png"
                                             StackDirection="Vertical"
                                             Text="{Binding [sZAPBUTTON_CONTACTS], Source={StaticResource Lang}}"
                                             TextColor="{DynamicResource Text.HighContrast}"
@@ -1058,7 +1058,7 @@
                                             PointerReleased="SidebarTab_BtnDown"
                                             PressedIndex="2"
                                             RightWidth="2"
-                                            Source="Assets/Themeable/Main/servers.png"
+                                            Source="Assets/Themeable/main_servers.png"
                                             StackDirection="Vertical"
                                             Text="Servers"
                                             TextColor="{DynamicResource Text.HighContrast}"
@@ -1080,7 +1080,7 @@
                                             PointerReleased="SidebarTab_BtnDown"
                                             PressedIndex="2"
                                             RightWidth="2"
-                                            Source="Assets/Themeable/Main/recents.png"
+                                            Source="Assets/Themeable/main_recents.png"
                                             StackDirection="Vertical"
                                             Text="{Binding [sRECENTS_TAB_TEXT], Source={StaticResource Lang}}"
                                             TextColor="{DynamicResource Text.HighContrast}"
@@ -1212,7 +1212,7 @@
                                                     <Image
                                                         Width="80"
                                                         Height="80"
-                                                        Source="Assets/Universal/Main/add-contact-bg.png" />
+                                                        Source="Assets/Universal/main_add-contact-bg.png" />
                                                     <controls:QuickLTB
                                                         Key="sADD_CONTACT_PANEL_MESSAGE"
                                                         x:Name="AddContactHint"
@@ -1270,7 +1270,7 @@
                                                 PointerReleased="AddContact_Close"
                                                 PressedIndex="2"
                                                 SliceMode="0"
-                                                Source="Assets/Universal/Main/add-contact-close.png"
+                                                Source="Assets/Universal/main_add-contact-close.png"
                                                 StackDirection="Vertical" />
                                         </Grid>
                                     </Grid>
@@ -1336,7 +1336,7 @@
                                         HoverIndex="1"
                                         IsRadioButton="False"
                                         PressedIndex="2"
-                                        Source="Assets/Themeable/Main/header.png"
+                                        Source="Assets/Themeable/main_header.png"
                                         StackDirection="Vertical"
                                         Text="{Binding DisplayName}"
                                         TextColor="{DynamicResource Text.HighContrast}"
@@ -1395,7 +1395,7 @@
                                                         <Image
                                                             Width="16"
                                                             Height="16"
-                                                            Source="Assets/Universal/Main/mood.png" />
+                                                            Source="Assets/Universal/main_mood.png" />
                                                         <TextBlock
                                                             Margin="9,0,0,0"
                                                             Text="{Binding Partner.Status, TargetNullValue=''}"
@@ -1411,7 +1411,7 @@
                                                         <Image
                                                             Width="16"
                                                             Height="16"
-                                                            Source="Assets/Universal/Main/clock.png" />
+                                                            Source="Assets/Universal/main_clock.png" />
                                                         <TextBlock
                                                             Margin="9,0,0,0"
                                                             Text="{Binding Source={x:Static sys:DateTime.Now}, StringFormat={}{0:h:mm tt}}"
@@ -1429,7 +1429,7 @@
                                                             ElementCount="22"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-status-small.png"
+                                                            Source="Assets/Universal/icon_skype-status-small.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -1468,7 +1468,7 @@
                                                                     ElementCount="22"
                                                                     Interactive="False"
                                                                     SliceMode="0"
-                                                                    Source="Assets/Universal/Icon/skype-status.png"
+                                                                    Source="Assets/Universal/icon_skype-status.png"
                                                                     StackDirection="Horizontal" />
                                                                 <TextBlock
                                                                     MaxWidth="100"
@@ -1547,7 +1547,7 @@
                                                             ElementCount="11"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-channel.png"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -1602,7 +1602,7 @@
                                                             ElementCount="11"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-channel.png"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -1652,7 +1652,7 @@
                                             LeftWidth="22"
                                             PressedIndex="2"
                                             RightWidth="22"
-                                            Source="Assets/Universal/Main/btn_video_call.png"
+                                            Source="Assets/Universal/main_btn_video_call.png"
                                             StackDirection="Vertical"
                                             Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_STARTVIDEOCALL]}"
                                             TextColor="White"
@@ -1672,7 +1672,7 @@
                                             PointerReleased="CallButtonClick"
                                             PressedIndex="2"
                                             RightWidth="4"
-                                            Source="Assets/Universal/Main/btn_call_left.png"
+                                            Source="Assets/Universal/main_btn_call_left.png"
                                             StackDirection="Vertical"
                                             Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_CALL]}"
                                             TextColor="White"
@@ -1689,7 +1689,7 @@
                                             LeftWidth="1"
                                             PressedIndex="2"
                                             RightWidth="1"
-                                            Source="Assets/Universal/Main/btn_call_right.png"
+                                            Source="Assets/Universal/main_btn_call_right.png"
                                             StackDirection="Vertical" />
                                         <controls:SliceControl
                                             Width="37"
@@ -1700,7 +1700,7 @@
                                             PointerReleased="AddButtonClick"
                                             PressedIndex="2"
                                             SliceMode="0"
-                                            Source="Assets/Themeable/Main/add.png"
+                                            Source="Assets/Themeable/main_add.png"
                                             StackDirection="Vertical"
                                             Themeable="True" />
                                         <controls:SliceControl
@@ -1713,7 +1713,7 @@
                                             HoverIndex="1"
                                             PressedIndex="2"
                                             SliceMode="0"
-                                            Source="Assets/Themeable/Main/network-none.png"
+                                            Source="Assets/Themeable/main_network-none.png"
                                             StackDirection="Vertical"
                                             Themeable="True" />
                                     </StackPanel>
@@ -1729,7 +1729,7 @@
                                         Margin="523,48.333,523,229"
                                         IsVisible="True"
                                         RenderTransformOrigin="0.5,0.5"
-                                        Source="Assets/Universal/Animations/spinner.png" />
+                                        Source="Assets/Universal/anim_spinner.png" />
                                     <ItemsControl
                                         x:Name="ConversationItemsList"
                                         Grid.Row="2"
@@ -1776,7 +1776,7 @@
                                                     IsAnimation="True"
                                                     PressedIndex="-1"
                                                     SliceMode="0"
-                                                    Source="Assets/Universal/Main/pencil-write.png"
+                                                    Source="Assets/Universal/main_pencil-write.png"
                                                     StackDirection="Vertical" />
                                                 <TextBlock
                                                     x:Name="TypingIndicatorText"
@@ -1803,7 +1803,7 @@
                                                         PointerReleased="EmojiButton_Click"
                                                         PressedIndex="2"
                                                         SliceMode="0"
-                                                        Source="Assets/Themeable/Main/emoji.png"
+                                                        Source="Assets/Themeable/main_emoji.png"
                                                         StackDirection="Vertical"
                                                         Themeable="True" />
                                                     <Popup
@@ -1866,7 +1866,7 @@
                                             PointerReleased="OnMsgSendClickButton"
                                             PressedIndex="2"
                                             RightWidth="22"
-                                            Source="Assets/Universal/Main/msg-send-button-full.png"
+                                            Source="Assets/Universal/main_msg-send-button-full.png"
                                             StackDirection="Vertical"
                                             Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_SENDMESSAGE]}"
                                             TextColor="White"

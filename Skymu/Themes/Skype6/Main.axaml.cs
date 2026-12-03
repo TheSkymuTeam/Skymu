@@ -45,9 +45,9 @@ namespace Skymu.Skype6
 
         private SliceControl _currentTab;
 
-        private readonly Bitmap contactsBtnImage = ImageHelper.Load("Themeable/Main/contacts.png");
-        private readonly Bitmap recentsBtnImage = ImageHelper.Load("Themeable/Main/recents.png");
-        private readonly Bitmap sidebarBtnEmpty = ImageHelper.Load("Themeable/Main/empty.png");
+        private readonly Bitmap contactsBtnImage = ImageHelper.Load("Themeable/main_contacts.png");
+        private readonly Bitmap recentsBtnImage = ImageHelper.Load("Themeable/main_recents.png");
+        private readonly Bitmap sidebarBtnEmpty = ImageHelper.Load("Themeable/main_empty.png");
 
         #endregion
 

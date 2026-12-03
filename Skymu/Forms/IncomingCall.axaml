@@ -63,7 +63,7 @@
                     Margin="8,0,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Branding/logo-incoming-call.png'}"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/brand_logo-incoming-call.png'}"
                     Stretch="Fill" />
                 <Grid
                     Grid.Row="0"
@@ -101,7 +101,7 @@
                     Height="70"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/Profile Pictures/man.png'}" />
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/profile_pictures_man.png'}" />
                 <Grid Grid.Column="1" Margin="10,0,0,0">
                     <TextBlock
                         x:Name="CallerName"

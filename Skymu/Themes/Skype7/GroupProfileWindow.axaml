@@ -11,7 +11,7 @@
     FontFamily="Segoe UI">
     <Grid>
         <Border Width="220" Height="216" Margin="27,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#ABD4E3">
-            <Image Width="150" Height="150" Source="Assets/Themeable/Profile Pictures/group.png" Stretch="Uniform" />
+            <Image Width="150" Height="150" Source="Assets/Themeable/profile_pictures_group.png" Stretch="Uniform" />
         </Border>
         <TextBlock Margin="28,242,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="Hand" FontSize="12" Foreground="#0095CC" PointerReleased="ChangePicture_Released" Text="Change picture" />
 

@@ -21,7 +21,7 @@ using Skymu.Controls;
 using Skymu.Crossplatform;
 using Skymu.Credentials;
 using Skymu.Databases;
-using Skymu.Emoticons;
+using Skymu.Emoji;
 using Skymu.Enumerations;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
@@ -387,7 +387,6 @@ namespace Skymu.ViewModels
             SendMessageCommand = new AsyncRelayCommand<string>(SendMessage);
             RunSpeedTestCommand = new AsyncRelayCommand(RunSpeedTest);
             VideoCallCommand = new RelayCommand(HandleVideoCall);
-            /* CallCommand = new AsyncRelayCommand(HandleCall); */
         }
 
         private void StopBackgroundWork()
@@ -1532,7 +1531,7 @@ namespace Skymu.ViewModels
                     while (!token.IsCancellationRequested)
                     {
                         string uri =
-                            "Themeable/Main/"
+                            "Themeable/main_"
                             + PREFIX
                             + (idx + 1)
                             + ".png";
@@ -1567,26 +1566,8 @@ namespace Skymu.ViewModels
             }
 
             SpeedTestIconUpdated?.Invoke(
-                "Themeable/Main/" + final + ".png"
+                "Themeable/main_" + final + ".png"
             );
-        }
-
-        private async Task HandleCallToggle()
-        {
-            if (IsCallActive)
-            {
-                IsCallActive = false;
-                SoundManager.StopPlayback("CALL_IN");
-                SoundManager.Play("CALL_END");
-                CallActiveChanged?.Invoke(false);
-            }
-            else
-            {
-                IsCallActive = true;
-                CallActiveChanged?.Invoke(true);
-                await Task.Run(() => SoundManager.PlaySynchronous("CALL_INIT"));
-                SoundManager.PlayLoop("CALL_IN");
-            }
         }
 
         public bool CheckCallEligibility(Conversation c)
@@ -1602,35 +1583,6 @@ namespace Skymu.ViewModels
                 Universal.ShowMessage("The conversation you are trying to call is of an ineligible type.", "Cannot start call", SkinnedWindow.IconType.GroupCall);
             return e;
         }
-
-        /*
-        private async Task HandleCall()
-        {
-            if (IsCallActive)
-            {
-                await HandleCallToggle();
-                CallDropdown.IsVisible = true;
-                CallButton.TextLeftMargin = 26;
-                CallButton.RightWidth = 4;
-                CallButton.Text = Universal.Lang["sZAPBUTTON_CALL"];
-            }
-            else
-            {
-                SkinnedWindow callwin = new SkinnedWindow(new CallScreen());
-                callwin.HeaderText = "DU DU DUN. DU DU DOO";
-                callwin.HeaderIcon = SkinnedWindow.IconType.SkypeOut;
-                callwin.Show();
-                CallButton.IsEnabled = false;
-                CallButton.Text = Universal.Lang["sPARTICIPANT_ACTIVE_PHONE"];
-                await vmodel.HandleCallToggle();
-                CallButton.IsEnabled = true;
-                CallButton.Text = Universal.Lang["sZAP_ACTIONBUTTON_HANGUP"];
-                CallDropdown.IsVisible = false;
-                CallButton.TextLeftMargin = 30;
-                CallButton.RightWidth = 23;
-            }
-        } 
-        */
 
         public void HandleVideoCall()
         {

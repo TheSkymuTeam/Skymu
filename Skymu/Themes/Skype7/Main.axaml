@@ -766,7 +766,7 @@
                     HoverIndex="-1"
                     PressedIndex="-1"
                     SliceMode="0"
-                    Source="Assets/Universal/Icon/skype-status-small.png"
+                    Source="Assets/Universal/icon_skype-status-small.png"
                     StackDirection="Horizontal" />
                 <!--  Name + member count  -->
                 <TextBlock
@@ -850,13 +850,13 @@
                                 <Image
                                     Width="12"
                                     Height="12"
-                                    Source="Assets/Universal/Main/collapse-toggle-background.png" />
+                                    Source="Assets/Universal/main_collapse-toggle-background.png" />
                                 <Image
                                     x:Name="ToggleImage"
                                     Width="12"
                                     Height="12"
                                     RenderTransformOrigin="0.5,0.5"
-                                    Source="Assets/Universal/Main/collapse-toggle-arrow.png">
+                                    Source="Assets/Universal/main_collapse-toggle-arrow.png">
                                     <Image.RenderTransform>
                                         <RotateTransform Angle="0" />
                                     </Image.RenderTransform>
@@ -956,7 +956,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/Main/reply-arrow.png" />
+                            Source="Assets/Themeable/main_reply-arrow.png" />
                         <TextBlock
                             Grid.Column="1"
                             FontFamily="Tahoma"
@@ -1513,7 +1513,7 @@
                                             Interactive="False"
                                             IsVisible="False"
                                             PressedIndex="1"
-                                            Source="Assets/Themeable/Main/search-box.png"
+                                            Source="Assets/Themeable/main_search-box.png"
                                             StackDirection="Vertical" />
                                         <TextBox
                                             x:Name="SearchBox"
@@ -1682,7 +1682,7 @@
                                                     PointerReleased="SidebarTab_BtnDown"
                                                     PressedIndex="2"
                                                     RightWidth="2"
-                                                    Source="Assets/Themeable/Main/empty.png"
+                                                    Source="Assets/Themeable/main_empty.png"
                                                     StackDirection="Vertical"
                                                     Text=""
                                                     Themeable="False" />
@@ -1741,7 +1741,7 @@
                                                     PointerReleased="SidebarTab_BtnDown"
                                                     PressedIndex="2"
                                                     RightWidth="2"
-                                                    Source="Assets/Themeable/Main/empty.png"
+                                                    Source="Assets/Themeable/main_empty.png"
                                                     StackDirection="Vertical"
                                                     Text=""
                                                     Themeable="False" />
@@ -1800,7 +1800,7 @@
                                                     PointerReleased="SidebarTab_BtnDown"
                                                     PressedIndex="2"
                                                     RightWidth="2"
-                                                    Source="Assets/Themeable/Main/empty.png"
+                                                    Source="Assets/Themeable/main_empty.png"
                                                     StackDirection="Vertical"
                                                     Text=""
                                                     Themeable="False" />
@@ -1982,7 +1982,7 @@
                                                     <Image
                                                         Width="80"
                                                         Height="80"
-                                                        Source="Assets/Universal/Main/add-contact-bg.png" />
+                                                        Source="Assets/Universal/main_add-contact-bg.png" />
                                                     <controls:QuickLTB
                                                         Key="sADD_CONTACT_PANEL_MESSAGE"
                                                         x:Name="AddContactHint"
@@ -2043,7 +2043,7 @@
                                                 PointerReleased="AddContact_Close"
                                                 PressedIndex="2"
                                                 SliceMode="0"
-                                                Source="Assets/Universal/Main/add-contact-close.png"
+                                                Source="Assets/Universal/main_add-contact-close.png"
                                                 StackDirection="Vertical" />
                                         </Grid>
                                     </Grid>
@@ -2347,7 +2347,7 @@
                                                 HoverIndex="1"
                                                 Opacity="0"
                                                 PressedIndex="2"
-                                                Source="Assets/Universal/Main/btn_call_right.png"
+                                                Source="Assets/Universal/main_btn_call_right.png"
                                                 StackDirection="Vertical"
                                                 Text="" />
                                         </StackPanel>
@@ -2453,7 +2453,7 @@
                                                         <Image
                                                             Width="16"
                                                             Height="16"
-                                                            Source="Assets/Universal/Main/mood.png" />
+                                                            Source="Assets/Universal/main_mood.png" />
                                                         <TextBlock
                                                             Margin="9,0,0,0"
                                                             FontFamily="Tahoma"
@@ -2471,7 +2471,7 @@
                                                         <Image
                                                             Width="16"
                                                             Height="16"
-                                                            Source="Assets/Universal/Main/clock.png" />
+                                                            Source="Assets/Universal/main_clock.png" />
                                                         <TextBlock
                                                             Margin="9,0,0,0"
                                                             FontFamily="Tahoma"
@@ -2491,7 +2491,7 @@
                                                             ElementCount="22"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-status-small.png"
+                                                            Source="Assets/Universal/icon_skype-status-small.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -2532,7 +2532,7 @@
                                                                     ElementCount="22"
                                                                     Interactive="False"
                                                                     SliceMode="0"
-                                                                    Source="Assets/Universal/Icon/skype-status.png"
+                                                                    Source="Assets/Universal/icon_skype-status.png"
                                                                     StackDirection="Horizontal" />
                                                                 <TextBlock
                                                                     MaxWidth="100"
@@ -2603,7 +2603,7 @@
                                                             ElementCount="11"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-channel.png"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -2655,7 +2655,7 @@
                                                             ElementCount="11"
                                                             Interactive="False"
                                                             SliceMode="0"
-                                                            Source="Assets/Universal/Icon/skype-channel.png"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
                                                             StackDirection="Horizontal" />
                                                         <TextBlock
                                                             Margin="11,0,0,0"
@@ -2706,7 +2706,7 @@
                                             PointerReleased="AddButtonClick"
                                             PressedIndex="2"
                                             SliceMode="0"
-                                            Source="Assets/Themeable/Main/add.png"
+                                            Source="Assets/Themeable/main_add.png"
                                             StackDirection="Vertical"
                                             Themeable="True" />
                                         <controls:SliceControl
@@ -2719,7 +2719,7 @@
                                             HoverIndex="1"
                                             PressedIndex="2"
                                             SliceMode="0"
-                                            Source="Assets/Themeable/Main/network-none.png"
+                                            Source="Assets/Themeable/main_network-none.png"
                                             StackDirection="Vertical"
                                             Themeable="True" />
                                     </StackPanel>
@@ -2732,7 +2732,7 @@
                                         IsVisible="False"
                                         RenderOptions.BitmapInterpolationMode="HighQuality"
                                         RenderTransformOrigin="0.5,0.5"
-                                        Source="Assets/Universal/Animations/spinner.png">
+                                        Source="Assets/Universal/anim_spinner.png">
                                         <Image.RenderTransform>
                                             <TransformGroup>
                                                 <ScaleTransform />
@@ -2845,7 +2845,7 @@
                                                     IsAnimation="True"
                                                     PressedIndex="-1"
                                                     SliceMode="0"
-                                                    Source="Assets/Universal/Main/pencil-write.png"
+                                                    Source="Assets/Universal/main_pencil-write.png"
                                                     StackDirection="Vertical" />
                                                 <TextBlock
                                                     x:Name="TypingIndicatorText"

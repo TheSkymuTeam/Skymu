@@ -34,13 +34,13 @@
         <converters:AssetLoader x:Key="AssetLoader" />
     </Window.Resources>
     <Window.Background>
-        <ImageBrush Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/Backgrounds/about.png'}" Stretch="Uniform" />
+        <ImageBrush Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Themeable/backgrounds_about.png'}" Stretch="Uniform" />
     </Window.Background>
     <StackPanel>
         <Image
             Height="108"
             Margin="0,115,0,3"
-            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/Branding/logo-about.png'}" />
+            Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/brand_logo-about.png'}" />
         <TextBlock
             Margin="0,1,9,0"
             HorizontalAlignment="Center"

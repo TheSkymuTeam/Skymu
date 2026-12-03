@@ -31,7 +31,7 @@ using Skymu.AvaloniaTools;
 using Skymu.Controls;
 using Skymu.Converters;
 using Skymu.Crossplatform;
-using Skymu.Emoticons;
+using Skymu.Emoji;
 using Skymu.Enumerations;
 using Skymu.Formatting;
 using Skymu.Forms;
@@ -177,10 +177,10 @@ namespace Skymu.Theming
         }
 
         private readonly Bitmap sendBtnSmall = ImageHelper.Load(
-            "Universal/Main/msg-send-button.png"
+            "Universal/main_msg-send-button.png"
         );
         private readonly Bitmap sendBtnFull = ImageHelper.Load(
-            "Universal/Main/msg-send-button-full.png"
+            "Universal/main_msg-send-button-full.png"
         );
 
         protected Metadata SelectedContact;
@@ -1883,11 +1883,11 @@ namespace Skymu.Theming
 
         private Bitmap GenerateTitlebarButtonImage(string name, Enumerations.WindowChrome chrome)
         {
-            string framedir = "Aero";
-            if (chrome == Enumerations.WindowChrome.SkypeXP) framedir = "Basic";
+            string framedir = "aero";
+            if (chrome == Enumerations.WindowChrome.SkypeXP) framedir = "basic";
 
             return ImageHelper.Load(
-                $"Universal/Window Frame/{framedir}/{name}/combined.png"
+                $"Universal/frame_{framedir}_{name}.png"
             );
         }
 
