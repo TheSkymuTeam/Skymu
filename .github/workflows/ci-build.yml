@@ -154,7 +154,14 @@ jobs:
         for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
           mv "$d" "${d%_smp_tmp}.smp"
         done
-        hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
+        for attempt in 1 2 3 4 5; do
+          if hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"; then
+            break
+          fi
+          echo "hdiutil busy, retry $attempt"
+          sleep 10
+          if [ "$attempt" -eq 5 ]; then exit 1; fi
+        done        
 
     - name: Export macOS Intel DMG
       uses: actions/upload-artifact@v7
