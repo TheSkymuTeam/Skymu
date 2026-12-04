@@ -3,7 +3,7 @@
 	<!-- Main thingy -->
 	<PropertyGroup>
 		<Configurations>Debug;Release</Configurations>
-		<RuntimeIdentifiers>osx-arm64;osx-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifiers>osx-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
 		<SelfContained>false</SelfContained>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net5.0</TargetFramework>

@@ -101,11 +101,13 @@ jobs:
       run: |
         set -euo pipefail
 
-        for RID in osx-x64 osx-arm64; do
-          dotnet publish Skymu/Skymu.csproj --configuration Release --runtime "$RID" --self-contained true -o "out/$RID"
+        dotnet publish Skymu/Skymu.csproj --configuration Release \
+          --runtime osx-x64 --self-contained true -o out/osx-x64
+        test -f out/osx-x64/Skymu
 
-          test -f "out/$RID/Skymu"
-        done
+        dotnet publish Skymu/Skymu.csproj --configuration Release \
+          --runtime osx-arm64 --self-contained true -p:TargetFramework=net6.0 -o out/osx-arm64
+        test -f out/osx-arm64/Skymu
 
     - name: Write Info.plist
       shell: bash
