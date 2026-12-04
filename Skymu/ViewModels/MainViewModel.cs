@@ -1306,6 +1306,8 @@ namespace Skymu.ViewModels
 
             conversation.LastMessageTime = messageTimestamp;
             _unread.OnMessageReceived(conversation, messageId, fromSelf);
+
+            if (conversation is ServerChannel) return;
             CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
         }
 

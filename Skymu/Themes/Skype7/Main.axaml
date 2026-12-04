@@ -1913,7 +1913,7 @@
                                             mc:Ignorable="d">
                                             <ListBox.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <StackPanel />
+                                                    <VirtualizingStackPanel />
                                                 </ItemsPanelTemplate>
                                             </ListBox.ItemsPanel>
                                             <ListBox.ItemContainerTheme>

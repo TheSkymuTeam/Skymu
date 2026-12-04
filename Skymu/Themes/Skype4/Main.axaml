@@ -221,7 +221,7 @@
                     Grid.Column="1"
                     Margin="6,0,4,0"
                     VerticalAlignment="Center"
-                    Foreground="{DynamicResource Text.VeryHighContrast}"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
                     Text="{Binding DisplayName}"
                     TextTrimming="CharacterEllipsis">
                     <TextBlock.FontWeight>
@@ -277,7 +277,7 @@
                     Grid.Column="1"
                     Margin="6,0,4,0"
                     VerticalAlignment="Center"
-                    Foreground="{DynamicResource Text.VeryHighContrast}"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
                     Text="{Binding DisplayName}"
                     TextTrimming="CharacterEllipsis">
                     <TextBlock.FontWeight>
@@ -1435,7 +1435,7 @@
                                             Theme="{StaticResource NoInsetListBox}">
                                             <ListBox.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <StackPanel />
+                                                    <VirtualizingStackPanel />
                                                 </ItemsPanelTemplate>
                                             </ListBox.ItemsPanel>
                                             <ListBox.Styles>
