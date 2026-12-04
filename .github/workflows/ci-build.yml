@@ -122,7 +122,7 @@ jobs:
           <key>CFBundleIconFile</key><string>skype.icns</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleVersion</key><string>1</string>
-          <key>LSMinimumSystemVersion</key><string>10.15</string>
+          <key>LSMinimumSystemVersion</key><string>10.13</string>
         </dict>
         </plist>
         PLIST
