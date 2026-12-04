@@ -73,8 +73,11 @@ jobs:
         retention-days: 7
         archive: true
 
-  build-macos:
-    runs-on: macos-latest
+  # Intel build: net5.0 + osx-x64 + ReadyToRun (legacy crossgen).
+  # Crossgen from the .NET 5 osx-x64 runtime pack only runs on an x64 host,
+  # so this must stay on an Intel runner.
+  build-macos-intel:
+    runs-on: macos-15-intel
 
     steps:
     - name: Checkout repository
@@ -96,17 +99,107 @@ jobs:
           dotnet build "$project" --configuration Release
         done < <(find Plugins -name '*.csproj' -print0)
 
-    - name: Publish Skymu for macOS Intel and Apple Silicon
+    - name: Publish Skymu for macOS Intel (net5.0, ReadyToRun)
       shell: bash
       run: |
         set -euo pipefail
 
         dotnet publish Skymu/Skymu.csproj --configuration Release \
-          --runtime osx-x64 --self-contained true -o out/osx-x64
+          --runtime osx-x64 --self-contained true \
+          -p:PublishReadyToRun=true -o out/osx-x64
         test -f out/osx-x64/Skymu
 
+    - name: Write Info.plist
+      shell: bash
+      run: |
+        cat > Info.plist <<'PLIST'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>CFBundleName</key><string>Skymu</string>
+          <key>CFBundleDisplayName</key><string>Skymu</string>
+          <key>CFBundleIdentifier</key><string>app.skymu.client</string>
+          <key>CFBundleExecutable</key><string>Skymu</string>
+          <key>CFBundleIconFile</key><string>skype.icns</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleVersion</key><string>1</string>
+          <key>LSMinimumSystemVersion</key><string>10.13</string>
+        </dict>
+        </plist>
+        PLIST
+
+    - name: Package, sign and create DMG
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        mkdir -p dist
+
+        RID="osx-x64"
+        APP="dist/Skymu-Intel.app"
+        VOL="Skymu Intel"
+        DMG="dist/Skymu-macOS-Intel.dmg"
+
+        mkdir -p "$APP/Contents/MacOS"
+        mkdir -p "$APP/Contents/Resources"
+        cp -R "out/$RID/." "$APP/Contents/MacOS/"
+        chmod +x "$APP/Contents/MacOS/Skymu"
+        cp Info.plist "$APP/Contents/Info.plist"
+        cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
+        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
+          mv "$d" "${d%.smp}_smp_tmp"
+        done
+        codesign --force --deep --sign - "$APP"
+        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
+          mv "$d" "${d%_smp_tmp}.smp"
+        done
+        hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
+
+    - name: Export macOS Intel DMG
+      uses: actions/upload-artifact@v7
+      with:
+        name: Skymu-MacOS-Intel-DMG
+        path: dist/Skymu-macOS-Intel.dmg
+        retention-days: 7
+        archive: true
+
+  build-macos-arm64:
+    runs-on: macos-15
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '6.0.x'
+
+    - name: Build Yggdrasil
+      run: dotnet build Yggdrasil/Yggdrasil.csproj --configuration Release
+
+    - name: Build Plugins
+      shell: bash
+      run: |
+        set -euo pipefail
+        while IFS= read -r -d '' project; do
+          dotnet build "$project" --configuration Release
+        done < <(find Plugins -name '*.csproj' -print0)
+
+    - name: Publish Skymu for macOS Apple Silicon (net6.0, ReadyToRun)
+      shell: bash
+      run: |
+        set -euo pipefail
+        
+        dotnet restore Yggdrasil/Yggdrasil.csproj
+        dotnet restore Skymu/Skymu.csproj \
+          -p:TargetFramework=net6.0 --runtime osx-arm64 --no-dependencies
+
         dotnet publish Skymu/Skymu.csproj --configuration Release \
-          --runtime osx-arm64 --self-contained true -p:TargetFramework=net6.0 -o out/osx-arm64
+          --runtime osx-arm64 --self-contained true \
+          -p:TargetFramework=net6.0 -p:PublishReadyToRun=true \
+          --no-restore -o out/osx-arm64
         test -f out/osx-arm64/Skymu
 
     - name: Write Info.plist
@@ -129,45 +222,32 @@ jobs:
         </plist>
         PLIST
 
-    - name: Package, sign and create DMGs
+    - name: Package, sign and create DMG
       shell: bash
       run: |
         set -euo pipefail
 
         mkdir -p dist
 
-        package() {
-          RID="$1"
-          APP="dist/$2.app"
-          VOL="$3"
-          DMG="dist/$4.dmg"
+        RID="osx-arm64"
+        APP="dist/Skymu-AppleSilicon.app"
+        VOL="Skymu Apple Silicon"
+        DMG="dist/Skymu-macOS-AppleSilicon.dmg"
 
-          mkdir -p "$APP/Contents/MacOS"
-          mkdir -p "$APP/Contents/Resources"
-          cp -R "out/$RID/." "$APP/Contents/MacOS/"
-          chmod +x "$APP/Contents/MacOS/Skymu"
-          cp Info.plist "$APP/Contents/Info.plist"
-          cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
-          for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
-            mv "$d" "${d%.smp}_smp_tmp"
-          done
-          codesign --force --deep --sign - "$APP"
-          for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
-            mv "$d" "${d%_smp_tmp}.smp"
-          done
-          hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
-        }
-
-        package osx-x64 Skymu-Intel "Skymu Intel" Skymu-macOS-Intel
-        package osx-arm64 Skymu-AppleSilicon "Skymu Apple Silicon" Skymu-macOS-AppleSilicon
-
-    - name: Export macOS Intel DMG
-      uses: actions/upload-artifact@v7
-      with:
-        name: Skymu-MacOS-Intel-DMG
-        path: dist/Skymu-macOS-Intel.dmg
-        retention-days: 7
-        archive: true
+        mkdir -p "$APP/Contents/MacOS"
+        mkdir -p "$APP/Contents/Resources"
+        cp -R "out/$RID/." "$APP/Contents/MacOS/"
+        chmod +x "$APP/Contents/MacOS/Skymu"
+        cp Info.plist "$APP/Contents/Info.plist"
+        cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
+        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
+          mv "$d" "${d%.smp}_smp_tmp"
+        done
+        codesign --force --deep --sign - "$APP"
+        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
+          mv "$d" "${d%_smp_tmp}.smp"
+        done
+        hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
 
     - name: Export macOS Apple Silicon DMG
       uses: actions/upload-artifact@v7

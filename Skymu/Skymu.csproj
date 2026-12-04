@@ -7,8 +7,8 @@
 		<SelfContained>false</SelfContained>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net5.0</TargetFramework>
-		<LangVersion>latest</LangVersion>
 		<RollForward>LatestMajor</RollForward>
+		<LangVersion>latest</LangVersion>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<NoWarn>$(NoWarn);NETSDK1138;MVVMTKCFG0001</NoWarn>

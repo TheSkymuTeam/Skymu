@@ -120,6 +120,51 @@ namespace Skytest.ViewModels
         }
 
         [Fact]
+        public void MarkConversationRead_WhileWindowInactive_DefersUntilActivated()
+        {
+            var vm = NewViewModel();
+            vm.IsChatOpen = true;
+            vm.IsWindowActive = false;
+            var conversation = Make.DM("deferred-read", unread: 3);
+
+            vm.SelectConversation(conversation);
+
+            Assert.Equal(3, conversation.UnreadCount);
+
+            vm.OnWindowActivated();
+
+            Assert.True(vm.IsWindowActive);
+            Assert.Equal(0, conversation.UnreadCount);
+        }
+
+        [Fact]
+        public void MarkConversationRead_WhileWindowActive_ClearsUnreadImmediately()
+        {
+            var vm = NewViewModel();
+            vm.IsChatOpen = true;
+            vm.IsWindowActive = true;
+            var conversation = Make.DM("immediate-read", unread: 2);
+
+            vm.SelectConversation(conversation);
+
+            Assert.Equal(0, conversation.UnreadCount);
+        }
+
+        [Fact]
+        public void OnWindowActivated_LeavesUnreadWhenChatIsClosed()
+        {
+            var vm = NewViewModel();
+            vm.IsChatOpen = false;
+            vm.IsWindowActive = false;
+            var conversation = Make.DM("closed-chat", unread: 4);
+
+            vm.SelectConversation(conversation);
+            vm.OnWindowActivated();
+
+            Assert.Equal(4, conversation.UnreadCount);
+        }
+
+        [Fact]
         public void ClearActiveConversation_RemovesItems()
         {
             var vm = NewViewModel();

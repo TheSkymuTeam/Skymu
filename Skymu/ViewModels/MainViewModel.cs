@@ -247,7 +247,6 @@ namespace Skymu.ViewModels
 
         private DatabaseManager _database;
         private readonly UnreadCoordinator _unread = new UnreadCoordinator();
-        private bool _hasBeenActivated;
         private readonly object _backgroundGate = new object();
         private readonly object _avatarGate = new object();
         private readonly HashSet<string> _hydratedAvatars = new HashSet<string>(StringComparer.Ordinal);
@@ -399,6 +398,8 @@ namespace Skymu.ViewModels
             ContactList = new ObservableCollection<DirectMessage>();
             ServerList = new ObservableCollection<Server>();
             ConversationList = new ObservableCollection<Conversation>();
+
+            _unread.Configure(null, () => SelectedConversation, IsConversationOpen);
 
             _pendingPreviewMessages = new Dictionary<string, Message>();
             _typingActive = false;
@@ -947,7 +948,7 @@ namespace Skymu.ViewModels
 
         public void MarkConversationRead(Conversation conversation)
         {
-            if (conversation == null)
+            if (conversation == null || !IsWindowActive)
                 return;
 
             _unread.OnConversationOpened(conversation);
@@ -963,12 +964,7 @@ namespace Skymu.ViewModels
 
         public void OnWindowActivated()
         {
-            if (!_hasBeenActivated)
-            {
-                _hasBeenActivated = true;
-                return;
-            }
-
+            IsWindowActive = true;
             _unread.OnWindowActivated();
         }
 

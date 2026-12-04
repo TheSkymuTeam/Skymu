@@ -801,6 +801,9 @@ namespace Skymu.Theming
 
             vmodel.ApplySession(session);
 
+            Activated += Window_Activated;
+            Deactivated += Window_Deactivated;
+
             vmodel.ConversationList.CollectionChanged += (s, e) => UpdateSidebarTabUnread();
             vmodel.ServerList.CollectionChanged += (s, e) => UpdateSidebarTabUnread();
             UpdateSidebarTabUnread();
@@ -934,7 +937,6 @@ namespace Skymu.Theming
             AddHandler(KeyDownEvent, Window_PreviewKeyDown, RoutingStrategies.Tunnel);
 
             this.PointerReleased += MouseRelease;
-            ServersList.DoubleTapped += ServersList_DoubleTapped;
             ServersList.AddHandler(
     PointerReleasedEvent,
     (object s, PointerReleasedEventArgs e) =>
@@ -1942,16 +1944,6 @@ namespace Skymu.Theming
                 return;
 
             vmodel?.CancelReply();
-            e.Handled = true;
-        }
-
-        private void ServersList_DoubleTapped(object sender, TappedEventArgs e)
-        {
-            TreeViewItem item = FindServerTreeViewItem(e.Source);
-            if (item?.DataContext is not Server)
-                return;
-
-            item.IsExpanded = !item.IsExpanded;
             e.Handled = true;
         }
 
