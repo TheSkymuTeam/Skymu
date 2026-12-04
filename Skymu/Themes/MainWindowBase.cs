@@ -2299,8 +2299,6 @@ namespace Skymu.Theming
             MessageTextBox.Text = string.Empty;
             CheckIfMTBUnfocused();
 
-            // Sending should always snap the transcript to the newest message, even if the
-            // user had scrolled up before starting to type.
             _userScrolledUp = false;
             await vmodel.SendMessage(message_body);
             _userScrolledUp = false;
@@ -2542,8 +2540,6 @@ namespace Skymu.Theming
                 if (_conversationScrollViewer == null)
                     HandleConversationItems();
 
-                // Resolve the newest item here rather than before posting; a message may
-                // have been appended between the request and this callback.
                 object lastItem = GetLastConversationItem();
                 if (lastItem != null)
                     ConversationItemsList.ScrollIntoView(lastItem);

@@ -362,7 +362,6 @@ namespace Skymu.ViewModels
             if (message == null || SelectedConversation == null)
                 return;
 
-            // A message that is still being sent does not have a server identifier yet.
             if (
                 !string.IsNullOrEmpty(message.Identifier)
                 && message.Identifier.StartsWith(SKYMU_SENDING)

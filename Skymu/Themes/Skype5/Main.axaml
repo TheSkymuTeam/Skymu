@@ -2041,13 +2041,12 @@
                                             x:Name="ConversationItemsList"
                                             Grid.Row="2"
                                             Margin="0,0,0,0"
-                                            VerticalAlignment="Bottom"
                                             Loaded="ConversationItemsList_Loaded"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                             Theme="{StaticResource NoInsetItemsControl}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <VirtualizingStackPanel />
+                                                    <StackPanel />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
 

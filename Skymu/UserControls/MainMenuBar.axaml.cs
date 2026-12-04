@@ -14,8 +14,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using Skymu.Captcha;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.Helpers;
