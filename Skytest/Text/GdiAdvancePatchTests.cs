@@ -1,9 +1,10 @@
-using System;
-using System.Globalization;
-using System.Reflection;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using Xunit;
 
 namespace Skytest.Text
@@ -61,9 +62,9 @@ namespace Skytest.Text
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
             )!;
 
-            var inner = (StubShaperProxy)DispatchProxy.Create(implType, typeof(StubShaperProxy));
+            var inner = (StubShaperProxy)CreateProxy(implType, typeof(StubShaperProxy));
             inner.Result = buffer;
-            object wrapper = DispatchProxy.Create(implType, proxyType);
+            object wrapper = CreateProxy(implType, proxyType);
             innerField.SetValue(wrapper, inner);
 
             var shaper = (TextShaper)constructor.Invoke(new[] { wrapper });
@@ -75,6 +76,18 @@ namespace Skytest.Text
             public ShapedBuffer Result { get; set; } = null!;
 
             protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) => Result;
+        }
+
+        static object CreateProxy(Type interfaceType, Type proxyType)
+        {
+            MethodInfo create = typeof(DispatchProxy)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .First(m => m.Name == nameof(DispatchProxy.Create)
+                         && m.IsGenericMethodDefinition
+                         && m.GetGenericArguments().Length == 2)
+                .MakeGenericMethod(interfaceType, proxyType);
+
+            return create.Invoke(null, null)!;
         }
 
         sealed class FakeGlyphTypeface : IGlyphTypeface

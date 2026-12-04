@@ -15,6 +15,7 @@ using Avalonia;
 using Avalonia.Media.TextFormatting;
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
@@ -171,7 +172,14 @@ namespace Skymu.AvaloniaTools
             if (inner == null)
                 return;
 
-            var proxy = (GdiTextShaperProxy)DispatchProxy.Create(field.FieldType, typeof(GdiTextShaperProxy));
+            var createMethod = typeof(DispatchProxy)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .First(m => m.Name == nameof(DispatchProxy.Create)
+                         && m.IsGenericMethodDefinition
+                         && m.GetGenericArguments().Length == 2)
+                .MakeGenericMethod(field.FieldType, typeof(GdiTextShaperProxy));
+
+            var proxy = (GdiTextShaperProxy)createMethod.Invoke(null, null)!;
             proxy.Inner = inner;
             field.SetValue(shaper, proxy);
             _installed = true;

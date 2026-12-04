@@ -37,6 +37,17 @@ namespace Skymu.Crossplatform
             new AesGcm(key);
 #endif
 
+        internal static bool IsAesGcmSupported()
+        {
+            try
+            {
+                using var g = new AesGcm(new byte[16]);
+                return true;
+            }
+            catch (PlatformNotSupportedException) { return false; }
+            catch (CryptographicException) { return false; }
+        }
+
         internal static bool TryProtect(
             string plaintext,
             string context,
@@ -50,7 +61,7 @@ namespace Skymu.Crossplatform
             keyId = null;
 
             // This should never happen , I don't think there's a platform that can run NET yet doesn't support AESGCM, but let's have it just in case.
-            if (!AesGcm.IsSupported)
+            if (!IsAesGcmSupported())
                 return false;
 
             try
@@ -59,7 +70,9 @@ namespace Skymu.Crossplatform
                 if (key == null)
                     return false;
 
-                byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
+                byte[] nonce = new byte[NonceSize];
+                using (var rng = RandomNumberGenerator.Create())
+                    rng.GetBytes(nonce);
                 byte[] plain = Encoding.UTF8.GetBytes(plaintext);
                 byte[] cipher = new byte[plain.Length];
                 byte[] tag = new byte[TagSize];
@@ -93,7 +106,7 @@ namespace Skymu.Crossplatform
             string context
         )
         {
-            if (string.IsNullOrEmpty(value) || protection != AesGcmId || !AesGcm.IsSupported)
+            if (string.IsNullOrEmpty(value) || protection != AesGcmId || !IsAesGcmSupported())
                 return null;
 
             try
@@ -158,9 +171,11 @@ namespace Skymu.Crossplatform
                     if (!create)
                         return null;
 
-                    key = RandomNumberGenerator.GetBytes(32);
+                    key = new byte[32];
+                    using (var rng = RandomNumberGenerator.Create())
+                        rng.GetBytes(key);
 
-                    // WARNING !!! KeyFile is stored next to the XML if we can't use the OS key store , not very safe ...
+                    // WARNING !!! KeyFile is stored next to the XML if we can't use the OS key store, not very safe ...
                     bool stored = state == KeystoreState.NotFound && OsKeyStore.TrySet(key);
                     if (!stored)
                         key = WriteKeyFile(key);

@@ -11,6 +11,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
+// TODO(omega): Fix webview instead of using fallback always
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -212,7 +214,7 @@ namespace Skymu.Captcha
 
     internal class CaptchaPage : UserControl
     {
-        private readonly NativeWebView _webView;
+       // private readonly NativeWebView _webView;
         private readonly string _html;
         private readonly string _browserUrl;
         private readonly TextBox _tokenBox;
@@ -228,14 +230,15 @@ namespace Skymu.Captcha
 
             try
             {
-                _webView = new NativeWebView
+               
+              /*  _webView = new NativeWebView
                 {
                     Width = 320,
                     Height = 400,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-                _webView.WebMessageReceived += (s, e) => MessageReceived?.Invoke(e.Body);
+                _webView.WebMessageReceived += (s, e) => MessageReceived?.Invoke(e.Body);*/
             }
             catch (Exception ex)
             {
@@ -282,20 +285,21 @@ namespace Skymu.Captcha
             };
 
             Grid content = new Grid();
-            if (_webView != null)
-                content.Children.Add(new Border { Padding = new Thickness(5), Child = _webView });
+            //if (_webView != null) content.Children.Add(new Border { Padding = new Thickness(5), Child = _webView });
             content.Children.Add(_fallbackPanel);
             Content = content;
 
             AttachedToVisualTree += (s, e) =>
             {
-                if (_webView == null)
-                {
-                    EnableFallback();
-                    return;
-                }
-                try { _webView.NavigateToString(_html); }
-                catch { EnableFallback(); }
+                EnableFallback();
+                return;
+               // if (_webView == null)
+              //  {
+                    //EnableFallback();
+                    //return;
+                //}
+                //try { _webView.NavigateToString(_html); }
+                //catch { EnableFallback(); }
             };
         }
 
@@ -306,8 +310,7 @@ namespace Skymu.Captcha
             if (_fallbackEnabled)
                 return;
             _fallbackEnabled = true;
-            if (_webView != null)
-                _webView.IsVisible = false;
+           // if (_webView != null) _webView.IsVisible = false;
             _fallbackPanel.IsVisible = true;
             try { Universal.OpenURL(_browserUrl); }
             catch (Exception ex) { Universal.ShowMessage("Could not open browser: " + ex.Message); }
