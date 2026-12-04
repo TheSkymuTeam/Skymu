@@ -67,7 +67,7 @@ namespace Skymu
             update_name: "Fuji",
             revision_name: "Affogato",
             is_beta: true,
-            beta_number: 9
+            beta_number: 10
             );
 
         // -----------------------------------------------------------------------------
