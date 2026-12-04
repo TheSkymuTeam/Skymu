@@ -1913,7 +1913,7 @@
                                             mc:Ignorable="d">
                                             <ListBox.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <VirtualizingStackPanel />
+                                                    <StackPanel />
                                                 </ItemsPanelTemplate>
                                             </ListBox.ItemsPanel>
                                             <ListBox.ItemContainerTheme>
@@ -1952,6 +1952,11 @@
                                             Classes="skype7sidebar"
                                             IsVisible="False"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <TreeView.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel />
+                                                </ItemsPanelTemplate>
+                                            </TreeView.ItemsPanel>
                                             <TreeView.ItemContainerTheme>
                                                 <ControlTheme TargetType="TreeViewItem">
                                                     <Setter Property="IsExpanded" Value="False" />
@@ -2021,7 +2026,7 @@
                                                 mc:Ignorable="d">
                                                 <ListBox.ItemsPanel>
                                                     <ItemsPanelTemplate>
-                                                        <VirtualizingStackPanel />
+                                                        <StackPanel />
                                                     </ItemsPanelTemplate>
                                                 </ListBox.ItemsPanel>
                                                 <ListBox.ItemContainerTheme>

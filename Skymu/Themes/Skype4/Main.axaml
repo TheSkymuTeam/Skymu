@@ -1435,7 +1435,7 @@
                                             Theme="{StaticResource NoInsetListBox}">
                                             <ListBox.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <VirtualizingStackPanel />
+                                                    <StackPanel />
                                                 </ItemsPanelTemplate>
                                             </ListBox.ItemsPanel>
                                             <ListBox.Styles>
@@ -1473,7 +1473,7 @@
                                             ScrollViewer.VerticalScrollBarVisibility="Visible">
                                             <TreeView.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <VirtualizingStackPanel />
+                                                    <StackPanel />
                                                 </ItemsPanelTemplate>
                                             </TreeView.ItemsPanel>
                                             <TreeView.Styles>
