@@ -65,11 +65,11 @@ Section "Install"
     SetOverwrite on
     File /r "${SOURCE_DIR}\*"
 
-    WriteIniStr "$INSTDIR\desktop.ini" ".ShellClassInfo" "IconFile" "$INSTDIR\Skymu.exe"
-    WriteIniStr "$INSTDIR\desktop.ini" ".ShellClassInfo" "IconIndex" "-911"
+    WriteIniStr "$INSTDIR\desktop.ini" ".ShellClassInfo" "IconFile" "$INSTDIR\Icons\skype-folder-aero.ico"
+    WriteIniStr "$INSTDIR\desktop.ini" ".ShellClassInfo" "IconIndex" "0"
     CreateDirectory "$APPDATA\Skymu"
-    WriteIniStr "$APPDATA\Skymu\desktop.ini" ".ShellClassInfo" "IconFile" "$INSTDIR\Skymu.exe"
-    WriteIniStr "$APPDATA\Skymu\desktop.ini" ".ShellClassInfo" "IconIndex" "-911"
+    WriteIniStr "$APPDATA\Skymu\desktop.ini" ".ShellClassInfo" "IconFile" "$INSTDIR\Icons\skype-folder-aero.ico"
+    WriteIniStr "$APPDATA\Skymu\desktop.ini" ".ShellClassInfo" "IconIndex" "0"
     SetFileAttributes "$APPDATA\Skymu\desktop.ini" HIDDEN|SYSTEM
     SetFileAttributes "$APPDATA\Skymu" READONLY
     SetFileAttributes "$INSTDIR\desktop.ini" HIDDEN|SYSTEM

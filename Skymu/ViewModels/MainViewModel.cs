@@ -126,6 +126,42 @@ namespace Skymu.ViewModels
             set => SetProperty(ref _isCallActive, value);
         }
 
+        private Message _replyTarget;
+        public Message ReplyTarget
+        {
+            get => _replyTarget;
+            set
+            {
+                if (!SetProperty(ref _replyTarget, value))
+                    return;
+
+                OnPropertyChanged(nameof(HasReplyTarget));
+                OnPropertyChanged(nameof(ReplyHeaderText));
+                OnPropertyChanged(nameof(ComposerSliceIndex));
+            }
+        }
+
+        public bool HasReplyTarget => _replyTarget != null;
+
+        public int ComposerSliceIndex => _replyTarget != null ? 2 : 0;
+
+        public string ReplyHeaderText
+        {
+            get
+            {
+                if (_replyTarget == null)
+                    return string.Empty;
+
+                string author = _replyTarget.Author?.DisplayName;
+                if (string.IsNullOrWhiteSpace(author))
+                    author = _replyTarget.Author?.Identifier;
+
+                return string.IsNullOrWhiteSpace(author)
+                    ? "Replying to message"
+                    : "Replying to " + author;
+            }
+        }
+
         public bool IsWindowActive = false;
         public bool IsChatOpen = false;
 
@@ -323,7 +359,23 @@ namespace Skymu.ViewModels
 
         public async Task ReplyToMessage(Message message)
         {
-            Universal.NotImplemented("Replying to messages from the context menu");
+            if (message == null || SelectedConversation == null)
+                return;
+
+            // A message that is still being sent does not have a server identifier yet.
+            if (
+                !string.IsNullOrEmpty(message.Identifier)
+                && message.Identifier.StartsWith(SKYMU_SENDING)
+            )
+                return;
+
+            ReplyTarget = message;
+            await Task.CompletedTask;
+        }
+
+        public void CancelReply()
+        {
+            ReplyTarget = null;
         }
 
         public void MoveBookmark(Message message)
@@ -1097,6 +1149,7 @@ namespace Skymu.ViewModels
 
         public void ClearActiveConversation()
         {
+            ReplyTarget = null;
             _pendingPreviewMessages.Clear();
             Universal.Plugin?.TypingUsersList?.Clear();
 
@@ -1268,6 +1321,14 @@ namespace Skymu.ViewModels
 
             StopTyping();
 
+            Message replyTarget = ReplyTarget;
+            string parentMessageId = replyTarget?.Identifier;
+            if (
+                !string.IsNullOrEmpty(parentMessageId)
+                && parentMessageId.StartsWith(SKYMU_SENDING)
+            )
+                parentMessageId = null;
+
             string tempId = SKYMU_SENDING + "/" + Guid.NewGuid().ToString();
 
             bool action = text.StartsWith("/me ");
@@ -1282,7 +1343,7 @@ namespace Skymu.ViewModels
                     DateTime.Now,
                     text,
                     null,
-                    null
+                    replyTarget
                 );
             else
                 preview = new Message(
@@ -1291,7 +1352,7 @@ namespace Skymu.ViewModels
                     DateTime.Now,
                     text,
                     null,
-                    null
+                    replyTarget
                 );
 
             _pendingPreviewMessages[tempId] = preview;
@@ -1310,9 +1371,18 @@ namespace Skymu.ViewModels
             try
             {
                 SoundManager.Play("IM_SENT");
-                sent = await Universal.Plugin.SendMessage(SelectedConversation, text, null, null, action);
+                sent = await Universal.Plugin.SendMessage(
+                    SelectedConversation,
+                    text,
+                    null,
+                    parentMessageId,
+                    action
+                );
             }
             catch { }
+
+            if (sent && ReferenceEquals(ReplyTarget, replyTarget))
+                ReplyTarget = null;
 
             if (!sent)
             {

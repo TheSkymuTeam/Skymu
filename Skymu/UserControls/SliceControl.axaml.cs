@@ -786,7 +786,7 @@ namespace Skymu.Controls {
             IsHitTestVisible = IsEnabled && Interactive;
             // The Skype 7 send control is only a hit target. The visible button is SendIcon.
             // Enabling it for typed text would fade this slice in over that icon and hide the arrow.
-            if(Name == "SendMsgButton") {
+            if(Name == "SendMsgButton" && Universal.Theme == "Skype7") {
                 Opacity = 0;
                 IsHitTestVisible = true;
                 return;

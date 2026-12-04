@@ -912,6 +912,12 @@ namespace Skymu.Theming
                             ? true
                             : false
                     );
+                else if (e.PropertyName == nameof(MainViewModel.ReplyTarget))
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (vmodel.HasReplyTarget)
+                            MessageTextBox.Focus();
+                    });
             };
 
             if (IsSkinned)
@@ -925,8 +931,10 @@ namespace Skymu.Theming
             EmojiFlyout.Closed += (s, e) => SetEmojiPickerAnimation(false);
 
             MessageTextBox.AddHandler(KeyDownEvent, MessageTextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
+            AddHandler(KeyDownEvent, Window_PreviewKeyDown, RoutingStrategies.Tunnel);
 
             this.PointerReleased += MouseRelease;
+            ServersList.DoubleTapped += ServersList_DoubleTapped;
             ServersList.AddHandler(
     PointerReleasedEvent,
     (object s, PointerReleasedEventArgs e) =>
@@ -1903,6 +1911,13 @@ namespace Skymu.Theming
                 return;
             }
 
+            if (e.Key == Key.Escape && vmodel?.HasReplyTarget == true)
+            {
+                e.Handled = true;
+                vmodel.CancelReply();
+                return;
+            }
+
             if (e.Key != Key.Enter)
                 return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
@@ -1910,6 +1925,34 @@ namespace Skymu.Theming
 
             e.Handled = true;
             await SendMessage();
+        }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || vmodel?.HasReplyTarget != true)
+                return;
+
+            e.Handled = true;
+            vmodel.CancelReply();
+        }
+
+        protected void CancelReply_Click(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left)
+                return;
+
+            vmodel?.CancelReply();
+            e.Handled = true;
+        }
+
+        private void ServersList_DoubleTapped(object sender, TappedEventArgs e)
+        {
+            TreeViewItem item = FindServerTreeViewItem(e.Source);
+            if (item?.DataContext is not Server)
+                return;
+
+            item.IsExpanded = !item.IsExpanded;
+            e.Handled = true;
         }
 
         private async Task PasteClipboardContent()
@@ -2256,7 +2299,12 @@ namespace Skymu.Theming
             MessageTextBox.Text = string.Empty;
             CheckIfMTBUnfocused();
 
+            // Sending should always snap the transcript to the newest message, even if the
+            // user had scrolled up before starting to type.
+            _userScrolledUp = false;
             await vmodel.SendMessage(message_body);
+            _userScrolledUp = false;
+            ScrollConversationToEnd();
         }
 
         private void CheckIfMTBUnfocused(bool force = false)
@@ -2485,23 +2533,39 @@ namespace Skymu.Theming
         private void ScrollConversationToEnd()
         {
             var conversation = vmodel.SelectedConversation;
-            var lastItem = (ConversationItemsList?.ItemsSource as System.Collections.IEnumerable)
-                ?.Cast<object>().LastOrDefault();
+            _userScrolledUp = false;
             Dispatcher.UIThread.Post(() =>
             {
                 if (vmodel.SelectedConversation != conversation)
                     return;
+                _userScrolledUp = false;
                 if (_conversationScrollViewer == null)
                     HandleConversationItems();
+
+                // Resolve the newest item here rather than before posting; a message may
+                // have been appended between the request and this callback.
+                object lastItem = GetLastConversationItem();
                 if (lastItem != null)
                     ConversationItemsList.ScrollIntoView(lastItem);
                 _conversationScrollViewer?.ScrollToEnd();
                 Dispatcher.UIThread.Post(() =>
                 {
-                    if (vmodel.SelectedConversation == conversation)
-                        _conversationScrollViewer?.ScrollToEnd();
+                    if (vmodel.SelectedConversation != conversation)
+                        return;
+                    _userScrolledUp = false;
+                    object newestItem = GetLastConversationItem();
+                    if (newestItem != null)
+                        ConversationItemsList.ScrollIntoView(newestItem);
+                    _conversationScrollViewer?.ScrollToEnd();
                 }, DispatcherPriority.Loaded);
             }, DispatcherPriority.Loaded);
+        }
+
+        private object GetLastConversationItem()
+        {
+            return (ConversationItemsList?.ItemsSource as System.Collections.IEnumerable)
+                ?.Cast<object>()
+                .LastOrDefault();
         }
 
         private void HandleConversationItems()

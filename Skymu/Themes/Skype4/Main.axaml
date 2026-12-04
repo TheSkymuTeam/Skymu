@@ -234,18 +234,18 @@
                 <Border
                     x:Name="compactUnread"
                     Grid.Column="2"
-                    Height="18"
-                    MinWidth="18"
+                    Height="16"
+                    MinWidth="16"
                     Margin="0"
-                    Padding="5,0"
+                    Padding="4,0"
                     VerticalAlignment="Center"
                     Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="9"
+                    CornerRadius="8"
                     IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                     <TextBlock
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="11"
+                        FontSize="10"
                         FontWeight="Bold"
                         Foreground="{DynamicResource Text.VeryLowContrast}"
                         Text="{Binding UnreadCount}" />
@@ -290,18 +290,18 @@
                 <Border
                     x:Name="compactGroupUnread"
                     Grid.Column="2"
-                    Height="18"
-                    MinWidth="18"
+                    Height="16"
+                    MinWidth="16"
                     Margin="0"
-                    Padding="5,0"
+                    Padding="4,0"
                     VerticalAlignment="Center"
                     Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="9"
+                    CornerRadius="8"
                     IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                     <TextBlock
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="11"
+                        FontSize="10"
                         FontWeight="Bold"
                         Foreground="{DynamicResource Text.VeryLowContrast}"
                         Text="{Binding UnreadCount}" />
@@ -1360,19 +1360,19 @@
                                         <Border
                                             x:Name="btnServersUnread"
                                             Grid.Column="1"
-                                            Height="18"
-                                            MinWidth="18"
+                                            Height="16"
+                                            MinWidth="16"
                                             Margin="0,0,4,0"
-                                            Padding="5,0"
+                                            Padding="4,0"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Background="{DynamicResource Unread.Badge.Background}"
-                                            CornerRadius="9"
+                                            CornerRadius="8"
                                             IsVisible="False">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="11"
+                                                FontSize="10"
                                                 FontWeight="Bold"
                                                 Foreground="{DynamicResource Text.VeryLowContrast}"
                                                 Text="" />
@@ -1403,19 +1403,19 @@
                                         <Border
                                             x:Name="btnRecentsUnread"
                                             Grid.Column="2"
-                                            Height="18"
-                                            MinWidth="18"
+                                            Height="16"
+                                            MinWidth="16"
                                             Margin="0,0,4,0"
-                                            Padding="5,0"
+                                            Padding="4,0"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Background="{DynamicResource Unread.Badge.Background}"
-                                            CornerRadius="9"
+                                            CornerRadius="8"
                                             IsVisible="False">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="11"
+                                                FontSize="10"
                                                 FontWeight="Bold"
                                                 Foreground="{DynamicResource Text.VeryLowContrast}"
                                                 Text="" />
@@ -2194,9 +2194,10 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <controls:SliceControl
+                                                x:Name="MessageBoxBackground"
                                                 Grid.Column="1"
                                                 BottomHeight="4"
-                                                DefaultIndex="0"
+                                                DefaultIndex="{Binding DataContext.ComposerSliceIndex, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 ElementCount="7"
                                                 SliceMode="2"
                                                 Source="Assets/Themeable/main_message-box-header25.png"
@@ -2209,6 +2210,44 @@
                                                 Width="429"
                                                 HorizontalAlignment="Center"
                                                 Orientation="Vertical">
+                                                <!--  Reply info strip  -->
+                                                <Border
+                                                    Height="20"
+                                                    Padding="6,0,4,0"
+                                                    IsVisible="{Binding DataContext.ReplyTarget, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullDependentVisibilityConverter}}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Image
+                                                            Grid.Column="0"
+                                                            Width="16"
+                                                            Height="11"
+                                                            Margin="0,0,4,0"
+                                                            VerticalAlignment="Center"
+                                                            Source="Assets/Themeable/main_reply-arrow.png"
+                                                            Stretch="Uniform" />
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="11"
+                                                            Foreground="{DynamicResource Text.MediumContrast}"
+                                                            Text="{Binding DataContext.ReplyHeaderText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <Image
+                                                            Grid.Column="2"
+                                                            Width="12"
+                                                            Height="16"
+                                                            Margin="6,0,0,0"
+                                                            VerticalAlignment="Center"
+                                                            Cursor="Hand"
+                                                            PointerReleased="CancelReply_Click"
+                                                            Source="Assets/Themeable/main_close.png"
+                                                            ToolTip.Tip="Cancel reply" />
+                                                    </Grid>
+                                                </Border>
                                                 <!--  Message box header  -->
                                                 <Grid Height="25">
                                                     <StackPanel

@@ -37,6 +37,19 @@
 		</Content>
 	</ItemGroup>
 
+	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+		<None Remove="Icons\skype-folder-aero.ico" />
+		<None Remove="Icons\skype-folder-xp.ico" />
+		<Content Include="Icons\skype-folder-aero.ico">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+		<Content Include="Icons\skype-folder-xp.ico">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+
 	<!-- Assembly information -->
 	<PropertyGroup>
 		<AssemblyTitle>Skymu</AssemblyTitle>

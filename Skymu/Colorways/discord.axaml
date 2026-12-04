@@ -86,9 +86,13 @@
     <SolidColorBrush x:Key="Message.Author.Me" Color="#FFB9BBBE" />
     <SolidColorBrush x:Key="Message.Author.Other" Color="#FF7289DA" />
     <SolidColorBrush x:Key="Message.Author.Unread" Color="#FFFAA61A" />
+    <Color x:Key="Unread.Badge.EndColor">#FFFAA61A</Color>
+
+    <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
+
     <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Offset="0" Color="#FFFFC24B" />
-        <GradientStop Offset="1" Color="#FFFAA61A" />
+        <GradientStop Offset="1" Color="{StaticResource Unread.Badge.EndColor}" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="Message.Author.Forward" Color="#FF43B581" />
     <SolidColorBrush x:Key="Message.Border" Color="#FF202225" />
