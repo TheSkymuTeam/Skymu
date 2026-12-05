@@ -2198,6 +2198,7 @@
                                                 BottomHeight="4"
                                                 DefaultIndex="{Binding DataContext.ComposerSliceIndex, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 ElementCount="7"
+                                                HoverIndex="{Binding DataContext.ComposerSliceIndex, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 SliceMode="2"
                                                 Source="Assets/Themeable/main_message-box-header25.png"
                                                 StackDirection="Vertical"
@@ -2209,47 +2210,15 @@
                                                 Width="429"
                                                 HorizontalAlignment="Center"
                                                 Orientation="Vertical">
-                                                <!--  Reply info strip  -->
-                                                <Border
-                                                    Height="20"
-                                                    Padding="6,0,4,0"
-                                                    IsVisible="{Binding DataContext.ReplyTarget, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullDependentVisibilityConverter}}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <Image
-                                                            Grid.Column="0"
-                                                            Width="16"
-                                                            Height="11"
-                                                            Margin="0,0,4,0"
-                                                            VerticalAlignment="Center"
-                                                            Source="Assets/Themeable/main_reply-arrow.png"
-                                                            Stretch="Uniform" />
-                                                        <TextBlock
-                                                            Grid.Column="1"
-                                                            VerticalAlignment="Center"
-                                                            FontSize="11"
-                                                            Foreground="{DynamicResource Text.MediumContrast}"
-                                                            Text="{Binding DataContext.ReplyHeaderText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                            TextTrimming="CharacterEllipsis" />
-                                                        <Image
-                                                            Grid.Column="2"
-                                                            Width="12"
-                                                            Height="16"
-                                                            Margin="6,0,0,0"
-                                                            VerticalAlignment="Center"
-                                                            Cursor="Hand"
-                                                            PointerReleased="CancelReply_Click"
-                                                            Source="Assets/Themeable/main_close.png"
-                                                            ToolTip.Tip="Cancel reply" />
-                                                    </Grid>
-                                                </Border>
                                                 <!--  Message box header  -->
                                                 <Grid Height="25">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
                                                     <StackPanel
+                                                        Grid.Column="0"
                                                         Margin="5,0,0,0"
                                                         VerticalAlignment="Center"
                                                         Orientation="Horizontal">
@@ -2295,8 +2264,52 @@
                                                             </ScrollViewer>
                                                         </Border>
                                                     </Popup>
+                                                    <!--  Reply info (right of emoji, no extra height)  -->
+                                                    <Border
+                                                        Grid.Column="1"
+                                                        Margin="8,0,8,0"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding DataContext.ReplyTarget, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullDependentVisibilityConverter}}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock
+                                                                Grid.Column="0"
+                                                                VerticalAlignment="Center"
+                                                                FontSize="11"
+                                                                Foreground="{DynamicResource Text.MediumContrast}"
+                                                                TextTrimming="None"
+                                                                TextWrapping="Wrap">
+                                                                <TextBlock.Text>
+                                                                    <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
+                                                                        <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
+                                                                            <Binding Path="DataContext.ReplyTarget.Author" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                                            <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                                                        </MultiBinding>
+                                                                        <Binding
+                                                                            Converter="{StaticResource ReplyBodyConverter}"
+                                                                            Path="DataContext.ReplyTarget.Text"
+                                                                            RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                                    </MultiBinding>
+                                                                </TextBlock.Text>
+                                                            </TextBlock>
+                                                            <Image
+                                                                Grid.Column="1"
+                                                                Width="12"
+                                                                Height="16"
+                                                                Margin="6,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand"
+                                                                PointerReleased="CancelReply_Click"
+                                                                Source="Assets/Themeable/main_close.png"
+                                                                ToolTip.Tip="Cancel reply" />
+                                                        </Grid>
+                                                    </Border>
                                                     <StackPanel
                                                         x:Name="TypingIndicator"
+                                                        Grid.Column="2"
                                                         Margin="0,0,7,0"
                                                         HorizontalAlignment="Right"
                                                         IsVisible="False"
@@ -2325,16 +2338,48 @@
                                                     x:Name="MessageTextBox"
                                                     MinHeight="35"
                                                     MaxHeight="{Binding Bounds.Height, ElementName=MessageWindow, Converter={StaticResource HalfValueConverter}}"
-                                                    Padding="2,3"
+                                                    Margin="7,2,0,0"
+                                                    Padding="0"
+                                                    HorizontalContentAlignment="Left"
+                                                    VerticalContentAlignment="Top"
                                                     AcceptsReturn="True"
                                                     Background="Transparent"
+                                                    BorderBrush="Transparent"
                                                     BorderThickness="0"
                                                     GotFocus="MessageTextBox_Focused"
                                                     LostFocus="MessageTextBox_Unfocused"
                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                                                     TextChanged="MessageTextBox_TextChanged"
                                                     TextWrapping="Wrap"
-                                                    UseLayoutRounding="True" />
+                                                    UseLayoutRounding="True">
+                                                    <TextBox.Template>
+                                                        <ControlTemplate TargetType="TextBox">
+                                                            <Border
+                                                                Background="Transparent"
+                                                                BorderBrush="Transparent"
+                                                                BorderThickness="0">
+                                                                <ScrollViewer
+                                                                    x:Name="PART_ScrollViewer"
+                                                                    HorizontalScrollBarVisibility="Disabled"
+                                                                    VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                                                    <TextPresenter
+                                                                        x:Name="PART_TextPresenter"
+                                                                        VerticalAlignment="Top"
+                                                                        CaretBrush="{TemplateBinding CaretBrush}"
+                                                                        CaretIndex="{TemplateBinding CaretIndex}"
+                                                                        SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                                        SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                                        SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                                        SelectionStart="{TemplateBinding SelectionStart}"
+                                                                        Text="{TemplateBinding Text,
+                                                                                               Mode=TwoWay}"
+                                                                        TextAlignment="{TemplateBinding TextAlignment}"
+                                                                        TextWrapping="{TemplateBinding TextWrapping}" />
+                                                                </ScrollViewer>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </TextBox.Template>
+                                                </TextBox>
                                             </StackPanel>
                                             <controls:SliceControl
                                                 x:Name="SendMsgButton"

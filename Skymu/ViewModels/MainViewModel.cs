@@ -143,7 +143,7 @@ namespace Skymu.ViewModels
 
         public bool HasReplyTarget => _replyTarget != null;
 
-        public int ComposerSliceIndex => _replyTarget != null ? 2 : 0;
+        public int ComposerSliceIndex => _replyTarget != null ? 4 : 0;
 
         public string ReplyHeaderText
         {
