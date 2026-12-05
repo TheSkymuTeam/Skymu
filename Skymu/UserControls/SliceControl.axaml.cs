@@ -516,6 +516,14 @@ namespace Skymu.Controls {
                 VerticalAlignment.Center
             );
 
+        public int TextTopMargin
+        {
+            get { return (int)GetValue(TextTopMarginProperty); }
+            set { SetValue(TextTopMarginProperty, value); }
+        }
+        public static readonly StyledProperty<int> TextTopMarginProperty =
+            AvaloniaProperty.Register<SliceControl, int>(nameof(TextTopMargin), 0);
+
         public int TextLeftMargin {
             get { return (int)GetValue(TextLeftMarginProperty); }
             set { SetValue(TextLeftMarginProperty, value); }
@@ -579,6 +587,7 @@ namespace Skymu.Controls {
             TextHorizontalAlignmentProperty.Changed.AddClassHandler<SliceControl>(OnTextChanged);
             TextVerticalAlignmentProperty.Changed.AddClassHandler<SliceControl>(OnTextChanged);
             TextLeftMarginProperty.Changed.AddClassHandler<SliceControl>(OnTextChanged);
+            TextTopMarginProperty.Changed.AddClassHandler<SliceControl>(OnTextChanged);
             TextRightMarginProperty.Changed.AddClassHandler<SliceControl>(OnTextChanged);
             PressedOffsetYProperty.Changed.AddClassHandler<SliceControl>(OnOffsetChanged);
             SliceModeProperty.Changed.AddClassHandler<SliceControl>(OnAnyPropertyChanged);
@@ -816,7 +825,7 @@ namespace Skymu.Controls {
                 return;
             OverlayText.Margin = new Thickness(
                 TextLeftMargin,
-                _visualState == ButtonVisualState.Pressed ? PressedOffsetY : 0.0,
+                TextTopMargin + (_visualState == ButtonVisualState.Pressed ? PressedOffsetY : 0.0),
                 TextRightMargin,
                 0
             );

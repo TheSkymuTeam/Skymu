@@ -1684,14 +1684,46 @@ namespace Skymu.Theming
             {
                 if (sender is not Control c) return;
                 if (!c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+
+                ListBox list = c as ListBox ?? sender as ListBox;
+                object previouslyActive = vmodel.SelectedConversation;
+
+                Conversation conversation = FindConversation(c, e);
+                vmodel.ContextMenuConversation = conversation;
+
                 menu.DataContext = vmodel;
                 menu.Open(c);
+
+                if (list != null)
+                    list.SelectedItem = previouslyActive;
             }
         }
 
         protected void Chat_Close(object sender, PointerReleasedEventArgs e)
         {
             SetWindow(WindowType.Home);
+        }
+
+        private static Conversation FindConversation(Control sender, PointerReleasedEventArgs e)
+        {
+            if (e.Source is Avalonia.Visual source)
+            {
+                Avalonia.Visual current = source;
+                while (current != null)
+                {
+                    if (current is Control control && control.DataContext is Conversation conversation)
+                        return conversation;
+                    current = current.GetVisualParent();
+                }
+            }
+
+            if (sender is ListBox list && list.SelectedItem is Conversation selected)
+                return selected;
+
+            if (sender is ContentControl content && content.Content is Conversation contentConversation)
+                return contentConversation;
+
+            return null;
         }
 
         protected void StatusArea_Click(object sender, PointerReleasedEventArgs e)

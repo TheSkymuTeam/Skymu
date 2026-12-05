@@ -58,82 +58,80 @@
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Call Group"
-            Header="Call Group" />
+            Header="{Binding [sBUDDYMENU_CALLGROUP], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Video Call"
-            Header="Video Call" />
+            Header="{Binding [sMAINMENU_CALL_START_VIDEO], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Send IM"
-            Header="Send IM" />
+            Header="{Binding [sBUDDYMENU_SENDMESSAGE], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Send Video Message"
-            Header="Send Video Message" />
+            Header="{Binding [sZAPBUTTON_SENDVIDEOMESSAGE], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Send SMS Message"
-            Header="Send SMS Message" />
+            Header="{Binding [sBUDDYMENU_SENDSMS], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Send Contacts"
-            Header="Send Contacts..." />
+            Header="{Binding [sBUDDYMENU_SENDCONTACTS], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Send files"
-            Header="Send files..." />
+            Header="{Binding [sSHARE_MENU_SEND_FILE], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Share Screens"
-            Header="Share Screens..." />
+            Header="{Binding [sVIDEOMENU_START_SCREEN_SHARING], Source={StaticResource Lang}}" />
         <Separator />
         <MenuItem
-            Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
-            CommandParameter="View Profile"
-            Header="View Profile"
-            IsEnabled="False" />
+            Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=ViewProfileCommand}"
+            Header="{Binding [sBUDDYMENU_VIEWPROFILE], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Change topic"
-            Header="Change topic..."
+            Header="{Binding [sCONVERSATION_MENU_CHANGE_TOPIC], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Leave Conversation"
-            Header="Leave Conversation"
+            Header="{Binding [sMAINMENU_CONVERSATION_LEAVE], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <Separator />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Add to Favorites"
-            Header="Add to Favorites"
+            Header="{Binding [sBUDDYMENU_PIN], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Add to List"
-            Header="Add to List"
+            Header="{Binding [sCONTACT_ADD_TO_GROUP], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Mark as Unread"
-            Header="Mark as Unread"
+            Header="{Binding [sCONVERSATION_MARK_UNREAD], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="View Old Messages"
-            Header="View Old Messages"
+            Header="{Binding [sMAINMENU_CONVERSATION_OLD_MESSAGES], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Save Group in Your Contacts"
-            Header="Save Group in Your Contacts"
+            Header="{Binding [sCONV_BOOKMARK], Source={StaticResource Lang}}"
             IsEnabled="False" />
         <Separator />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Hide conversation"
-            Header="Hide conversation" />
+            Header="{Binding [sCONV_HIDE_FROM_INBOX], Source={StaticResource Lang}}" />
     </ContextMenu>
     <ContextMenu x:Key="StatusMenu">
         <MenuItem

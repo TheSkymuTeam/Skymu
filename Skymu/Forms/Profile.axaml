@@ -1,0 +1,132 @@
+<Window
+    x:Class="Skymu.Forms.Profile"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Skymu.Controls"
+    Width="342"
+    MinHeight="285"
+    Background="#F0F0F0"
+    CanResize="False"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.paramName">
+            <Setter Property="Foreground" Value="{DynamicResource Text.HighContrast}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.paramContent">
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!--  PROFILE CARD ROW  -->
+        <Border
+            Grid.Row="0"
+            Margin="10"
+            ClipToBounds="True"
+            CornerRadius="4">
+            <Grid Height="145">
+
+                <controls:SliceControl
+                    x:Name="chatHeader"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    DefaultIndex="0"
+                    ElementCount="1"
+                    SliceMode="2"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_card.png'}"
+                    Text="{Binding DisplayName}"
+                    TextColor="{DynamicResource Text.HighContrast}"
+                    TextFont="Arial"
+                    TextLeftMargin="32"
+                    TextSize="13"
+                    TextTopMargin="4"
+                    TextVerticalAlignment="Top"
+                    TextWeight="Bold"
+                    Themeable="True" />
+                <controls:SliceControl
+                    x:Name="statusIcon"
+                    Width="16"
+                    Margin="0,3,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    DefaultIndex="0"
+                    ElementCount="22"
+                    Interactive="False"
+                    SliceMode="0"
+                    Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/icon_skype-status.png'}"
+                    StackDirection="Horizontal" />
+
+                <Border
+                    x:Name="avatarFrame"
+                    Width="94"
+                    Height="94"
+                    Margin="15,37,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Background="#E9EBED"
+                    BorderBrush="#D8D8D8"
+                    BorderThickness="1">
+                    <Image x:Name="avatarImage" Stretch="UniformToFill" />
+                </Border>
+
+                <StackPanel
+                    Margin="0,0,8,8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <controls:SliceControl
+                        x:Name="callButton"
+                        DefaultIndex="0"
+                        ElementCount="5"
+                        HoverIndex="1"
+                        IsEnabled="False"
+                        PressedIndex="2"
+                        SliceMode="0"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_call.png'}" />
+                    <controls:SliceControl
+                        x:Name="chatButton"
+                        DefaultIndex="0"
+                        ElementCount="5"
+                        HoverIndex="1"
+                        IsEnabled="False"
+                        PressedIndex="2"
+                        SliceMode="0"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_im.png'}" />
+                    <Button
+                        x:Name="moreButton"
+                        Height="20"
+                        Padding="8,0"
+                        Content="More ▾"
+                        FontSize="11" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  INFORMATION ROW  -->
+        <Grid Grid.Row="1">
+            <StackPanel
+                x:Name="infoPanel"
+                Margin="20,6,20,0"
+                VerticalAlignment="Top"
+                Orientation="Vertical"
+                Spacing="6" />
+        </Grid>
+        <!--  CLOSE BUTTON ROW  -->
+        <Grid Grid.Row="2">
+            <Button
+                x:Name="closeButton"
+                Width="122"
+                Margin="0,0,10,10"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                HorizontalContentAlignment="Center"
+                Click="CloseButton_Click" />
+        </Grid>
+    </Grid>
+</Window>

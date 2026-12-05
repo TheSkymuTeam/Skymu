@@ -91,6 +91,8 @@ namespace Skymu.ViewModels
             set => SetProperty(ref _selectedConversation, value);
         }
 
+        public Conversation ContextMenuConversation { get; set; }
+
         private bool _isLoadingConversation;
         public bool IsLoadingConversation
         {
@@ -195,6 +197,8 @@ namespace Skymu.ViewModels
         // Generic context menu stuff
 
         public IRelayCommand<string> NotImplementedCommand { get; }
+
+        public IRelayCommand ViewProfileCommand { get; }
 
         // Status context menu stuff
         public IAsyncRelayCommand<string> SetStatusCommand { get; }
@@ -438,6 +442,14 @@ namespace Skymu.ViewModels
             CopyMessageCommand = new RelayCommand<Message>(CopyMessage);
             SetStatusCommand = new AsyncRelayCommand<string>(SetStatusAsync);
             NotImplementedCommand = new RelayCommand<string>(name => Universal.NotImplemented(name));
+            ViewProfileCommand = new RelayCommand(() =>
+            {
+                Conversation conversation = Universal.ActiveViewModel?.ContextMenuConversation
+                    ?? Universal.ActiveViewModel?.SelectedConversation;
+                if (conversation == null)
+                    return;
+                new Profile(conversation).Show();
+            });
             // end stuff
 
             SendMessageCommand = new AsyncRelayCommand<string>(SendMessage);
