@@ -49,7 +49,7 @@ namespace Skymu.Forms.Pages
                 HeaderIcon = SkinnedWindow.IconType.ContactSearch,
                 HeaderText = "List of online Skymu users",
                 Title = Settings.BrandingName + " - User List",
-                MaxWidth = 518
+                MaxWidth = 600
             };
 
             frame.ButtonRightText = Universal.Lang?["sZAPBUTTON_CLOSE"] ?? "Close";

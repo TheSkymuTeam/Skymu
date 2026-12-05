@@ -46,8 +46,8 @@
                 Height="18"
                 IsIndeterminate="True" />
             <TextBlock
-                Foreground="{DynamicResource Text.VeryHighContrast}"
                 HorizontalAlignment="Center"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
                 Text="loading user details" />
         </StackPanel>
 
@@ -71,23 +71,27 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border
-                            Margin="0,0,0,8"
+                            Margin="10,0,10,8"
                             Padding="10"
                             Background="{DynamicResource Card.Background}"
                             BorderBrush="{DynamicResource Card.Border}"
                             BorderThickness="1"
                             CornerRadius="4">
-                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <StackPanel
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Orientation="Horizontal">
                                     <TextBlock FontWeight="Bold" Text="{Binding DisplayName}" />
                                     <TextBlock Text="{Binding UsernameDisplay}" />
                                 </StackPanel>
                                 <TextBlock
                                     Grid.Row="0"
                                     Grid.Column="1"
+                                    Margin="8,0,0,0"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Top"
-                                    Margin="8,0,0,0"
+                                    Foreground="{DynamicResource Text.MediumContrast}"
                                     Text="{Binding LastPingDisplay}" />
                                 <TextBlock
                                     Grid.Row="1"
