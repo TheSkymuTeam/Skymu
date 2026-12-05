@@ -51,7 +51,7 @@
                 <controls:SliceControl
                     x:Name="statusIcon"
                     Width="16"
-                    Margin="0,3,0,0"
+                    Margin="14,4,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     DefaultIndex="0"
