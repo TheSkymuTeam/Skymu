@@ -448,7 +448,7 @@ namespace Skymu.ViewModels
                     ?? Universal.ActiveViewModel?.SelectedConversation;
                 if (conversation == null)
                     return;
-                new Profile(conversation).Show();
+                new Profile(conversation).Show(AvaloniaHelpers.GetMainWindow());
             });
             // end stuff
 

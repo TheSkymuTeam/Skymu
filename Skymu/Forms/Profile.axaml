@@ -12,7 +12,7 @@
 
     <Window.Styles>
         <Style Selector="TextBlock.paramName">
-            <Setter Property="Foreground" Value="{DynamicResource Text.HighContrast}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.MediumContrast}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.paramContent">
@@ -26,10 +26,9 @@
         <!--  PROFILE CARD ROW  -->
         <Border
             Grid.Row="0"
-            Margin="10"
-            ClipToBounds="True"
-            CornerRadius="4">
-            <Grid Height="145">
+            Margin="6"
+            ClipToBounds="True">
+            <Grid Height="150">
 
                 <controls:SliceControl
                     x:Name="chatHeader"
@@ -42,7 +41,7 @@
                     Text="{Binding DisplayName}"
                     TextColor="{DynamicResource Text.HighContrast}"
                     TextFont="Arial"
-                    TextLeftMargin="32"
+                    TextLeftMargin="26"
                     TextSize="13"
                     TextTopMargin="4"
                     TextVerticalAlignment="Top"
@@ -51,7 +50,7 @@
                 <controls:SliceControl
                     x:Name="statusIcon"
                     Width="16"
-                    Margin="14,4,0,0"
+                    Margin="6,3,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     DefaultIndex="0"
@@ -65,7 +64,7 @@
                     x:Name="avatarFrame"
                     Width="94"
                     Height="94"
-                    Margin="15,37,0,0"
+                    Margin="10,31,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     Background="#E9EBED"
@@ -75,17 +74,16 @@
                 </Border>
 
                 <StackPanel
-                    Margin="0,0,8,8"
+                    Margin="0,0,8,3"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
                     Orientation="Horizontal"
-                    Spacing="6">
+                    Spacing="5">
                     <controls:SliceControl
                         x:Name="callButton"
                         DefaultIndex="0"
                         ElementCount="5"
                         HoverIndex="1"
-                        IsEnabled="False"
                         PressedIndex="2"
                         SliceMode="0"
                         Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_call.png'}" />
@@ -94,16 +92,21 @@
                         DefaultIndex="0"
                         ElementCount="5"
                         HoverIndex="1"
-                        IsEnabled="False"
                         PressedIndex="2"
                         SliceMode="0"
                         Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_im.png'}" />
-                    <Button
+                    <controls:SliceControl
                         x:Name="moreButton"
-                        Height="20"
-                        Padding="8,0"
-                        Content="More ▾"
-                        FontSize="11" />
+                        DefaultIndex="0"
+                        ElementCount="5"
+                        HoverIndex="1"
+                        PressedIndex="2"
+                        SliceMode="0"
+                        Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_more.png'}"
+                        Text="{Binding [sZAPBUTTON_MORE], Source={StaticResource Lang}}"
+                        TextLeftMargin="7"
+                        TextRightMargin="7"
+                        TextSize="12" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -112,21 +115,20 @@
         <Grid Grid.Row="1">
             <StackPanel
                 x:Name="infoPanel"
-                Margin="20,6,20,0"
+                Margin="21,10,20,0"
                 VerticalAlignment="Top"
                 Orientation="Vertical"
-                Spacing="6" />
+                Spacing="4" />
         </Grid>
         <!--  CLOSE BUTTON ROW  -->
         <Grid Grid.Row="2">
             <Button
                 x:Name="closeButton"
                 Width="122"
-                Margin="0,0,10,10"
+                Margin="0,0,16,6"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
-                HorizontalContentAlignment="Center"
-                Click="CloseButton_Click" />
+                HorizontalContentAlignment="Center" />
         </Grid>
     </Grid>
 </Window>
