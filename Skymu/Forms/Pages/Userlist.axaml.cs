@@ -180,6 +180,27 @@ namespace Skymu.Forms.Pages
 
             [JsonPropertyName("last_ping")]
             public long LastPing { get; set; }
+
+            public string UsernameDisplay => string.IsNullOrEmpty(Username) ? string.Empty : " (" + Username + ")";
+
+            public string LastPingDisplay
+            {
+                get
+                {
+                    string time = "unknown";
+                    try
+                    {
+                        time = DateTimeOffset.FromUnixTimeSeconds(LastPing).LocalDateTime.ToString("hh:mm:ss tt", CultureInfo.CurrentCulture);
+                    }
+                    catch
+                    {
+                    }
+                    return "Last ping " + time;
+                }
+            }
+
+            public string SecondLine =>
+                (Plugin ?? string.Empty) + " on Skymu " + (SkymuBuildVersion ?? string.Empty) + " " + (SkymuBuildCodename ?? string.Empty);
         }
     }
 }

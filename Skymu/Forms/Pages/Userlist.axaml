@@ -77,36 +77,26 @@
                             BorderBrush="{DynamicResource Card.Border}"
                             BorderThickness="1"
                             CornerRadius="4">
-                            <StackPanel Spacing="2">
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Display name: " />
-                                    <Run Text="{Binding DisplayName}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Username: " />
-                                    <Run Text="{Binding Username}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Plugin: " />
-                                    <Run Text="{Binding Plugin}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Skymu build codename: " />
-                                    <Run Text="{Binding SkymuBuildCodename}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Skymu build version: " />
-                                    <Run Text="{Binding SkymuBuildVersion}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Online: " />
-                                    <Run Text="{Binding Online}" />
-                                </TextBlock>
-                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
-                                    <Run Text="Last ping: " />
-                                    <Run Text="{Binding LastPing}" />
-                                </TextBlock>
-                            </StackPanel>
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
+                                    <TextBlock FontWeight="Bold" Text="{Binding DisplayName}" />
+                                    <TextBlock Text="{Binding UsernameDisplay}" />
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Margin="8,0,0,0"
+                                    Text="{Binding LastPingDisplay}" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Foreground="{DynamicResource Text.HighContrast}"
+                                    Text="{Binding SecondLine}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

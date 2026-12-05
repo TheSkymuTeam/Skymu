@@ -1693,6 +1693,7 @@
                             <Grid
                                 x:Name="Home"
                                 Grid.Column="2"
+                                ClipToBounds="True"
                                 IsVisible="False">
                                 <Rectangle>
                                     <Rectangle.Fill>
