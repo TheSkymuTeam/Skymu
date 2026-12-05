@@ -37,17 +37,29 @@ namespace Skymu.Converters
             else
                 editTarget = Universal.ActiveViewModel?.EditTarget;
 
+            Message replyTarget = null;
+            if (values.Count >= 3 && values[2] is Message r)
+                replyTarget = r;
+            else
+                replyTarget = Universal.ActiveViewModel?.ReplyTarget;
+
             bool editing =
-                editTarget != null
-                && ReferenceEquals(editTarget, message)
-                || (editTarget != null
-                    && editTarget.Identifier != null
-                    && editTarget.Identifier == message.Identifier);
+                Matches(editTarget, message)
+                || Matches(replyTarget, message);
 
             if (!editing)
                 return null;
 
             return GetPostItNoteYellow();
+        }
+
+        private static bool Matches(Message target, Message message)
+        {
+            if (target == null || message == null)
+                return false;
+
+            return ReferenceEquals(target, message)
+                || (target.Identifier != null && target.Identifier == message.Identifier);
         }
 
         private static IBrush GetPostItNoteYellow()

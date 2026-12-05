@@ -817,6 +817,7 @@
                                 <MultiBinding Converter="{StaticResource IsEditingMessageConverter}">
                                     <Binding Path="." />
                                     <Binding Path="DataContext.EditTarget" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                    <Binding Path="DataContext.ReplyTarget" RelativeSource="{RelativeSource AncestorType=Window}" />
                                 </MultiBinding>
                             </ContentControl.Background>
                         </ContentControl>
@@ -2192,15 +2193,11 @@
                                                                 TextTrimming="None"
                                                                 TextWrapping="Wrap">
                                                                 <TextBlock.Text>
-                                                                    <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
+                                                                    <MultiBinding StringFormat="Replying to {0}">
                                                                         <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                                                             <Binding Path="DataContext.ReplyTarget.Author" RelativeSource="{RelativeSource AncestorType=Window}" />
                                                                             <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
                                                                         </MultiBinding>
-                                                                        <Binding
-                                                                            Converter="{StaticResource ReplyBodyConverter}"
-                                                                            Path="DataContext.ReplyTarget.Text"
-                                                                            RelativeSource="{RelativeSource AncestorType=Window}" />
                                                                     </MultiBinding>
                                                                 </TextBlock.Text>
                                                             </TextBlock>
