@@ -1467,13 +1467,35 @@
                                 x:Name="SelectedItemHolder"
                                 Grid.Row="0"
                                 IsVisible="False" />
-                            <Rectangle
-                                x:Name="SkypeSplitter"
-                                Grid.Column="1"
-                                Cursor="SizeWestEast"
-                                Fill="Transparent"
-                                PointerMoved="SkypeSplitter_PointerMoved"
-                                PointerPressed="SkypeSplitter_Press" />
+                            <Panel Grid.Column="1" Cursor="SizeWestEast">
+                                <Rectangle
+                                    x:Name="SkypeSplitter"
+                                    Fill="Transparent"
+                                    PointerMoved="SkypeSplitter_PointerMoved"
+                                    PointerPressed="SkypeSplitter_Press" />
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False"
+                                    Orientation="Vertical"
+                                    Spacing="2">
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                </StackPanel>
+                            </Panel>
                             <Grid
                                 x:Name="ChatArea"
                                 Grid.Column="2"
@@ -1921,13 +1943,35 @@
                                         </ContentControl>
                                     </Grid>
                                 </Border>
-                                <Rectangle
-                                    x:Name="ChatTopBarSplitter"
-                                    Grid.Row="2"
-                                    Cursor="SizeNorthSouth"
-                                    Fill="Transparent"
-                                    PointerMoved="ChatTopBarSplitter_PointerMoved"
-                                    PointerPressed="ChatTopBarSplitter_Press" />
+                                <Panel Grid.Row="2" Cursor="SizeNorthSouth">
+                                    <Rectangle
+                                        x:Name="ChatTopBarSplitter"
+                                        Fill="Transparent"
+                                        PointerMoved="ChatTopBarSplitter_PointerMoved"
+                                        PointerPressed="ChatTopBarSplitter_Press" />
+                                    <StackPanel
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
+                                        Orientation="Horizontal"
+                                        Spacing="2">
+                                        <Rectangle
+                                            Width="2"
+                                            Height="2"
+                                            Fill="{DynamicResource Text.VeryHighContrast}"
+                                            Opacity="0.5" />
+                                        <Rectangle
+                                            Width="2"
+                                            Height="2"
+                                            Fill="{DynamicResource Text.VeryHighContrast}"
+                                            Opacity="0.5" />
+                                        <Rectangle
+                                            Width="2"
+                                            Height="2"
+                                            Fill="{DynamicResource Text.VeryHighContrast}"
+                                            Opacity="0.5" />
+                                    </StackPanel>
+                                </Panel>
                                 <Border
                                     x:Name="MessageWindow"
                                     Grid.Row="3"
