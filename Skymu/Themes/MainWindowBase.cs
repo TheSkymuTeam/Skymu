@@ -1782,7 +1782,7 @@ namespace Skymu.Theming
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            Universal.OpenURL(Universal.SKYMU_WEBSITE_USERS);
+            Userlist.Open();
         }
 
         protected void StatusMenuItemClick(object sender, RoutedEventArgs e)

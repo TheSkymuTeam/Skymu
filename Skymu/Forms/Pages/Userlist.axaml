@@ -1,0 +1,116 @@
+<!--
+    ============================================================
+    Copyright c The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the project license agreement.
+    If you do not comply with those terms, you may not
+    modify or distribute any original code from the project.
+    ============================================================
+    License: https://skymu.app/legal/license
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Forms.Pages.Userlist"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            x:Name="DescriptionText"
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            Foreground="{DynamicResource Text.VeryHighContrast}"
+            Text="Users currently online on Skymu. The list below is fetched live from the Skymu user directory."
+            TextWrapping="Wrap" />
+
+        <StackPanel
+            x:Name="LoadingPanel"
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8">
+            <ProgressBar
+                Width="200"
+                Height="18"
+                IsIndeterminate="True" />
+            <TextBlock
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                HorizontalAlignment="Center"
+                Text="loading user details" />
+        </StackPanel>
+
+        <TextBlock
+            x:Name="ErrorText"
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Foreground="{DynamicResource Text.VeryHighContrast}"
+            IsVisible="False"
+            Text="Could not load user details."
+            TextWrapping="Wrap" />
+
+        <ScrollViewer
+            x:Name="ResultsScroller"
+            Grid.Row="1"
+            HorizontalScrollBarVisibility="Disabled"
+            IsVisible="False"
+            VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="UserList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Margin="0,0,0,8"
+                            Padding="10"
+                            Background="{DynamicResource Card.Background}"
+                            BorderBrush="{DynamicResource Card.Border}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                            <StackPanel Spacing="2">
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Display name: " />
+                                    <Run Text="{Binding DisplayName}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Username: " />
+                                    <Run Text="{Binding Username}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Plugin: " />
+                                    <Run Text="{Binding Plugin}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Skymu build codename: " />
+                                    <Run Text="{Binding SkymuBuildCodename}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Skymu build version: " />
+                                    <Run Text="{Binding SkymuBuildVersion}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Online: " />
+                                    <Run Text="{Binding Online}" />
+                                </TextBlock>
+                                <TextBlock Foreground="{DynamicResource Text.VeryHighContrast}">
+                                    <Run Text="Last ping: " />
+                                    <Run Text="{Binding LastPing}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

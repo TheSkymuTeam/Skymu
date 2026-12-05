@@ -138,6 +138,7 @@ namespace Skymu.Controls
         }
 
         private void OnAccountManager(object? sender, EventArgs e) => Forms.Pages.AccountManager.Open();
+        private void OnViewOnlineUsers(object? sender, EventArgs e) => Userlist.Open();
         private void OnSignOut(object? sender, EventArgs e) => Universal.ActiveViewModel.InitiateSignOut(true);
         private void OnSwitchUser(object? sender, EventArgs e) => Universal.ActiveViewModel.InitiateSignOut(false);
         private void OnClose(object? sender, EventArgs e) => Universal.Close();

@@ -46,6 +46,7 @@
                     <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_CHANGEPASSWORD], Source={StaticResource Lang}}" IsEnabled="False" />
                     <NativeMenuItem Click="OnSignOut" Header="{Binding [sMAINMENU_SKYPE_SIGN_OUT], Source={StaticResource Lang}}" />
                     <NativeMenuItem Click="OnSwitchUser" Header="Add account..." />
+                    <NativeMenuItem Click="OnViewOnlineUsers" Header="Online user list" />
                     <NativeMenuItem Click="OnClose" Header="{Binding [sMAINMENU_SKYPE_CLOSE], Source={StaticResource Lang}}" />
                 </NativeMenu>
             </NativeMenuItem>

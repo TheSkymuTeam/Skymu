@@ -22,6 +22,7 @@
     Title="Skype™ - Window"
     MinWidth="518"
     MinHeight="394"
+    MaxHeight="800"
     Background="{DynamicResource Card.Background}"
     CanResize="False"
     SizeToContent="WidthAndHeight"
