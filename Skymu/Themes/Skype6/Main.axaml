@@ -660,16 +660,10 @@
                         Margin="0,0,20,0"
                         Orientation="Vertical">
                         <ContentControl Content="{Binding Converter={StaticResource FormatFullActionMessageConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
-                        <Image
-                            MaxWidth="300"
-                            MaxHeight="300"
-                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}"
-                            HorizontalAlignment="Left"
-                            Cursor="Hand"
-                            IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}"
-                            PointerReleased="OpenImage_Click"
-                            Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
-                            Stretch="Uniform" />
+                        <controls:MessageImages
+                            Attachments="{Binding Attachments}"
+                            OpenImage="OpenImage_Click"
+                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
@@ -789,16 +783,10 @@
                         Margin="0,0,20,0"
                         Orientation="Vertical">
                         <ContentControl Content="{Binding Text, Converter={StaticResource FormatFullTextConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
-                        <Image
-                            MaxWidth="300"
-                            MaxHeight="300"
-                            Margin="{Binding Text, Converter={StaticResource NullDependentMarginConverter}}"
-                            HorizontalAlignment="Left"
-                            Cursor="Hand"
-                            IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}"
-                            PointerReleased="OpenImage_Click"
-                            Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
-                            Stretch="Uniform" />
+                        <controls:MessageImages
+                            Attachments="{Binding Attachments}"
+                            OpenImage="OpenImage_Click"
+                            Margin="{Binding Text, Converter={StaticResource NullDependentMarginConverter}}" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->

@@ -5,7 +5,6 @@
     xmlns:controls="using:Skymu.Controls"
     Width="342"
     MinHeight="285"
-    Background="#F0F0F0"
     CanResize="False"
     SizeToContent="Height"
     WindowStartupLocation="CenterScreen">
@@ -67,8 +66,7 @@
                     Margin="10,31,0,0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    Background="#E9EBED"
-                    BorderBrush="#D8D8D8"
+                    BorderBrush="{DynamicResource Avatar.Shadow}"
                     BorderThickness="1">
                     <Image x:Name="avatarImage" Stretch="UniformToFill" />
                 </Border>

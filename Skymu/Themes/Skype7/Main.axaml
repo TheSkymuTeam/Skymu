@@ -998,16 +998,10 @@
                         Margin="0,0,20,0"
                         Orientation="Vertical">
                         <ContentControl Content="{Binding Converter={StaticResource FormatFullActionMessageConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
-                        <Image
-                            MaxWidth="300"
-                            MaxHeight="300"
-                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}"
-                            HorizontalAlignment="Left"
-                            Cursor="Hand"
-                            IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}"
-                            RenderOptions.BitmapInterpolationMode="HighQuality"
-                            Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
-                            Stretch="Uniform" />
+                        <controls:MessageImages
+                            Attachments="{Binding Attachments}"
+                            OpenImage="OpenImage_Click"
+                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -1240,14 +1234,11 @@
                                     Tag="transcript"
                                     Text="{Binding Text, Mode=OneWay}"
                                     TextWrapping="Wrap" />
-                                <Image
-                                    MaxWidth="280"
-                                    MaxHeight="220"
-                                    HorizontalAlignment="Left"
-                                    Cursor="Hand"
-                                    IsVisible="{Binding Attachments, Converter={StaticResource NullDependentVisibilityConverter}}"
-                                    Source="{Binding Attachments, Converter={StaticResource MsgByteArrayToImageConverter}}"
-                                    Stretch="Uniform" />
+                                <controls:MessageImages
+                                    Attachments="{Binding Attachments}"
+                                    OpenImage="OpenImage_Click"
+                                    MaxImageWidth="280"
+                                    MaxImageHeight="220" />
                             </StackPanel>
                         </Border>
                         <Path
