@@ -135,4 +135,5 @@
     <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
     <Color x:Key="WindowFrame.Button.Generic.Glow">#EE0088</Color>
 
+    <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FFD9EC" /><GradientStop Offset="1" Color="#FFB8D9" /></LinearGradientBrush>
 </ResourceDictionary>

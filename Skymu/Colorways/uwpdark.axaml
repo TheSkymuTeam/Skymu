@@ -131,4 +131,5 @@
     <Color x:Key="Avatar.Shadow">#80000000</Color>
     <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
     <Color x:Key="WindowFrame.Button.Generic.Glow">#00AFF0</Color>
+    <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#4A4A2E" /><GradientStop Offset="1" Color="#6B6436" /></LinearGradientBrush>
 </ResourceDictionary>

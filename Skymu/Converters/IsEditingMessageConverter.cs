@@ -50,7 +50,7 @@ namespace Skymu.Converters
             if (!editing)
                 return null;
 
-            return GetPostItNoteYellow();
+            return GetHighlighter();
         }
 
         private static bool Matches(Message target, Message message)
@@ -62,17 +62,17 @@ namespace Skymu.Converters
                 || (target.Identifier != null && target.Identifier == message.Identifier);
         }
 
-        private static IBrush GetPostItNoteYellow()
+        private static IBrush GetHighlighter()
         {
             try
             {
                 if (Application.Current != null
-                    && Application.Current.TryGetResource("post-it-note-yellow", Application.Current.ActualThemeVariant, out var res)
+                    && Application.Current.TryGetResource("Highlighter", Application.Current.ActualThemeVariant, out var res)
                     && res is IBrush brush)
                     return brush;
 
                 if (Application.Current != null
-                    && Application.Current.TryGetResource("post-it-note-yellow", null, out var res2))
+                    && Application.Current.TryGetResource("Highlighter", null, out var res2))
                 {
                     if (res2 is IBrush b2) return b2;
                     if (res2 is Color c) return new SolidColorBrush(c);

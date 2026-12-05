@@ -139,6 +139,6 @@
     <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
     <Color x:Key="WindowFrame.Button.Generic.Glow">#00C3FF</Color>
 
-    <SolidColorBrush x:Key="post-it-note-yellow" Color="#FEFF9C" />
+    <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FEFF9C" /><GradientStop Offset="1" Color="#FFF4A3" /></LinearGradientBrush>
 
 </ResourceDictionary>
