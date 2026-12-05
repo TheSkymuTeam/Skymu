@@ -153,6 +153,7 @@
         <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
         <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
         <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
 
         <!--  COMPACT RECENTS TEMPLATES START  -->
         <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
@@ -782,7 +783,14 @@
                         Grid.Column="1"
                         Margin="0,0,20,0"
                         Orientation="Vertical">
-                        <ContentControl Content="{Binding Text, Converter={StaticResource FormatFullTextConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
+                        <ContentControl Content="{Binding Text, Converter={StaticResource FormatFullTextConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}">
+                            <ContentControl.Background>
+                                <MultiBinding Converter="{StaticResource IsEditingMessageConverter}">
+                                    <Binding Path="." />
+                                    <Binding Path="DataContext.EditTarget" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                </MultiBinding>
+                            </ContentControl.Background>
+                        </ContentControl>
                         <controls:MessageImages
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click"

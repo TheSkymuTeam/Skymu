@@ -203,6 +203,7 @@
             TrueThickness="0" />
         <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
         <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
         <ControlTheme x:Key="WindowButtonStyle" TargetType="controls:SliceControl">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />

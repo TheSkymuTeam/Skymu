@@ -139,4 +139,6 @@
     <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
     <Color x:Key="WindowFrame.Button.Generic.Glow">#00C3FF</Color>
 
+    <SolidColorBrush x:Key="post-it-note-yellow" Color="#FEFF9C" />
+
 </ResourceDictionary>

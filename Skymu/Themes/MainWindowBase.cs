@@ -924,6 +924,18 @@ namespace Skymu.Theming
                         if (vmodel.HasReplyTarget)
                             MessageTextBox.Focus();
                     });
+                else if (e.PropertyName == nameof(MainViewModel.EditTarget))
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (vmodel.EditTarget != null)
+                        {
+                            RemovePlaceholder(MessageTextBox);
+                            MessageTextBox.Text = vmodel.EditTarget.Text ?? string.Empty;
+                            MessageTextBox.CaretIndex = MessageTextBox.Text.Length;
+                            MessageTextBox.Focus();
+                            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
+                        }
+                    });
             };
 
             if (IsSkinned)
@@ -1955,7 +1967,7 @@ namespace Skymu.Theming
                 return;
             }
 
-            if (e.Key == Key.Escape && vmodel?.HasReplyTarget == true)
+            if (e.Key == Key.Escape && (vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true))
             {
                 e.Handled = true;
                 vmodel.CancelReply();
@@ -1973,7 +1985,7 @@ namespace Skymu.Theming
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Escape || vmodel?.HasReplyTarget != true)
+            if (e.Key != Key.Escape || !(vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true))
                 return;
 
             e.Handled = true;
@@ -2332,10 +2344,38 @@ namespace Skymu.Theming
             string message_body = message ?? ExtractText(MessageTextBox);
             message_body = ApplyMentionClickables(message_body);
 
+            Message editTarget = vmodel.EditTarget;
+
             MessageTextBox.Text = string.Empty;
             CheckIfMTBUnfocused();
             CloseMentionMenu();
             _recordedMentions.Clear();
+
+            if (editTarget != null)
+            {
+                try
+                {
+                    bool edited = await Universal.Plugin.EditMessage(
+                        vmodel.SelectedConversation,
+                        editTarget.Identifier,
+                        message_body
+                    );
+                    if (edited)
+                        editTarget.Text = message_body;
+                }
+                catch
+                {
+                }
+                finally
+                {
+                    vmodel.EditTarget = null;
+                }
+
+                _userScrolledUp = false;
+                _userScrolledUp = false;
+                ScrollConversationToEnd();
+                return;
+            }
 
             _userScrolledUp = false;
             await vmodel.SendMessage(message_body);

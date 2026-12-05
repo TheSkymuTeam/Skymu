@@ -145,7 +145,23 @@ namespace Skymu.ViewModels
 
         public bool HasReplyTarget => _replyTarget != null;
 
-        public int ComposerSliceIndex => _replyTarget != null ? 4 : 0;
+        private Message _editTarget;
+        public Message EditTarget
+        {
+            get => _editTarget;
+            set
+            {
+                if (!SetProperty(ref _editTarget, value))
+                    return;
+
+                OnPropertyChanged(nameof(HasEditTarget));
+                OnPropertyChanged(nameof(ComposerSliceIndex));
+            }
+        }
+
+        public bool HasEditTarget => _editTarget != null;
+
+        public int ComposerSliceIndex => _editTarget != null ? 2 : (_replyTarget != null ? 4 : 0);
 
         public string ReplyHeaderText
         {
@@ -352,7 +368,16 @@ namespace Skymu.ViewModels
 
         public async Task EditMessage(Message message)
         {
-            Universal.NotImplemented("Editing messages from the context menu");
+            if (message == null || SelectedConversation == null)
+                return;
+
+            if (!string.IsNullOrEmpty(message.Identifier) && message.Identifier.StartsWith(SKYMU_SENDING))
+                return;
+
+            ReplyTarget = null;
+            EditTarget = message;
+
+            await Task.CompletedTask;
         }
 
         public async void CopyMessage(Message message)
@@ -371,6 +396,7 @@ namespace Skymu.ViewModels
             )
                 return;
 
+            EditTarget = null;
             ReplyTarget = message;
             await Task.CompletedTask;
         }
@@ -378,6 +404,7 @@ namespace Skymu.ViewModels
         public void CancelReply()
         {
             ReplyTarget = null;
+            EditTarget = null;
         }
 
         public void MoveBookmark(Message message)
