@@ -1,5 +1,5 @@
-﻿/*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+/*==========================================================*/
+// Copyright � The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -15,6 +15,9 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -936,6 +939,8 @@ namespace Skymu.Theming
             MessageTextBox.AddHandler(KeyDownEvent, MessageTextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
             AddHandler(KeyDownEvent, Window_PreviewKeyDown, RoutingStrategies.Tunnel);
 
+            InitializeMentionMenu();
+
             this.PointerReleased += MouseRelease;
             ServersList.AddHandler(
     PointerReleasedEvent,
@@ -1764,11 +1769,13 @@ namespace Skymu.Theming
         protected void Window_Activated(object sender, EventArgs e)
         {
             HandleWindowActivated();
+            ResumeMentionPopup();
         }
 
         protected void Window_Deactivated(object sender, EventArgs e)
         {
             HandleWindowDeactivated();
+            SuspendMentionPopup();
         }
 
         protected async void TitleBarIcon_PointerPressed(object sender, PointerPressedEventArgs e)
@@ -1905,6 +1912,9 @@ namespace Skymu.Theming
 
         protected async void MessageTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (HandleMentionKeys(e))
+                return;
+
             bool pasteModifier = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
             if (e.Key == Key.V && pasteModifier)
             {
@@ -2022,6 +2032,7 @@ namespace Skymu.Theming
             if (HasAnyContent(MessageTextBox))
                 vmodel.lastTypingActivity = DateTime.UtcNow;
             OnComposerTextChanged(CheckIfMessageSendable(MessageTextBox));
+            UpdateMentionMenu();
         }
 
         protected virtual void CallPhones_Click(object sender, PointerReleasedEventArgs e)
@@ -2287,9 +2298,12 @@ namespace Skymu.Theming
                 return;
 
             string message_body = message ?? ExtractText(MessageTextBox);
+            message_body = ApplyMentionClickables(message_body);
 
             MessageTextBox.Text = string.Empty;
             CheckIfMTBUnfocused();
+            CloseMentionMenu();
+            _recordedMentions.Clear();
 
             _userScrolledUp = false;
             await vmodel.SendMessage(message_body);
@@ -2308,6 +2322,261 @@ namespace Skymu.Theming
                 if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
             }
         }
+
+        #region Mention menu
+
+        private Popup _mentionPopup;
+        private MentionMenu _mentionMenu;
+        private readonly List<(string token, User user)> _recordedMentions = new List<(string token, User user)>();
+        private int _mentionAtIndex = -1;
+        private string _mentionQuery = string.Empty;
+        private bool _mentionMenuOpen;
+        private bool _mentionWindowSuspended;
+
+        private void InitializeMentionMenu()
+        {
+            _mentionMenu = new MentionMenu();
+            _mentionMenu.UserChosen += (s, user) => CompleteMention(user);
+
+            _mentionPopup = new Popup
+            {
+                Child = _mentionMenu,
+                PlacementTarget = MessageTextBox,
+                PlacementMode = PlacementMode.TopEdgeAlignedLeft,
+                PlacementAnchor = PopupAnchor.TopLeft,
+                PlacementGravity = PopupGravity.Top,
+                IsLightDismissEnabled = false,
+                Focusable = false,
+                IsHitTestVisible = true,
+            };
+
+            MessageTextBox.KeyUp += (s, e) => UpdateMentionMenu();
+            MessageTextBox.PointerReleased += (s, e) => UpdateMentionMenu();
+            MessageTextBox.TemplateApplied += (s, e) => HookMentionPresenter();
+
+            Panel rootPanel = MessageTextBox.GetVisualAncestors().OfType<Panel>().LastOrDefault();
+            if (rootPanel != null)
+                rootPanel.Children.Add(_mentionPopup);
+            else if (MessageTextBox.GetVisualParent() is Panel parentPanel)
+                parentPanel.Children.Add(_mentionPopup);
+        }
+
+        private void UpdateMentionMenu()
+        {
+            if (MessageTextBox == null || _mentionPopup == null || _mentionMenu == null)
+                return;
+
+            Conversation conversation = vmodel?.SelectedConversation;
+            string text = MessageTextBox.Text ?? string.Empty;
+            int caret = MessageTextBox.CaretIndex;
+
+            bool hasActiveMention = MentionHelper.TryGetActiveMention(text, caret, out int atIndex, out string query);
+            bool supported = MentionHelper.ConversationSupportsMentions(conversation);
+
+            if (!hasActiveMention || !supported)
+            {
+                CloseMentionMenu();
+                return;
+            }
+
+            var users = MentionHelper.GetConversationUsers(conversation);
+            var matches = MentionHelper.FindMatches(query, users);
+
+            if (matches.Count == 0)
+            {
+                CloseMentionMenu();
+                return;
+            }
+
+            _mentionAtIndex = atIndex;
+            _mentionQuery = query;
+
+            _mentionMenu.SetItems(matches);
+            _mentionMenu.SelectTop();
+
+            PositionMentionPopup();
+            _mentionPopup.IsOpen = true;
+            _mentionMenuOpen = true;
+        }
+
+        private void HookMentionPresenter()
+        {
+            var presenter = MessageTextBox?.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+            if (presenter == null)
+                return;
+            presenter.CaretBoundsChanged += (s, e) => UpdateMentionMenu();
+        }
+
+        private void PositionMentionPopup()
+        {
+            try
+            {
+                var presenter = MessageTextBox.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+                Point caretPoint = new Point(0, MessageTextBox.Bounds.Height);
+                double caretHeight = 0;
+
+                if (presenter != null)
+                {
+                    Rect caret = presenter.TextLayout.HitTestTextPosition(presenter.CaretIndex);
+                    if (presenter.TranslatePoint(caret.Position, MessageTextBox) is { } p)
+                        caretPoint = p;
+                    caretHeight = caret.Height;
+                }
+
+                _mentionPopup.PlacementRect = new Rect(caretPoint.X, caretPoint.Y, 1, 1);
+                _mentionPopup.PlacementMode = PlacementMode.TopEdgeAlignedLeft;
+                _mentionPopup.PlacementAnchor = PopupAnchor.TopLeft;
+                _mentionPopup.PlacementGravity = PopupGravity.Top;
+                _mentionPopup.HorizontalOffset = 0;
+                _mentionPopup.VerticalOffset = -4;
+            }
+            catch
+            {
+            }
+        }
+
+        private void CloseMentionMenu()
+        {
+            _mentionMenuOpen = false;
+            _mentionWindowSuspended = false;
+            _mentionAtIndex = -1;
+            _mentionQuery = string.Empty;
+            if (_mentionPopup != null)
+                _mentionPopup.IsOpen = false;
+        }
+
+        private void SuspendMentionPopup()
+        {
+            if (_mentionPopup != null && _mentionPopup.IsOpen)
+            {
+                _mentionPopup.IsOpen = false;
+                _mentionWindowSuspended = true;
+            }
+        }
+
+        private void ResumeMentionPopup()
+        {
+            if (_mentionWindowSuspended && _mentionMenuOpen && _mentionPopup != null)
+            {
+                PositionMentionPopup();
+                _mentionPopup.IsOpen = true;
+            }
+            _mentionWindowSuspended = false;
+        }
+
+        private bool CompleteMention(User user)
+        {
+            if (user == null || MessageTextBox == null)
+                return false;
+
+            string text = MessageTextBox.Text ?? string.Empty;
+            int caret = MessageTextBox.CaretIndex;
+
+            int atIndex = _mentionAtIndex;
+            if (atIndex < 0 || atIndex > text.Length)
+            {
+                if (!MentionHelper.TryGetActiveMention(text, caret, out atIndex, out _))
+                    return false;
+            }
+
+            int replaceEnd = caret;
+            if (_mentionAtIndex >= 0 && !string.IsNullOrEmpty(_mentionQuery))
+            {
+                replaceEnd = Math.Min(text.Length, _mentionAtIndex + 1 + _mentionQuery.Length);
+            }
+            else if (MentionHelper.TryGetActiveMention(text, caret, out _, out string activeQuery))
+            {
+                replaceEnd = Math.Min(text.Length, atIndex + 1 + activeQuery.Length);
+            }
+
+            string token = MentionHelper.MentionToken(user);
+            string replacement = token + " ";
+
+            string newText = text.Substring(0, atIndex) + replacement + text.Substring(replaceEnd);
+            int newCaret = atIndex + replacement.Length;
+
+            MessageTextBox.Text = newText;
+            MessageTextBox.CaretIndex = newCaret;
+
+            _recordedMentions.RemoveAll(m => string.Equals(m.token, token, StringComparison.Ordinal));
+            _recordedMentions.Add((token, user));
+
+            CloseMentionMenu();
+            return true;
+        }
+
+        private bool HandleMentionKeys(KeyEventArgs e)
+        {
+            if (!_mentionMenuOpen || _mentionMenu == null)
+                return false;
+
+            switch (e.Key)
+            {
+                case Key.Tab:
+                    if (_mentionMenu.SelectedUser != null)
+                        CompleteMention(_mentionMenu.SelectedUser);
+                    e.Handled = true;
+                    return true;
+
+                case Key.Enter:
+                    if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                        return false;
+                    e.Handled = true;
+                    User selected = _mentionMenu.SelectedUser;
+                    if (selected == null)
+                    {
+                        _mentionMenu.SelectTop();
+                        selected = _mentionMenu.SelectedUser;
+                    }
+                    if (selected != null)
+                        CompleteMention(selected);
+                    _ = SendMessage();
+                    return true;
+
+                case Key.Down:
+                    _mentionMenu.MoveSelection(1);
+                    e.Handled = true;
+                    return true;
+
+                case Key.Up:
+                    _mentionMenu.MoveSelection(-1);
+                    e.Handled = true;
+                    return true;
+
+                case Key.Escape:
+                    CloseMentionMenu();
+                    e.Handled = true;
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        private string ApplyMentionClickables(string message_body)
+        {
+            if (string.IsNullOrEmpty(message_body))
+                return message_body;
+
+            try
+            {
+                var configurations = Universal.Plugin?.ClickableConfigurations;
+                if (configurations == null || configurations.Length == 0)
+                    return message_body;
+
+                return MentionHelper.ApplyMentionClickables(
+                    message_body,
+                    vmodel?.SelectedConversation,
+                    configurations,
+                    _recordedMentions);
+            }
+            catch
+            {
+                return message_body;
+            }
+        }
+
+        #endregion
 
         #endregion
 

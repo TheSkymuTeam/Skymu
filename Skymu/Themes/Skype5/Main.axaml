@@ -1953,6 +1953,7 @@
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         IsHitTestVisible="False"
+                                        IsVisible="{Binding IsVisible, ElementName=ChatTopBarSplitter}"
                                         Orientation="Horizontal"
                                         Spacing="2">
                                         <Rectangle
