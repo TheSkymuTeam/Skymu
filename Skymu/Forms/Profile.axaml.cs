@@ -1,3 +1,16 @@
+/*========================================================== */
+// Copyright © The Skymu Team and other contributors.
+// For any inquiries or concerns, email contact@skymu.app.
+/*==========================================================*/
+// Modification or redistribution of this code is governed
+// by the terms set out in the project license agreement.
+// If you do not comply with those terms, you may not
+// modify or distribute any original code from the project.
+/*==========================================================*/
+// License: https://skymu.app/legal/license
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*==========================================================*/
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -29,6 +42,10 @@ namespace Skymu.Forms
 
         private void ApplyToolWindowStyle()
         {
+            // Skype showed the profile card as a ToolWindow, which is of course a Windows-specific feature that doesn't
+            // exist on other platforms. So we only apply this style on Windows.
+            // If we don't do this, the profile card will show up in the taskbar and Alt+Tab list, which is not what we want.
+            // However, this is unavoidable on platforms like Linux and macOS. 
             if (!OperatingSystem.IsWindows()) return;
 
             var hwnd = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
