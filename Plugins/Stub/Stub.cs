@@ -342,134 +342,35 @@ namespace Stub
 
             #region Dummy messages (Imported)
 
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 10, 0),
-                    "Hey, I’ve been playing Genshin Impact on the Steam Deck, it works fine."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20203",
-                    new User("omega", "omega", "omega"),
-                    new DateTime(2025, 4, 30, 8, 10, 10),
-                    "Oh nice, I’ve heard good things about it."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20204",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 10, 20),
-                    "Yeah, it’s a really fun game."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20205",
-                    new User("omega", "omega", "omega"),
-                    new DateTime(2025, 4, 30, 8, 10, 30),
-                    "Cool, I might try it out sometime."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20206",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 10, 40),
-                    "It’s pretty enjoyable even without spending money."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20207",
-                    new User("omega", "omega", "omega"),
-                    new DateTime(2025, 4, 30, 8, 10, 50),
-                    "That’s good to know."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 11, 0),
-                    "I just wanted to share it’s a solid game."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("omega", "omega", "omega"),
-                    new DateTime(2025, 4, 30, 8, 11, 10),
-                    "Thanks for the info!"
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 11, 20),
-                    "Gameplay-wise it’s really engaging and well-designed."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("patricktbp", "patricktbp", "patricktbp"),
-                    new DateTime(2025, 4, 30, 8, 12, 40),
-                    "Sounds interesting, I’ll check it out."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("patricktbp", "patricktbp", "patricktbp"),
-                    new DateTime(2025, 4, 30, 8, 13, 30),
-                    "@Amongus do you want to discuss this more in DMs?"
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 14, 0),
-                    "Just sharing my experience, I think most people would enjoy it."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Nova", "Nova", "Nova"),
-                    new DateTime(2025, 4, 30, 8, 15, 0),
-                    "I think it could be fun to collaborate on the project with this in mind."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("omega", "omega", "omega"),
-                    new DateTime(2025, 4, 30, 8, 15, 20),
-                    "Yeah, that makes sense. Thanks for sharing."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("patricktbp", "patricktbp", "patricktbp"),
-                    new DateTime(2025, 4, 30, 8, 15, 30),
-                    "Great, let’s move forward."
-                )
-            );
-            messages.Add(
-                new Message(
-                    "20202",
-                    new User("Amongus", "Amongus", "Amongus"),
-                    new DateTime(2025, 4, 30, 8, 15, 40),
-                    "Got it, thanks everyone. Also, Genshin impact fuckin sucks ass lol"
-                )
-            );
+            messages.Add(new Message("20201", new User("Markdown Test", "Markdown Test", "Markdown Test"), new DateTime(2025, 4, 30, 8, 9, 0), 
+                "# Heading 1\n## Heading 2\n### Heading 3\n\n**Bold**, *italic*, ***bold italic***, ~~strikethrough~~, __underline__, and `inline " +
+                "code`.\nEscaped characters: \\*not italic\\*, \\`not code\\`, \\# not a heading.\n\n> A blockquote with **bold** inside it.\n> It " +
+                "continues on a second line.\n\n- Bullet one\n- Bullet two\n  - Nested bullet\n    - Deeply nested bullet\n- Bullet three\n\n1. " +
+                "First\n2. Second\n3. Third\n\n- [x] Done task\n- [ ] Open task\n\n| Feature | Supported | Notes |\n|---------|:---------:|-------" +
+                "|\n| Tables  | ?         | Aligned columns |\n| Code    | ?         | Fenced and inline |\n\n```csharp\npublic static int Add(int " +
+                "a, int b)\n{\n    // A fenced code block\n    return a + b;\n}\n```\n\nLinks: [Skymu](https://skymu.app), a bare URL " +
+                "https://skymu.app/downloads, and an autolink <https://github.com/TheSkymuTeam/Skymu>.\n\n---\n\nDiscord-style extras: ||spoiler text||" +
+                ", @user mention, #channel mention, and emoji 😀 🎉 💀.\n\nLast line: a very long unbroken-ish paragraph to test wrapping. Lorem ipsum" +
+                " dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam" +
+                ", quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."));
+
+            messages.Add(new Message("20202", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 10, 0), "i play genshin impact on the steam deck it doesnt ban you tho 💀"));
+            messages.Add(new Message("20203", new User("omega", "omega", "omega"), new DateTime(2025, 4, 30, 8, 10, 10), "no commen"));
+            messages.Add(new Message("20204", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 10, 20), "bro\nits a fucking game"));
+            messages.Add(new Message("20205", new User("omega", "omega", "omega"), new DateTime(2025, 4, 30, 8, 10, 30), "ok no comment"));
+            messages.Add(new Message("20206", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 10, 40), "stop hating on people for playing a game"));
+            messages.Add(new Message("20207", new User("omega", "omega", "omega"), new DateTime(2025, 4, 30, 8, 10, 50), "i didnt say anything"));
+            messages.Add(new Message("20202", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 11, 0), "nah but you fucking implied it"));
+            messages.Add(new Message("20202", new User("omega", "omega", "omega"), new DateTime(2025, 4, 30, 8, 11, 10), "no?"));
+            messages.Add(new Message("20202", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 11, 20), "fucking hate people like you unironically dude \"... no comment\" its a fucking game. i dont spend money on it and i like doing the quests. its the same as ZZZ\nyou have no fucking excuse to hate on a game\nunless its shit like concord\ngenshin impact genuinely is a decent game gameplay wise"));
+            messages.Add(new Message("20202", new User("patricktbp", "patricktbp", "patricktbp"), new DateTime(2025, 4, 30, 8, 12, 40), "holy shit stfu both of you"));
+            messages.Add(new Message("20202", new User("patricktbp", "patricktbp", "patricktbp"), new DateTime(2025, 4, 30, 8, 13, 30), "@Redacted do u wanna js go to dms\nto do this shit"));
+            messages.Add(new Message("20202", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 14, 0), "but seriously you have no fucking excuse to hate on genshin impact except for that fact its an anime game like most people"));
+            messages.Add(new Message("20202", new User("Nova", "Nova", "Nova"), new DateTime(2025, 4, 30, 8, 15, 0), "nah i dont wanna collab on this project anymore while this piece of shit is in here unironically."));
+            messages.Add(new Message("20202", new User("omega", "omega", "omega"), new DateTime(2025, 4, 30, 8, 15, 20), "bro i just said no comment on genshin impact...\nanyways"));
+            messages.Add(new Message("20202", new User("patricktbp", "patricktbp", "patricktbp"), new DateTime(2025, 4, 30, 8, 15, 30), "ggwp"));
+            messages.Add(new Message("20202", new User("Redacted", "Redacted", "Redacted"), new DateTime(2025, 4, 30, 8, 15, 40), "man wtf"));
+            
 
             #endregion
 
