@@ -1988,7 +1988,7 @@
                                                             Orientation="Vertical">
                                                             <!--  Server channel descriptor row  -->
                                                             <StackPanel
-                                                                x:Name="StatusRow"
+                                                                Margin="0,0,0,15" x:Name="StatusRow"
                                                                 HorizontalAlignment="Left"
                                                                 Orientation="Horizontal">
                                                                 <TextBlock
@@ -2381,5 +2381,6 @@
         </Grid>
     </Grid>
 </theming:MainWindowBase>
+
 
 

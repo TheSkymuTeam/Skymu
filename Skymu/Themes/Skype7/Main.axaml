@@ -2498,7 +2498,7 @@
                                                     </StackPanel>
                                                     <!--  Connection status row (online, offline, away, dnd)  -->
                                                     <StackPanel
-                                                        x:Name="StatusRow"
+                                                        Margin="0,0,0,15" x:Name="StatusRow"
                                                         HorizontalAlignment="Left"
                                                         Orientation="Horizontal">
                                                         <controls:SliceControl
@@ -2662,7 +2662,7 @@
                                                     Orientation="Vertical">
                                                     <!--  Server channel descriptor row  -->
                                                     <StackPanel
-                                                        x:Name="StatusRow"
+                                                        Margin="0,0,0,15" x:Name="StatusRow"
                                                         HorizontalAlignment="Left"
                                                         Orientation="Horizontal">
                                                         <controls:SliceControl

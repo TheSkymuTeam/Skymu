@@ -17,6 +17,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Skymu.Preferences;
+using Skymu;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -44,6 +45,29 @@ namespace Skymu.Forms
         /// <summary>Raised when a top contact is clicked, so the host can open that conversation.</summary>
         public event EventHandler<DirectMessage> ContactClicked;
 
+        private void ApplyMetroColorsOnly()
+        {
+            if (Universal.Theme != "Skype6" && Universal.Theme != "Skype7")
+                return;
+
+            Alias("Home.Column.Background", "Metro.Background");
+            Alias("Home.Banner.Background", "Metro.Strip.Background");
+            Alias("Home.ContactsArea.Background", "Metro.Background");
+            Alias("Home.AlertsContainer.Border", "Metro.Border");
+            Alias("Card.Background", "Metro.Background");
+            Alias("Card.Border", "Metro.Border");
+            Alias("Sidebar.Header", "Metro.Border");
+            Alias("Text.HighContrast", "Metro.Text.HighContrast");
+            Alias("Text.LowContrast", "Metro.Text.LowContrast");
+            Alias("Avatar.Shadow", "Metro.Border");
+        }
+
+        private void Alias(string key, string metroKey)
+        {
+            if (this.TryFindResource(metroKey, out var value))
+                this.Resources[key] = value;
+        }
+
 
         /// <summary>Avalonia previewer constructor.</summary>
         public Home() : this(null, null) { }
@@ -51,6 +75,8 @@ namespace Skymu.Forms
         public Home(User user, List<DirectMessage> contacts, Action<DirectMessage> avatarRequested = null)
         {
             InitializeComponent();
+
+            Loaded += (_, _) => ApplyMetroColorsOnly();
 
             _user = user;
             _contacts = contacts ?? new List<DirectMessage>();
