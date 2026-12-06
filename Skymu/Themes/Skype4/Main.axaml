@@ -666,7 +666,6 @@
         <DataTemplate DataType="{x:Type yggdrasil:Message}">
             <Grid
                 HorizontalAlignment="Stretch"
-                ContextMenu="{DynamicResource MessageContextMenu}"
                 Tag="{DynamicResource Lang}">
                 <Grid
                     x:Name="ConversationGrid"
@@ -1777,7 +1776,8 @@
                                         <ContentControl
                                             x:Name="ChatProfileArea"
                                             Grid.ColumnSpan="2"
-                                            Content="{Binding DataContext, ElementName=ChatArea}">
+                                            Content="{Binding DataContext, ElementName=ChatArea}"
+                                            PointerReleased="ChatTopbarAvatar_PointerReleased">
 
                                             <ContentControl.DataTemplates>
                                                 <DataTemplate DataType="{x:Type yggdrasil:DirectMessage}">
@@ -1994,6 +1994,20 @@
                                                                 <TextBlock
                                                                     Margin="11,0,0,0"
                                                                     Text="Server channel"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                            <StackPanel
+                                                                Margin="0,0,0,15"
+                                                                HorizontalAlignment="Left"
+                                                                IsVisible="{Binding Description, Converter={StaticResource NullDependentVisibilityConverter}}"
+                                                                Orientation="Horizontal">
+                                                                <Image
+                                                                    Width="16"
+                                                                    Height="16"
+                                                                    Source="Assets/Universal/main_mood.png" />
+                                                                <TextBlock
+                                                                    Margin="9,0,0,0"
+                                                                    Text="{Binding Description, TargetNullValue=''}"
                                                                     TextTrimming="CharacterEllipsis" />
                                                             </StackPanel>
                                                         </StackPanel>

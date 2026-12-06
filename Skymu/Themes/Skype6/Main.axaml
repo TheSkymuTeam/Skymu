@@ -1375,7 +1375,7 @@
                             <Grid Grid.Row="1">
                                 <ContentControl x:Name="HomeFrame" Grid.Row="1" />
                                 <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
-                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}">
+                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}" PointerReleased="ChatTopbarAvatar_PointerReleased">
                                     <ContentControl.DataTemplates>
                                         <DataTemplate DataType="{x:Type yggdrasil:DirectMessage}">
                                             <Grid>
@@ -1628,6 +1628,20 @@
                                                             Text="Server channel"
                                                             TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
+                                                    <StackPanel
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="{Binding Description, Converter={StaticResource NullDependentVisibilityConverter}}"
+                                                        Orientation="Horizontal">
+                                                        <Image
+                                                            Width="16"
+                                                            Height="16"
+                                                            Source="Assets/Universal/main_mood.png" />
+                                                        <TextBlock
+                                                            Margin="9,0,0,0"
+                                                            Text="{Binding Description, TargetNullValue=''}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </Grid>
                                         </DataTemplate>
@@ -1825,7 +1839,7 @@
                                             </StackPanel>
                                             <Border
                                                 x:Name="MessageBoxPanel"
-                                                HorizontalAlignment="Center"
+                                                HorizontalAlignment="Stretch"
                                                 BorderBrush="{DynamicResource Sidebar.Header}"
                                                 BorderThickness="1">
                                                 <Grid>

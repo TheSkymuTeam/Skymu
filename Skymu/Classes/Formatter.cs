@@ -22,6 +22,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Markdig;
 using Markdig.Extensions.Mathematics;
+using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Skymu.Controls;
@@ -390,7 +391,20 @@ namespace Skymu.Formatting
                 case ParagraphBlock para:
                 {
                     if (para.Inline != null)
-                        ProcessInlines(inlines, para.Inline);
+                    {
+                        if (para.Inline.FirstOrDefault() is LiteralInline smallLit && smallLit.Content.ToString().StartsWith("-# "))
+                        {
+                            string original = smallLit.Content.ToString();
+                            smallLit.Content = new StringSlice(original.Substring(3));
+                            var smallSpan = new Span { FontSize = 10 };
+                            ProcessInlines(smallSpan.Inlines, para.Inline);
+                            inlines.Add(smallSpan);
+                        }
+                        else
+                        {
+                            ProcessInlines(inlines, para.Inline);
+                        }
+                    }
 
                         break;
                     }

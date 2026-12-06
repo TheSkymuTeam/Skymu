@@ -1711,6 +1711,41 @@ namespace Skymu.Theming
             }
         }
 
+        protected void ChatTopbarAvatar_PointerReleased(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Right)
+                return;
+            if (e.Source is not Image)
+                return;
+            if (sender is not Control c)
+                return;
+            if (!c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu)
+                return;
+
+            Conversation conversation = null;
+            for (var el = e.Source as StyledElement; el != null; el = el.Parent)
+            {
+                if (el.DataContext is Conversation conv)
+                {
+                    conversation = conv;
+                    break;
+                }
+                if (el.DataContext is User user)
+                {
+                    conversation = new DirectMessage(user, 0, user.Identifier);
+                    break;
+                }
+            }
+            conversation ??= vmodel.SelectedConversation;
+            if (conversation == null)
+                return;
+
+            vmodel.ContextMenuConversation = conversation;
+            menu.DataContext = vmodel;
+            menu.Open(c);
+            e.Handled = true;
+        }
+
         protected void Chat_Close(object sender, PointerReleasedEventArgs e)
         {
             SetWindow(WindowType.Home);
@@ -2698,6 +2733,9 @@ namespace Skymu.Theming
             SetCallPageLocation(initial_location);
 
             await screen.StartCall(false);
+
+            if (Settings.ScrollToBottomOnCall)
+                ScrollConversationToEnd();
         }
 
         private void OnLocationChanged(object sender, CallScreen.LocationChangeEventArgs e)

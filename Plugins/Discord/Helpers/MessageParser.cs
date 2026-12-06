@@ -31,7 +31,7 @@ namespace Discord.Helpers
         private const int MaxCachedStickers = 64;
         private static readonly ConcurrentDictionary<string, byte[]> StickerCache = new ConcurrentDictionary<string, byte[]>();
 
-        public static async Task<Message> ParseMessage(JsonNode message, bool isForwarded = false, CancellationToken cancellationToken = default)
+        public static async Task<ConversationItem> ParseMessage(JsonNode message, bool isForwarded = false, CancellationToken cancellationToken = default)
         {
             if (message is null)
                 return null;
@@ -39,6 +39,7 @@ namespace Discord.Helpers
             if (message["message_snapshots"] != null)
                 return await ParseMessage(message["message_snapshots"][0]["message"], true, cancellationToken);
 
+            int messageType = message["type"]?.GetValue<int>() ?? 0;
             string messageId = message["id"]?.GetValue<string>() ?? "0";
             string authorId = message["author"]?["id"]?.GetValue<string>() ?? "0";
             string content = HelperMethods.ReplaceIDWithName(
@@ -73,7 +74,31 @@ namespace Discord.Helpers
                 sender = await UserStore.GetOrCreateWithAvatar(authorId, displayName, username, avatarHash);
             }
 
+            if (!isForwarded && messageType == 3)
+                return BuildCallNotice(message, messageId, sender, timestamp);
+
             return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor);
+        }
+
+        private static ConversationItem BuildCallNotice(JsonNode message, string messageId, User sender, DateTime timestamp)
+        {
+            bool isVideoCall = message["call"]?["is_video"]?.GetValue<bool>() ?? false;
+            string endedRaw = message["call"]?["ended_timestamp"]?.GetValue<string>();
+            if (!string.IsNullOrEmpty(endedRaw) && DateTime.TryParse(endedRaw, out DateTime ended))
+            {
+                TimeSpan duration = ended > timestamp ? ended - timestamp : TimeSpan.Zero;
+                return new CallEndedNotice(sender, duration, isVideoCall, ended)
+                {
+                    Identifier = messageId,
+                    Time = ended
+                };
+            }
+
+            return new CallStartedNotice(sender, isVideoCall, timestamp)
+            {
+                Identifier = messageId,
+                Time = timestamp
+            };
         }
 
 

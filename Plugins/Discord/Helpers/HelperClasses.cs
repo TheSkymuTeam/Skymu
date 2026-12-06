@@ -41,6 +41,7 @@ namespace Discord.Helpers
             public Attachment[] Attachments { get; set; }
             public Message ParentMessage { get; set; } = null;
             public uint RoleColor { get; set; }
+            public ConversationItem Item { get; set; }
         }
     }
 }

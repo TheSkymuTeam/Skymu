@@ -19,6 +19,7 @@
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:global="clr-namespace:Skymu">
     <converters:IsCurrentUserToVisibilityConverter x:Key="IsCurrentUserToVisibilityConverter" />
+    <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
     <converters:AssetLoader x:Key="AssetLoader" />
     <ContextMenu x:Key="MessageMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
         <!--  Copy selected  -->
@@ -53,6 +54,12 @@
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=MoveBookmarkCommand}"
             CommandParameter="{Binding}"
             Header="{Binding [sCHAT_MENU_MOVE_BOOKMARK], Source={StaticResource Lang}}" />
+        <Separator />
+        <MenuItem
+            Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=ViewSenderProfileCommand}"
+            CommandParameter="{Binding}"
+            Header="{Binding [sBUDDYMENU_VIEWPROFILE], Source={StaticResource Lang}}"
+            IsVisible="{Binding Author, Converter={StaticResource NullDependentVisibilityConverter}}" />
     </ContextMenu>
     <ContextMenu x:Key="ConversationMenu">
         <MenuItem

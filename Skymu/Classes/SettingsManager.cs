@@ -237,7 +237,7 @@ namespace Skymu.Preferences
         }
         public static bool DynamicSidebarTabs
         {
-            get => SELECT("DynamicSidebarTabs", true, "Skymu/Appearance");
+            get => SELECT("DynamicSidebarTabs", false, "Skymu/Appearance");
             set => WRITE("DynamicSidebarTabs", value, nameof(DynamicSidebarTabs), "Skymu/Appearance");
         }
         public static bool BlueNotifications
@@ -323,10 +323,22 @@ namespace Skymu.Preferences
             set => WRITE("ShowInlineLinkWarning", value, nameof(ShowInlineLinkWarning), "Skymu/Messaging");
         }
 
+        public static bool ScrollToBottomOnCall
+        {
+            get => SELECT("ScrollToBottomOnCall", false, "Skymu/Messaging");
+            set => WRITE("ScrollToBottomOnCall", value, nameof(ScrollToBottomOnCall), "Skymu/Messaging");
+        }
+
         public static int MessagesToFetch
         {
             get => SELECT("MessagesToFetch", 30, "Skymu/Messaging");
             set => WRITE("MessagesToFetch", value, nameof(MessagesToFetch), "Skymu/Messaging");
+        }
+
+        public static int MsgLoadCount
+        {
+            get => MessagesToFetch;
+            set => MessagesToFetch = value;
         }
 
         /// <summary>

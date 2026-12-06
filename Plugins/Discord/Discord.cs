@@ -608,6 +608,7 @@ namespace Discord
                             string channelId = ch["id"]?.GetValue<string>();
                             string channelName = ch["name"]?.GetValue<string>();
                             if (string.IsNullOrWhiteSpace(channelId)) continue;
+                            if (channelName == "___hidden___") continue;
                             TrackLastMessage(channelId, ch["last_message_id"]?.GetValue<string>());
 
                             int position = 0;
@@ -661,7 +662,7 @@ namespace Discord
                                     channelType = ChannelType.NoAccess;
                                     break;
                             }
-                            channelList.Add(new ServerChannel(channelName, channelId, guildId, 0, channelType, parentId, position));
+                            channelList.Add(new ServerChannel(channelName, channelId, guildId, 0, channelType, parentId, position, ch["topic"]?.GetValue<string>()));
                         }
                     }
 
@@ -1909,16 +1910,18 @@ namespace Discord
                                 RemoveTypingUser(e.ChannelId, e.Sender.Identifier);
                             }
 
-                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
-                            MessageTube?.Invoke(this, new MessageRecievedBottle(e.ChannelId, message, CheckIfGuildChannel(e)));
-                            RememberLivePreview(e, false);
+                            ConversationItem item = e.Item ?? new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
+                            MessageTube?.Invoke(this, new MessageRecievedBottle(e.ChannelId, item, CheckIfGuildChannel(e)));
+                            if (item is Message)
+                                RememberLivePreview(e, false);
                             break;
                         }
                     case MessageEventType.Update:
                         {
-                            var message = new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
-                            MessageTube?.Invoke(this, new MessageEditedBottle(e.ChannelId, e.Identifier, message));
-                            RememberLivePreview(e, true);
+                            ConversationItem item = e.Item ?? new Message(e.Identifier, e.Sender, e.Timestamp, e.Text, e.Attachments, e.ParentMessage, role_color: e.RoleColor);
+                            MessageTube?.Invoke(this, new MessageEditedBottle(e.ChannelId, e.Identifier, item));
+                            if (item is Message)
+                                RememberLivePreview(e, true);
                             break;
                         }
                     case MessageEventType.Delete:

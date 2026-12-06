@@ -1024,7 +1024,8 @@
                 <Grid
                     x:Name="msgRoot"
                     Margin="0,6,8,6"
-                    HorizontalAlignment="Stretch">
+                    HorizontalAlignment="Stretch"
+                    PointerReleased="ConversationGrid_PointerReleased">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{Binding IsSelf, Converter={StaticResource SelfAvatarColumnConverter}}" />
                         <ColumnDefinition Width="*" MinWidth="0" />
@@ -1166,7 +1167,8 @@
                 <Grid
                     x:Name="msgRoot"
                     Margin="0,6,8,6"
-                    HorizontalAlignment="Stretch">
+                    HorizontalAlignment="Stretch"
+                    PointerReleased="ConversationGrid_PointerReleased">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="72" />
                         <ColumnDefinition Width="*" MinWidth="0" />
@@ -2429,7 +2431,7 @@
                                     <Border Background="{DynamicResource Card.Background}" />
                                 </ContentControl>
                                 <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
-                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}">
+                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}" PointerReleased="ChatTopbarAvatar_PointerReleased">
                                     <ContentControl.DataTemplates>
                                         <DataTemplate DataType="yggdrasil:DirectMessage">
                                             <Grid>
@@ -2677,6 +2679,22 @@
                                                             FontFamily="Tahoma"
                                                             FontSize="11"
                                                             Text="Server channel"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="{Binding Description, Converter={StaticResource NullDependentVisibilityConverter}}"
+                                                        Orientation="Horizontal">
+                                                        <Image
+                                                            Width="16"
+                                                            Height="16"
+                                                            Source="Assets/Universal/main_mood.png" />
+                                                        <TextBlock
+                                                            Margin="9,0,0,0"
+                                                            FontFamily="Tahoma"
+                                                            FontSize="11"
+                                                            Text="{Binding Description, TargetNullValue=''}"
                                                             TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                 </StackPanel>

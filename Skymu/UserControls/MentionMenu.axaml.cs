@@ -15,6 +15,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Yggdrasil.Models;
 
 namespace Skymu.Controls
@@ -46,7 +47,7 @@ namespace Skymu.Controls
             }
         }
 
-        public User SelectedUser => _listBox?.SelectedItem as User;
+        public User SelectedUser => (_listBox?.SelectedItem as MentionEntry)?.User;
 
         public int Count => (_listBox?.ItemCount) ?? 0;
 
@@ -54,7 +55,23 @@ namespace Skymu.Controls
         {
             if (_listBox == null)
                 return;
-            _listBox.ItemsSource = users;
+
+            var list = users?.Where(u => u != null).ToList() ?? new List<User>();
+            var counts = list
+                .GroupBy(u => u.DisplayName ?? string.Empty)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var entries = list.Select(u =>
+            {
+                string displayName = u.DisplayName ?? string.Empty;
+                bool duplicate = counts.TryGetValue(displayName, out int count) && count >= 2;
+                string label = duplicate && !string.IsNullOrEmpty(u.Username)
+                    ? displayName + " (" + u.Username + ")"
+                    : displayName;
+                return new MentionEntry(u, label);
+            }).ToList();
+
+            _listBox.ItemsSource = entries;
         }
 
         public void MoveSelection(int delta)
@@ -89,6 +106,18 @@ namespace Skymu.Controls
         private void OnItemTapped(object sender, TappedEventArgs e)
         {
             ChooseSelected();
+        }
+
+        public class MentionEntry
+        {
+            public User User { get; }
+            public string Label { get; }
+
+            public MentionEntry(User user, string label)
+            {
+                User = user;
+                Label = label;
+            }
         }
     }
 }

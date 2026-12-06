@@ -216,6 +216,8 @@ namespace Skymu.ViewModels
 
         public IRelayCommand ViewProfileCommand { get; }
 
+        public IRelayCommand<Message> ViewSenderProfileCommand { get; }
+
         // Status context menu stuff
         public IAsyncRelayCommand<string> SetStatusCommand { get; }
 
@@ -476,6 +478,13 @@ namespace Skymu.ViewModels
                 if (conversation == null)
                     return;
                 new Profile(conversation).Show(AvaloniaHelpers.GetMainWindow());
+            });
+            ViewSenderProfileCommand = new RelayCommand<Message>(message =>
+            {
+                User author = message?.Author;
+                if (author == null)
+                    return;
+                new Profile(new DirectMessage(author, 0, author.Identifier)).Show(AvaloniaHelpers.GetMainWindow());
             });
             // end stuff
 

@@ -39,6 +39,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using Yggdrasil.Models;
 
 namespace Discord.Networking
 {
@@ -476,7 +477,7 @@ namespace Discord.Networking
         {
             if (messageData is null) return;
 
-            var messageItem = (Yggdrasil.Models.Message)null;
+            ConversationItem messageItem = null;
             try
             {
                 messageItem = await MessageParser.ParseMessage(messageData, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -491,12 +492,13 @@ namespace Discord.Networking
                 EventType = MessageEventType.Create,
                 ChannelId = channelId,
                 Identifier = messageItem.Identifier,
-                Sender = messageItem.Author,
+                Sender = GetItemSender(messageItem),
                 Timestamp = messageItem.Time,
-                Text = messageItem.Text,
-                Attachments = messageItem.Attachments,
-                ParentMessage = messageItem.ParentMessage,
-                RoleColor = messageItem.RoleColor
+                Text = (messageItem as Message)?.Text,
+                Attachments = (messageItem as Message)?.Attachments,
+                ParentMessage = (messageItem as Message)?.ParentMessage,
+                RoleColor = (messageItem as Message)?.RoleColor ?? 0,
+                Item = messageItem
             };
 
             _messageQueue.Writer.TryWrite(args);
@@ -505,7 +507,7 @@ namespace Discord.Networking
         private async Task HandleMessageUpdate(JsonNode messageData, CancellationToken cancellationToken)
         {
             if (messageData is null) return;
-            var messageItem = (Yggdrasil.Models.Message)null;
+            ConversationItem messageItem = null;
             try
             {
                 messageItem = await MessageParser.ParseMessage(messageData, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -518,14 +520,26 @@ namespace Discord.Networking
                 EventType = MessageEventType.Update,
                 ChannelId = channelId,
                 Identifier = messageItem.Identifier,
-                Sender = messageItem.Author,
+                Sender = GetItemSender(messageItem),
                 Timestamp = messageItem.Time,
-                Text = messageItem.Text,
-                Attachments = messageItem.Attachments,
-                ParentMessage = messageItem.ParentMessage,
-                RoleColor = messageItem.RoleColor
+                Text = (messageItem as Message)?.Text,
+                Attachments = (messageItem as Message)?.Attachments,
+                ParentMessage = (messageItem as Message)?.ParentMessage,
+                RoleColor = (messageItem as Message)?.RoleColor ?? 0,
+                Item = messageItem
             };
             _messageQueue.Writer.TryWrite(args);
+        }
+
+        private static User GetItemSender(ConversationItem item)
+        {
+            if (item is Message message)
+                return message.Author;
+            if (item is CallStartedNotice started)
+                return started.StartedBy;
+            if (item is CallEndedNotice ended)
+                return ended.StartedBy;
+            return null;
         }
 
         private Task HandleMessageDelete(JsonNode data) // omega
