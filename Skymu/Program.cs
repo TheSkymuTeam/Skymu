@@ -21,7 +21,11 @@ namespace Skymu
                 {
                     MaxGpuResourceSizeBytes = 128L * 1024 * 1024
                 })
-                .AfterSetup(_ => GdiAdvancePatch.Install());
+                .AfterSetup(_ =>
+                {
+                    GdiAdvancePatch.Install();
+                    NativeNotifications.Register();
+                });
 #if DEBUG
             app.LogToTrace();
 #endif

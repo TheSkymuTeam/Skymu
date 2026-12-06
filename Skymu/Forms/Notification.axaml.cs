@@ -20,6 +20,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using DesktopNotifications;
 using Skymu.Converters;
 using Skymu.Formatting;
 using Skymu.Helpers;
@@ -59,6 +60,9 @@ namespace Skymu.Forms
                 Debug.WriteLine("Notification: user is in Do Not Disturb mode, suppress");
                 return;
             }
+
+            if (Settings.UseNativeNotifications && NativeNotifications.Supported && TryShowNativeNotification(e))
+                return;
 
             if (_activeNotification != null && !_activeNotification.IsLoaded)
             {
@@ -178,6 +182,36 @@ namespace Skymu.Forms
         }
 
         private Notification() { }
+
+        private static bool TryShowNativeNotification(MessageRecievedBottle e)
+        {
+            INotificationManager manager = NativeNotifications.Manager;
+            if (manager == null)
+                return false;
+
+            Message message = e.Item as Message;
+            Conversation conversation = Universal.ActiveViewModel?.ConversationList?.FirstOrDefault(c => c.Identifier == e.ConversationId)
+                ?? Universal.ActiveViewModel?.ContactList?.FirstOrDefault(c => c.Identifier == e.ConversationId);
+            string title = message?.Author?.DisplayName ?? conversation?.DisplayName ?? Universal.NAME;
+            string body = message?.Text ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(body) && message?.Attachments != null && message.Attachments.Length > 0)
+                body = SHARED_PHOTO;
+
+            try
+            {
+                _ = manager.ShowNotification(new DesktopNotifications.Notification
+                {
+                    Title = title,
+                    Body = body
+                });
+                SoundManager.Play("IM");
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         public static void Clear()
         {

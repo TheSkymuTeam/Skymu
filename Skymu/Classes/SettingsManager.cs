@@ -74,6 +74,11 @@ namespace Skymu.Preferences
             get => SELECT("EnableNotifications", true, "UI/General");
             set => WRITE("EnableNotifications", value, nameof(EnableNotifications), "UI/General");
         }
+        public static bool UseNativeNotifications
+        {
+            get => SELECT("UseNativeNotifications", false, "Skymu/Notifications");
+            set => WRITE("UseNativeNotifications", value, nameof(UseNativeNotifications), "Skymu/Notifications");
+        }
         public static bool QuitWithoutAsking
         {
             get => SELECT("QuitWithoutAsking", false, "UI/General");
@@ -488,6 +493,16 @@ namespace Skymu.Preferences
         {
             get => SELECT("StartMinimized", false, "Skymu/Startup");
             set => WRITE("StartMinimized", value, nameof(StartMinimized), "Skymu/Startup");
+        }
+
+        #endregion
+
+        #region Skymu/Bootstrapper
+
+        public static bool ShouldDefaultToNativeNotifications
+        {
+            get => SELECT("ShouldDefaultToNativeNotifications", false, "Skymu/Bootstrapper");
+            set => WRITE("ShouldDefaultToNativeNotifications", value, nameof(ShouldDefaultToNativeNotifications), "Skymu/Bootstrapper");
         }
 
         #endregion

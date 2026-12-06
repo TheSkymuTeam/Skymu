@@ -30,6 +30,12 @@
                 Content="Enable notifications"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
                 IsChecked="{Binding Path=[EnableNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+            <CheckBox
+                Margin="0,5"
+                Padding="6,0"
+                Content="Use native notifications instead of Skymu's custom notifications when available"
+                Foreground="{DynamicResource Text.VeryHighContrast}"
+                IsChecked="{Binding Path=[UseNativeNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <TextBlock
                     Padding="0,0,10,0"

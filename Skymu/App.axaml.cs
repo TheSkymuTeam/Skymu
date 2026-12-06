@@ -326,6 +326,17 @@ namespace Skymu
             return ImageHelper.Load("Themeable/profile_pictures_" + avatar + ".png");
         }
 
+        private void ApplyNativeNotificationDefault()
+        {
+            if (Settings.ShouldDefaultToNativeNotifications)
+                return;
+
+            OS os = Universal.Platform?.OS ?? OS.Unknown;
+            bool nativeDefault = os == OS.MacOS || os == OS.Linux;
+            Settings.UseNativeNotifications = nativeDefault;
+            Settings.ShouldDefaultToNativeNotifications = true;
+        }
+
         public override void OnFrameworkInitializationCompleted()
         {
             GroupAvatar = GenerateAvatarImage("group");
@@ -352,6 +363,7 @@ namespace Skymu
                 );
             Colorizer.LoadFromSettings();
             Migrator.Run();
+            ApplyNativeNotificationDefault();
             SkymuHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"{NAME}Client-" + Universal.BUILD_INFO.GetVersionString().Replace(":", "--"));
             Settings.Default.PropertyChanged += (sender, args) =>
             {
