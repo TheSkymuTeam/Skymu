@@ -32,7 +32,6 @@
             Grid.Row="0"
             Margin="0,0,0,10"
             Foreground="{DynamicResource Text.VeryHighContrast}"
-            Text="Users currently online on Skymu. The list below is fetched live from the Skymu user directory."
             TextWrapping="Wrap" />
 
         <StackPanel

@@ -55,7 +55,7 @@ namespace Skymu.Forms.Pages
 
             update_info = await GetUpdateInfo();
 
-            if (update_info != null && (manual || (IsNullOrEmpty(Settings.SkippedVersion) && update_info?.info.GetVersionString() != Settings.SkippedVersion)))
+            if (update_info != null && (manual || (IsNullOrEmpty(Settings.SkippedVersion) && update_info?.info.GetVersionString() != Settings.SkippedVersion && update_info?.info.GetVersionString().Contains("Fuji Affogato") == false)))
             {
                 if (exwin != null) window = exwin;
                 else window = new SkinnedWindow(this);
