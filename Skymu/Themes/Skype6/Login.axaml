@@ -33,11 +33,6 @@
     Loaded="Login_Loaded"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <Window.Styles>
-        <Style Selector="HyperlinkButton">
-            <Setter Property="Foreground" Value="{DynamicResource Text.Hyperlink}" />
-        </Style>
-    </Window.Styles>
     <Grid>
 
         <Grid.RowDefinitions>

@@ -1,0 +1,108 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
+    <ControlTemplate x:Key="CompactListBoxItemTemplate" TargetType="ListBoxItem">
+                                                                <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
+                                                                    <ContentPresenter
+                                                                        Name="PART_ContentPresenter"
+                                                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                        Content="{TemplateBinding Content}"
+                                                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                                                </Border>
+                                                            </ControlTemplate>
+
+    <ControlTemplate x:Key="CompactTreeViewItemTemplate" TargetType="TreeViewItem">
+                                                                <StackPanel>
+                                                                    <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
+                                                                        <ContentPresenter
+                                                                            Name="PART_HeaderPresenter"
+                                                                            HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            Content="{TemplateBinding Header}"
+                                                                            ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                                                    </Border>
+                                                                    <ItemsPresenter
+                                                                        Name="PART_ItemsPresenter"
+                                                                        Margin="0"
+                                                                        IsVisible="{TemplateBinding IsExpanded}"
+                                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                                                </StackPanel>
+                                                            </ControlTemplate>
+
+    <ControlTheme x:Key="ContactStatusStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.LowContrast}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </ControlTheme>
+
+    <ControlTheme x:Key="LongIconStyle" TargetType="Image">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Width" Value="36" />
+        </ControlTheme>
+
+    <ControlTheme x:Key="NoInsetItemsControl" TargetType="ItemsControl">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer
+                            x:Name="ScrollViewer"
+                            Margin="0"
+                            Padding="0"
+                            VerticalContentAlignment="Bottom"
+                            Background="{DynamicResource Card.Background}"
+                            Focusable="false">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+
+    <ControlTheme x:Key="NoInsetListBox" TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer
+                            x:Name="ScrollViewer"
+                            Margin="0"
+                            Padding="0"
+                            VerticalContentAlignment="Bottom"
+                            Background="{DynamicResource Card.Background}"
+                            Focusable="false">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+
+    <ControlTheme x:Key="TextBlockViewerStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </ControlTheme>
+
+    <ItemsPanelTemplate x:Key="VirtualizingStackPanelItemsPanel"><VirtualizingStackPanel/></ItemsPanelTemplate>
+    <ItemsPanelTemplate x:Key="StackPanelItemsPanel"><StackPanel/></ItemsPanelTemplate>
+    <ItemsPanelTemplate x:Key="HorizontalCenterVirtualizingItemsPanel"><VirtualizingStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal"/></ItemsPanelTemplate>
+</ResourceDictionary>

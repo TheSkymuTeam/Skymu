@@ -59,55 +59,14 @@
         </Style>
     </Window.Styles>
     <Window.Resources>
-        <ControlTheme x:Key="NoInsetListBox" TargetType="ListBox">
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBox">
-                        <ScrollViewer
-                            x:Name="ScrollViewer"
-                            Margin="0"
-                            Padding="0"
-                            VerticalContentAlignment="Bottom"
-                            Background="{DynamicResource Card.Background}"
-                            Focusable="false">
-                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
-                        </ScrollViewer>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </ControlTheme>
-        <ControlTheme x:Key="NoInsetItemsControl" TargetType="ItemsControl">
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ItemsControl">
-                        <ScrollViewer
-                            x:Name="ScrollViewer"
-                            Margin="0"
-                            Padding="0"
-                            VerticalContentAlignment="Bottom"
-                            Background="{DynamicResource Card.Background}"
-                            Focusable="false">
-                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
-                        </ScrollViewer>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </ControlTheme>
-        <ControlTheme x:Key="TextBlockViewerStyle" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Top" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
-            <Setter Property="Focusable" Value="True" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </ControlTheme>
-        <ControlTheme x:Key="TitlebarTextStyle" TargetType="TextBlock">
+        
+        
+        
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
+        </ResourceDictionary.MergedDictionaries>
+<ControlTheme x:Key="TitlebarTextStyle" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,0,0,0" />
             <Setter Property="IsVisible" Value="False" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -117,12 +76,7 @@
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Text" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
         </ControlTheme>
-        <ControlTheme x:Key="LongIconStyle" TargetType="Image">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Height" Value="16" />
-            <Setter Property="Width" Value="36" />
-        </ControlTheme>
+        
 
         <!--  CONTACT ITEM TEMPLATE START  -->
         <!--  shared style for both targeted templates  -->
@@ -132,13 +86,7 @@
             <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </ControlTheme>
-        <ControlTheme x:Key="ContactStatusStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource Text.LowContrast}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </ControlTheme>
+        
         <ImageBrush
             x:Key="SBrush"
             Source="Assets/Themeable/main_selection-background.png"
@@ -310,7 +258,7 @@
             </Grid>
         </DataTemplate>
         <!--  COMPACT RECENTS TEMPLATES END  -->
-
+    </ResourceDictionary>
     </Window.Resources>
     <Window.DataTemplates>
         <DataTemplate DataType="{x:Type global:DateHeaderItem}">
@@ -1431,9 +1379,7 @@
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                             Theme="{StaticResource NoInsetListBox}">
                                             <ListBox.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <VirtualizingStackPanel />
-                                                </ItemsPanelTemplate>
+                                                <StaticResource ResourceKey="VirtualizingStackPanelItemsPanel" />
                                             </ListBox.ItemsPanel>
                                             <ListBox.Styles>
                                                 <Style Selector="ListBoxItem">
@@ -1444,16 +1390,7 @@
                                                     <Setter Property="IsEnabled" Value="True" />
                                                     <Setter Property="Template">
                                                         <Setter.Value>
-                                                            <ControlTemplate TargetType="ListBoxItem">
-                                                                <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
-                                                                    <ContentPresenter
-                                                                        Name="PART_ContentPresenter"
-                                                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                                        Content="{TemplateBinding Content}"
-                                                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
-                                                                </Border>
-                                                            </ControlTemplate>
+                                                            <StaticResource ResourceKey="CompactListBoxItemTemplate" />
                                                         </Setter.Value>
                                                     </Setter>
                                                 </Style>
@@ -1469,9 +1406,7 @@
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                             ScrollViewer.VerticalScrollBarVisibility="Visible">
                                             <TreeView.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel />
-                                                </ItemsPanelTemplate>
+                                                <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </TreeView.ItemsPanel>
                                             <TreeView.Styles>
                                                 <Style Selector="TreeViewItem">
@@ -1483,23 +1418,7 @@
 
                                                     <Setter Property="Template">
                                                         <Setter.Value>
-                                                            <ControlTemplate TargetType="TreeViewItem">
-                                                                <StackPanel>
-                                                                    <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
-                                                                        <ContentPresenter
-                                                                            Name="PART_HeaderPresenter"
-                                                                            HorizontalAlignment="Stretch"
-                                                                            HorizontalContentAlignment="Stretch"
-                                                                            Content="{TemplateBinding Header}"
-                                                                            ContentTemplate="{TemplateBinding HeaderTemplate}" />
-                                                                    </Border>
-                                                                    <ItemsPresenter
-                                                                        Name="PART_ItemsPresenter"
-                                                                        Margin="0"
-                                                                        IsVisible="{TemplateBinding IsExpanded}"
-                                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
-                                                                </StackPanel>
-                                                            </ControlTemplate>
+                                                            <StaticResource ResourceKey="CompactTreeViewItemTemplate" />
                                                         </Setter.Value>
                                                     </Setter>
                                                 </Style>
@@ -1932,12 +1851,7 @@
                                                 <DataTemplate DataType="{x:Type yggdrasil:Group}">
                                                     <ItemsControl ItemsSource="{Binding Members}">
                                                         <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <VirtualizingStackPanel
-                                                                    HorizontalAlignment="Center"
-                                                                    VerticalAlignment="Center"
-                                                                    Orientation="Horizontal" />
-                                                            </ItemsPanelTemplate>
+                                                            <StaticResource ResourceKey="HorizontalCenterVirtualizingItemsPanel" />
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate DataType="{x:Type yggdrasil:User}">
@@ -2221,9 +2135,7 @@
                                             Theme="{StaticResource NoInsetItemsControl}"
                                             mc:Ignorable="d">
                                             <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel />
-                                                </ItemsPanelTemplate>
+                                                <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </ItemsControl.ItemsPanel>
                                         </ItemsControl>
                                         <Grid
