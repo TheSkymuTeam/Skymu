@@ -86,10 +86,7 @@ namespace Skymu.Versioning {
             RevisionName = minor_name;
             if (tag is null || tag == "") { return; }
 
-            // The V is just decoration, we don't need to store it .
-            if (tag.StartsWith('v')) {
-                tag = tag.Substring(1);
-            }
+            tag = VersionTools.Normalize(tag);
 
             try {
                 ParseVersion(tag);
@@ -179,24 +176,13 @@ namespace Skymu.Versioning {
         }
     }
 
+
     public static class VersionTools {
         // Yes it could be a single regex but it's less funny .
         public static bool Validate(string version) {
             if (version is null || version == "") { return false; }
 
-            // The V is just decoration, we don't need to store it .
-            if (version.StartsWith('v'))
-            {
-                version = version.Substring(1);
-            }
-
-            // Normalize old short versions like 0.3 to 0.3.0, 4 to 4.0.0, etc .
-            int suffixStart = version.IndexOfAny(['-', 'b', 'r']);
-            string core = suffixStart < 0 ? version : version.Substring(0, suffixStart);
-            string suffix = suffixStart < 0 ? "" : version.Substring(suffixStart);
-            int dots = core.Count(c => c == '.');
-            if (dots < 2) { core += string.Concat(Enumerable.Repeat(".0", 2 - dots)); }
-            version = core + suffix;
+            version = Normalize(version);
 
             string[] parts2 = version.Split(['-', 'b', 'r']);
             string[] parts = parts2.First().Split(['.']);
@@ -226,6 +212,22 @@ namespace Skymu.Versioning {
             if(Major && Update && Revision && IsEndingValid) { return true; } // Feel free to edit this to add logging to see what is wrong .
 
             return false;
+        }
+
+        // Normalize old short versions like v0.3 to 0.3.0, v4 to 4.0.0, etc .
+        public static string Normalize(string version)
+        {
+            // The V is just decoration, we don't need to store it .
+            if (version.StartsWith('v')) { version = version.Substring(1); }
+
+            int suffixStart = version.IndexOfAny(['-', 'b', 'r']);
+            string core = suffixStart < 0 ? version : version.Substring(0, suffixStart);
+            string suffix = suffixStart < 0 ? "" : version.Substring(suffixStart);
+
+            int dots = core.Count(c => c == '.');
+            if (dots < 2) { core += string.Concat(Enumerable.Repeat(".0", 2 - dots)); }
+
+            return core + suffix;
         }
     }
 }
