@@ -1,0 +1,128 @@
+name: Skymu Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0, 1.0.0, 1.0.0rc1)'
+        required: true
+        type: string
+      name:
+        description: 'Release name'
+        required: true
+        type: string
+      changelog:
+        description: 'Changelog text (write \n for a line break)'
+        required: false
+        default: ''
+        type: string
+      generate_notes:
+        description: 'Also append GitHub auto-generated notes'
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: 'Mark as pre-release (b and rc tags are marked automatically)'
+        required: false
+        default: false
+        type: boolean
+      draft:
+        description: 'Create as a draft instead of publishing'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check tag
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+
+        re='^v?[0-9]+(\.[0-9]+){0,2}(-[0-9]+|b[0-9]*|rc[0-9]*)?$'
+        if ! [[ "$TAG" =~ $re ]]; then
+          echo "::error::'$TAG' is not a valid Skymu version tag"
+          exit 1
+        fi
+
+        if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+          echo "::error::Tag '$TAG' already exists"
+          exit 1
+        fi
+
+  build:
+    needs: validate
+    uses: ./.github/workflows/ci-build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Download build artifacts
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        mkdir -p artifacts
+        gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts
+
+    - name: Zip release assets
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p release
+
+        for dir in artifacts/*/; do
+          name="$(basename "$dir")"
+          (cd "$dir" && zip -qr "$GITHUB_WORKSPACE/release/$name.zip" .)
+        done
+
+        ls -l release
+        test "$(ls release | wc -l)" -eq 7
+
+    - name: Write changelog
+      shell: bash
+      env:
+        CHANGELOG: ${{ inputs.changelog }}
+      run: |
+        printf '%s' "$CHANGELOG" | sed 's/\\n/\n/g' > notes.md
+
+    - name: Create release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        NAME: ${{ inputs.name }}
+        GENERATE: ${{ inputs.generate_notes }}
+        PRERELEASE: ${{ inputs.prerelease }}
+        DRAFT: ${{ inputs.draft }}
+      run: |
+        set -euo pipefail
+
+        args=(release create "$TAG" release/*.zip
+          --repo "$GITHUB_REPOSITORY"
+          --target "$GITHUB_SHA"
+          --title "$NAME"
+          --notes-file notes.md)
+
+        if [ "$GENERATE" = "true" ]; then args+=(--generate-notes); fi
+        if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
+
+        pre='(b|rc)[0-9]*$'
+        if [ "$PRERELEASE" = "true" ] || [[ "$TAG" =~ $pre ]]; then
+          args+=(--prerelease)
+        fi
+
+        gh "${args[@]}"
