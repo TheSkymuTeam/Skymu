@@ -88,7 +88,7 @@ namespace Skymu.Forms.Pages
                 }
                 else // update is available
                 {
-                    string name = update_info?.info.GetVersionString() + " " + update_info?.info.GetCodeName();
+                    string name = "v" + update_info?.info.GetVersionString() + " " + update_info?.info.GetCodeName();
                     if (update_info?.info.IsBeta == true)
                     {
                         name += "Beta " + update_info?.info.BetaNumber;
