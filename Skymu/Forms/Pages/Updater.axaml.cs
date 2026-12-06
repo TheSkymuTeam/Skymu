@@ -18,6 +18,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -98,7 +99,7 @@ namespace Skymu.Forms.Pages
                         Universal.Lang["sF_UPGRADE_FRM_CAPTION"] + " available: " + name;
                     window.ButtonLeftText = Universal.Lang["sF_UPGRADE_BTN_DOWNLOAD"];
                     window.ButtonLeftAction = () => InitiateUpdate();
-                    window.ButtonMiddleText = Universal.Lang["sZAPBUTTON_SKIPVERSION"]; 
+                    window.ButtonMiddleText = Universal.Lang["sZAPBUTTON_SKIPVERSION"];
                     window.ButtonMiddleEnabled = true;
                     window.ButtonMiddleAction = () => { SkipUpdate(update_info?.info.GetVersionString()); window.Close(); };
                     window.ButtonRightText = Universal.Lang["sF_UPGRADE_BTN_DECIDELATER"];
@@ -171,6 +172,69 @@ namespace Skymu.Forms.Pages
             ProgBar.Value = 100;
         }
 
+        private static string GetPlatformAssetPrefix()
+        {
+            Architecture architecture = RuntimeInformation.OSArchitecture;
+            string os;
+            string arch;
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                os = "windows";
+                switch (architecture)
+                {
+                    case Architecture.X64: arch = "x64"; break;
+                    case Architecture.X86: arch = "x86"; break;
+                    case Architecture.Arm64: arch = "arm64"; break;
+                    default: return null;
+                }
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                os = "linux";
+                switch (architecture)
+                {
+                    case Architecture.X64: arch = "amd64"; break;
+                    case Architecture.Arm64: arch = "arm64"; break;
+                    default: return null;
+                }
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                os = "macos";
+                switch (architecture)
+                {
+                    case Architecture.Arm64: arch = "applesilicon"; break;
+                    case Architecture.X64: arch = "intel"; break;
+                    default: return null;
+                }
+            }
+            else return null;
+
+            return "skymu-" + os + "-" + arch + "-";
+        }
+
+        private static string FindPlatformDownloadUrl(string[] urls)
+        {
+            string prefix = GetPlatformAssetPrefix();
+
+            if (prefix == null || urls == null)
+                return null;
+
+            foreach (string url in urls)
+            {
+                if (IsNullOrWhiteSpace(url))
+                    continue;
+
+                string assetName = Path.GetFileName(new Uri(url).LocalPath).ToLowerInvariant();
+
+                if (assetName.StartsWith(prefix, StringComparison.Ordinal))
+                    return url;
+            }
+
+            return null;
+        }
+
         public async void InitiateUpdate()
         {
             window.HeaderIcon = SkinnedWindow.IconType.PackageStar;
@@ -190,10 +254,19 @@ namespace Skymu.Forms.Pages
 
             try
             {
-                string downloadUrl = update_info?.urls[0];
+                string downloadUrl = FindPlatformDownloadUrl(update_info?.urls);
 
                 if (IsNullOrWhiteSpace(downloadUrl))
+                {
+                    UpdateError(
+                        "No download was found for your platform ("
+                            + RuntimeInformation.OSDescription
+                            + ", "
+                            + RuntimeInformation.OSArchitecture
+                            + ") in this release."
+                    );
                     return;
+                }
 
                 string downloadsFolder = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -307,11 +380,11 @@ namespace Skymu.Forms.Pages
 
                         string releaseName = doc.RootElement.GetProperty("name").GetString() ?? string.Empty;
                         BuildInfo latest_build;
-                        if (releaseName.Length > 2) 
+                        if (releaseName.Length > 2)
                         {
                             int idx = releaseName.IndexOf(" ");
                             latest_build = new BuildInfo(latestTag, releaseName.Substring(0, idx), releaseName.Substring(idx + 1));
-                         }
+                        }
                         else latest_build = new BuildInfo(latestTag, "(invalid", "codename)");
 
                         // abort: the latest build is a beta build and we have disabled updating from the beta branch
