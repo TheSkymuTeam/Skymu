@@ -86,13 +86,9 @@ namespace Skymu.Versioning {
             RevisionName = minor_name;
             if (tag is null || tag == "") { return; }
 
-            // Short tags are still supported, but goes into the legacy parser instead, that's why the split is here.
-            if (tag.StartsWith('v') || tag.StartsWith('b') || tag.Contains(':') || tag.Split('.').Count() < 3) {
-                try {
-                    ParseLegacyVersion(tag); return;
-                } catch(Exception ex) {
-                    Universal.ShowMessage($"Can't parse the following version info... MAJOR_NAME: {major_name} MINOR_NAME: {minor_name} VERSION: {tag} {Environment.NewLine}ERR: {ex.ToString()}", "Versioning BuildInfo Legacy Parser Error", Forms.SkinnedWindow.IconType.Error);
-                }
+            // The V is just decoration, we don't need to store it .
+            if (tag.StartsWith('v')) {
+                tag = tag.Substring(1);
             }
 
             try {
@@ -130,40 +126,6 @@ namespace Skymu.Versioning {
             }
         }
 
-        /// <summary>
-        /// For versions prior to to November 26 2026.
-        /// </summary>
-        /// <remarks>NEW MAPPING : Major = Major; Minor = Update; Patch = Revision; BetaNumber = BetaNumber<br/>
-        /// v1.2.3 -> 1.2.3 / b1.2.3:4 -> 1.2.3b4 / b1.2.3 -> 1.2.3b</remarks>
-        public void ParseLegacyVersion(string tag) {
-            // b1.2.3 or b1.2.3:1
-            if(tag.StartsWith("b")) {
-                IsBeta = true;
-                // b1.2.3:1
-                if(tag.Contains(":")) {
-                    int idx = tag.IndexOf(':');
-                    BetaNumber = Int32.Parse(tag.Substring(idx + 1));
-                    // b1.2.3:1 -> b1.2.3
-                    tag = tag.Substring(0, idx);
-                }
-                // b1.2.3
-                else BetaNumber = 0;
-            }
-            // v1.2.3 or 1.2.3
-            else IsBeta = false;
-
-            // v1.2.3 or b1.2.3 -> 1.2.3
-            if(tag.StartsWith("b") || tag.StartsWith("v")) tag = tag.Substring(1);
-
-            // 1.2.3 -> 1, 2, 3
-            string[] versionNumbers = tag.Split('.');
-            Major = Int32.Parse(versionNumbers[0]);
-            if(versionNumbers.Length > 1) Update = Int32.Parse(versionNumbers[1]);
-            else Update = 0;
-            if(versionNumbers.Length > 2) Revision = Int32.Parse(versionNumbers[2]);
-            else Revision = 0;
-        }
-
         public string GetVersionString() {
             string version = $"{Major}.{Update}.{Revision}";
             if(IsBeta) { version += "b"; } else if(IsReleaseCandidate) { version += "rc"; } else if(Patch != 0) { version += $"-{Patch}"; return version; }
@@ -179,7 +141,9 @@ namespace Skymu.Versioning {
         /// </summary>
         /// <remarks>NEW MAPPING : Major = Major; Minor = Update; Patch = Revision; BetaNumber = BetaNumber<br/>
         /// v1.2.3 -> 1.2.3 / b1.2.3:4 -> 1.2.3b4 / b1.2.3 -> 1.2.3b<br/>
-        /// This doesn't support RC versions to not break old parsers by adding an rc prefix.</remarks>
+        /// This doesn't support RC versions to not break old parsers by adding an rc prefix.
+        /// TODO(omega, hubaxe): Remove this, it's only used in some tests.
+        /// </remarks>
         public string GetLegacyVersionString(bool use_decoration = true) {
             string version = string.Empty;
             string suffix = string.Empty;
@@ -216,17 +180,23 @@ namespace Skymu.Versioning {
     }
 
     public static class VersionTools {
-        private static readonly Regex LegacyValidBuildPattern = new Regex(@"^(?<prefix>[vb]?)(?<nums>[0-9]+(?:\.[0-9]+){0,2})(?::(?<beta>[0-9]+))?\z", RegexOptions.Compiled);
-
         // Yes it could be a single regex but it's less funny .
-        public static bool Validate(string version, bool enableLegacy = true) {
+        public static bool Validate(string version) {
             if (version is null || version == "") { return false; }
-            
-            // LEGACY CHECK
-            if (enableLegacy && (version.StartsWith('v') || version.StartsWith('b') || version.Contains(':')) || version.Split('.').Count() < 3) {
-                return ValidateLegacy(version);
+
+            // The V is just decoration, we don't need to store it .
+            if (version.StartsWith('v'))
+            {
+                version = version.Substring(1);
             }
 
+            // Normalize old short versions like 0.3 to 0.3.0, 4 to 4.0.0, etc .
+            int suffixStart = version.IndexOfAny(['-', 'b', 'r']);
+            string core = suffixStart < 0 ? version : version.Substring(0, suffixStart);
+            string suffix = suffixStart < 0 ? "" : version.Substring(suffixStart);
+            int dots = core.Count(c => c == '.');
+            if (dots < 2) { core += string.Concat(Enumerable.Repeat(".0", 2 - dots)); }
+            version = core + suffix;
 
             string[] parts2 = version.Split(['-', 'b', 'r']);
             string[] parts = parts2.First().Split(['.']);
@@ -256,29 +226,6 @@ namespace Skymu.Versioning {
             if(Major && Update && Revision && IsEndingValid) { return true; } // Feel free to edit this to add logging to see what is wrong .
 
             return false;
-        }
-
-        public static bool ValidateLegacy(string version) {
-            if(string.IsNullOrEmpty(version))
-                return false;
-
-            Match m = LegacyValidBuildPattern.Match(version);
-            if(!m.Success)
-                return false;
-
-            if(m.Groups["beta"].Success && m.Groups["prefix"].Value != "b")
-                return false;
-
-            int value;
-            foreach(string part in m.Groups["nums"].Value.Split('.')) {
-                if(!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out value))
-                    return false;
-            }
-            if(m.Groups["beta"].Success &&
-                !int.TryParse(m.Groups["beta"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out value))
-                return false;
-
-            return true;
         }
     }
 }
