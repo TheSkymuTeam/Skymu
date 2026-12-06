@@ -1,4 +1,3 @@
-
 name: Skymu (BETA)
 
 on:
@@ -182,7 +181,9 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '6.0.x'
+        dotnet-version: |
+          6.0.x
+          8.0.x
 
     - name: Build Yggdrasil
       run: dotnet build Yggdrasil/Yggdrasil.csproj --configuration Release
@@ -195,18 +196,18 @@ jobs:
           dotnet build "$project" --configuration Release
         done < <(find Plugins -name '*.csproj' -print0)
 
-    - name: Publish Skymu for macOS Apple Silicon (net6.0, ReadyToRun)
+    - name: Publish Skymu for macOS Apple Silicon (net8.0, ReadyToRun)
       shell: bash
       run: |
         set -euo pipefail
         
         dotnet restore Yggdrasil/Yggdrasil.csproj
         dotnet restore Skymu/Skymu.csproj \
-          -p:TargetFramework=net6.0 --runtime osx-arm64 --no-dependencies
+          -p:TargetFramework=net8.0 --runtime osx-arm64 --no-dependencies
 
         dotnet publish Skymu/Skymu.csproj --configuration Release \
           --runtime osx-arm64 --self-contained true \
-          -p:TargetFramework=net6.0 -p:PublishReadyToRun=true \
+          -p:TargetFramework=net8.0 -p:PublishReadyToRun=true \
           --no-restore -o out/osx-arm64
         test -f out/osx-arm64/Skymu
 
@@ -275,7 +276,9 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '6.0.x'
+        dotnet-version: |
+          6.0.x
+          8.0.x
 
     - name: Build Yggdrasil
       run: dotnet build Yggdrasil/Yggdrasil.csproj --configuration Release
@@ -293,8 +296,14 @@ jobs:
       run: |
         set -euo pipefail
 
+        dotnet restore Yggdrasil/Yggdrasil.csproj
+
         for RID in linux-x64 linux-arm64; do
-          dotnet publish Skymu/Skymu.csproj --configuration Release --runtime "$RID" --self-contained true -o "out/$RID"
+          dotnet restore Skymu/Skymu.csproj \
+            -p:TargetFramework=net8.0 --runtime "$RID" --no-dependencies
+
+          dotnet publish Skymu/Skymu.csproj --configuration Release --runtime "$RID" --self-contained true \
+            -p:TargetFramework=net8.0 --no-restore -o "out/$RID"
 
           test -f "out/$RID/Skymu"
         done
