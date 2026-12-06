@@ -157,20 +157,22 @@
                 <Border
                     x:Name="compactUnread"
                     Grid.Column="2"
-                    Height="18"
-                    MinWidth="18"
+                    Height="16"
+                    MinWidth="16"
                     Margin="0"
-                    Padding="5,0"
+                    Padding="4,0"
                     VerticalAlignment="Center"
-                    Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="9"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
                     IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                     <TextBlock
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="11"
+                        FontSize="10"
                         FontWeight="Bold"
-                        Foreground="{DynamicResource Text.VeryLowContrast}"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
                         Text="{Binding UnreadCount}" />
                 </Border>
             </Grid>
@@ -213,20 +215,22 @@
                 <Border
                     x:Name="compactGroupUnread"
                     Grid.Column="2"
-                    Height="18"
-                    MinWidth="18"
+                    Height="16"
+                    MinWidth="16"
                     Margin="0"
-                    Padding="5,0"
+                    Padding="4,0"
                     VerticalAlignment="Center"
-                    Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="9"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
                     IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                     <TextBlock
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="11"
+                        FontSize="10"
                         FontWeight="Bold"
-                        Foreground="{DynamicResource Text.VeryLowContrast}"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
                         Text="{Binding UnreadCount}" />
                 </Border>
             </Grid>
@@ -1071,19 +1075,19 @@
                                         <Border
                                             x:Name="btnServersUnread"
                                             Grid.Column="1"
-                                            Height="18"
-                                            MinWidth="18"
+                                            Height="16"
+                                            MinWidth="16"
                                             Margin="0,0,4,0"
-                                            Padding="5,0"
+                                            Padding="4,0"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             Background="{DynamicResource Unread.Badge.Background}"
-                                            CornerRadius="9"
+                                            CornerRadius="8"
                                             IsVisible="False">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="11"
+                                                FontSize="10"
                                                 FontWeight="Bold"
                                                 Foreground="{DynamicResource Text.VeryLowContrast}"
                                                 Text="" />
@@ -1113,19 +1117,19 @@
                                         <Border
                                             x:Name="btnRecentsUnread"
                                             Grid.Column="2"
-                                            Height="18"
-                                            MinWidth="18"
+                                            Height="16"
+                                            MinWidth="16"
                                             Margin="0,0,4,0"
-                                            Padding="5,0"
+                                            Padding="4,0"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
-                                            Background="{DynamicResource Unread.Badge.Background}"
-                                            CornerRadius="9"
+                                            Background="{DynamicResource Unread.Badge.Foreground}"
+                                            CornerRadius="8"
                                             IsVisible="False">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="11"
+                                                FontSize="10"
                                                 FontWeight="Bold"
                                                 Foreground="{DynamicResource Text.VeryLowContrast}"
                                                 Text="" />

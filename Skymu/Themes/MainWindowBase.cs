@@ -391,7 +391,9 @@ namespace Skymu.Theming
                 bubble.IsVisible = unread && !unreadTabSource;
                 if (bubble.Child is TextBlock text)
                     text.Text = count.ToString();
-                bubble.Background = GetBrush("Unread.Badge.Background");
+                bubble.Background = Universal.Theme == "Skype6" && bubble.Name == "btnRecentsUnread"
+                    ? GetBrush("Unread.Badge.Foreground")
+                    : GetBrush("Unread.Badge.Background");
                 if (bubble.Child is TextBlock bubbleText)
                     bubbleText.Foreground = GetBrush("Text.VeryLowContrast");
             }
