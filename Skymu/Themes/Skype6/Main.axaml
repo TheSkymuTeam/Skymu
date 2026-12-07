@@ -562,6 +562,7 @@
                     MaxWidth="626"
                     Margin="0,10,65,0"
                     HorizontalAlignment="Stretch"
+                    Background="Transparent"
                     PointerReleased="ConversationGrid_PointerReleased">
                     <!--  148 + 428 + 50  -->
                     <Grid.RowDefinitions>
@@ -647,13 +648,14 @@
         <DataTemplate DataType="{x:Type yggdrasil:Message}">
             <Grid
                 HorizontalAlignment="Stretch"
-                ContextMenu="{DynamicResource MessageContextMenu}"
                 Tag="{DynamicResource Lang}">
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
                     Margin="0,10,65,0"
-                    HorizontalAlignment="Stretch">
+                    HorizontalAlignment="Stretch"
+                    Background="Transparent"
+                    PointerReleased="ConversationGrid_PointerReleased">
                     <!--  148 + 428 + 50  -->
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
