@@ -107,19 +107,33 @@ namespace Skymu.Versioning {
         /// <remarks>NOTE : A release candidate is recommended for big releases, but it's optional, it basically mean that the version is finished, but need more testing.<br/>
         /// Also, the release candidate ID is stored in BetaNumber, after all, a RC is like a beta but finished that need testing.<br/><br/>
         /// EXAMPLE : 0.19.4 -> 1.0.0b -> 1.0.0b1 -> 1.0.0b2 -> 1.0.0rc -> 1.0.0rc1 -> 1.0.0 -> 1.0.1b -> [...]</remarks>
-        public void ParseVersion(string version) {
-            string[] parts = version.Split(['.', '-', 'b', 'r']);
-            Major = Int32.Parse(parts[0]);
-            Update = Int32.Parse(parts[1]);
-            Revision = Int32.Parse(parts[2]);
+        internal static readonly Regex BuildTagRegex = new Regex(
+            @"^(?<major>\d+)\.(?<update>\d+)\.(?<revision>\d+)(?:-(?<patch>\d+)|b(?<beta>\d*)|rc(?<rc>\d*))?$",
+            RegexOptions.Compiled
+        );
 
-            if(parts.Length == 4) {
-                if(version.Contains('-')) {
-                    Patch = Int32.Parse(parts[3]);
-                    return;
-                }
-                if(parts[3].StartsWith('c')) { parts[3] = parts[3].Substring(1); IsReleaseCandidate = true; } else { IsBeta = true; }
-                if(parts[3] != "") { BetaNumber = Int32.Parse(parts[3]); }
+        public void ParseVersion(string version) {
+            Match match = BuildTagRegex.Match(version);
+            if(!match.Success) { throw new FormatException($"Invalid build tag: {version}"); }
+
+            Major = int.Parse(match.Groups["major"].Value, CultureInfo.InvariantCulture);
+            Update = int.Parse(match.Groups["update"].Value, CultureInfo.InvariantCulture);
+            Revision = int.Parse(match.Groups["revision"].Value, CultureInfo.InvariantCulture);
+
+            if(match.Groups["patch"].Success) {
+                Patch = int.Parse(match.Groups["patch"].Value, CultureInfo.InvariantCulture);
+                return;
+            }
+            if(match.Groups["beta"].Success) {
+                IsBeta = true;
+                string betaNumber = match.Groups["beta"].Value;
+                if(betaNumber != "") { BetaNumber = int.Parse(betaNumber, CultureInfo.InvariantCulture); }
+                return;
+            }
+            if(match.Groups["rc"].Success) {
+                IsReleaseCandidate = true;
+                string rcNumber = match.Groups["rc"].Value;
+                if(rcNumber != "") { BetaNumber = int.Parse(rcNumber, CultureInfo.InvariantCulture); }
             }
         }
 
@@ -183,46 +197,34 @@ namespace Skymu.Versioning {
             if (version is null || version == "") { return false; }
 
             version = Normalize(version);
-
-            string[] parts2 = version.Split(['-', 'b', 'r']);
-            string[] parts = parts2.First().Split(['.']);
-
-            if(parts.Length != 3) { return false; }
-            if(parts2.Length >= 1) {
-                parts = parts.Concat(parts2.Skip(1)).ToArray(); // To check if the 2 first separators are '.' .
-            }
-
-            int T;
-            bool Major = Int32.TryParse(parts[0], out T);
-            bool Update = Int32.TryParse(parts[1], out T);
-            bool Revision = Int32.TryParse(parts[2], out T);
-            bool IsEndingValid = false;
-
-            if(parts.Length == 4) {
-                if(version.Contains('-')) {
-                    IsEndingValid = true;
-                    if(!Int32.TryParse(parts[3], out T)) { return false; }
-                } else {
-                    if(version.Contains('b')) { IsEndingValid = true; }
-                    if(version.Contains("rc")) { parts[3] = parts[3].Substring(1); IsEndingValid = true; }
-                    if(parts[3] != "") { if(!Int32.TryParse(parts[3], out T)) { return false; } }
-                }
-            } else { IsEndingValid = true; }
-
-            if(Major && Update && Revision && IsEndingValid) { return true; } // Feel free to edit this to add logging to see what is wrong .
-
-            return false;
+            return BuildInfo.BuildTagRegex.IsMatch(version);
         }
 
         // Normalize old short versions like v0.3 to 0.3.0, v4 to 4.0.0, etc .
         public static string Normalize(string version)
         {
-            // The V is just decoration, we don't need to store it .
-            if (version.StartsWith('v')) { version = version.Substring(1); }
+            if (version == null) { return null; }
 
-            int suffixStart = version.IndexOfAny(['-', 'b', 'r']);
-            string core = suffixStart < 0 ? version : version.Substring(0, suffixStart);
-            string suffix = suffixStart < 0 ? "" : version.Substring(suffixStart);
+            if (version.StartsWith("v", StringComparison.Ordinal)) { version = version.Substring(1); }
+
+            string core;
+            string suffix;
+            if (version.StartsWith("b", StringComparison.Ordinal)) {
+                version = version.Substring(1);
+                int colon = version.IndexOf(':');
+                if(colon >= 0) {
+                    core = version.Substring(0, colon);
+                    string betaNumber = version.Substring(colon + 1);
+                    suffix = betaNumber == "" ? "b" : "b" + betaNumber;
+                } else {
+                    core = version;
+                    suffix = "b";
+                }
+            } else {
+                int suffixStart = version.IndexOfAny(['-', 'b', 'r']);
+                core = suffixStart < 0 ? version : version.Substring(0, suffixStart);
+                suffix = suffixStart < 0 ? "" : version.Substring(suffixStart);
+            }
 
             int dots = core.Count(c => c == '.');
             if (dots < 2) { core += string.Concat(Enumerable.Repeat(".0", 2 - dots)); }

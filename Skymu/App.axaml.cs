@@ -82,7 +82,7 @@ namespace Skymu
         public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/legal/privacy";
         public const string SKYMU_WEBSITE_USERS = "https://www.skymu.app/users";
         public const string SKYMU_WEBSERVICES_PACKAGE_REPO = "https://www.skymu.app/packages";
-        public const string SKYMU_WEBSERVICES_USERSERVER = "https://www.skymu.app/userver/";
+        public const string SKYMU_WEBSERVICES_DIRECTORY = "https://www.skymu.app/directory/";
 
         // -----------------------------------------------------------------------------
         // Third party URLs
@@ -297,7 +297,7 @@ namespace Skymu
             catch { }
             try
             {
-                _ = UserServerAPI.StopPolling();
+                _ = DirectoryAPI.StopPolling();
             }
             catch { }
             try

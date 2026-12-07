@@ -515,7 +515,7 @@ namespace Skymu.ViewModels
             }
 
             if (userCountHandler != null)
-                UserServerAPI.UserCountUpdated -= userCountHandler;
+                DirectoryAPI.UserCountUpdated -= userCountHandler;
             pingCts?.Cancel();
             pingCts?.Dispose();
             typingLoopCts?.Cancel();
@@ -1489,7 +1489,7 @@ namespace Skymu.ViewModels
             Notification.Clear();
             StopBackgroundWork();
             SignOutRequested?.Invoke(this, new EventArgs());
-            _ = UserServerAPI.StopPolling();
+            _ = DirectoryAPI.StopPolling();
         }
         #endregion
 
@@ -1499,10 +1499,10 @@ namespace Skymu.ViewModels
         {
             if (Settings.DisableSWS || _disposed)
                 return;
-            await UserServerAPI.GenerateUID();
+            await DirectoryAPI.GenerateUID();
             if (_disposed)
                 return;
-            await UserServerAPI.SetUserStatus(
+            await DirectoryAPI.SetUserStatus(
                 true,
                 Universal.CurrentUser?.DisplayName,
                 Universal.CurrentUser?.Username,
@@ -1510,14 +1510,14 @@ namespace Skymu.ViewModels
             );
             if (_disposed)
                 return;
-            await UserServerAPI.StartPolling();
+            await DirectoryAPI.StartPolling();
 
             CancellationToken token;
             lock (_backgroundGate)
             {
                 if (_disposed)
                 {
-                    _ = UserServerAPI.StopPolling();
+                    _ = DirectoryAPI.StopPolling();
                     return;
                 }
 
@@ -1528,7 +1528,7 @@ namespace Skymu.ViewModels
                 token = _pingCts.Token;
 
                 if (_userCountHandler != null)
-                    UserServerAPI.UserCountUpdated -= _userCountHandler;
+                    DirectoryAPI.UserCountUpdated -= _userCountHandler;
 
                 _userCountHandler = count =>
                 {
@@ -1538,7 +1538,7 @@ namespace Skymu.ViewModels
                     UserCountText = text;
                     UserCountUpdated?.Invoke(text);
                 };
-                UserServerAPI.UserCountUpdated += _userCountHandler;
+                DirectoryAPI.UserCountUpdated += _userCountHandler;
             }
             _ = PingLoop(token);
         }
@@ -1550,7 +1550,7 @@ namespace Skymu.ViewModels
                 try
                 {
                     await Task.Delay(45000, token).ConfigureAwait(false);
-                    await UserServerAPI.PingServer().ConfigureAwait(false);
+                    await DirectoryAPI.PingServer().ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {

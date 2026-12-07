@@ -133,7 +133,7 @@ namespace Skymu.Forms.Pages
             window.ButtonLeftText = Universal.Lang["sF_UPGRADE_BTN_RETRY"];
             window.ButtonRightText = Universal.Lang["sF_UPGRADE_BTN_CANCEL"];
             window.ButtonLeftAction = () => InitiateUpdate();
-            Description.Text = Universal.Lang["sF_UPGRADE_FAILED_TEXT1"] + "\n\n" + error;
+            Description.Text = Universal.Lang["sF_UPGRADE_FAILED_TEXT1"] + "\n\n" + error + "\n\n" + "You should probably try going to skymu.app/download to get the update.";
             ProgressGrid.IsVisible = false;
         }
 
