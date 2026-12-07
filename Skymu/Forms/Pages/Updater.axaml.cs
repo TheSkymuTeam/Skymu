@@ -137,8 +137,30 @@ namespace Skymu.Forms.Pages
             ProgressGrid.IsVisible = false;
         }
 
+        private static void MakeExecutableIfNeeded(string file_path)
+        {
+#if NET7_0_OR_GREATER
+    try
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
+            && file_path.EndsWith(".appimage", StringComparison.OrdinalIgnoreCase))
+        {
+            File.SetUnixFileMode(
+                file_path,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+            );
+        }
+    }
+    catch
+    {
+    }
+#endif
+        }
+
         public void UpdateComplete(string file_path)
         {
+            MakeExecutableIfNeeded(file_path);
+
             if (window.IsVisible == false)
                 window.Show();
             window.HeaderText = "Download complete";
@@ -172,53 +194,46 @@ namespace Skymu.Forms.Pages
             ProgBar.Value = 100;
         }
 
-        private static string GetPlatformAssetPrefix()
+        private static string[] GetPlatformExtensions()
         {
-            Architecture architecture = RuntimeInformation.OSArchitecture;
-            string os;
-            string arch;
-
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                os = "windows";
-                switch (architecture)
-                {
-                    case Architecture.X64: arch = "x64"; break;
-                    case Architecture.X86: arch = "x86"; break;
-                    case Architecture.Arm64: arch = "arm64"; break;
-                    default: return null;
-                }
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                os = "linux";
-                switch (architecture)
-                {
-                    case Architecture.X64: arch = "amd64"; break;
-                    case Architecture.Arm64: arch = "arm64"; break;
-                    default: return null;
-                }
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                os = "macos";
-                switch (architecture)
-                {
-                    case Architecture.Arm64: arch = "applesilicon"; break;
-                    case Architecture.X64: arch = "intel"; break;
-                    default: return null;
-                }
-            }
-            else return null;
+                return new[] { ".exe", ".msi" };
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                return new[] { ".appimage" };
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                return new[] { ".dmg", ".pkg" };
+            return null;
+        }
 
-            return "skymu-" + os + "-" + arch + "-";
+        private static bool ContainsAny(string text, params string[] values)
+        {
+            foreach (string value in values)
+                if (text.Contains(value, StringComparison.Ordinal))
+                    return true;
+            return false;
+        }
+
+        private static Architecture? DetectArchitecture(string fileName)
+        {
+            string name = fileName.ToLowerInvariant()
+                .Replace("_", "").Replace("-", "").Replace(" ", "").Replace(".", "");
+
+            if (ContainsAny(name, "x8664", "x64", "amd64", "intel"))
+                return Architecture.X64;
+            if (ContainsAny(name, "arm64", "aarch64", "applesilicon"))
+                return Architecture.Arm64;
+            if (ContainsAny(name, "x86", "i386", "i686", "win32"))
+                return Architecture.X86;
+
+            return null;
         }
 
         private static string FindPlatformDownloadUrl(string[] urls)
         {
-            string prefix = GetPlatformAssetPrefix();
+            string[] extensions = GetPlatformExtensions();
+            Architecture current = RuntimeInformation.OSArchitecture;
 
-            if (prefix == null || urls == null)
+            if (extensions == null || urls == null)
                 return null;
 
             foreach (string url in urls)
@@ -228,7 +243,19 @@ namespace Skymu.Forms.Pages
 
                 string assetName = Path.GetFileName(new Uri(url).LocalPath).ToLowerInvariant();
 
-                if (assetName.StartsWith(prefix, StringComparison.Ordinal))
+                bool extensionMatches = false;
+                foreach (string ext in extensions)
+                {
+                    if (assetName.EndsWith(ext, StringComparison.Ordinal))
+                    {
+                        extensionMatches = true;
+                        break;
+                    }
+                }
+                if (!extensionMatches)
+                    continue;
+
+                if (DetectArchitecture(assetName) == current)
                     return url;
             }
 
