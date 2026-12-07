@@ -32,7 +32,6 @@ namespace Skymu.WebServices
             BaseAddress = new Uri(Universal.SKYMU_WEBSERVICES_DIRECTORY),
         };
         public static string ApiTkn = null;
-        private static long _connectedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         // User count polling variables
         private static readonly object _pollingGate = new object();
@@ -47,7 +46,6 @@ namespace Skymu.WebServices
             string json = await client.GetStringAsync("token");
             JsonNode node = JsonNode.Parse(json);
             ApiTkn = node?["token"]?.ToString();
-            _connectedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         }
         private static string GenerateRandomNumberString(int length)
         {
@@ -79,7 +77,6 @@ namespace Skymu.WebServices
                 plugin = Universal.Plugin?.Name,
                 skymu_build_codename = Universal.BUILD_INFO.GetCodeName(),
                 skymu_build_version = Universal.BUILD_INFO.GetVersionString(),
-                connected_at = _connectedAt,
                 token = ApiTkn,
                 online,
             };
