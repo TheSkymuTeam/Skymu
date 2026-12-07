@@ -78,16 +78,13 @@ jobs:
         mkdir -p artifacts
         gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts
 
-    - name: Zip release assets
+    - name: Collect release assets
       shell: bash
       run: |
         set -euo pipefail
         mkdir -p release
 
-        for dir in artifacts/*/; do
-          name="$(basename "$dir")"
-          (cd "$dir" && zip -qr "$GITHUB_WORKSPACE/release/$name.zip" .)
-        done
+        find artifacts -type f -exec cp {} release/ \;
 
         ls -l release
         test "$(ls release | wc -l)" -eq 7
@@ -111,7 +108,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        args=(release create "$TAG" release/*.zip
+        args=(release create "$TAG" release/*
           --repo "$GITHUB_REPOSITORY"
           --target "$GITHUB_SHA"
           --title "$NAME"
