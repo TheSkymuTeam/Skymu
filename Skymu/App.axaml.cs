@@ -63,7 +63,7 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 1,
-            patch: 0,
+            patch: 1,
             update_name: "Frostbound",
             revision_name: "Bastion",
             is_beta: false,
