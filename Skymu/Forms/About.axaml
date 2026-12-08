@@ -4,10 +4,10 @@
     For any inquiries or concerns, email contact@skymu.app.
     ============================================================
     Modification or redistribution of this code is governed
-    by the terms set out in the GNU General Public License 3.0.
+    by the terms set out in the GNU GPL 2.0 or later.
     ============================================================
-    License: https://www.skymu.app/licenses/gpl-3.0
-    SPDX-License-Identifier: GPL-3.0-or-later
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
     ============================================================
 -->
 <!--  TODO make this form use the Skymu theming system.  -->
@@ -62,7 +62,7 @@
             HorizontalAlignment="Center"
             Foreground="#363636"
             LineHeight="16"
-            Text="Open-source software under the AGPL v3: https://skymu.app/licenses/gpl-3.0&#x0a;You can find our repository over at GitHub or on our website - skymu.app/repo.&#x0a;Skymu is not associated with Skype or Microsoft. However, Skymu contains assets created by Skype Limited and employed under fair use."
+            Text="Open-source software under the AGPL v3: https://skymu.app/licenses/gpl-2.0&#x0a;You can find our repository over at GitHub or on our website - skymu.app/repo.&#x0a;Skymu is not associated with Skype or Microsoft. However, Skymu contains assets created by Skype Limited and employed under fair use."
             TextAlignment="Center"
             TextWrapping="Wrap" />
         <TextBlock

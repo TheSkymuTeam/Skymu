@@ -3,10 +3,10 @@
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
-// by the terms set out in the GNU General Public License 3.0.
+// by the terms set out in the GNU GPL 2.0 or later.
 /*==========================================================*/
-// License: https://www.skymu.app/licenses/gpl-3.0
-// SPDX-License-Identifier: GPL-3.0-or-later
+// License: https://www.skymu.app/licenses/gpl-2.0
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
 // Originally from Naticord which is found here: https://github.com/Naticord/naticord/blob/dev/Naticord/Networking/API.cs

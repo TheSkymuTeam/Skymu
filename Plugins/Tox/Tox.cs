@@ -3,12 +3,12 @@
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
-// by the terms set out in the GNU General Public License 3.0.
+// by the terms set out in the GNU GPL 2.0 or later.
 // If you do not comply with those terms, you may not
 // modify or distribute any original code from the project.
 /*==========================================================*/
-// License: https://www.gnu.org/licenses/gpl-3.0.en.html
-// SPDX-License-Identifier: GPL-3.0-or-later
+// License: https://www.gnu.org/licenses/gpl-2.0.en.html
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
 using System;
