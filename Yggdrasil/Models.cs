@@ -1,9 +1,8 @@
 /*==========================================================*/
-// Yggdrasil API copyright Â© OmegaAOL 2026.
-// For any inquiries, email hackersword666@gmail.com.
+// Yggdrasil API copyright © OmegaAOL 2026.
 /*==========================================================*/
-// License: https://www.apache.org/licenses/LICENSE-2.0
-// SPDX-License-Identifier: Apache-2.0
+// License: https://opensource.org/license/mit
+// SPDX-License-Identifier: MIT
 /*==========================================================*/
 
 using System;
