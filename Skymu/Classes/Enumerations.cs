@@ -3,10 +3,10 @@
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
-// by the terms set out in the GNU AGPL, version 3.0.
+// by the terms set out in the GNU General Public License 3.0.
 /*==========================================================*/
-// License: https://www.skymu.app/licenses/agpl-3.0
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// License: https://www.skymu.app/licenses/gpl-3.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 /*==========================================================*/
 
 namespace Skymu.Enumerations
