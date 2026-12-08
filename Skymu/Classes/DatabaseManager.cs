@@ -5,7 +5,7 @@
 // Modification or redistribution of this code is governed
 // by the terms set out in the GNU AGPL, version 3.0.
 /*==========================================================*/
-// License: https://www.gnu.org/licenses/agpl-3.0.html
+// License: https://www.skymu.app/licenses/agpl-3.0
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 // Important Notice
