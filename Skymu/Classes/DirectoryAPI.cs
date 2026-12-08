@@ -3,11 +3,11 @@
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
-// by the terms set out in the project license agreement.
+// by the terms set out in the GNU AGPL, version 3.0.
 // If you do not comply with those terms, you may not
 // modify or distribute any original code from the project.
 /*==========================================================*/
-// License: https://skymu.app/legal/license
+// License: https://www.skymu.app/legal/license
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*==========================================================*/
 
