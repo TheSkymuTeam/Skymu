@@ -1,5 +1,5 @@
 /*========================================================== */
-// Copyright © The Skymu Team and other contributors.
+// Copyright Â© The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -15,6 +15,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Skymu.ViewModels;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Yggdrasil.Models;
@@ -132,6 +133,37 @@ namespace Skymu.Forms
 
             if (!string.IsNullOrEmpty(partner.Username))
                 AddInfoRow(Universal.Lang["sF_USERENTRY_LABEL_USERNAME"], partner.Username);
+
+            List<Role> roles = GetServerRolesForUser(partner.Identifier);
+            if (roles != null && roles.Count > 0)
+            {
+                string rolesText = string.Join(", ", roles
+                    .Where(r => r != null && !string.IsNullOrEmpty(r.DisplayName))
+                    .OrderByDescending(r => r.Position)
+                    .Select(r => r.DisplayName));
+                if (!string.IsNullOrEmpty(rolesText))
+                    AddInfoRow("Server roles", rolesText);
+            }
+        }
+
+        private static List<Role> GetServerRolesForUser(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+                return null;
+
+            ServerChannel selected = Universal.ActiveViewModel?.SelectedConversation as ServerChannel;
+            if (selected == null)
+                return null;
+
+            Server server = Universal.ActiveViewModel?.ServerList?.FirstOrDefault(s => s.Identifier == selected.ParentServerID);
+            if (server?.Members == null)
+                return null;
+
+            ServerMember member = server.Members.FirstOrDefault(m => m?.User?.Identifier == userId);
+            if (member?.Roles == null)
+                return null;
+
+            return member.Roles.Where(r => r != null && r.Identifier != server.Identifier).ToList();
         }
 
         private void PopulateGroupRows(Group group)
@@ -167,7 +199,7 @@ namespace Skymu.Forms
             var value = new TextBlock
             {
                 Text = content,
-                TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap
             };
             value.Classes.Add("paramContent");
             Grid.SetColumn(value, 1);
