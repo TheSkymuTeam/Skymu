@@ -465,10 +465,10 @@ namespace Skymu.Preferences
         /// If FALSE warnings will be shown if you are running an older version of .NET than the latest supported.
         /// If TRUE no warning will be shown. Set to TRUE if user clicks "Do not show this again" on a warning.
         /// </summary>
-        public static bool ShowOldDotNetWarnings
+        public static bool OldNetWarningShown
         {
             get => SELECT("ShowOldDotNetWarnings", false, "Skymu/System");
-            set => WRITE("ShowOldDotNetWarnings", value, nameof(ShowOldDotNetWarnings), "Skymu/System");
+            set => WRITE("ShowOldDotNetWarnings", value, nameof(OldNetWarningShown), "Skymu/System");
         }
 
         #endregion

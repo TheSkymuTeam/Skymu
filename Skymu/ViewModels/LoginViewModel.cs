@@ -316,7 +316,7 @@ namespace Skymu.ViewModels
                     Universal.ShowMessage(message, "Compatibility warning");
             }
 
-            if (!Settings.ShowOldDotNetWarnings && OperatingSystem.IsWindows()) // other platforms bundle the .NET runtime
+            if (!Settings.OldNetWarningShown && OperatingSystem.IsWindows()) // other platforms bundle the .NET runtime
             {
                 string newNetLink = string.Empty;
                 int netVersion = Universal.Platform.NetVersion;
@@ -336,13 +336,13 @@ namespace Skymu.ViewModels
                     dlg = new Dialog(
                         SkinnedWindow.IconType.Question,
                         Settings.BrandingName + $" has detected that you have an older version of .NET installed ({netVersion}) than the latest supported for your platform. " +
-                        $"It is recommended that you download the latest .NET Desktop Runtime for performance improvements, reduction in memory usage, " +
+                        $"It is recommended that you download the latest .NET Desktop Runtime for performance improvements, optimizations, " +
                         $"and critical security fixes.",
                         "Update your .NET runtime?",
                         null,
                         new Action(() =>
                         {
-                            Settings.ShowOldDotNetWarnings = dlg.IsCheckBoxTicked();
+                            Settings.OldNetWarningShown = true;
                             Settings.Save();
                             dlg.Close();
                         }),
@@ -350,7 +350,7 @@ namespace Skymu.ViewModels
                         true,
                         new Action(() =>
                         {
-                            Settings.ShowOldDotNetWarnings = dlg.IsCheckBoxTicked();
+                            Settings.OldNetWarningShown = true;
                             Settings.Save();
                             Process.Start(new ProcessStartInfo
                             {
@@ -359,7 +359,7 @@ namespace Skymu.ViewModels
                             });
                             dlg.Close();
                         }),
-                        Universal.Lang["sSKYACCESS_DLG_BTN_YES"], false, null, null, false, null, null, true
+                        Universal.Lang["sSKYACCESS_DLG_BTN_YES"]
                     );
                     dlg.Show();
                 }
