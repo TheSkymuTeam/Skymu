@@ -43,7 +43,8 @@ namespace Skymu.Converters
 
             bool editing =
                 Matches(editTarget, message)
-                || Matches(replyTarget, message);
+                || Matches(replyTarget, message)
+                || Matches(Universal.ActiveViewModel?.FlashTarget, message);
 
             if (!editing)
                 return null;

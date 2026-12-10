@@ -143,6 +143,18 @@ namespace Skymu.ViewModels
 
         public bool HasReplyTarget => _replyTarget != null;
 
+        private Message _flashTarget;
+        public Message FlashTarget
+        {
+            get => _flashTarget;
+            set
+            {
+                if (!SetProperty(ref _flashTarget, value))
+                    return;
+                OnPropertyChanged(nameof(ReplyTarget));
+            }
+        }
+
         private Message _editTarget;
         public Message EditTarget
         {
@@ -1134,12 +1146,7 @@ namespace Skymu.ViewModels
                         && !message.Identifier.StartsWith(SKYMU_SENDING)
                     )
                     {
-                        var match =
-                            _pendingPreviewMessages.Values.LastOrDefault(p =>
-                                p.Text == message.Text && HasSameFirstAttachment(p, message)
-                            ) ?? _pendingPreviewMessages.Values.LastOrDefault(p =>
-                                HasSameFirstAttachment(p, message)
-                            ) ?? _pendingPreviewMessages.Values.LastOrDefault();
+                        var match = FindPendingPreviewMatch(message);
 
                         if (match != null)
                         {
@@ -1181,6 +1188,56 @@ namespace Skymu.ViewModels
             ActiveConversation.CollectionChanged += _conversationCollectionHandler;
         }
 
+        private Message FindPendingPreviewMatch(Message message)
+        {
+            return _pendingPreviewMessages.Values.LastOrDefault(p =>
+                    p.Text == message.Text && HasSameFirstAttachment(p, message)
+                ) ?? _pendingPreviewMessages.Values.LastOrDefault(p =>
+                    HasSameFirstAttachment(p, message)
+                ) ?? _pendingPreviewMessages.Values.LastOrDefault();
+        }
+
+        private bool TryReplacePendingPreview(Message message)
+        {
+            if (message.Author?.Identifier != Universal.CurrentUser?.Identifier)
+                return false;
+
+            Message match = FindPendingPreviewMatch(message);
+            if (match == null)
+                return false;
+
+            _pendingPreviewMessages.Remove(match.Identifier);
+            int index = ActiveConversation.IndexOf(match);
+            if (index < 0)
+                return false;
+
+            message.PreviousMessageIdentifier = null;
+            message.PreviousMessageIsAction = false;
+            for (int i = index - 1; i >= 0; i--)
+            {
+                if (
+                    ActiveConversation[i] is Message prev
+                    && !prev.Identifier.StartsWith(SKYMU_SENDING)
+                )
+                {
+                    message.PreviousMessageIdentifier = prev.Author.Identifier;
+                    message.PreviousMessageIsAction = prev is ActionMessage;
+                    break;
+                }
+            }
+
+            ActiveConversation[index] = message;
+            ConversationItemChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        private void AddIncomingConversationItem(ConversationItem item)
+        {
+            if (item is Message message && TryReplacePendingPreview(message))
+                return;
+            ActiveConversation.Add(item);
+        }
+
         private static bool HasSameFirstAttachment(Message left, Message right)
         {
             Attachment leftAttachment = left?.Attachments?.FirstOrDefault();
@@ -1191,6 +1248,7 @@ namespace Skymu.ViewModels
         public void ClearActiveConversation()
         {
             ReplyTarget = null;
+            FlashTarget = null;
             _pendingPreviewMessages.Clear();
             Universal.Plugin?.TypingUsersList?.Clear();
 
@@ -1199,6 +1257,31 @@ namespace Skymu.ViewModels
 
             ActiveConversation.Clear();
             _conversationCollectionHandler = null;
+        }
+
+        public async Task FlashMessage(string messageId)
+        {
+            if (string.IsNullOrEmpty(messageId))
+                return;
+            Message target = null;
+            for (int i = ActiveConversation.Count - 1; i >= 0; i--)
+            {
+                if (ActiveConversation[i] is Message m && m.Identifier == messageId)
+                {
+                    target = m;
+                    break;
+                }
+            }
+            if (target == null)
+                return;
+            for (int i = 0; i < 5; i++)
+            {
+                FlashTarget = target;
+                await Task.Delay(120);
+                FlashTarget = null;
+                if (i < 4)
+                    await Task.Delay(120);
+            }
         }
 
         private async Task SyncMessagesInBackground(Conversation conversation, string afterId)
@@ -1240,7 +1323,7 @@ namespace Skymu.ViewModels
                 // TODO: have editing and deletion persist in database
                 if (SelectedConversation?.Identifier == eR.ConversationId)
                 {
-                    ActiveConversation.Add(eR.Item);
+                    AddIncomingConversationItem(eR.Item);
                     if (eR.Item is Message m && m.Author?.Identifier != Universal.CurrentUser?.Identifier && Universal.ActiveViewModel.IsWindowActive) SoundManager.Play("IM");
                 }
                 if (eR.Item is Message message)

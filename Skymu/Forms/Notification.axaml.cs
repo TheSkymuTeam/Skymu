@@ -258,6 +258,8 @@ namespace Skymu.Forms
             bool hasMessage = !string.IsNullOrWhiteSpace(message.Text);
 
             Grid messageGrid = new Grid();
+            messageGrid.Tag = new NotificationMessageTarget(e.ConversationId, message.Identifier);
+            messageGrid.PointerPressed += NotificationMessage_PointerPressed;
             messageGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             messageGrid.ColumnDefinitions.Add(
                 new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
@@ -332,6 +334,30 @@ namespace Skymu.Forms
 
             this.UpdateLayout();
             PositionNotification();
+        }
+
+        private void NotificationMessage_PointerPressed(object sender, PointerPressedEventArgs e)
+        {
+            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            if (sender is not Grid messageGrid) return;
+            if (messageGrid.Tag is not NotificationMessageTarget target) return;
+
+            e.Handled = true;
+            if (AvaloniaHelpers.GetMainWindow() is Skymu.Theming.MainWindowBase mainWindow)
+                _ = mainWindow.ActivateFromNotification(target.ConversationId, target.MessageId);
+            Close();
+        }
+
+        private sealed class NotificationMessageTarget
+        {
+            public string ConversationId { get; }
+            public string MessageId { get; }
+
+            public NotificationMessageTarget(string conversationId, string messageId)
+            {
+                ConversationId = conversationId;
+                MessageId = messageId;
+            }
         }
 
         private void PositionNotification()

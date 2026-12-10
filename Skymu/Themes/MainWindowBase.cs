@@ -1169,6 +1169,85 @@ namespace Skymu.Theming
             }
         }
 
+        public async Task ActivateFromNotification(string conversationId, string messageId)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+                await NavigateFromNotification(conversationId, messageId);
+            else
+                await Dispatcher.UIThread.InvokeAsync(() => NavigateFromNotification(conversationId, messageId));
+        }
+
+        private async Task NavigateFromNotification(string conversationId, string messageId)
+        {
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Show();
+            Activate();
+
+            if (string.IsNullOrEmpty(conversationId))
+                return;
+
+            Conversation conversation = FindConversationForNotification(conversationId);
+            if (conversation == null)
+                return;
+
+            ChatArea.DataContext = conversation;
+            if (conversation is ServerChannel channel)
+            {
+                if (_activeSidebarTab?.Name != "btnServers")
+                    await SelectTab(btnServers);
+                vmodel.SelectedConversation = channel;
+                vmodel.MarkConversationRead(channel);
+                RememberConversation(channel);
+                await SetConversation();
+                TryScrollToConversationItem(messageId);
+            }
+            else
+            {
+                if (ConversationList != null && conversation is not null)
+                    ConversationList.SelectedItem = conversation;
+                vmodel.SelectedConversation = conversation;
+                vmodel.MarkConversationRead(conversation);
+                RememberConversation(conversation);
+                await SetConversation();
+                TryScrollToConversationItem(messageId);
+            }
+
+            await vmodel.FlashMessage(messageId);
+        }
+
+        private Conversation FindConversationForNotification(string conversationId)
+        {
+            Conversation conversation = vmodel.ConversationList?.FirstOrDefault(c => c.Identifier == conversationId);
+            if (conversation != null)
+                return conversation;
+
+            conversation = vmodel.ContactList?.FirstOrDefault(c => c.Identifier == conversationId);
+            if (conversation != null)
+                return conversation;
+
+            return vmodel.ServerList?
+                .SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
+                .FirstOrDefault(c => c.Identifier == conversationId);
+        }
+
+        private void TryScrollToConversationItem(string messageId)
+        {
+            if (string.IsNullOrEmpty(messageId) || ConversationItemsList == null)
+                return;
+
+            object match = (ConversationItemsList.ItemsSource as System.Collections.IEnumerable)
+                ?.Cast<object>()
+                .FirstOrDefault(item =>
+                    item is ConversationItem conversationItem && conversationItem.Identifier == messageId
+                    || item is Skymu.Skype7.MessageGroup group
+                        && group.Messages.Any(m => m.Identifier == messageId)
+                );
+            if (match == null)
+                return;
+            ConversationItemsList.ScrollIntoView(match);
+        }
+
         private async Task RefreshSidebarAfterDataLoad()
         {
             int contacts = vmodel.ContactList?.Count ?? 0;
@@ -1977,6 +2056,7 @@ namespace Skymu.Theming
         protected virtual void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
         {
             RemovePlaceholder(MessageTextBox);
+            Dispatcher.UIThread.Post(() => RemovePlaceholder(MessageTextBox), DispatcherPriority.Background);
             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
         }
 
@@ -2882,7 +2962,15 @@ namespace Skymu.Theming
                 "sCHAT_TYPE_HERE_DIALOG",
                 vmodel.SelectedConversation?.DisplayName
             );
-            SetPlaceholder(MessageTextBox, PlaceholderTextMTB, true);
+            if (MessageTextBox.IsFocused)
+            {
+                if (MessageTextBox.Tag as string == TAG_PLACEHOLDER)
+                    RemovePlaceholder(MessageTextBox);
+            }
+            else
+            {
+                SetPlaceholder(MessageTextBox, PlaceholderTextMTB, true);
+            }
             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
             Spinner.IsVisible = true;
 
