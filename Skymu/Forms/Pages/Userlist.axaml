@@ -89,7 +89,7 @@
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Top"
                                     Foreground="{DynamicResource Text.MediumContrast}"
-                                    Text="{Binding LastPingDisplay}" />
+                                    Text="{Binding ConnectedForDisplay}" />
                                 <TextBlock
                                     Grid.Row="1"
                                     Grid.Column="0"

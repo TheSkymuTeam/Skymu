@@ -78,7 +78,6 @@ namespace Skymu
         public const string SKYMU_WEBSITE_HELP = "https://www.skymu.app/wiki/about";
         public const string SKYMU_WEBSITE = "https://www.skymu.app";
         public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/legal/privacy";
-        public const string SKYMU_WEBSITE_USERS = "https://www.skymu.app/users";
         public const string SKYMU_WEBSERVICES_PACKAGE_REPO = "https://www.skymu.app/packages";
         public const string SKYMU_WEBSERVICES_DIRECTORY = "https://www.skymu.app/directory/";
 
@@ -362,6 +361,12 @@ namespace Skymu
             Colorizer.LoadFromSettings();
             Migrator.Run();
             ApplyNativeNotificationDefault();
+            if (Settings.WindowChrome == Enumerations.WindowChrome.Unselected)
+            {
+                if (Platform.DwmIsCompositionEnabled) Settings.WindowChrome = Enumerations.WindowChrome.SkypeAero; // We are able to draw the Skype Aero frame.
+                else if (OperatingSystem.IsWindows() && Platform.NTVersion < 6) Settings.WindowChrome = Enumerations.WindowChrome.SkypeXP; 
+                else Settings.WindowChrome = Enumerations.WindowChrome.Native;
+            }
             SkymuHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"{NAME}Client-" + Universal.BUILD_INFO.GetVersionString().Replace(":", "--"));
             Settings.Default.PropertyChanged += (sender, args) =>
             {

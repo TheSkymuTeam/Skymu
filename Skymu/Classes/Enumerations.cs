@@ -17,6 +17,7 @@ namespace Skymu.Enumerations
         SkypeXP,
         Native,
         Acrylic,
+        Unselected
     };
 
     public enum Soundpack

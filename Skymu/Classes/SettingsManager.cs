@@ -183,7 +183,7 @@ namespace Skymu.Preferences
 
         public static WindowChrome WindowChrome
         {
-            get => SELECT("WindowChrome", WindowChrome.Native, "Skymu/Appearance"); 
+            get => SELECT("WindowChrome", WindowChrome.Unselected, "Skymu/Appearance"); 
             set 
             {
                 // I tried

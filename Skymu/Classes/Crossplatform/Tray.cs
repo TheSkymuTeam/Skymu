@@ -36,7 +36,7 @@ namespace Skymu.Crossplatform
 
         private static TrayIcon _tray;
         private static NativeMenu _menu;
-        private static bool? _menuSignedInState;
+        private static bool? _menuSignedInState;    
 
         private static PresenceStatus _status = PresenceStatus.Offline;
         private static string _statusText = Universal.Lang["sTRAYHINT_PROFILE_NOT_LOGGED_IN"];

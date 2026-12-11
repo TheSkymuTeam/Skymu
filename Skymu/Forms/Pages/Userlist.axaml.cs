@@ -85,7 +85,7 @@ namespace Skymu.Forms.Pages
                 if (Settings.DisableSWS)
                     throw new InvalidOperationException($"{Universal.NAME} Web Services are disabled. To enable them, go to Settings and check the 'Enable {Universal.NAME} Web Services' option.");
 
-                using Stream stream = await Universal.SkymuHttpClient.GetStreamAsync(Universal.SKYMU_WEBSITE_USERS);
+                using Stream stream = await Universal.SkymuHttpClient.GetStreamAsync(Universal.SKYMU_WEBSERVICES_DIRECTORY + "list");
                 UserlistResponse response = await JsonSerializer.DeserializeAsync<UserlistResponse>(stream, JsonOptions);
 
                 IReadOnlyList<UserlistUser> users = response?.Users ?? new List<UserlistUser>();
@@ -179,21 +179,25 @@ namespace Skymu.Forms.Pages
             [JsonPropertyName("last_ping")]
             public long LastPing { get; set; }
 
+            [JsonPropertyName("connected_at")]
+            public long ConnectedAt { get; set; }
             public string UsernameDisplay => string.IsNullOrEmpty(Username) ? string.Empty : " (" + Username + ")";
 
-            public string LastPingDisplay
+            public string ConnectedForDisplay
             {
                 get
                 {
                     string time = "unknown";
                     try
                     {
-                        time = DateTimeOffset.FromUnixTimeSeconds(LastPing).LocalDateTime.ToString("hh:mm:ss tt", CultureInfo.CurrentCulture);
+                        var span = TimeSpan.FromSeconds(LastPing - ConnectedAt);
+                        time = $"{(int)span.TotalHours:D2}h {span.Minutes:D2}m {span.Seconds:D2}s";
+
                     }
                     catch
                     {
                     }
-                    return "Last ping " + time;
+                    return "Online for " + time;
                 }
             }
 

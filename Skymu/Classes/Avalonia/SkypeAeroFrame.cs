@@ -721,7 +721,7 @@ namespace Skymu.AvaloniaTools
             int regOpaque = (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\DWM", "ColorizationOpaqueBlend", 1) as int?) ?? 1;
             int regTransp = (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0) as int?) ?? 0;
             bool glassMod = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\DWM", "GlassType", null) != null; // OpenGlass 
-            bool win8Plus = Environment.OSVersion.Version >= new Version(6, 2);
+            bool win8Plus = Universal.Platform.NTVersion >= 6.2;
             return !opaque || regOpaque == 0 || (!win8Plus && (color >> 24) < 0xFF && regTransp == 1) || glassMod;
         }
 
