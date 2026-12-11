@@ -24,7 +24,7 @@ namespace Skymu.Preferences
 {
     public static class Settings
     {
-        private const int ConfigRevision = 3;
+        private const int ConfigRevision = 4;
 
         #region UI/Devices
 
@@ -218,25 +218,16 @@ namespace Skymu.Preferences
             set => WRITE("Colorway", value, nameof(Colorway), "Skymu/Appearance");
         }
 
-        public static string AvaloniaTheme
+        public static string ControlTheme
         {
-            get => SELECT("AvaloniaTheme", "Native", "Skymu/Appearance");
-            set
-            {
-                string theme = value;
-                if (value == "Avalonia.Fluent.Dynamic")
-                {
-                    if (Universal.IsDarkTheme) theme = "Avalonia.Fluent.Dark";
-                    else theme = "Avalonia.Fluent.Light";
-                }
-                WRITE("AvaloniaTheme", theme, nameof(AvaloniaTheme), "Skymu/Appearance");
-            }
+            get => SELECT("ControlTheme", "Native", "Skymu/Appearance");
+            set => WRITE("ControlTheme", value, nameof(ControlTheme), "Skymu/Appearance");
         }
 
-        public static string Theme
+        public static string Skin
         {
-            get => SELECT("Theme", "Skype5", "Skymu/Appearance");
-            set => WRITE("Theme", value, nameof(Theme), "Skymu/Appearance");
+            get => SELECT("Skin", "Skype5", "Skymu/Appearance");
+            set => WRITE("Skin", value, nameof(Skin), "Skymu/Appearance");
         }
         public static bool DynamicSidebarTabs
         {

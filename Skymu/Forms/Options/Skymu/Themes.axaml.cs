@@ -39,7 +39,7 @@ namespace Skymu.Forms.OptionPages.Skymu
                     new EraItem("Skype7", "Skype 7", "Skymu Team"),
                 };
 
-                EraList.SelectedValue = Settings.Theme;
+                EraList.SelectedValue = Settings.Skin;
                 ColorList.SelectedValue = Settings.Colorway;
             }
             finally
@@ -70,8 +70,8 @@ namespace Skymu.Forms.OptionPages.Skymu
         {
             if (_syncing)
                 return;
-            if (EraList.SelectedItem is EraItem item && item.Id != Settings.Theme)
-                Settings.Theme = item.Id;
+            if (EraList.SelectedItem is EraItem item && item.Id != Settings.Skin)
+                Settings.Skin = item.Id;
         }
 
         private void ColorList_SelectionChanged(object sender, SelectionChangedEventArgs e)

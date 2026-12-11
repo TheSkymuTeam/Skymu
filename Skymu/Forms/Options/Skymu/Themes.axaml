@@ -167,7 +167,7 @@
                     Text="User interface" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[Theme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[Skin], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem
                         Padding="6,0"

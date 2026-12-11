@@ -9,17 +9,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
-using Avalonia;
+using Avalonia.Styling;
+using Org.BouncyCastle.Bcpg;
 using Skymu.Preferences;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Xml;
 
 namespace Skymu.Theming
@@ -122,14 +124,8 @@ namespace Skymu.Theming
 
             (string, bool) information = ReadColorwayInfo(absolutePath);
             Universal.IsDarkTheme = information.Item2;
-
-            if (Settings.AvaloniaTheme.StartsWith("Fluent"))
-            {
-                if (Universal.IsDarkTheme && Settings.AvaloniaTheme == "Fluent.Light")
-                    Settings.AvaloniaTheme = "Fluent.Dark";
-                else if (!Universal.IsDarkTheme && Settings.AvaloniaTheme == "Fluent.Dark")
-                    Settings.AvaloniaTheme = "Fluent.Light";
-            }
+            if (Universal.IsDarkTheme) Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
+            else Application.Current.RequestedThemeVariant = ThemeVariant.Light;
 
             appResources.MergedDictionaries.Add(new_colorway);
             _currentColorway = new_colorway;

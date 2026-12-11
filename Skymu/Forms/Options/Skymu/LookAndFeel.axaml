@@ -124,7 +124,7 @@
                     Text="Base theme (scrollbar, buttons, etc)" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[AvaloniaTheme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[ControlTheme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem
                         Padding="6,0"
@@ -133,7 +133,7 @@
                     <ComboBoxItem
                         Padding="6,0"
                         Content="Avalonia Fluent"
-                        Tag="Avalonia.Fluent.Dynamic" />
+                        Tag="Avalonia.Fluent" />
                     <ComboBoxItem
                         Padding="6,0"
                         Content="Avalonia Simple"

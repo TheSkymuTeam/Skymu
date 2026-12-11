@@ -101,7 +101,7 @@ namespace Skymu
         public static ICall CallPlugin;
         public static ICore[] PluginList;
         public static bool SignedIn = false;
-        public static string Theme = Settings.Theme;
+        public static string Theme = Settings.Skin;
         public static Platform Platform = Runtime.GetPlatformInfo();
         public static string PlatformStr = Runtime.GetPlatformInfo().OSDisplayName;
         public static string NetVersion = RuntimeInformation.FrameworkDescription;
@@ -340,7 +340,7 @@ namespace Skymu
             AnonymousAvatar = GenerateAvatarImage("anonymous");
             UnknownAvatar = GenerateAvatarImage("unknown");
 
-            ApplyAvaloniaTheme(Settings.AvaloniaTheme);
+            ApplyControlTheme(Settings.ControlTheme);
             var desktop = ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
             if (desktop != null)
             {
@@ -372,8 +372,8 @@ namespace Skymu
             {
                 switch (args.PropertyName)
                 {
-                    case "AvaloniaTheme":
-                        ApplyAvaloniaTheme(Settings.AvaloniaTheme);
+                    case "ControlTheme":
+                        ApplyControlTheme(Settings.ControlTheme);
                         break;
                     case "WindowFrame":
                     case "Theme":
@@ -715,31 +715,13 @@ namespace Skymu
             catch { }
         }
 
-        private void ApplyAvaloniaTheme(string themeName)
+        private void ApplyControlTheme(string themeName)
         {
             if (string.IsNullOrEmpty(themeName))
                 themeName = "Native";
 
             IStyle theme;
-            ThemeVariant variant = ThemeVariant.Default;
-
-            if (themeName.Contains("Fluent"))
-            {
-                theme = new FluentTheme();
-                var parts = themeName.Split('.'); // "Fluent", "Fluent.Light", "Fluent.Dark"
-                if (parts.Length > 1)
-                {
-                    switch (parts[1])
-                    {
-                        case "Light":
-                            variant = ThemeVariant.Light;
-                            break;
-                        case "Dark":
-                            variant = ThemeVariant.Dark;
-                            break;
-                    }
-                }
-            }
+            if (themeName.Contains("Fluent")) theme = new FluentTheme();
             else if (themeName.Contains("Classic")) theme = new ClassicTheme();
             else if (themeName.Contains("Native")) theme = NativeTheme.Generate(); // TODO crossplatform Native theme?
             else theme = new SimpleTheme();
@@ -750,7 +732,6 @@ namespace Skymu
                     Styles.Remove(existing);
 
                 Styles.Insert(0, theme);
-                RequestedThemeVariant = variant;
             }
             catch (Exception ex)
             {
