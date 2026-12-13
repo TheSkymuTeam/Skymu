@@ -21,7 +21,7 @@ All original assets and code in this repository, with the exceptions described b
 
 # AI Policy
 
-If you are opening a pull request, you must be able to answer any reasonable questions about the code to verify to the team that you did not vibecode it. Vibecoded pull requests will be closed and repeated offenses may lead to you being blocked from making pull requests. AI generated issues will lead you to be blocked from creating future issues UNLESS the AI was used to describe the context of a bug.
+If you are opening a pull request, you must be able to answer any reasonable questions about the code to verify to the team that you did not vibecode it without being familiar with what it does. Exceptions are made for minor bug fixes and security patches. Vibecoded pull requests will be closed and repeated offenses may lead to you being blocked from making pull requests. AI generated issues will lead you to be blocked from creating future issues unless the AI was used to describe the context of a bug.
 
 # Build Guide
 
