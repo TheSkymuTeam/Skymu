@@ -2780,7 +2780,7 @@ namespace Skymu.Theming
             return new CallScreen.LocationChangeEventArgs(Settings.HideLeftHandSide != true, false);
         }
 
-        protected async void InitiateCall(Conversation conversation, bool is_answering_call = false)
+        protected internal async void InitiateCall(Conversation conversation, bool is_answering_call = false)
         {
             if (!vmodel.CheckCallEligibility(conversation))
                 return;

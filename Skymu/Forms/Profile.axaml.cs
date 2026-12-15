@@ -11,8 +11,11 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Skymu.AvaloniaTools;
+using Skymu.Theming;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -75,6 +78,8 @@ namespace Skymu.Forms
             Opened += (_, _) => ApplyToolWindowStyle();
 
             closeButton.Click += (_, _) => Close();
+            chatButton.PointerReleased += ChatButton_Click;
+            callButton.PointerReleased += CallButton_Click;
 
             Title = Universal.Lang.Format("sF_USERINFO_PROFILE_FOR_2", DisplayName);
 
@@ -88,6 +93,98 @@ namespace Skymu.Forms
             }
 
             PopulateInfoRows(conversation);
+        }
+
+        private Conversation ResolveJumpTarget(out bool existsInLists)
+        {
+            existsInLists = false;
+            MainViewModel vm = Universal.ActiveViewModel;
+            if (Conversation is DirectMessage dm)
+            {
+                string id = dm.Identifier;
+                string partnerId = dm.Partner?.Identifier;
+                Conversation found = vm?.ConversationList?.FirstOrDefault(c => c.Identifier == id)
+                    ?? vm?.ContactList?.FirstOrDefault(c => c.Identifier == id);
+                if (found == null && !string.IsNullOrEmpty(partnerId))
+                {
+                    found = vm?.ConversationList?.OfType<DirectMessage>().FirstOrDefault(c => c.Partner?.Identifier == partnerId)
+                        ?? vm?.ContactList?.OfType<DirectMessage>().FirstOrDefault(c => c.Partner?.Identifier == partnerId);
+                }
+                if (found != null)
+                {
+                    existsInLists = true;
+                    return found;
+                }
+                return dm;
+            }
+            if (Conversation != null)
+            {
+                string id = Conversation.Identifier;
+                Conversation found = vm?.ConversationList?.FirstOrDefault(c => c.Identifier == id)
+                    ?? vm?.ContactList?.FirstOrDefault(c => c.Identifier == id);
+                if (found == null)
+                    found = vm?.ServerList?.SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>()).FirstOrDefault(c => c.Identifier == id);
+                if (found != null)
+                {
+                    existsInLists = true;
+                    return found;
+                }
+                return Conversation;
+            }
+            return null;
+        }
+
+        private async void ChatButton_Click(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Conversation target = ResolveJumpTarget(out bool existsInLists);
+            if (target == null)
+                return;
+            if (Conversation is DirectMessage && !existsInLists)
+            {
+                Universal.ShowMessage("No direct message exists with this user yet.", "Cannot open conversation", Forms.SkinnedWindow.IconType.Error);
+                return;
+            }
+            MainWindowBase mainWindow = AvaloniaHelpers.GetMainWindow() as MainWindowBase;
+            if (mainWindow == null)
+                return;
+            if (existsInLists)
+                await mainWindow.ActivateFromNotification(target.Identifier, null);
+            else
+            {
+                Universal.ActiveViewModel.SelectedConversation = target;
+                mainWindow.Show();
+                mainWindow.Activate();
+            }
+            Close();
+        }
+
+        private async void CallButton_Click(object sender, PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Conversation target = ResolveJumpTarget(out bool existsInLists);
+            if (target == null)
+                return;
+            if (Conversation is DirectMessage && !existsInLists)
+            {
+                Universal.ShowMessage("No direct message exists with this user yet.", "Cannot start call", Forms.SkinnedWindow.IconType.Error);
+                return;
+            }
+            MainWindowBase mainWindow = AvaloniaHelpers.GetMainWindow() as MainWindowBase;
+            if (mainWindow == null)
+                return;
+            if (existsInLists)
+                await mainWindow.ActivateFromNotification(target.Identifier, null);
+            else
+            {
+                Universal.ActiveViewModel.SelectedConversation = target;
+                mainWindow.Show();
+                mainWindow.Activate();
+            }
+            mainWindow.InitiateCall(target);
+            Close();
         }
 
         private void PopulateInfoRows(Conversation conversation)
