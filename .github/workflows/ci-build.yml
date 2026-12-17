@@ -148,14 +148,11 @@ jobs:
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
 
-        # Move plugins out of Contents/MacOS so codesign never sees them as nested code.
-        # A symlink keeps the app's expected Plugins path working.
         if [ -d "$APP/Contents/MacOS/Plugins" ]; then
           mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
           ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
         fi
 
-        # Sign inside-out: every Mach-O first, then the bundle (no --deep)
         while IFS= read -r -d '' f; do
           if file "$f" | grep -q 'Mach-O'; then
             codesign --force --sign - "$f"
@@ -164,7 +161,6 @@ jobs:
 
         codesign --force --sign - "$APP"
 
-        # Fail the build if the seal is broken. Nothing may modify the .app after this.
         codesign --verify --deep --strict --verbose=2 "$APP"
 
         for attempt in 1 2 3 4 5; do
@@ -263,14 +259,11 @@ jobs:
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
 
-        # Move plugins out of Contents/MacOS so codesign never sees them as nested code.
-        # A symlink keeps the app's expected Plugins path working.
         if [ -d "$APP/Contents/MacOS/Plugins" ]; then
           mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
           ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
         fi
 
-        # Sign inside-out: every Mach-O first, then the bundle (no --deep)
         while IFS= read -r -d '' f; do
           if file "$f" | grep -q 'Mach-O'; then
             codesign --force --sign - "$f"
@@ -279,7 +272,6 @@ jobs:
 
         codesign --force --sign - "$APP"
 
-        # Fail the build if the seal is broken. Nothing may modify the .app after this.
         codesign --verify --deep --strict --verbose=2 "$APP"
 
         hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
