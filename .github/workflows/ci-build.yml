@@ -147,13 +147,26 @@ jobs:
         chmod +x "$APP/Contents/MacOS/Skymu"
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
-        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
-          mv "$d" "${d%.smp}_smp_tmp"
-        done
-        codesign --force --deep --sign - "$APP"
-        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
-          mv "$d" "${d%_smp_tmp}.smp"
-        done
+
+        # Move plugins out of Contents/MacOS so codesign never sees them as nested code.
+        # A symlink keeps the app's expected Plugins path working.
+        if [ -d "$APP/Contents/MacOS/Plugins" ]; then
+          mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
+          ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
+        fi
+
+        # Sign inside-out: every Mach-O first, then the bundle (no --deep)
+        while IFS= read -r -d '' f; do
+          if file "$f" | grep -q 'Mach-O'; then
+            codesign --force --sign - "$f"
+          fi
+        done < <(find "$APP/Contents/MacOS" -type f -print0)
+
+        codesign --force --sign - "$APP"
+
+        # Fail the build if the seal is broken. Nothing may modify the .app after this.
+        codesign --verify --deep --strict --verbose=2 "$APP"
+
         for attempt in 1 2 3 4 5; do
           if hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"; then
             break
@@ -161,7 +174,7 @@ jobs:
           echo "hdiutil busy, retry $attempt"
           sleep 10
           if [ "$attempt" -eq 5 ]; then exit 1; fi
-        done        
+        done
 
     - name: Export macOS Intel DMG
       uses: actions/upload-artifact@v7
@@ -249,13 +262,26 @@ jobs:
         chmod +x "$APP/Contents/MacOS/Skymu"
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
-        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
-          mv "$d" "${d%.smp}_smp_tmp"
-        done
-        codesign --force --deep --sign - "$APP"
-        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
-          mv "$d" "${d%_smp_tmp}.smp"
-        done
+
+        # Move plugins out of Contents/MacOS so codesign never sees them as nested code.
+        # A symlink keeps the app's expected Plugins path working.
+        if [ -d "$APP/Contents/MacOS/Plugins" ]; then
+          mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
+          ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
+        fi
+
+        # Sign inside-out: every Mach-O first, then the bundle (no --deep)
+        while IFS= read -r -d '' f; do
+          if file "$f" | grep -q 'Mach-O'; then
+            codesign --force --sign - "$f"
+          fi
+        done < <(find "$APP/Contents/MacOS" -type f -print0)
+
+        codesign --force --sign - "$APP"
+
+        # Fail the build if the seal is broken. Nothing may modify the .app after this.
+        codesign --verify --deep --strict --verbose=2 "$APP"
+
         hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
 
     - name: Export macOS Apple Silicon DMG
