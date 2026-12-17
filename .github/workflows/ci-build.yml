@@ -153,13 +153,7 @@ jobs:
           ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
         fi
 
-        while IFS= read -r -d '' f; do
-          if file "$f" | grep -q 'Mach-O'; then
-            codesign --force --sign - "$f"
-          fi
-        done < <(find "$APP/Contents/MacOS" -type f -print0)
-
-        codesign --force --sign - "$APP"
+        codesign --force --deep --sign - "$APP"
 
         codesign --verify --deep --strict --verbose=2 "$APP"
 
@@ -264,13 +258,7 @@ jobs:
           ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
         fi
 
-        while IFS= read -r -d '' f; do
-          if file "$f" | grep -q 'Mach-O'; then
-            codesign --force --sign - "$f"
-          fi
-        done < <(find "$APP/Contents/MacOS" -type f -print0)
-
-        codesign --force --sign - "$APP"
+        codesign --force --deep --sign - "$APP"
 
         codesign --verify --deep --strict --verbose=2 "$APP"
 
