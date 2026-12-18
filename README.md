@@ -18,8 +18,13 @@ Take another breath!
 # Licensing
 
 All original assets and code in this repository, with the exceptions described below, are licensed under the GNU General Public License, version 2 or any later version (`GPL-2.0-or-later`), and copyrighted by the Skymu Team. Skymu uses several open-source libraries, all with their own licenses which are linked to in the "Open-source dependencies" section. The Skymu repository also happens to serve as the main source code host of closely related projects which are nevertheless separately licensed, such as the contents of `/Yggdrasil` (MIT License, the text of which can be found in `/Yggdrasil/LICENSE.md`), and `/Plugins/Tox/ToxCore.cs` along with `/Plugins/Tox/ToxOO.cs` (MIT License). Note that this list is non-exhaustive and any other project folders or source code files in this repository that declare their own license header or file are separately licensed. 
- 
+
+# AI Policy
+
+If you are opening a pull request, you must be able to answer any reasonable questions about the code to verify to the team that you did not vibecode it without being familiar with what it does. Exceptions are made for minor bug fixes and security patches. Vibecoded pull requests will be closed and repeated offenses may lead to you being blocked from making pull requests. AI generated issues will lead you to be blocked from creating future issues unless the AI was used to describe the context of a bug.
+
 # Build Guide
+
 For this guide, you will need Git for Windows, Visual Studio 2019 (or newer) and NSIS 3 (or newer). Support will not be provided if older build tools are used. 
 
 * [Download Git for Windows](https://git-scm.com/install/windows) and install. For the default editor, we recommend you select Notepad (or Notepad++, etc. if you have it) instead of Vim, unless of course you feel like dedicating a few days to learning how to use Vim. Stick with the default options for the other things the installer asks you.

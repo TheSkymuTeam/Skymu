@@ -147,13 +147,16 @@ jobs:
         chmod +x "$APP/Contents/MacOS/Skymu"
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
-        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
-          mv "$d" "${d%.smp}_smp_tmp"
-        done
+
+        if [ -d "$APP/Contents/MacOS/Plugins" ]; then
+          mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
+          ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
+        fi
+
         codesign --force --deep --sign - "$APP"
-        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
-          mv "$d" "${d%_smp_tmp}.smp"
-        done
+
+        codesign --verify --deep --strict --verbose=2 "$APP"
+
         for attempt in 1 2 3 4 5; do
           if hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"; then
             break
@@ -161,7 +164,7 @@ jobs:
           echo "hdiutil busy, retry $attempt"
           sleep 10
           if [ "$attempt" -eq 5 ]; then exit 1; fi
-        done        
+        done
 
     - name: Export macOS Intel DMG
       uses: actions/upload-artifact@v7
@@ -249,13 +252,16 @@ jobs:
         chmod +x "$APP/Contents/MacOS/Skymu"
         cp Info.plist "$APP/Contents/Info.plist"
         cp "out/$RID/skype.icns" "$APP/Contents/Resources/skype.icns"
-        for d in "$APP/Contents/MacOS/Plugins"/*.smp; do
-          mv "$d" "${d%.smp}_smp_tmp"
-        done
+
+        if [ -d "$APP/Contents/MacOS/Plugins" ]; then
+          mv "$APP/Contents/MacOS/Plugins" "$APP/Contents/Resources/Plugins"
+          ln -s ../Resources/Plugins "$APP/Contents/MacOS/Plugins"
+        fi
+
         codesign --force --deep --sign - "$APP"
-        for d in "$APP/Contents/MacOS/Plugins"/*_smp_tmp; do
-          mv "$d" "${d%_smp_tmp}.smp"
-        done
+
+        codesign --verify --deep --strict --verbose=2 "$APP"
+
         hdiutil create -volname "$VOL" -srcfolder "$APP" -ov -format UDZO "$DMG"
 
     - name: Export macOS Apple Silicon DMG

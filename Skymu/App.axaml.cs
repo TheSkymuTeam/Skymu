@@ -61,9 +61,9 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 2,
-            patch: 0,
+            patch: 1,
             update_name: "Final",
-            revision_name: "Crusade",
+            revision_name: "Crusade II",
             is_beta: false,
             beta_number: 0
             );
