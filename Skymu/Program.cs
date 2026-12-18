@@ -19,9 +19,9 @@ namespace Skymu
             // Windows 8 (NT 6.2) goes to ANGLE with low latency.
             // Windows 7 and earlier goes to Vulkan, then software rendering.
             // All other ANGLE modes are disabled because they are super fucking slow.
-            bool isWin8OrLater = Universal.Platform.NTVersion >= 6.2;
+            bool use_angle_render = Universal.Platform.NTVersion >= 6.2 && false; // we don't use ANGLE for now because it breaks transparency
 
-            var win32Options = isWin8OrLater
+            var win32Options = use_angle_render
                 ? new Win32PlatformOptions
                 {
                     RenderingMode = new[]
