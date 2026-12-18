@@ -36,6 +36,7 @@
     </Window.Background>
     <StackPanel>
         <Image
+            Width="232"
             Height="108"
             Margin="0,115,0,3"
             Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/brand_logo-about.png'}" />
