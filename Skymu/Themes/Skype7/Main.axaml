@@ -25,6 +25,7 @@
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theming="clr-namespace:Skymu.Theming"
     xmlns:uc="clr-namespace:Skymu.UserControls"
+    xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
     Width="1448"
@@ -180,6 +181,7 @@
         <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
         <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
         <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+        <converters:ChannelTypeLabelConverter x:Key="ChannelTypeLabelConverter" />
         <converters:TextStatusConverter x:Key="TextStatusConverter" />
         <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
         <converters:IsSelfConverter x:Key="IsSelfConverter" />
@@ -998,9 +1000,9 @@
                         Orientation="Vertical">
                         <ContentControl Content="{Binding Converter={StaticResource FormatFullActionMessageConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
                         <controls:MessageImages
+                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}"
                             Attachments="{Binding Attachments}"
-                            OpenImage="OpenImage_Click"
-                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}" />
+                            OpenImage="OpenImage_Click" />
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -1237,9 +1239,9 @@
                                     TextWrapping="Wrap" />
                                 <controls:MessageImages
                                     Attachments="{Binding Attachments}"
-                                    OpenImage="OpenImage_Click"
+                                    MaxImageHeight="220"
                                     MaxImageWidth="280"
-                                    MaxImageHeight="220" />
+                                    OpenImage="OpenImage_Click" />
                             </StackPanel>
                         </Border>
                         <Path
@@ -2429,7 +2431,10 @@
                                     <Border Background="{DynamicResource Card.Background}" />
                                 </ContentControl>
                                 <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
-                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}" PointerReleased="ChatTopbarAvatar_PointerReleased">
+                                <ContentControl
+                                    x:Name="ChatProfileArea"
+                                    Content="{Binding DataContext, ElementName=ChatArea}"
+                                    PointerReleased="ChatTopbarAvatar_PointerReleased">
                                     <ContentControl.DataTemplates>
                                         <DataTemplate DataType="yggdrasil:DirectMessage">
                                             <Grid>
@@ -2496,7 +2501,8 @@
                                                     </StackPanel>
                                                     <!--  Connection status row (online, offline, away, dnd)  -->
                                                     <StackPanel
-                                                        Margin="0,0,0,15" x:Name="StatusRow"
+                                                        x:Name="StatusRow"
+                                                        Margin="0,0,0,15"
                                                         HorizontalAlignment="Left"
                                                         Orientation="Horizontal">
                                                         <controls:SliceControl
@@ -2660,7 +2666,8 @@
                                                     Orientation="Vertical">
                                                     <!--  Server channel descriptor row  -->
                                                     <StackPanel
-                                                        Margin="0,0,0,15" x:Name="StatusRow"
+                                                        x:Name="StatusRow"
+                                                        Margin="0,0,0,15"
                                                         HorizontalAlignment="Left"
                                                         Orientation="Horizontal">
                                                         <controls:SliceControl
@@ -2676,8 +2683,31 @@
                                                             Margin="11,0,0,0"
                                                             FontFamily="Tahoma"
                                                             FontSize="11"
-                                                            Text="Server channel"
+                                                            Text="{Binding ChannelType, Converter={StaticResource ChannelTypeLabelConverter}}"
                                                             TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).IsForumContext}"
+                                                        Orientation="Horizontal">
+                                                        <TextBlock
+                                                            Margin="0,4,8,0"
+                                                            VerticalAlignment="Top"
+                                                            FontFamily="Tahoma"
+                                                            FontSize="11"
+                                                            Text="Select a post:" />
+                                                        <ComboBox
+                                                            MinWidth="220"
+                                                            MaxWidth="420"
+                                                            ItemsSource="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).ForumPosts}"
+                                                            SelectedItem="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).SelectedForumPost, Mode=TwoWay}">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="yggdrasil:ForumPost">
+                                                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
                                                     </StackPanel>
                                                     <StackPanel
                                                         Margin="0,0,0,15"

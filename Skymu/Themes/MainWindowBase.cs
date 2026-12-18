@@ -936,6 +936,10 @@ namespace Skymu.Theming
                             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
                         }
                     });
+                else if (e.PropertyName == nameof(MainViewModel.SelectedConversation))
+                {
+                    _ = SetConversation(true);
+                }
             };
 
             if (IsSkinned)
@@ -1162,10 +1166,17 @@ namespace Skymu.Theming
 
             if (value is ServerChannel channel)
             {
-                vmodel.SelectedConversation = channel;
-                vmodel.MarkConversationRead(channel);
                 RememberConversation(channel);
-                await SetConversation();
+                Spinner.IsVisible = true;
+                try
+                {
+                    await vmodel.HandleServerItemSelected(channel);
+                    await SetConversation(true);
+                }
+                finally
+                {
+                    Spinner.IsVisible = false;
+                }
             }
         }
 
@@ -2952,10 +2963,12 @@ namespace Skymu.Theming
             vmodel.ClearActiveConversation();
         }
 
-        private async Task SetConversation()
+        private async Task SetConversation(bool refreshChatArea = false)
         {
             _userScrolledUp = false;
             ClearConversation();
+            if (refreshChatArea)
+                ChatArea.DataContext = vmodel.SelectedConversation;
             OnConversationSelecting();
             SetWindow(WindowType.Chat);
             PlaceholderTextMTB = Universal.Lang.Format(

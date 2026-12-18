@@ -22,6 +22,7 @@
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
     Width="1448"
@@ -111,6 +112,7 @@
         <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
         <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
         <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+        <converters:ChannelTypeLabelConverter x:Key="ChannelTypeLabelConverter" />
         <converters:TextStatusConverter x:Key="TextStatusConverter" />
         <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
         <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
@@ -1842,8 +1844,29 @@
                                                                     StackDirection="Horizontal" />
                                                                 <TextBlock
                                                                     Margin="11,0,0,0"
-                                                                    Text="Server channel"
+                                                                    Text="{Binding ChannelType, Converter={StaticResource ChannelTypeLabelConverter}}"
                                                                     TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                            <StackPanel
+                                                                Margin="0,0,0,15"
+                                                                HorizontalAlignment="Left"
+                                                                IsVisible="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).IsForumContext}"
+                                                                Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    Margin="0,4,8,0"
+                                                                    VerticalAlignment="Top"
+                                                                    Text="Select a post:" />
+                                                                <ComboBox
+                                                                    MinWidth="220"
+                                                                    MaxWidth="420"
+                                                                    ItemsSource="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).ForumPosts}"
+                                                                    SelectedItem="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).SelectedForumPost, Mode=TwoWay}">
+                                                                    <ComboBox.ItemTemplate>
+                                                                        <DataTemplate x:DataType="yggdrasil:ForumPost">
+                                                                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                                        </DataTemplate>
+                                                                    </ComboBox.ItemTemplate>
+                                                                </ComboBox>
                                                             </StackPanel>
                                                             <StackPanel
                                                                 Margin="0,0,0,15"

@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Yggdrasil API copyright © OmegaAOL 2026.
+// Yggdrasil API copyright ï¿½ OmegaAOL 2026.
 /*==========================================================*/
 // License: https://opensource.org/license/mit
 // SPDX-License-Identifier: MIT
@@ -394,6 +394,34 @@ namespace Yggdrasil.Models
             ChannelType = channel_type;
             CategoryID = category_id;
             Position = position;
+        }
+    }
+
+    public class ForumPost : ServerChannel
+    {
+        public string ForumChannelID { get; }
+        public DateTime CreatedAt { get; }
+        public int MessageCount { get; set; }
+
+        public ForumPost(
+            string name,
+            string identifier,
+            string parent_server_id,
+            string forum_channel_id,
+            int unread_count,
+            string category_id = null,
+            int position = 0,
+            string description = null,
+            DateTime? created_at = null,
+            DateTime? last_message_time = null,
+            int message_count = 0
+        )
+            : base(name, identifier, parent_server_id, unread_count, ChannelType.Standard, category_id, position, description)
+        {
+            ForumChannelID = forum_channel_id;
+            CreatedAt = created_at ?? DateTime.MinValue;
+            LastMessageTime = last_message_time ?? CreatedAt;
+            MessageCount = message_count;
         }
     }
 

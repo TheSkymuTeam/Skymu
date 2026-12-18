@@ -238,4 +238,9 @@ namespace Yggdrasil
         /// </summary>
         ObservableCollection<ExtraConfiguration> ExtraConfigurations { get; }
     }
+
+    public interface IForum
+    {
+        Task<List<ForumPost>> FetchForumPosts(ServerChannel forumChannel);
+    }
 }

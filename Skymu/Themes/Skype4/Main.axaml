@@ -22,6 +22,7 @@
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
     Width="1448"
@@ -57,206 +58,207 @@
         </Style>
     </Window.Styles>
     <Window.Resources>
-        
-        
-        
+
+
+
         <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
-        </ResourceDictionary.MergedDictionaries>
-<ControlTheme x:Key="TitlebarTextStyle" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,0,0,0" />
-            <Setter Property="IsVisible" Value="False" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Panel.ZIndex" Value="2" />
-            <Setter Property="FontFamily" Value="Arial" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Text" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
-        </ControlTheme>
-        
-
-        <!--  CONTACT ITEM TEMPLATE START  -->
-        <!--  shared style for both targeted templates  -->
-        <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </ControlTheme>
-        
-        <ImageBrush
-            x:Key="SBrush"
-            Source="Assets/Themeable/main_selection-background.png"
-            Stretch="Fill" />
-        <converters:BoolToBrushConverter
-            x:Key="SelectedToSelectionBrush"
-            FalseBrush="Transparent"
-            TrueBrush="{StaticResource SBrush}" />
-        <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
-        <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
-        <converters:SenderToColorConverter x:Key="SenderToColorConverter" />
-        <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
-        <converters:NullDependentMarginConverter x:Key="NullDependentMarginConverter" />
-        <converters:NullDependentBoolean x:Key="NullDependentBoolean" />
-        <converters:StatusToTextConverter x:Key="StatIntToText" />
-        <converters:BoolToWhiteForegroundConverter
-            x:Key="SelectedToWhite"
-            FalseBrushResourceKey="Text.VeryHighContrast"
-            TrueBrush="White" />
-        <converters:BoolToWhiteForegroundConverter
-            x:Key="SelectedToWhiteFromLow"
-            FalseBrushResourceKey="Text.LowContrast"
-            TrueBrush="White" />
-        <converters:BoolToDoubleConverter
-            x:Key="BoolToAngle"
-            FalseValue="0"
-            TrueValue="90" />
-        <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
-        <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
-        <converters:HalfValueConverter x:Key="HalfValueConverter" />
-        <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
-        <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
-        <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
-        <converters:TextStatusConverter x:Key="TextStatusConverter" />
-        <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
-        <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
-        <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
-        <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
-        <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
-        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <ControlTheme x:Key="TitlebarTextStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,0" />
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Panel.ZIndex" Value="2" />
+                <Setter Property="FontFamily" Value="Arial" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Text" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </ControlTheme>
 
 
-        <!--  COMPACT RECENTS TEMPLATES START  -->
-        <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
-            <Border
-                Height="20"
-                Margin="0"
-                Padding="8,0"
-                Background="{DynamicResource Sidebar.Header}">
-                <TextBlock
-                    Margin="2,0,0,1"
-                    VerticalAlignment="Center"
-                    Foreground="{DynamicResource Text.VeryHighContrast}"
-                    Text="{Binding DateText}" />
-            </Border>
-        </DataTemplate>
-        <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
-        <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
-        <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
-            <Grid Height="22" Margin="8,1,2,1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="18" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <controls:SliceControl
-                    Grid.Column="0"
-                    Width="14"
-                    Height="14"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
-                    ElementCount="22"
-                    HoverIndex="-1"
-                    PressedIndex="-1"
-                    SliceMode="0"
-                    Source="Assets/Universal/icon_skype-status-small.png"
-                    StackDirection="Horizontal" />
-                <TextBlock
-                    x:Name="compactName"
-                    Grid.Column="1"
-                    Margin="6,0,4,0"
-                    VerticalAlignment="Center"
-                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
-                    Text="{Binding DisplayName}"
-                    TextTrimming="CharacterEllipsis">
-                    <TextBlock.FontWeight>
-                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
-                            <Binding Path="UnreadCount" />
-                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
-                        </MultiBinding>
-                    </TextBlock.FontWeight>
-                </TextBlock>
+            <!--  CONTACT ITEM TEMPLATE START  -->
+            <!--  shared style for both targeted templates  -->
+            <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontFamily" Value="Tahoma" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </ControlTheme>
+
+            <ImageBrush
+                x:Key="SBrush"
+                Source="Assets/Themeable/main_selection-background.png"
+                Stretch="Fill" />
+            <converters:BoolToBrushConverter
+                x:Key="SelectedToSelectionBrush"
+                FalseBrush="Transparent"
+                TrueBrush="{StaticResource SBrush}" />
+            <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
+            <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
+            <converters:SenderToColorConverter x:Key="SenderToColorConverter" />
+            <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
+            <converters:NullDependentMarginConverter x:Key="NullDependentMarginConverter" />
+            <converters:NullDependentBoolean x:Key="NullDependentBoolean" />
+            <converters:StatusToTextConverter x:Key="StatIntToText" />
+            <converters:BoolToWhiteForegroundConverter
+                x:Key="SelectedToWhite"
+                FalseBrushResourceKey="Text.VeryHighContrast"
+                TrueBrush="White" />
+            <converters:BoolToWhiteForegroundConverter
+                x:Key="SelectedToWhiteFromLow"
+                FalseBrushResourceKey="Text.LowContrast"
+                TrueBrush="White" />
+            <converters:BoolToDoubleConverter
+                x:Key="BoolToAngle"
+                FalseValue="0"
+                TrueValue="90" />
+            <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+            <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
+            <converters:HalfValueConverter x:Key="HalfValueConverter" />
+            <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
+            <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
+            <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+            <converters:ChannelTypeLabelConverter x:Key="ChannelTypeLabelConverter" />
+            <converters:TextStatusConverter x:Key="TextStatusConverter" />
+            <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
+            <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
+            <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
+            <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+            <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+            <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
+
+
+            <!--  COMPACT RECENTS TEMPLATES START  -->
+            <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
                 <Border
-                    x:Name="compactUnread"
-                    Grid.Column="2"
-                    Height="16"
-                    MinWidth="16"
+                    Height="20"
                     Margin="0"
-                    Padding="4,0"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="8"
-                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    Padding="8,0"
+                    Background="{DynamicResource Sidebar.Header}">
                     <TextBlock
-                        HorizontalAlignment="Center"
+                        Margin="2,0,0,1"
                         VerticalAlignment="Center"
-                        FontSize="10"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource Text.VeryLowContrast}"
-                        Text="{Binding UnreadCount}" />
+                        Foreground="{DynamicResource Text.VeryHighContrast}"
+                        Text="{Binding DateText}" />
                 </Border>
-            </Grid>
-        </DataTemplate>
-        <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
-            <Grid Height="22" Margin="8,1,2,1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="18" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <controls:SliceControl
-                    Grid.Column="0"
-                    Width="14"
-                    Height="14"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    DefaultIndex="21"
-                    ElementCount="22"
-                    HoverIndex="-1"
-                    PressedIndex="-1"
-                    SliceMode="0"
-                    Source="Assets/Universal/icon_skype-status-small.png"
-                    StackDirection="Horizontal" />
-                <TextBlock
-                    x:Name="compactGroupName"
-                    Grid.Column="1"
-                    Margin="6,0,4,0"
-                    VerticalAlignment="Center"
-                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
-                    Text="{Binding DisplayName}"
-                    TextTrimming="CharacterEllipsis">
-                    <TextBlock.FontWeight>
-                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
-                            <Binding Path="UnreadCount" />
-                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
-                        </MultiBinding>
-                    </TextBlock.FontWeight>
-                </TextBlock>
-                <Border
-                    x:Name="compactGroupUnread"
-                    Grid.Column="2"
-                    Height="16"
-                    MinWidth="16"
-                    Margin="0"
-                    Padding="4,0"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource Unread.Badge.Background}"
-                    CornerRadius="8"
-                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+            </DataTemplate>
+            <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
+            <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
+            <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
+                <Grid Height="22" Margin="8,1,2,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:SliceControl
+                        Grid.Column="0"
+                        Width="14"
+                        Height="14"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                        ElementCount="22"
+                        HoverIndex="-1"
+                        PressedIndex="-1"
+                        SliceMode="0"
+                        Source="Assets/Universal/icon_skype-status-small.png"
+                        StackDirection="Horizontal" />
                     <TextBlock
-                        HorizontalAlignment="Center"
+                        x:Name="compactName"
+                        Grid.Column="1"
+                        Margin="6,0,4,0"
                         VerticalAlignment="Center"
-                        FontSize="10"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource Text.VeryLowContrast}"
-                        Text="{Binding UnreadCount}" />
-                </Border>
-            </Grid>
-        </DataTemplate>
-        <!--  COMPACT RECENTS TEMPLATES END  -->
-    </ResourceDictionary>
+                        Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                        Text="{Binding DisplayName}"
+                        TextTrimming="CharacterEllipsis">
+                        <TextBlock.FontWeight>
+                            <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                            </MultiBinding>
+                        </TextBlock.FontWeight>
+                    </TextBlock>
+                    <Border
+                        x:Name="compactUnread"
+                        Grid.Column="2"
+                        Height="16"
+                        MinWidth="16"
+                        Margin="0"
+                        Padding="4,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource Unread.Badge.Background}"
+                        CornerRadius="8"
+                        IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="10"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource Text.VeryLowContrast}"
+                            Text="{Binding UnreadCount}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
+                <Grid Height="22" Margin="8,1,2,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:SliceControl
+                        Grid.Column="0"
+                        Width="14"
+                        Height="14"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        DefaultIndex="21"
+                        ElementCount="22"
+                        HoverIndex="-1"
+                        PressedIndex="-1"
+                        SliceMode="0"
+                        Source="Assets/Universal/icon_skype-status-small.png"
+                        StackDirection="Horizontal" />
+                    <TextBlock
+                        x:Name="compactGroupName"
+                        Grid.Column="1"
+                        Margin="6,0,4,0"
+                        VerticalAlignment="Center"
+                        Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                        Text="{Binding DisplayName}"
+                        TextTrimming="CharacterEllipsis">
+                        <TextBlock.FontWeight>
+                            <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                            </MultiBinding>
+                        </TextBlock.FontWeight>
+                    </TextBlock>
+                    <Border
+                        x:Name="compactGroupUnread"
+                        Grid.Column="2"
+                        Height="16"
+                        MinWidth="16"
+                        Margin="0"
+                        Padding="4,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource Unread.Badge.Background}"
+                        CornerRadius="8"
+                        IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="10"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource Text.VeryLowContrast}"
+                            Text="{Binding UnreadCount}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <!--  COMPACT RECENTS TEMPLATES END  -->
+        </ResourceDictionary>
     </Window.Resources>
     <Window.DataTemplates>
         <DataTemplate DataType="{x:Type global:DateHeaderItem}">
@@ -632,9 +634,9 @@
                         Orientation="Vertical">
                         <ContentControl Content="{Binding Converter={StaticResource FormatFullActionMessageConverter}}" IsVisible="{Binding Text, Converter={StaticResource NullDependentVisibilityConverter}}" />
                         <controls:MessageImages
+                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}"
                             Attachments="{Binding Attachments}"
-                            OpenImage="OpenImage_Click"
-                            Margin="{Binding Converter={StaticResource NullDependentMarginConverter}}" />
+                            OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
@@ -663,9 +665,7 @@
             </Grid>
         </DataTemplate>
         <DataTemplate DataType="{x:Type yggdrasil:Message}">
-            <Grid
-                HorizontalAlignment="Stretch"
-                Tag="{DynamicResource Lang}">
+            <Grid HorizontalAlignment="Stretch" Tag="{DynamicResource Lang}">
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
@@ -764,9 +764,9 @@
                             </ContentControl.Background>
                         </ContentControl>
                         <controls:MessageImages
+                            Margin="{Binding Text, Converter={StaticResource NullDependentMarginConverter}}"
                             Attachments="{Binding Attachments}"
-                            OpenImage="OpenImage_Click"
-                            Margin="{Binding Text, Converter={StaticResource NullDependentMarginConverter}}" />
+                            OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
                     </StackPanel>
                     <!--  Timestamp  -->
@@ -1989,13 +1989,35 @@
                                                             Orientation="Vertical">
                                                             <!--  Server channel descriptor row  -->
                                                             <StackPanel
-                                                                Margin="0,0,0,15" x:Name="StatusRow"
+                                                                x:Name="StatusRow"
+                                                                Margin="0,0,0,15"
                                                                 HorizontalAlignment="Left"
                                                                 Orientation="Horizontal">
                                                                 <TextBlock
                                                                     Margin="11,0,0,0"
-                                                                    Text="Server channel"
+                                                                    Text="{Binding ChannelType, Converter={StaticResource ChannelTypeLabelConverter}}"
                                                                     TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                            <StackPanel
+                                                                Margin="0,0,0,15"
+                                                                HorizontalAlignment="Left"
+                                                                IsVisible="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).IsForumContext}"
+                                                                Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    Margin="0,4,8,0"
+                                                                    VerticalAlignment="Top"
+                                                                    Text="Select a post:" />
+                                                                <ComboBox
+                                                                    MinWidth="220"
+                                                                    MaxWidth="420"
+                                                                    ItemsSource="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).ForumPosts}"
+                                                                    SelectedItem="{Binding $parent[theming:MainWindowBase].((vm:MainViewModel)DataContext).SelectedForumPost, Mode=TwoWay}">
+                                                                    <ComboBox.ItemTemplate>
+                                                                        <DataTemplate x:DataType="yggdrasil:ForumPost">
+                                                                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                                        </DataTemplate>
+                                                                    </ComboBox.ItemTemplate>
+                                                                </ComboBox>
                                                             </StackPanel>
                                                             <StackPanel
                                                                 Margin="0,0,0,15"

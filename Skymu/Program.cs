@@ -15,7 +15,7 @@ namespace Skymu
         }
 
         public static AppBuilder BuildAvaloniaApp()
-        {
+        {   
             // Windows 8 (NT 6.2) goes to ANGLE with low latency.
             // Windows 7 and earlier goes to Vulkan, then software rendering.
             // All other ANGLE modes are disabled because they are super fucking slow.

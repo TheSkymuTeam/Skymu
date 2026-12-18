@@ -89,6 +89,36 @@ namespace Skymu.ViewModels
             set => SetProperty(ref _selectedConversation, value);
         }
 
+        public ObservableCollection<ForumPost> ForumPosts { get; } = new ObservableCollection<ForumPost>();
+
+        private ForumPost _selectedForumPost;
+        public ForumPost SelectedForumPost
+        {
+            get => _selectedForumPost;
+            set
+            {
+                if (ReferenceEquals(_selectedForumPost, value)) return;
+                _selectedForumPost = value;
+                OnPropertyChanged(nameof(SelectedForumPost));
+                if (value != null)
+                    _ = OpenForumPost(value);
+            }
+        }
+
+        private ServerChannel _currentForumChannel;
+        public ServerChannel CurrentForumChannel
+        {
+            get => _currentForumChannel;
+            set
+            {
+                _currentForumChannel = value;
+                OnPropertyChanged(nameof(CurrentForumChannel));
+                OnPropertyChanged(nameof(IsForumContext));
+            }
+        }
+
+        public bool IsForumContext => CurrentForumChannel != null;
+
         public Conversation ContextMenuConversation { get; set; }
 
         private bool _isLoadingConversation;
@@ -981,6 +1011,7 @@ namespace Skymu.ViewModels
         /// <summary> For external usages </summary>
         public void SelectConversation(Conversation conversation)
         {
+            ClearForumContext();
             SelectedConversation = conversation;
             MarkConversationRead(conversation);
             ConversationChanged?.Invoke(conversation, EventArgs.Empty);
@@ -990,15 +1021,31 @@ namespace Skymu.ViewModels
         {
             if (selectedItem == null)
                 return;
+            ClearForumContext();
             SelectedConversation = (Conversation)selectedItem;
             MarkConversationRead(SelectedConversation);
             await SetConversation();
         }
 
-        public async void HandleServerItemSelected(ServerChannel channel)
+        public async Task HandleServerItemSelected(ServerChannel channel)
         {
             if (channel == null)
                 return;
+            if (channel is ForumPost post)
+            {
+                CurrentForumChannel = ResolveForumChannel(post);
+                await LoadForumPosts(CurrentForumChannel, post.Identifier);
+                return;
+            }
+            if (channel.ChannelType == ChannelType.Forum)
+            {
+                CurrentForumChannel = channel;
+                SelectedConversation = channel;
+                MarkConversationRead(channel);
+                await LoadForumPosts(channel, null);
+                return;
+            }
+            ClearForumContext();
             SelectedConversation = channel;
             MarkConversationRead(channel);
             await SetConversation();
@@ -1039,6 +1086,85 @@ namespace Skymu.ViewModels
                     EnsureAvatarHydrated(msg.Author);
                 }
             }
+        }
+
+        private void ClearForumContext()
+        {
+            if (ForumPosts.Count > 0)
+                ForumPosts.Clear();
+            _selectedForumPost = null;
+            OnPropertyChanged(nameof(SelectedForumPost));
+            CurrentForumChannel = null;
+        }
+
+        private ServerChannel ResolveForumChannel(ForumPost post)
+        {
+            if (post == null || ServerList == null)
+                return null;
+            return ServerList
+                .SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
+                .FirstOrDefault(c => c.Identifier == post.ForumChannelID);
+        }
+
+        private async Task LoadForumPosts(ServerChannel forumChannel, string preferredPostId)
+        {
+            ForumPosts.Clear();
+            _selectedForumPost = null;
+            OnPropertyChanged(nameof(SelectedForumPost));
+
+            if (forumChannel == null || Universal.Plugin is not IForum forum)
+            {
+                CurrentForumChannel = null;
+                OnPropertyChanged(nameof(IsForumContext));
+                await SetConversation();
+                return;
+            }
+
+            try
+            {
+                List<ForumPost> posts = await forum.FetchForumPosts(forumChannel) ?? new List<ForumPost>();
+                foreach (ForumPost post in posts
+                    .OrderByDescending(p => p.LastMessageTime == DateTime.MinValue ? p.CreatedAt : p.LastMessageTime)
+                    .ThenByDescending(p => p.CreatedAt))
+                {
+                    ForumPosts.Add(post);
+                }
+            }
+            catch (Exception ex)
+            {
+                Universal.ExceptionHandler(ex);
+            }
+
+            ForumPost selected = null;
+            if (!string.IsNullOrWhiteSpace(preferredPostId))
+                selected = ForumPosts.FirstOrDefault(p => p.Identifier == preferredPostId);
+            selected ??= ForumPosts.FirstOrDefault();
+
+            if (selected != null)
+            {
+                _selectedForumPost = selected;
+                OnPropertyChanged(nameof(SelectedForumPost));
+                SelectedConversation = selected;
+                MarkConversationRead(selected);
+                await SetConversation();
+            }
+            else
+            {
+                SelectedConversation = forumChannel;
+                await SetConversation();
+            }
+        }
+
+        private async Task OpenForumPost(ForumPost post)
+        {
+            if (post == null)
+                return;
+            if (SelectedConversation?.Identifier != post.Identifier)
+            {
+                SelectedConversation = post;
+                MarkConversationRead(post);
+            }
+            await SetConversation();
         }
 
         public async Task SetConversation()

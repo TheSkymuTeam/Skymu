@@ -33,7 +33,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -2227,6 +2227,99 @@ namespace Discord
         }
 
         #endregion
+
+        public async Task<List<ForumPost>> FetchForumPosts(ServerChannel forumChannel)
+        {
+            var results = new List<ForumPost>();
+            if (forumChannel == null || string.IsNullOrWhiteSpace(forumChannel.Identifier))
+                return results;
+
+            try
+            {
+                string guildId = forumChannel.ParentServerID;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+
+                if (!string.IsNullOrWhiteSpace(guildId))
+                {
+                    var guilds = WebSocketManager.GetGuilds();
+                    foreach (var guildNode in guilds.OfType<JsonObject>())
+                    {
+                        if (!string.Equals(guildNode["id"]?.GetValue<string>(), guildId, StringComparison.Ordinal))
+                            continue;
+                        if (guildNode["threads"] is JsonArray guildThreads)
+                        {
+                            foreach (var thread in guildThreads.OfType<JsonObject>())
+                                AddForumPostIfMatch(results, seen, thread, forumChannel);
+                        }
+                        break;
+                    }
+
+                    string active = await Client.Send($"/guilds/{guildId}/threads/active", HttpMethod.Get, DiscordToken);
+                    var activeParsed = JsonNode.Parse(active);
+                    if (activeParsed is JsonObject activeObj && activeObj["threads"] is JsonArray activeThreads)
+                    {
+                        foreach (var thread in activeThreads.OfType<JsonObject>())
+                            AddForumPostIfMatch(results, seen, thread, forumChannel);
+                    }
+                }
+
+                string archived = await Client.Send($"/channels/{forumChannel.Identifier}/threads/archived/public?limit=50", HttpMethod.Get, DiscordToken);
+                var archivedParsed = JsonNode.Parse(archived);
+                if (archivedParsed is JsonObject archivedObj && archivedObj["threads"] is JsonArray archivedThreads)
+                {
+                    foreach (var thread in archivedThreads.OfType<JsonObject>())
+                        AddForumPostIfMatch(results, seen, thread, forumChannel);
+                }
+            }
+            catch
+            {
+            }
+
+            return results
+                .OrderByDescending(p => p.LastMessageTime == DateTime.MinValue ? p.CreatedAt : p.LastMessageTime)
+                .ThenByDescending(p => p.CreatedAt)
+                .ToList();
+        }
+
+        private void AddForumPostIfMatch(List<ForumPost> results, HashSet<string> seen, JsonObject thread, ServerChannel forumChannel)
+        {
+            string parentId = thread["parent_id"]?.GetValue<string>();
+            if (!string.Equals(parentId, forumChannel.Identifier, StringComparison.Ordinal))
+                return;
+            string id = thread["id"]?.GetValue<string>();
+            string name = thread["name"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(name) || !seen.Add(id))
+                return;
+
+            DateTime createdAt = DateTime.MinValue;
+            string createTimestamp = thread["thread_metadata"]?["create_timestamp"]?.GetValue<string>();
+            if (!string.IsNullOrWhiteSpace(createTimestamp))
+                DateTime.TryParse(createTimestamp, null, System.Globalization.DateTimeStyles.RoundtripKind, out createdAt);
+            if (createdAt == DateTime.MinValue)
+                createdAt = GetTimestampFromSnowflake(id);
+
+            DateTime lastMessageTime = DateTime.MinValue;
+            string lastMessageId = thread["last_message_id"]?.GetValue<string>();
+            if (!string.IsNullOrWhiteSpace(lastMessageId))
+                lastMessageTime = GetTimestampFromSnowflake(lastMessageId);
+
+            int messageCount = 0;
+            int.TryParse(thread["message_count"]?.ToString(), out messageCount);
+
+            results.Add(new ForumPost(
+                name,
+                id,
+                forumChannel.ParentServerID,
+                forumChannel.Identifier,
+                0,
+                forumChannel.CategoryID,
+                0,
+                null,
+                createdAt,
+                lastMessageTime == DateTime.MinValue ? (DateTime?)null : lastMessageTime,
+                messageCount
+            ));
+        }
 
         #region Disposal
 
