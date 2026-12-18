@@ -41,8 +41,31 @@ using Skymu.ViewModels;
 
 namespace Skymu.Skype7
 {
-    public partial class Main : MainWindowBase
+    public partial class Main : MainWindowBase, ISplitShellWindow
     {
+        public bool JoinEnabled { get; set; } = true;
+        public Action JoinAction { get; set; }
+
+        public Main(Control detachedContent, string title, bool joinEnabled)
+        {
+            InitializeComponent();
+            _shellWindow = true;
+            Title = string.IsNullOrWhiteSpace(title) ? "Skymu" : title;
+            JoinEnabled = joinEnabled;
+            InitializeShellWindow(useNativeFrame: !joinEnabled);
+            var contentArea = this.FindControl<Grid>("ContentArea");
+            if (contentArea != null)
+            {
+                contentArea.Children.Clear();
+                contentArea.ColumnDefinitions.Clear();
+                contentArea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                detachedContent.HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch;
+                detachedContent.VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch;
+                Grid.SetColumn(detachedContent, 0);
+                contentArea.Children.Add(detachedContent);
+            }
+            try { this.Icon = new WindowIcon(global::Avalonia.Platform.AssetLoader.Open(new Uri("avares://Skymu/Themes/" + Universal.Theme + "/Assets/Universal/chat.ico"))); } catch { }
+        }
         #region Variables
 
         // Constants
@@ -84,7 +107,7 @@ namespace Skymu.Skype7
             base.SetWindow(type, force);
             // clearing recent selection refreshse DisplayName binding and wipes the title set inside ShowHomeView, this add it back
             if (type == WindowType.Home)
-                Topbar.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"];
+                { var __c = Part<global::Skymu.Controls.SliceControl>("Topbar"); if (__c != null) __c.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"]; }
         }
 
         protected override void ShowHomeView()
@@ -92,17 +115,17 @@ namespace Skymu.Skype7
             ToggleStatusBoxSelection(true);
             CallButton.Text = "";
             CallDropdown.Opacity = 0;
-            HeaderStar.IsVisible = false;
-            HeaderSubtitle.Text = "";
-            ParticipantStrip.IsVisible = false;
-            ParticipantStrip.Height = 0;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("HeaderStar"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.TextBlock>("HeaderSubtitle"); if (__c != null) __c.Text = ""; }
+            { var __c = Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip"); if (__c != null) __c.IsVisible = false; }
+            Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip")!.Height = 0;
 
-            Topbar.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"];
+            { var __c = Part<global::Skymu.Controls.SliceControl>("Topbar"); if (__c != null) __c.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"]; }
             ChatProfileArea.IsVisible = false;
-            MessageWindow.IsVisible = false;
-            ChatTopBarBorder.IsVisible = false;
-            HomeFrame.IsVisible = false;
-            HomeUnavailableFrame.IsVisible = true;
+            { var __c = Part<global::Avalonia.Controls.Control>("MessageWindow"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.Border>("ChatTopBarBorder"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.ContentControl>("HomeFrame"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.Control>("HomeUnavailableFrame"); if (__c != null) __c.IsVisible = true; }
         }
 
         protected override void ShowChatView()
@@ -110,23 +133,23 @@ namespace Skymu.Skype7
             ToggleStatusBoxSelection(false);
             CallButton.Text = "";
             CallDropdown.Opacity = 0;
-            HeaderStar.IsVisible = true;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("HeaderStar"); if (__c != null) __c.IsVisible = false; }
             UpdateHeaderSubtitle();
-            ParticipantStrip.IsVisible = false;
-            ParticipantStrip.Height = 0;
+            { var __c = Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip"); if (__c != null) __c.IsVisible = false; }
+            Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip")!.Height = 0;
 
-            ChatTopBarBorder.IsVisible = true;
+            { var __c = Part<global::Avalonia.Controls.Border>("ChatTopBarBorder"); if (__c != null) __c.IsVisible = false; }
             ChatProfileArea.IsVisible = true;
-            MessageWindow.IsVisible = true;
-            HomeUnavailableFrame.IsVisible = false;
-            HomeFrame.IsVisible = false;
+            { var __c = Part<global::Avalonia.Controls.Control>("MessageWindow"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.Control>("HomeUnavailableFrame"); if (__c != null) __c.IsVisible = true; }
+            { var __c = Part<global::Avalonia.Controls.ContentControl>("HomeFrame"); if (__c != null) __c.IsVisible = false; }
             UseComposerHint();
             LayoutChatColumn();
         }
 
         private void ToggleStatusBoxSelection(bool selected)
         {
-            HomeButton.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
+            Part<global::Skymu.Controls.SliceControl>("HomeButton")?.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
         }
 
         #endregion
@@ -137,7 +160,7 @@ namespace Skymu.Skype7
         {
             SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
             _currentTab = tab_to_select;
-            AddContactGrid.IsVisible = false;
+            { var __c = Part<global::Avalonia.Controls.Control>("AddContactGrid"); if (__c != null) __c.IsVisible = false; }
             SidebarTabs.IsVisible = true;
             ApplyTabColors();
         }
@@ -145,35 +168,35 @@ namespace Skymu.Skype7
         void ApplyTabColors()
         {
             bool contacts = _currentTab != null && _currentTab.Name == "btnContacts";
-            TabContactsLabel.Foreground = contacts ? TabBlue : TabDark;
-            TabRecentsLabel.Foreground = contacts ? TabDark : TabBlue;
-            TabContactsMark.IsVisible = contacts;
-            TabRecentsMark.IsVisible = !contacts;
+            Part<global::Avalonia.Controls.TextBlock>("TabContactsLabel")!.Foreground = contacts ? TabBlue : TabDark;
+            Part<global::Avalonia.Controls.TextBlock>("TabRecentsLabel")!.Foreground = contacts ? TabDark : TabBlue;
+            { var __c = Part<global::Avalonia.Controls.Control>("TabContactsMark"); if (__c != null) __c.IsVisible = contacts; }
+            { var __c = Part<global::Avalonia.Controls.Control>("TabRecentsMark"); if (__c != null) __c.IsVisible = !contacts; }
         }
 
-        private void SidebarTab_Hover(object sender, PointerEventArgs e)
+        internal void SidebarTab_Hover(object sender, PointerEventArgs e)
         {
             var tab = sender as SliceControl;
             if (tab == null || tab == _currentTab)
                 return;
             if (tab.Name == "btnContacts")
-                TabContactsLabel.Foreground = TabBlue;
+                Part<global::Avalonia.Controls.TextBlock>("TabContactsLabel")!.Foreground = TabBlue;
             else if (tab.Name == "btnRecents")
-                TabRecentsLabel.Foreground = TabBlue;
+                Part<global::Avalonia.Controls.TextBlock>("TabRecentsLabel")!.Foreground = TabBlue;
         }
 
-        private void SidebarTab_Leave(object sender, PointerEventArgs e)
+        internal void SidebarTab_Leave(object sender, PointerEventArgs e)
         {
             ApplyTabColors();
         }
 
         private void SelectSidebarTopRowButton(SliceControl to_select)
         {
-            if (to_select == AddContactButton)
+            if (to_select == Part<global::Skymu.Controls.SliceControl>("AddContactButton")!)
                 SetPlaceholder(SearchBox, Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"], true);
             else
                 SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
-            foreach (var tab in new[] { HomeButton, AddContactButton })
+            foreach (var tab in new[] { Part<global::Skymu.Controls.SliceControl>("HomeButton")!, Part<global::Skymu.Controls.SliceControl>("AddContactButton")! })
             {
                 if (tab == to_select)
                     tab.SetState(ButtonVisualState.Pressed);
@@ -196,18 +219,18 @@ namespace Skymu.Skype7
 
         #region Event handlers
 
-        private void HomeButton_Click(object sender, PointerReleasedEventArgs e)
+        internal void HomeButton_Click(object sender, PointerReleasedEventArgs e)
         {
             _ = SelectTab(_currentTab);
             SetWindow(WindowType.Home);
-            SelectSidebarTopRowButton(HomeButton);
+            SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("HomeButton")!);
         }
 
-        private async void AddContact_Close(object sender, PointerReleasedEventArgs e)
+        internal async void AddContact_Close(object sender, PointerReleasedEventArgs e)
         {
             await SelectTab(_currentTab);
             if (current_window == WindowType.Home)
-                SelectSidebarTopRowButton(HomeButton);
+                SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("HomeButton")!);
             else
             {
                 SelectSidebarTopRowButton(null);
@@ -224,11 +247,11 @@ namespace Skymu.Skype7
             }
         }
 
-        protected override void AddContact_Click(object sender, PointerReleasedEventArgs e)
+        internal override void AddContact_Click(object sender, PointerReleasedEventArgs e)
         {
             if (!(Universal.Plugin is IListManagement))
             {
-                AddContactButton.SetState(ButtonVisualState.Default);
+                Part<global::Skymu.Controls.SliceControl>("AddContactButton")?.SetState(ButtonVisualState.Default);
                 SoundManager.Play("CALL_ERROR1");
                 Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
                 return;
@@ -238,23 +261,25 @@ namespace Skymu.Skype7
             SidebarTabs.IsVisible = false;
             ConversationList.IsVisible = false;
             ServersList.IsVisible = false;
-            AddContactGrid.IsVisible = true;
-            SelectSidebarTopRowButton(AddContactButton);
+            var addGrid = Part<global::Avalonia.Controls.Control>("AddContactGrid");
+            if (addGrid != null) addGrid.IsVisible = true;
+            SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("AddContactButton")!);
             SearchBox.Focus();
         }
 
-        protected override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
+        internal override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
         {
             PseudoSearchBox.SetState(ButtonVisualState.Default);
+            var addGrid2 = Part<global::Avalonia.Controls.Control>("AddContactGrid");
             SetPlaceholder(SearchBox,
-                AddContactGrid.IsVisible == true ?
+                addGrid2?.IsVisible == true ?
                 Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"] :
                 Universal.Lang["sCONTACT_QF_HINT"],
                 true
             );
         }
 
-        protected override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
+        internal override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
         {
             SoundManager.Play("CALL_ERROR1");
             Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
@@ -268,7 +293,7 @@ namespace Skymu.Skype7
 
         protected override void OnConversationSelecting()
         {
-            Topbar.Text = vmodel.SelectedConversation?.DisplayName;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("Topbar"); if (__c != null) __c.Text = vmodel.SelectedConversation?.DisplayName; }
             UpdateHeaderSubtitle();
         }
 
@@ -277,20 +302,20 @@ namespace Skymu.Skype7
             if (vmodel.SelectedConversation is DirectMessage dm)
             {
                 string status = dm.Partner?.Status;
-                HeaderSubtitle.Text = string.IsNullOrWhiteSpace(status)
+                { var __c = Part<global::Avalonia.Controls.TextBlock>("HeaderSubtitle"); if (__c != null) __c.Text = string.IsNullOrWhiteSpace(status)
                     || status.IndexOf("participant", StringComparison.OrdinalIgnoreCase) >= 0
                     ? ""
-                    : status;
+                    : status; }
             }
             else if (vmodel.SelectedConversation is Group group)
             {
-                HeaderSubtitle.Text = group.Members == null
+                { var __c = Part<global::Avalonia.Controls.TextBlock>("HeaderSubtitle"); if (__c != null) __c.Text = group.Members == null
                     ? ""
-                    : group.Members.Length + " participants";
+                    : group.Members.Length + " participants"; }
             }
             else
             {
-                HeaderSubtitle.Text = "";
+                { var __c = Part<global::Avalonia.Controls.TextBlock>("HeaderSubtitle"); if (__c != null) __c.Text = ""; }
             }
         }
 
@@ -325,18 +350,18 @@ namespace Skymu.Skype7
                 MessageTextBox.Foreground = ComposerHintBrush;
         }
 
-        protected override void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
+        internal override void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
         {
             base.MessageTextBox_Focused(sender, e);
-            if (ComposerLine != null)
-                ComposerLine.Background = new SolidColorBrush(Color.FromRgb(0x00, 0xAF, 0xF0));
+            if (Part<global::Avalonia.Controls.Border>("ComposerLine")! != null)
+                Part<global::Avalonia.Controls.Border>("ComposerLine")!.Background = new SolidColorBrush(Color.FromRgb(0x00, 0xAF, 0xF0));
         }
 
-        protected override void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
+        internal override void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
         {
             base.MessageTextBox_Unfocused(sender, e);
-            if (ComposerLine != null)
-                ComposerLine.Background = new SolidColorBrush(Color.FromRgb(0x66, 0xCF, 0xF6));
+            if (Part<global::Avalonia.Controls.Border>("ComposerLine")! != null)
+                Part<global::Avalonia.Controls.Border>("ComposerLine")!.Background = new SolidColorBrush(Color.FromRgb(0x66, 0xCF, 0xF6));
             if (MessageTextBox?.Tag as string == "PLACEHOLDER")
                 MessageTextBox.Foreground = ComposerHintBrush;
         }
@@ -360,19 +385,19 @@ namespace Skymu.Skype7
 
         private void ApplyComposerInset()
         {
-            if (ComposerVia == null || MessageTextBox == null)
+            if (Part<global::Avalonia.Controls.TextBlock>("ComposerVia")! == null || MessageTextBox == null)
                 return;
             double inset = _composerInset;
             double extra = inset - 17;
-            ComposerVia.Margin = new Thickness(inset, 1, 0, 0);
-            ComposerLine.Margin = new Thickness(inset, 20, inset, 0);
+            { var __c = Part<global::Avalonia.Controls.TextBlock>("ComposerVia"); if (__c != null) __c.Margin = new Thickness(inset, 1, 0, 0); }
+            { var __c = Part<global::Avalonia.Controls.Border>("ComposerLine"); if (__c != null) __c.Margin = new Thickness(inset, 20, inset, 0); }
             MessageTextBox.Margin = new Thickness(inset - 5, 38, inset + 123, 8);
-            ComposerActions.Margin = new Thickness(0, 0, 57 + extra, 11);
-            SendIcon.Margin = new Thickness(0, 0, inset, 11);
-            SendHoverIcon.Margin = new Thickness(0, 0, inset, 11);
+            { var __c = Part<global::Avalonia.Controls.StackPanel>("ComposerActions"); if (__c != null) __c.Margin = new Thickness(0, 0, 57 + extra, 11); }
+            { var __c = Part<global::Avalonia.Controls.Image>("SendIcon"); if (__c != null) __c.Margin = new Thickness(0, 0, inset, 11); }
+            { var __c = Part<global::Avalonia.Controls.Image>("SendHoverIcon"); if (__c != null) __c.Margin = new Thickness(0, 0, inset, 11); }
             SendMsgButton.Margin = new Thickness(0, 0, inset, 11);
-            ComposerGripLeft.Margin = new Thickness(inset, 0, 0, 0);
-            ComposerGripRight.Margin = new Thickness(0, 0, inset, 0);
+            { var __c = Part<global::Avalonia.Controls.Image>("ComposerGripLeft"); if (__c != null) __c.Margin = new Thickness(inset, 0, 0, 0); }
+            { var __c = Part<global::Avalonia.Controls.Image>("ComposerGripRight"); if (__c != null) __c.Margin = new Thickness(0, 0, inset, 0); }
         }
 
         #endregion
@@ -381,7 +406,7 @@ namespace Skymu.Skype7
 
         protected override void ShowOwnName(string name)
         {
-            StatusBox.Text = name;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("StatusBox"); if (__c != null) __c.Text = name; }
             var user = Universal.CurrentUser;
             if (user != null)
             {
@@ -401,22 +426,32 @@ namespace Skymu.Skype7
         private void ApplyOwnAvatar()
         {
             var avatar = Universal.CurrentUser?.Avatar;
-            if (avatar == null || avatar.Length == 0 || SelfAvatar == null)
+            if (avatar == null || avatar.Length == 0 || Part<global::Avalonia.Controls.Image>("SelfAvatar")! == null)
                 return;
-            SelfAvatar.Source = ImageHelper.GenerateFromArray(avatar);
+            { var __c = Part<global::Avalonia.Controls.Image>("SelfAvatar"); if (__c != null) __c.Source = ImageHelper.GenerateFromArray(avatar); }
+        }
+
+        protected override global::Avalonia.Controls.Window CreateSplitShellWindow(Control content, string title, bool joinEnabled)
+        {
+            return new Main(content, title, joinEnabled);
+        }
+
+        protected override global::Avalonia.Controls.Control GetSplitContent()
+        {
+            return this.FindControl<global::Avalonia.Controls.Control>("RightPane") ?? base.GetSplitContent();
         }
 
         protected override Task GenerateHome()
         {
             // shared home control is 5/6 banner, 7 don't have that so keep it invisible like Skymu's money
-            HomeFrame.IsVisible = false;
-            HomeUnavailableFrame.IsVisible = true;
+            { var __c = Part<global::Avalonia.Controls.ContentControl>("HomeFrame"); if (__c != null) __c.IsVisible = false; }
+            { var __c = Part<global::Avalonia.Controls.Control>("HomeUnavailableFrame"); if (__c != null) __c.IsVisible = true; }
             return Task.CompletedTask;
         }
 
         protected override void OnUserCountUpdated(string text)
         {
-            GlobalUserCount.Text = text;
+            { var __c = Part<global::Avalonia.Controls.TextBlock>("GlobalUserCount"); if (__c != null) __c.Text = text; }
         }
 
         protected override void OnServersUnsupported()
@@ -447,7 +482,7 @@ namespace Skymu.Skype7
             if (ConversationItemsList != null)
                 ConversationItemsList.SizeChanged += (_, _) => LayoutChatColumn();
             if (MessageWindow != null)
-                MessageWindow.SizeChanged += (_, _) => LayoutChatColumn();
+                Part<global::Avalonia.Controls.Control>("MessageWindow")!.SizeChanged += (_, _) => LayoutChatColumn();
 
             StyleEmojiGrid();
             if (EmojiFlyout != null)
@@ -506,23 +541,23 @@ namespace Skymu.Skype7
 
         private double ComposerMaxHeight()
         {
-            double available = MessageWindow.Bounds.Height - 37;
+            double available = Part<global::Avalonia.Controls.Control>("MessageWindow")!.Bounds.Height - 37;
             return Math.Max(73, available / 2.0);
         }
 
-        private void ComposerEdge_Down(object sender, PointerPressedEventArgs e)
+        internal void ComposerEdge_Down(object sender, PointerPressedEventArgs e)
         {
             var edge = sender as Control;
             _composerEdge = edge?.Tag as string;
             _composerStart = e.GetPosition(MessageWindow);
-            _composerStartHeight = MessageBoxPanel.Height;
+            _composerStartHeight = Part<global::Avalonia.Controls.Control>("MessageBoxPanel")!.Height;
             _composerStartInset = _composerInset;
             _stickChatToComposer = _composerEdge == "top" && ChatIsAtBottom();
             e.Pointer.Capture(edge);
             e.Handled = true;
         }
 
-        private void ComposerEdge_Move(object sender, PointerEventArgs e)
+        internal void ComposerEdge_Move(object sender, PointerEventArgs e)
         {
             if (_composerEdge == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
@@ -531,13 +566,13 @@ namespace Skymu.Skype7
             {
                 double h = _composerStartHeight + (_composerStart.Y - now.Y);
                 h = Math.Clamp(h, 73, ComposerMaxHeight());
-                MessageBoxPanel.Height = h;
+                Part<global::Avalonia.Controls.Control>("MessageBoxPanel")!.Height = h;
                 if (_stickChatToComposer)
                     ChatScroll()?.ScrollToEnd();
             }
             else
             {
-                double pane = MessageWindow.Bounds.Width;
+                double pane = Part<global::Avalonia.Controls.Control>("MessageWindow")!.Bounds.Width;
                 double delta = _composerEdge == "right"
                     ? _composerStart.X - now.X
                     : now.X - _composerStart.X;
@@ -552,12 +587,12 @@ namespace Skymu.Skype7
             }
         }
 
-        private void ComposerEdge_Up(object sender, PointerReleasedEventArgs e)
+        internal void ComposerEdge_Up(object sender, PointerReleasedEventArgs e)
         {
             e.Pointer.Capture(null);
             _composerEdge = null;
         }
-        private void FilterAll_Click(object sender, PointerReleasedEventArgs e)
+        internal void FilterAll_Click(object sender, PointerReleasedEventArgs e)
         {
             var win = new Window
             {
@@ -578,7 +613,7 @@ namespace Skymu.Skype7
             _ = win.ShowDialog(this);
         }
 
-        private void HeaderAvatar_Click(object sender, PointerReleasedEventArgs e)
+        internal void HeaderAvatar_Click(object sender, PointerReleasedEventArgs e)
         {
             if (vmodel.SelectedConversation is Group group)
                 new GroupProfileWindow(group).Show(this);
@@ -586,22 +621,25 @@ namespace Skymu.Skype7
                 Universal.ShowMessage("Profile for this conversation is still being built.", "Profile");
         }
 
-        private void Participants_Click(object sender, PointerReleasedEventArgs e)
+        internal void Participants_Click(object sender, PointerReleasedEventArgs e)
         {
             var group = vmodel.SelectedConversation as Group;
             if (group?.Members == null || group.Members.Length == 0)
                 return;
-            bool open = !ParticipantStrip.IsVisible || ParticipantStrip.Height < 20;
+            var strip = Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip");
+            bool open = !(strip?.IsVisible == true);
             if (open)
-                ParticipantList.ItemsSource = group.Members;
+                Part<global::Avalonia.Controls.ItemsControl>("ParticipantList")!.ItemsSource = group.Members;
             AnimateParticipants(open);
             e.Handled = true;
         }
 
         private void AnimateParticipants(bool open)
         {
-            ParticipantStrip.IsVisible = true;
-            ParticipantStrip.Transitions = new Transitions
+            var strip = Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip");
+            if (strip == null) return;
+            strip.IsVisible = true;
+            strip.Transitions = new Transitions
             {
                 new DoubleTransition
                 {
@@ -610,27 +648,29 @@ namespace Skymu.Skype7
                     Easing = new Avalonia.Animation.Easings.LinearEasing()
                 }
             };
-            ParticipantStrip.Height = open ? 41 : 0;
+            strip.Height = open ? 41 : 0;
             if (!open)
             {
                 DispatcherTimer.RunOnce(() =>
                 {
-                    if (ParticipantStrip.Height < 1)
-                        ParticipantStrip.IsVisible = false;
+                    if ((Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip")?.Height ?? 0) < 1)
+                    {
+                        var s = Part<global::Avalonia.Controls.StackPanel>("ParticipantStrip"); if (s != null) s.IsVisible = false;
+                    }
                 }, TimeSpan.FromMilliseconds(60));
             }
         }
-        private void SendHover_Enter(object sender, PointerEventArgs e) => Fade(SendHoverIcon, 1, 270);
-        private void SendHover_Leave(object sender, PointerEventArgs e) => Fade(SendHoverIcon, 0, 270);
-        private void StatusArea_MouseEnter(object sender, PointerEventArgs e) { }
-        private void StatusArea_MouseLeave(object sender, PointerEventArgs e) { }
-        private void StripHover_Enter(object sender, PointerEventArgs e)
+        internal void SendHover_Enter(object sender, PointerEventArgs e) => Fade(Part<global::Avalonia.Controls.Image>("SendHoverIcon")!, 1, 270);
+        internal void SendHover_Leave(object sender, PointerEventArgs e) => Fade(Part<global::Avalonia.Controls.Image>("SendHoverIcon")!, 0, 270);
+        internal void StatusArea_MouseEnter(object sender, PointerEventArgs e) { }
+        internal void StatusArea_MouseLeave(object sender, PointerEventArgs e) { }
+        internal void StripHover_Enter(object sender, PointerEventArgs e)
         {
             if ((sender as Control)?.Tag is Visual overlay)
                 Fade(overlay, 1, FadeInMs(overlay));
         }
 
-        private void StripHover_Leave(object sender, PointerEventArgs e)
+        internal void StripHover_Leave(object sender, PointerEventArgs e)
         {
             if ((sender as Control)?.Tag is Visual overlay)
                 Fade(overlay, 0, FadeOutMs(overlay));
@@ -660,19 +700,19 @@ namespace Skymu.Skype7
         }
         private bool _titleHover;
 
-        private void TitleWash_Enter(object sender, PointerEventArgs e)
+        internal void TitleWash_Enter(object sender, PointerEventArgs e)
         {
             _titleHover = true;
-            TitleEdit.IsVisible = true;
-            Fade(TitleWashFill, 1, 180);
-            Fade(TitleEdit, 1, 180);
+            { var __c = Part<global::Avalonia.Controls.TextBox>("TitleEdit"); if (__c != null) __c.IsVisible = true; }
+            Fade(Part<global::Avalonia.Controls.Image>("TitleWashFill")!, 1, 180);
+            Fade(Part<global::Avalonia.Controls.TextBox>("TitleEdit")!, 1, 180);
         }
 
-        private void TitleWash_Leave(object sender, PointerEventArgs e)
+        internal void TitleWash_Leave(object sender, PointerEventArgs e)
         {
             _titleHover = false;
-            Fade(TitleWashFill, 0, 340);
-            Fade(TitleEdit, 0, 340);
+            Fade(Part<global::Avalonia.Controls.Image>("TitleWashFill")!, 0, 340);
+            Fade(Part<global::Avalonia.Controls.TextBox>("TitleEdit")!, 0, 340);
             HideTitleEditAfterFade();
         }
 
@@ -682,29 +722,29 @@ namespace Skymu.Skype7
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (!_titleHover)
-                    TitleEdit.IsVisible = false;
+                    { var __c = Part<global::Avalonia.Controls.TextBox>("TitleEdit"); if (__c != null) __c.IsVisible = true; }
             });
         }
 
-        private void Wash_Enter(object sender, PointerEventArgs e)
+        internal void Wash_Enter(object sender, PointerEventArgs e)
         {
-            Fade(NameWash, 1, 300);
+            Fade(Part<global::Avalonia.Controls.Control>("NameWash")!, 1, 300);
         }
 
-        private void Wash_Leave(object sender, PointerEventArgs e)
+        internal void Wash_Leave(object sender, PointerEventArgs e)
         {
-            Fade(NameWash, 0, 270);
+            Fade(Part<global::Avalonia.Controls.Control>("NameWash")!, 0, 270);
         }
 
         private static readonly IBrush EmojiHotBrush = new SolidColorBrush(Color.FromRgb(0x00, 0xAF, 0xF0));
         private Border _emojiHot;
 
-        private void Pill_Enter(object sender, PointerEventArgs e)
+        internal void Pill_Enter(object sender, PointerEventArgs e)
         {
             Fade(PillOf(sender), 1, 300);
         }
 
-        private void Pill_Leave(object sender, PointerEventArgs e)
+        internal void Pill_Leave(object sender, PointerEventArgs e)
         {
             Fade(PillOf(sender), 0, 270);
         }
@@ -760,7 +800,7 @@ namespace Skymu.Skype7
             e.Handled = true;
         }
 
-        private void EmojiButton_Open(object sender, PointerReleasedEventArgs e)
+        internal void EmojiButton_Open(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -820,15 +860,15 @@ namespace Skymu.Skype7
             if (border == null)
                 return;
             string code = (border.Child as SliceControl)?.Tag as string ?? "";
-            if (EmojiPreviewName != null)
-                EmojiPreviewName.Text = code.Length == 0 ? "" : char.ToUpper(code[0]) + code.Substring(1);
-            if (EmojiPreviewCode != null)
-                EmojiPreviewCode.Text = code.Length == 0 ? "" : "(" + code + ")";
-            if (EmojiPreviewHost == null)
+            if (Part<global::Avalonia.Controls.TextBlock>("EmojiPreviewName")! != null)
+                { var __c = Part<global::Avalonia.Controls.TextBlock>("EmojiPreviewName"); if (__c != null) __c.Text = code.Length == 0 ? "" : char.ToUpper(code[0]) + code.Substring(1); }
+            if (Part<global::Avalonia.Controls.TextBlock>("EmojiPreviewCode")! != null)
+                { var __c = Part<global::Avalonia.Controls.TextBlock>("EmojiPreviewCode"); if (__c != null) __c.Text = code.Length == 0 ? "" : "(" + code + ")"; }
+            if (Part<global::Avalonia.Controls.ContentControl>("EmojiPreviewHost")! == null)
                 return;
             if (code.Length == 0)
             {
-                EmojiPreviewHost.Content = null;
+                { var __c = Part<global::Avalonia.Controls.ContentControl>("EmojiPreviewHost"); if (__c != null) __c.Content = null; }
                 return;
             }
             try
@@ -836,38 +876,32 @@ namespace Skymu.Skype7
                 var slice = Formatter.MakeEmoji(code);
                 slice.Width = 22;
                 slice.Height = 20;
-                EmojiPreviewHost.Content = new Viewbox
-                {
-                    Width = 44,
-                    Height = 40,
-                    Stretch = Stretch.Uniform,
-                    Child = slice,
-                };
+                { var __c = Part<global::Avalonia.Controls.ContentControl>("EmojiPreviewHost"); if (__c != null) __c.Content = null; }
             }
             catch
             {
-                EmojiPreviewHost.Content = null;
+                { var __c = Part<global::Avalonia.Controls.ContentControl>("EmojiPreviewHost"); if (__c != null) __c.Content = null; }
             }
         }
 
-        private void EmojiTabAll_Click(object sender, PointerReleasedEventArgs e)
+        internal void EmojiTabAll_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            if (EmojiGridScroll != null)
-                EmojiGridScroll.IsVisible = true;
-            if (EmojiRecentEmpty != null)
-                EmojiRecentEmpty.IsVisible = false;
+            if (Part<global::Avalonia.Controls.ScrollViewer>("EmojiGridScroll")! != null)
+                { var __c = Part<global::Avalonia.Controls.ScrollViewer>("EmojiGridScroll"); if (__c != null) __c.IsVisible = true; }
+            if (Part<global::Avalonia.Controls.Control>("EmojiRecentEmpty")! != null)
+                { var __c = Part<global::Avalonia.Controls.Control>("EmojiRecentEmpty"); if (__c != null) __c.IsVisible = false; }
         }
 
-        private void EmojiTabRecent_Click(object sender, PointerReleasedEventArgs e)
+        internal void EmojiTabRecent_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            if (EmojiGridScroll != null)
-                EmojiGridScroll.IsVisible = false;
-            if (EmojiRecentEmpty != null)
-                EmojiRecentEmpty.IsVisible = true;
+            if (Part<global::Avalonia.Controls.ScrollViewer>("EmojiGridScroll")! != null)
+                { var __c = Part<global::Avalonia.Controls.ScrollViewer>("EmojiGridScroll"); if (__c != null) __c.IsVisible = true; }
+            if (Part<global::Avalonia.Controls.Control>("EmojiRecentEmpty")! != null)
+                { var __c = Part<global::Avalonia.Controls.Control>("EmojiRecentEmpty"); if (__c != null) __c.IsVisible = false; }
         }
 
         private static Message MessageUnder(Visual node)

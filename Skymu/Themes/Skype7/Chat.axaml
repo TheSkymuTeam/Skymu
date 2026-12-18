@@ -1,0 +1,29 @@
+<!--
+    ============================================================
+    Copyright (C) The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Skype7.Chat"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:local="clr-namespace:Skymu.Skype7"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
+    mc:Ignorable="d">
+    <Grid x:Name="ChatArea" />
+</UserControl>

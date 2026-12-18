@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -75,7 +75,40 @@ namespace Discord.Helpers
             if (!isForwarded && messageType == 3)
                 return BuildCallNotice(message, messageId, sender, timestamp);
 
-            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor);
+            ThreadInfo thread = ParseThread(message);
+            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor, thread);
+        }
+
+        private static ThreadInfo ParseThread(JsonNode message)
+        {
+            try
+            {
+                JsonNode thread = message["thread"];
+                if (thread == null)
+                    return null;
+                string id = thread["id"]?.GetValue<string>();
+                if (string.IsNullOrEmpty(id))
+                    return null;
+                string name = thread["name"]?.GetValue<string>();
+                int count = 0;
+                if (thread["message_count"] != null)
+                {
+                    try { count = thread["message_count"].GetValue<int>(); } catch { }
+                }
+                string parentChannelId = thread["parent_id"]?.GetValue<string>();
+                return new ThreadInfo
+                {
+                    Identifier = id,
+                    Name = name ?? "Thread",
+                    ParentMessageIdentifier = message["id"]?.GetValue<string>(),
+                    MessageCount = count,
+                    ParentChannelId = parentChannelId
+                };
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static ConversationItem BuildCallNotice(JsonNode message, string messageId, User sender, DateTime timestamp)

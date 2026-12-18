@@ -1,0 +1,24 @@
+<!--
+    ============================================================
+    Copyright (C) The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Skype7.Home"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Grid x:Name="HomeRoot">
+        <ContentControl x:Name="HomeFrame" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsVisible="False" />
+    </Grid>
+</UserControl>

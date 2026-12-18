@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -59,6 +59,7 @@ namespace Skymu.ViewModels
         // is added and obviously we'll have multiple conversations loaded at the same time then
         public ObservableCollection<ConversationItem> ActiveConversation { get; }
         public ObservableCollection<object> DisplayConversation { get; }
+        public ObservableCollection<ForumPost> ForumPosts { get; } = new ObservableCollection<ForumPost>();
 
         // OC's for the three types of lists shown in the UI that can be bound to in Avalonia
         public ObservableCollection<DirectMessage> ContactList;

@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -31,8 +31,31 @@ using Yggdrasil.Models;
 
 namespace Skymu.Skype6
 {
-    public partial class Main : MainWindowBase
+    public partial class Main : MainWindowBase, ISplitShellWindow
     {
+        public bool JoinEnabled { get; set; } = true;
+        public Action JoinAction { get; set; }
+
+        public Main(Control detachedContent, string title, bool joinEnabled)
+        {
+            InitializeComponent();
+            _shellWindow = true;
+            Title = string.IsNullOrWhiteSpace(title) ? "Skymu" : title;
+            JoinEnabled = joinEnabled;
+            InitializeShellWindow(useNativeFrame: !joinEnabled);
+            var contentArea = this.FindControl<Grid>("ContentArea");
+            if (contentArea != null)
+            {
+                contentArea.Children.Clear();
+                contentArea.ColumnDefinitions.Clear();
+                contentArea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                detachedContent.HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch;
+                detachedContent.VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch;
+                Grid.SetColumn(detachedContent, 0);
+                contentArea.Children.Add(detachedContent);
+            }
+            try { this.Icon = new WindowIcon(global::Avalonia.Platform.AssetLoader.Open(new Uri("avares://Skymu/Themes/" + Universal.Theme + "/Assets/Universal/chat.ico"))); } catch { }
+        }
         #region Variables
 
         // Constants
@@ -56,7 +79,7 @@ namespace Skymu.Skype6
         {
             ToggleStatusBoxSelection(true);
 
-            Topbar.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"];
+            { var __c = Part<global::Skymu.Controls.SliceControl>("Topbar"); if (__c != null) __c.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"]; }
             ChatProfileArea.IsVisible = false;
             MessageWindow.IsVisible = false;
 
@@ -74,7 +97,7 @@ namespace Skymu.Skype6
 
         private void ToggleStatusBoxSelection(bool selected)
         {
-            HomeButton.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
+            Part<global::Skymu.Controls.SliceControl>("HomeButton")?.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
         }
 
         #endregion
@@ -85,17 +108,17 @@ namespace Skymu.Skype6
         {
             SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
             _currentTab = tab_to_select;
-            AddContactGrid.IsVisible = false;
+            { var __c = Part<global::Avalonia.Controls.Control>("AddContactGrid"); if (__c != null) __c.IsVisible = false; }
             SidebarTabs.IsVisible = true;
         }
 
         private void SelectSidebarTopRowButton(SliceControl to_select)
         {
-            if (to_select == AddContactButton)
+            if (to_select == Part<global::Skymu.Controls.SliceControl>("AddContactButton")!)
                 SetPlaceholder(SearchBox, Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"], true);
             else
                 SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
-            foreach (var tab in new[] { HomeButton, AddContactButton })
+            foreach (var tab in new[] { Part<global::Skymu.Controls.SliceControl>("HomeButton")!, Part<global::Skymu.Controls.SliceControl>("AddContactButton")! })
             {
                 if (tab == to_select)
                     tab.SetState(ButtonVisualState.Pressed);
@@ -144,18 +167,18 @@ namespace Skymu.Skype6
 
         #region Event handlers
 
-        private void HomeButton_Click(object sender, PointerReleasedEventArgs e)
+        internal void HomeButton_Click(object sender, PointerReleasedEventArgs e)
         {
             _ = SelectTab(_currentTab);
             SetWindow(WindowType.Home);
-            SelectSidebarTopRowButton(HomeButton);
+            SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("HomeButton")!);
         }
 
-        private async void AddContact_Close(object sender, PointerReleasedEventArgs e)
+        internal async void AddContact_Close(object sender, PointerReleasedEventArgs e)
         {
             await SelectTab(_currentTab);
             if (current_window == WindowType.Home)
-                SelectSidebarTopRowButton(HomeButton);
+                SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("HomeButton")!);
             else
             {
                 SelectSidebarTopRowButton(null);
@@ -172,11 +195,11 @@ namespace Skymu.Skype6
             }
         }
 
-        protected override void AddContact_Click(object sender, PointerReleasedEventArgs e)
+        internal override void AddContact_Click(object sender, PointerReleasedEventArgs e)
         {
             if (!(Universal.Plugin is IListManagement))
             {
-                AddContactButton.SetState(ButtonVisualState.Default);
+                Part<global::Skymu.Controls.SliceControl>("AddContactButton")?.SetState(ButtonVisualState.Default);
                 SoundManager.Play("CALL_ERROR1");
                 Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
                 return;
@@ -186,23 +209,25 @@ namespace Skymu.Skype6
             SidebarTabs.IsVisible = false;
             ConversationList.IsVisible = false;
             ServersList.IsVisible = false;
-            AddContactGrid.IsVisible = true;
-            SelectSidebarTopRowButton(AddContactButton);
+            var addGrid = Part<global::Avalonia.Controls.Control>("AddContactGrid");
+            if (addGrid != null) addGrid.IsVisible = true;
+            SelectSidebarTopRowButton(Part<global::Skymu.Controls.SliceControl>("AddContactButton")!);
             SearchBox.Focus();
         }
 
-        protected override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
+        internal override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
         {
             PseudoSearchBox.SetState(ButtonVisualState.Default);
+            var addGrid2 = Part<global::Avalonia.Controls.Control>("AddContactGrid");
             SetPlaceholder(SearchBox,
-                AddContactGrid.IsVisible == true ?
+                addGrid2?.IsVisible == true ?
                 Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"] :
                 Universal.Lang["sCONTACT_QF_HINT"],
                 true
             );
         }
 
-        protected override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
+        internal override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
         {
             SoundManager.Play("CALL_ERROR1");
             Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
@@ -216,7 +241,7 @@ namespace Skymu.Skype6
 
         protected override void OnConversationSelecting()
         {
-            Topbar.Text = vmodel.SelectedConversation?.DisplayName;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("Topbar"); if (__c != null) __c.Text = vmodel.SelectedConversation?.DisplayName; }
         }
 
         #endregion
@@ -225,12 +250,12 @@ namespace Skymu.Skype6
 
         protected override void ShowOwnName(string name)
         {
-            StatusBox.Text = name;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("StatusBox"); if (__c != null) __c.Text = name; }
         }
 
         protected override Task GenerateHome()
         {
-            AttachHome(new Home(
+            AttachHome(new global::Skymu.Forms.SkypeHome(
                 Universal.CurrentUser,
                 vmodel.ContactList.Reverse().ToList(),
                 dm => vmodel.EnsureDirectMessageAvatarHydrated(dm)
@@ -238,9 +263,19 @@ namespace Skymu.Skype6
             return Task.CompletedTask;
         }
 
+        protected override global::Avalonia.Controls.Window CreateSplitShellWindow(Control content, string title, bool joinEnabled)
+        {
+            return new Main(content, title, joinEnabled);
+        }
+
+        protected override global::Avalonia.Controls.Control GetSplitContent()
+        {
+            return this.FindControl<global::Avalonia.Controls.Control>("RightPane") ?? base.GetSplitContent();
+        }
+
         protected override void OnUserCountUpdated(string text)
         {
-            GlobalUserCount.Text = text;
+            { var __c = Part<global::Avalonia.Controls.TextBlock>("GlobalUserCount"); if (__c != null) __c.Text = text; }
         }
 
         protected override void OnServersUnsupported()

@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -28,8 +28,32 @@ using Avalonia.Controls;
 
 namespace Skymu.Skype5
 {
-    public partial class Main : MainWindowBase
+    public partial class Main : MainWindowBase, ISplitShellWindow
     {
+        public bool JoinEnabled { get; set; } = true;
+        public Action JoinAction { get; set; }
+
+        public Main(Control detachedContent, string title, bool joinEnabled)
+        {
+            InitializeComponent();
+            _shellWindow = true;
+            Title = string.IsNullOrWhiteSpace(title) ? "Skymu" : title;
+            JoinEnabled = joinEnabled;
+            InitializeShellWindow(useNativeFrame: !joinEnabled);
+            var contentArea = this.FindControl<Grid>("ContentArea");
+            if (contentArea != null)
+            {
+                contentArea.Children.Clear();
+                contentArea.ColumnDefinitions.Clear();
+                contentArea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                detachedContent.HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch;
+                detachedContent.VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch;
+                Grid.SetColumn(detachedContent, 0);
+                contentArea.Children.Add(detachedContent);
+            }
+            try { this.Icon = new WindowIcon(global::Avalonia.Platform.AssetLoader.Open(new Uri("avares://Skymu/Themes/" + Universal.Theme + "/Assets/Universal/chat.ico"))); } catch { }
+        }
+
         #region Variables
 
         private readonly Bitmap contactsBtnImage = ImageHelper.Load(
@@ -59,43 +83,42 @@ namespace Skymu.Skype5
 
         #endregion
 
-
         #region Home and Chat window switching
 
         protected override void ShowHomeView()
         {
             ToggleStatusBoxSelection(true);
-
-            HomeTopbar.IsVisible = true;
-            ChatTopbar.IsVisible = false;
-            ChatProfileArea.IsVisible = false;
-            MessageWindow.IsVisible = false;
-            HomeFrame.IsVisible = true;
-            MainPageButton.SetState(ButtonVisualState.Pressed);
+            var home = this.FindControl<global::Avalonia.Controls.Control>("HomeHost");
+            var chat = this.FindControl<global::Avalonia.Controls.Control>("ChatHost");
+            if (home != null) home.IsVisible = true;
+            if (chat != null) chat.IsVisible = false;
+            Part<Skymu.Controls.SliceControl>("MainPageButton")?.SetState(ButtonVisualState.Pressed);
         }
 
         protected override void ShowChatView()
         {
             ToggleStatusBoxSelection(false);
-            StatusBox.SetState(ButtonVisualState.Default);
-            HomeTopbar.IsVisible = false;
-            ChatTopbar.IsVisible = true;
-            ChatProfileArea.IsVisible = true;
-            MessageWindow.IsVisible = true;
-            HomeFrame.IsVisible = false;
+            Part<Skymu.Controls.SliceControl>("StatusBox")?.SetState(ButtonVisualState.Default);
+            var home = this.FindControl<global::Avalonia.Controls.Control>("HomeHost");
+            var chat = this.FindControl<global::Avalonia.Controls.Control>("ChatHost");
+            if (home != null) home.IsVisible = false;
+            if (chat != null) chat.IsVisible = true;
         }
 
         private void ToggleStatusBoxSelection(bool selected)
         {
-            StatusBox.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
-            StatusBox.TextColor = selected
-                ? Brushes.White
-                : (SolidColorBrush)Application.Current.FindResource("Text.HighContrast");
-            SBHomeButton.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
+            var statusBox = Part<Skymu.Controls.SliceControl>("StatusBox");
+            if (statusBox != null)
+            {
+                statusBox.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
+                statusBox.TextColor = selected
+                    ? Brushes.White
+                    : (SolidColorBrush)Application.Current.FindResource("Text.HighContrast");
+            }
+            Part<Skymu.Controls.SliceControl>("SBHomeButton")?.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
         }
 
         #endregion
-
 
         #region Resizing stuff
 
@@ -134,18 +157,18 @@ namespace Skymu.Skype5
                 btnServers.Source = serversBtnImage;
             if (SidebarColumn.Width.Value < 195)
             {
-                MakeGroupButton.OverlayText.IsVisible = false;
-                MakeGroupButton.TextLeftMargin = 0;
+                Part<Skymu.Controls.SliceControl>("MakeGroupButton")!.OverlayText.IsVisible = false;
+                Part<Skymu.Controls.SliceControl>("MakeGroupButton")!.TextLeftMargin = 0;
             }
             else
             {
-                MakeGroupButton.OverlayText.IsVisible = true;
-                MakeGroupButton.TextLeftMargin = 41;
+                Part<Skymu.Controls.SliceControl>("MakeGroupButton")!.OverlayText.IsVisible = true;
+                Part<Skymu.Controls.SliceControl>("MakeGroupButton")!.TextLeftMargin = 41;
             }
             if (SidebarColumn.Width.Value < 245)
-                MakeGroupButton.Text = Universal.Lang["sCREATE_GROUP_SHORT"];
+                { var __c = Part<Skymu.Controls.SliceControl>("MakeGroupButton"); if (__c != null) __c.Text = Universal.Lang["sCREATE_GROUP_SHORT"]; }
             else
-                MakeGroupButton.Text = Universal.Lang["sCREATE_GROUP_LONG"];
+                { var __c = Part<Skymu.Controls.SliceControl>("MakeGroupButton"); if (__c != null) __c.Text = Universal.Lang["sCREATE_GROUP_LONG"]; }
         }
 
         #endregion
@@ -154,17 +177,17 @@ namespace Skymu.Skype5
 
         protected override void ShowOwnName(string name)
         {
-            StatusBox.Text = name;
+            { var __c = Part<Skymu.Controls.SliceControl>("StatusBox"); if (__c != null) __c.Text = name; }
         }
 
-        private void OnFeedbackClick(object sender, PointerReleasedEventArgs e)
+        internal void OnFeedbackClick(object sender, PointerReleasedEventArgs e)
         {
             Universal.OpenURL(Universal.DISCORD_SERVER_INVITE);
         }
 
         protected override Task GenerateHome()
         {
-            AttachHome(new Home(
+            AttachHome(new global::Skymu.Forms.SkypeHome(
                 Universal.CurrentUser,
                 vmodel.ContactList.Reverse().ToList(),
                 dm => vmodel.EnsureDirectMessageAvatarHydrated(dm)
@@ -172,14 +195,28 @@ namespace Skymu.Skype5
             return Task.CompletedTask;
         }
 
+        protected override global::Avalonia.Controls.Window CreateSplitShellWindow(Control content, string title, bool joinEnabled)
+        {
+            return new Main(content, title, joinEnabled);
+        }
+
+        protected override global::Avalonia.Controls.Control GetSplitContent()
+        {
+            return this.FindControl<global::Avalonia.Controls.Control>("RightPane") ?? base.GetSplitContent();
+        }
+
         protected override void OnUserCountUpdated(string text)
         {
-            GlobalUserCount.Text = text;
+            var c = Part<Avalonia.Controls.TextBlock>("GlobalUserCount");
+            if (c != null) { c.Text = text; return; }
+            Dispatcher.UIThread.Post(() => { var c2 = Part<Avalonia.Controls.TextBlock>("GlobalUserCount"); if (c2 != null) c2.Text = text; }, DispatcherPriority.Loaded);
         }
 
         protected override void ShowCreditText(string text)
         {
-            SkypeCreditBox.Text = text;
+            var c = Part<Avalonia.Controls.TextBlock>("SkypeCreditBox");
+            if (c != null) { c.Text = text; return; }
+            Dispatcher.UIThread.Post(() => { var c2 = Part<Avalonia.Controls.TextBlock>("SkypeCreditBox"); if (c2 != null) c2.Text = text; }, DispatcherPriority.Loaded);
         }
 
         protected override void ShowLogin()

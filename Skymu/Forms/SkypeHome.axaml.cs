@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -27,7 +27,7 @@ using Yggdrasil.Models;
 namespace Skymu.Forms
 {
     // Native recreation of the Skype Home page, which was formerly an incredibly messy, bloated COM-controlled ActiveX web applet from Skype
-    public partial class Home : UserControl, IDisposable
+    public partial class SkypeHome : UserControl, IDisposable
     {
         private const int MaxTopContacts = 10;
 
@@ -68,9 +68,9 @@ namespace Skymu.Forms
 
 
         /// <summary>Avalonia previewer constructor.</summary>
-        public Home() : this(null, null) { }
+        public SkypeHome() : this(null, null) { }
 
-        public Home(User user, List<DirectMessage> contacts, Action<DirectMessage> avatarRequested = null)
+        public SkypeHome(User user, List<DirectMessage> contacts, Action<DirectMessage> avatarRequested = null)
         {
             InitializeComponent();
 

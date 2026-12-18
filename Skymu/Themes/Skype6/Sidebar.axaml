@@ -1,0 +1,683 @@
+<!--
+    ============================================================
+    Copyright (C) The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Skype6.Sidebar"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
+    xmlns:local="clr-namespace:Skymu.Skype6"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        
+        
+        
+
+        
+
+
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
+        </ResourceDictionary.MergedDictionaries>
+<!--  CONTACT ITEM TEMPLATE START  -->
+        <!--  shared style for both targeted templates  -->
+        <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+        </ControlTheme>
+
+        
+        <ImageBrush
+            x:Key="SBrush"
+            Source="Assets/Themeable/main_selection-background.png"
+            Stretch="Fill" />
+        <converters:BoolToBrushConverter
+            x:Key="SelectedToSelectionBrush"
+            FalseBrush="Transparent"
+            TrueBrush="{StaticResource SBrush}" />
+        <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
+        <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
+        <converters:SenderToColorConverter x:Key="SenderToColorConverter" />
+        <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
+        <converters:NullDependentMarginConverter x:Key="NullDependentMarginConverter" />
+        <converters:NullDependentBoolean x:Key="NullDependentBoolean" />
+        <converters:BoolToWhiteForegroundConverter
+            x:Key="SelectedToWhite"
+            FalseBrushResourceKey="Text.VeryHighContrast"
+            TrueBrush="White" />
+        <converters:BoolToWhiteForegroundConverter
+            x:Key="SelectedToWhiteFromLow"
+            FalseBrushResourceKey="Text.LowContrast"
+            TrueBrush="White" />
+        <converters:BoolToDoubleConverter
+            x:Key="BoolToAngle"
+            FalseValue="0"
+            TrueValue="90" />
+        <converters:StatusToTextConverter x:Key="StatIntToText" />
+        <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+        <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
+        <converters:HalfValueConverter x:Key="HalfValueConverter" />
+        <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
+        <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
+        <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+        <converters:TextStatusConverter x:Key="TextStatusConverter" />
+        <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
+        <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
+        <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
+        <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
+
+        <!--  COMPACT RECENTS TEMPLATES START  -->
+        <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
+            <Border
+                Height="20"
+                Margin="0"
+                Padding="8,0"
+                Background="{DynamicResource Sidebar.Header}">
+                <TextBlock
+                    Margin="2,0,0,1"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource Text.VeryHighContrast}"
+                    Text="{Binding DateText}" />
+            </Border>
+        </DataTemplate>
+        <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
+        <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
+        <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
+            <Grid Height="22" Margin="8,1,2,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:SliceControl
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                    ElementCount="22"
+                    HoverIndex="-1"
+                    PressedIndex="-1"
+                    SliceMode="0"
+                    Source="Assets/Universal/icon_skype-status-small.png"
+                    StackDirection="Horizontal" />
+                <TextBlock
+                    x:Name="compactName"
+                    Grid.Column="1"
+                    Margin="6,0,4,0"
+                    VerticalAlignment="Center"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                    Text="{Binding DisplayName}"
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactUnread"
+                    Grid.Column="2"
+                    Height="16"
+                    MinWidth="16"
+                    Margin="0"
+                    Padding="4,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
+            <Grid Height="22" Margin="8,1,2,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:SliceControl
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    DefaultIndex="21"
+                    ElementCount="22"
+                    HoverIndex="-1"
+                    PressedIndex="-1"
+                    SliceMode="0"
+                    Source="Assets/Universal/icon_skype-status-small.png"
+                    StackDirection="Horizontal" />
+                <TextBlock
+                    x:Name="compactGroupName"
+                    Grid.Column="1"
+                    Margin="6,0,4,0"
+                    VerticalAlignment="Center"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                    Text="{Binding DisplayName}"
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactGroupUnread"
+                    Grid.Column="2"
+                    Height="16"
+                    MinWidth="16"
+                    Margin="0"
+                    Padding="4,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <!--  COMPACT RECENTS TEMPLATES END  -->
+    </ResourceDictionary>
+    </UserControl.Resources>
+                        <Grid
+                            x:Name="SidebarPanel"
+                            Grid.Column="0"
+                            Margin="8,4,4,8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <!--  Sidebar top  -->
+                            <StackPanel Grid.Row="0" Orientation="Vertical">
+                                <!--  Username section  -->
+                                <Border
+                                    Grid.Row="0"
+                                    BorderBrush="{DynamicResource Metro.Border}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid Height="32" Margin="0,0,0,4">
+                                        <controls:SliceControl
+                                            x:Name="StatusBox"
+                                            Grid.Row="0"
+                                            HorizontalAlignment="Stretch"
+                                            DefaultIndex="0"
+                                            ElementCount="4"
+                                            HoverIndex="1"
+                                            IsRadioButton="False"
+                                            PressedIndex="2"
+                                            Source="Assets/Themeable/main_header.png"
+                                            StackDirection="Vertical"
+                                            Text="Saul Goodman"
+                                            TextColor="{DynamicResource Text.HighContrast}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="43"
+                                            TextSize="13"
+                                            TextWeight="Bold"
+                                            Themeable="True" />
+                                        <StackPanel
+                                            x:Name="StatusArea"
+                                            Grid.Row="0"
+                                            Height="20"
+                                            Margin="9,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            IsHitTestVisible="True"
+                                            Orientation="Horizontal"
+                                            PointerReleased="StatusArea_Click">
+                                            <controls:SliceControl
+                                                x:Name="StatusIcon"
+                                                Grid.Row="0"
+                                                Width="16"
+                                                HorizontalAlignment="Left"
+                                                DefaultIndex="0"
+                                                ElementCount="22"
+                                                HoverIndex="-1"
+                                                PressedIndex="-1"
+                                                SliceMode="0"
+                                                Source="Assets/Universal/icon_skype-status.png"
+                                                StackDirection="Horizontal" />
+                                            <Image
+                                                Grid.Row="0"
+                                                Width="12"
+                                                Height="16"
+                                                Margin="0,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                Source="Assets/Themeable/main_dropdown.png" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <!--  Bottom row of buttons  -->
+
+                                <Grid
+                                    Grid.Row="1"
+                                    Height="52"
+                                    HorizontalAlignment="Stretch">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="36" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:SliceControl
+                                        x:Name="HomeButton"
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Left"
+                                        ButtonStateOnInit="Pressed"
+                                        DefaultIndex="0"
+                                        ElementCount="5"
+                                        HoverIndex="1"
+                                        IsRadioButton="True"
+                                        PointerReleased="HomeButton_Click"
+                                        PressedIndex="2"
+                                        SliceMode="0"
+                                        Source="Assets/Themeable/main_home.png"
+                                        StackDirection="Vertical"
+                                        Themeable="True" />
+                                    <controls:SliceControl
+                                        Grid.Column="2"
+                                        HorizontalAlignment="Center"
+                                        DefaultIndex="0"
+                                        ElementCount="5"
+                                        HoverIndex="1"
+                                        PointerReleased="CallPhones_Click"
+                                        PressedIndex="2"
+                                        SliceMode="0"
+                                        Source="Assets/Themeable/main_calls.png"
+                                        StackDirection="Vertical"
+                                        Themeable="True" />
+                                    <controls:SliceControl
+                                        Grid.Column="4"
+                                        HorizontalAlignment="Center"
+                                        DefaultIndex="0"
+                                        ElementCount="5"
+                                        HoverIndex="1"
+                                        PressedIndex="2"
+                                        SliceMode="0"
+                                        Source="Assets/Themeable/main_group.png"
+                                        StackDirection="Vertical"
+                                        Themeable="True" />
+                                    <controls:SliceControl
+                                        x:Name="AddContactButton"
+                                        Grid.Column="6"
+                                        HorizontalAlignment="Right"
+                                        DefaultIndex="0"
+                                        ElementCount="5"
+                                        HoverIndex="1"
+                                        IsRadioButton="True"
+                                        PointerReleased="AddContact_Click"
+                                        PressedIndex="2"
+                                        SliceMode="0"
+                                        Source="Assets/Themeable/main_add-contact.png"
+                                        StackDirection="Vertical"
+                                        Themeable="True" />
+                                </Grid>
+
+                                <!--  Search box  -->
+                                <Grid Height="25" Margin="0,1,0,8">
+                                    <controls:SliceControl
+                                        x:Name="PseudoSearchBox"
+                                        HorizontalAlignment="Stretch"
+                                        Cursor="IBeam"
+                                        DefaultIndex="0"
+                                        ElementCount="2"
+                                        Interactive="False"
+                                        PressedIndex="1"
+                                        Source="Assets/Themeable/main_search-box.png"
+                                        StackDirection="Vertical"
+                                        Themeable="True" />
+                                    <TextBox
+                                        x:Name="SearchBox"
+                                        Grid.Row="0"
+                                        Padding="29,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalContentAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Cursor="IBeam"
+                                        GotFocus="SearchBox_Focused"
+                                        LostFocus="SearchBox_Unfocused"
+                                        TextChanged="SearchBox_TextChanged">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                                                        <TextPresenter
+                                                            Name="PART_TextPresenter"
+                                                            VerticalAlignment="Center"
+                                                            CaretBrush="{TemplateBinding CaretBrush}"
+                                                            CaretIndex="{TemplateBinding CaretIndex}"
+                                                            SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                            SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                            SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                            SelectionStart="{TemplateBinding SelectionStart}"
+                                                            Text="{TemplateBinding Text,
+                                                                                   Mode=TwoWay}"
+                                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                                            TextWrapping="NoWrap" />
+                                                    </ScrollViewer>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                </Grid>
+                                <!--  Sidebar tabs  -->
+                                <Border BorderBrush="{DynamicResource Card.Border}" BorderThickness="1,1,1,0">
+                                    <Grid x:Name="SidebarTabs">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:SliceControl
+                                            x:Name="btnContacts"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Stretch"
+                                            DefaultIndex="1"
+                                            ElementCount="5"
+                                            HoverIndex="-1"
+                                            IsRadioButton="True"
+                                            LeftWidth="25"
+                                            PointerReleased="SidebarTab_BtnDown"
+                                            PressedIndex="2"
+                                            RightWidth="2"
+                                            Source="Assets/Themeable/main_contacts.png"
+                                            StackDirection="Vertical"
+                                            Text="{Binding [sZAPBUTTON_CONTACTS], Source={StaticResource Lang}}"
+                                            TextColor="{DynamicResource Text.HighContrast}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="31"
+                                            TextSize="13"
+                                            TextWeight="Bold"
+                                            Themeable="True" />
+                                        <controls:SliceControl
+                                            x:Name="btnServers"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Stretch"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="-1"
+                                            IsRadioButton="True"
+                                            LeftWidth="25"
+                                            PointerReleased="SidebarTab_BtnDown"
+                                            PressedIndex="2"
+                                            RightWidth="2"
+                                            Source="Assets/Themeable/main_servers.png"
+                                            StackDirection="Vertical"
+                                            Text="Servers"
+                                            TextColor="{DynamicResource Text.HighContrast}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="29"
+                                            TextSize="13"
+                                            TextWeight="Bold"
+                                            Themeable="True" />
+                                        <Border
+                                            x:Name="btnServersUnread"
+                                            Grid.Column="1"
+                                            Height="16"
+                                            MinWidth="16"
+                                            Margin="0,0,4,0"
+                                            Padding="4,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource Unread.Badge.Background}"
+                                            CornerRadius="8"
+                                            IsVisible="False">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="10"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                                Text="" />
+                                        </Border>
+                                        <controls:SliceControl
+                                            x:Name="btnRecents"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Stretch"
+                                            ButtonStateOnInit="Pressed"
+                                            DefaultIndex="1"
+                                            ElementCount="5"
+                                            HoverIndex="-1"
+                                            IsRadioButton="True"
+                                            LeftWidth="25"
+                                            PointerReleased="SidebarTab_BtnDown"
+                                            PressedIndex="2"
+                                            RightWidth="2"
+                                            Source="Assets/Themeable/main_recents.png"
+                                            StackDirection="Vertical"
+                                            Text="{Binding [sRECENTS_TAB_TEXT], Source={StaticResource Lang}}"
+                                            TextColor="{DynamicResource Text.HighContrast}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="30"
+                                            TextSize="13"
+                                            TextWeight="Bold"
+                                            Themeable="True" />
+                                        <Border
+                                            x:Name="btnRecentsUnread"
+                                            Grid.Column="2"
+                                            Height="16"
+                                            MinWidth="16"
+                                            Margin="0,0,4,0"
+                                            Padding="4,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource Unread.Badge.Foreground}"
+                                            CornerRadius="8"
+                                            IsVisible="False">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="10"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                                Text="" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                            <!--  Sidebar bottom  -->
+                            <Border
+                                Grid.Row="1"
+                                Background="{DynamicResource Card.Background}"
+                                BorderBrush="{DynamicResource Card.Border}"
+                                BorderThickness="1,0,1,1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="24" />
+                                    </Grid.RowDefinitions>
+                                    <!--  Contacts/recents/servers list  -->
+                                    <Grid x:Name="ContactsArea" Grid.Row="0">
+                                        <ListBox
+                                            x:Name="ConversationList"
+                                            BorderThickness="0"
+                                            PointerReleased="ConversationList_ItemClicked"
+                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                            Theme="{StaticResource NoInsetListBox}"
+    mc:Ignorable="d">
+                                            <ListBox.ItemsPanel>
+                                                <StaticResource ResourceKey="VirtualizingStackPanelItemsPanel" />
+                                            </ListBox.ItemsPanel>
+                                            <ListBox.Styles>
+                                                <Style Selector="ListBoxItem">
+                                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                    <Setter Property="Padding" Value="0" />
+                                                    <Setter Property="Focusable" Value="True" />
+                                                    <Setter Property="IsEnabled" Value="True" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <StaticResource ResourceKey="CompactListBoxItemTemplate" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.Styles>
+                                        </ListBox>
+                                        <TreeView
+                                            x:Name="ServersList"
+                                            Grid.Row="1"
+                                            Margin="0"
+                                            Padding="0"
+                                            Background="{DynamicResource Card.Background}"
+                                            BorderThickness="0"
+                                            IsVisible="False"
+                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                            ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                            <TreeView.ItemsPanel>
+                                                <StaticResource ResourceKey="StackPanelItemsPanel" />
+                                            </TreeView.ItemsPanel>
+                                            <TreeView.Styles>
+                                                <Style Selector="TreeViewItem">
+                                                    <Setter Property="IsExpanded" Value="False" />
+                                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                                    <Setter Property="Margin" Value="0" />
+                                                    <Setter Property="Padding" Value="0" />
+                                                    <Setter Property="BorderThickness" Value="0" />
+
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <StaticResource ResourceKey="CompactTreeViewItemTemplate" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeControlHighlightMidBrush}" />
+                                                </Style>
+                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
+                                                    <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+                                                </Style>
+                                            </TreeView.Styles>
+                                        </TreeView>
+                                        <!--  Add contact  -->
+                                        <Grid x:Name="AddContactGrid" IsVisible="True">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="3*" />
+                                                    <RowDefinition Height="1*" />
+                                                </Grid.RowDefinitions>
+                                                <StackPanel
+                                                    x:Name="AddContactInfoPanel"
+                                                    Grid.Row="0"
+                                                    Width="NaN"
+                                                    Height="NaN"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    RenderTransformOrigin="0.5,0.5">
+                                                    <Image
+                                                        Width="80"
+                                                        Height="80"
+                                                        Source="Assets/Universal/main_add-contact-bg.png" />
+                                                    <controls:QuickLTB
+                                                        Key="sADD_CONTACT_PANEL_MESSAGE"
+                                                        x:Name="AddContactHint"
+                                                        Margin="25,15,25,0"
+                                                        Foreground="#333333"
+                                                        TextBlock.TextAlignment="Center" />
+                                                    <TextBlock HorizontalAlignment="Center" Text="WARNING: NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <ListBox
+                                                x:Name="AddUserList"
+                                                BorderThickness="0"
+                                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                Theme="{StaticResource NoInsetListBox}"
+    mc:Ignorable="d">
+                                                <ListBox.ItemsPanel>
+                                                    <StaticResource ResourceKey="StackPanelItemsPanel" />
+                                                </ListBox.ItemsPanel>
+                                                <ListBox.Styles>
+                                                    <Style Selector="ListBoxItem">
+                                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                        <Setter Property="Padding" Value="0" />
+                                                        <Setter Property="Focusable" Value="True" />
+                                                        <Setter Property="IsEnabled" Value="True" />
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <StaticResource ResourceKey="CompactListBoxItemTemplate" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ListBox.Styles>
+                                            </ListBox>
+                                            <controls:SliceControl
+                                                x:Name="btnAddContactClose"
+                                                Width="20"
+                                                Height="20"
+                                                Margin="0,2,2,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                DefaultIndex="1"
+                                                ElementCount="5"
+                                                HoverIndex="1"
+                                                PointerReleased="AddContact_Close"
+                                                PressedIndex="2"
+                                                SliceMode="0"
+                                                Source="Assets/Universal/main_add-contact-close.png"
+                                                StackDirection="Vertical" />
+                                        </Grid>
+                                    </Grid>
+                                    <!--  User count  -->
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="{DynamicResource Metro.Sidebar.UserCountTab}"
+                                        BorderBrush="{DynamicResource Metro.Border}"
+                                        BorderThickness="0,1,0,0"
+                                        PointerReleased="GlobalUserCount_Click">
+                                        <TextBlock
+                                            x:Name="GlobalUserCount"
+                                            Margin="7,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource Text.LowContrast}"
+                                            Text="Sky Multiprotocol. All rights reserved." />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+</UserControl>

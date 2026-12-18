@@ -1,0 +1,827 @@
+<!--
+    ============================================================
+    Copyright (C) The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Skype6.Chat"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
+    xmlns:local="clr-namespace:Skymu.Skype6"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        
+        
+        
+
+        
+
+
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
+        </ResourceDictionary.MergedDictionaries>
+<!--  CONTACT ITEM TEMPLATE START  -->
+        <!--  shared style for both targeted templates  -->
+        <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+        </ControlTheme>
+
+        
+        <ImageBrush
+            x:Key="SBrush"
+            Source="Assets/Themeable/main_selection-background.png"
+            Stretch="Fill" />
+        <converters:BoolToBrushConverter
+            x:Key="SelectedToSelectionBrush"
+            FalseBrush="Transparent"
+            TrueBrush="{StaticResource SBrush}" />
+        <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
+        <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
+        <converters:SenderToColorConverter x:Key="SenderToColorConverter" />
+        <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
+        <converters:NullDependentMarginConverter x:Key="NullDependentMarginConverter" />
+        <converters:NullDependentBoolean x:Key="NullDependentBoolean" />
+        <converters:BoolToWhiteForegroundConverter
+            x:Key="SelectedToWhite"
+            FalseBrushResourceKey="Text.VeryHighContrast"
+            TrueBrush="White" />
+        <converters:BoolToWhiteForegroundConverter
+            x:Key="SelectedToWhiteFromLow"
+            FalseBrushResourceKey="Text.LowContrast"
+            TrueBrush="White" />
+        <converters:BoolToDoubleConverter
+            x:Key="BoolToAngle"
+            FalseValue="0"
+            TrueValue="90" />
+        <converters:StatusToTextConverter x:Key="StatIntToText" />
+        <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+        <converters:AuthorDisplayNameConverter x:Key="AuthorDisplayNameConverter" />
+        <converters:HalfValueConverter x:Key="HalfValueConverter" />
+        <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
+        <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
+        <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+        <converters:TextStatusConverter x:Key="TextStatusConverter" />
+        <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
+        <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
+        <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
+        <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
+
+        <!--  COMPACT RECENTS TEMPLATES START  -->
+        <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
+            <Border
+                Height="20"
+                Margin="0"
+                Padding="8,0"
+                Background="{DynamicResource Sidebar.Header}">
+                <TextBlock
+                    Margin="2,0,0,1"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource Text.VeryHighContrast}"
+                    Text="{Binding DateText}" />
+            </Border>
+        </DataTemplate>
+        <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
+        <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
+        <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="{x:Type yggdrasil:DirectMessage}">
+            <Grid Height="22" Margin="8,1,2,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:SliceControl
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                    ElementCount="22"
+                    HoverIndex="-1"
+                    PressedIndex="-1"
+                    SliceMode="0"
+                    Source="Assets/Universal/icon_skype-status-small.png"
+                    StackDirection="Horizontal" />
+                <TextBlock
+                    x:Name="compactName"
+                    Grid.Column="1"
+                    Margin="6,0,4,0"
+                    VerticalAlignment="Center"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                    Text="{Binding DisplayName}"
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactUnread"
+                    Grid.Column="2"
+                    Height="16"
+                    MinWidth="16"
+                    Margin="0"
+                    Padding="4,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CompactGroupTemplate" DataType="{x:Type yggdrasil:Group}">
+            <Grid Height="22" Margin="8,1,2,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:SliceControl
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    DefaultIndex="21"
+                    ElementCount="22"
+                    HoverIndex="-1"
+                    PressedIndex="-1"
+                    SliceMode="0"
+                    Source="Assets/Universal/icon_skype-status-small.png"
+                    StackDirection="Horizontal" />
+                <TextBlock
+                    x:Name="compactGroupName"
+                    Grid.Column="1"
+                    Margin="6,0,4,0"
+                    VerticalAlignment="Center"
+                    Foreground="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource SelectedToWhite}}"
+                    Text="{Binding DisplayName}"
+                    TextTrimming="CharacterEllipsis">
+                    <TextBlock.FontWeight>
+                        <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                            <Binding Path="UnreadCount" />
+                            <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                        </MultiBinding>
+                    </TextBlock.FontWeight>
+                </TextBlock>
+                <Border
+                    x:Name="compactGroupUnread"
+                    Grid.Column="2"
+                    Height="16"
+                    MinWidth="16"
+                    Margin="0"
+                    Padding="4,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource Card.Background}"
+                    BorderBrush="{DynamicResource Unread.Badge.Foreground}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Unread.Badge.Foreground}"
+                        Text="{Binding UnreadCount}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <!--  COMPACT RECENTS TEMPLATES END  -->
+    </ResourceDictionary>
+    </UserControl.Resources>
+                        <Grid
+                            x:Name="ChatArea"
+                           
+                            Margin="0,1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition
+                                    Height="120"
+                                    MinHeight="107"
+                                    MaxHeight="171" />
+                                <RowDefinition Height="4" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border
+                                Grid.Row="0"
+                                Margin="8,3,8,0"
+                                BorderBrush="{DynamicResource Metro.Border}"
+                                BorderThickness="0,0,0,1">
+                                <Grid
+                                    Height="32"
+                                    Margin="0,0,0,4"
+                                    IsVisible="True">
+                                    <controls:SliceControl
+                                        x:Name="Topbar"
+                                        Grid.Row="0"
+                                        HorizontalAlignment="Stretch"
+                                        DefaultIndex="0"
+                                        ElementCount="4"
+                                        HoverIndex="1"
+                                        IsRadioButton="False"
+                                        PressedIndex="2"
+                                        Source="Assets/Themeable/main_header.png"
+                                        StackDirection="Vertical"
+                                        Text="{Binding DisplayName}"
+                                        TextColor="{DynamicResource Text.HighContrast}"
+                                        TextFont="Arial"
+                                        TextLeftMargin="13"
+                                        TextSize="13"
+                                        TextWeight="Bold"
+                                        Themeable="True" />
+                                </Grid>
+                            </Border>
+
+                            <Grid Grid.Row="1">
+                                <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
+                                <ContentControl x:Name="ChatProfileArea" Content="{Binding DataContext, ElementName=ChatArea}" PointerReleased="ChatTopbarAvatar_PointerReleased">
+                                    <ContentControl.DataTemplates>
+                                        <DataTemplate DataType="{x:Type yggdrasil:DirectMessage}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <!--  Profile picture column  -->
+                                                <Image
+                                                    x:Name="CPAProfilePic"
+                                                    Grid.Column="0"
+                                                    Margin="4,4,5,9"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    Stretch="UniformToFill">
+                                                    <Image.Source>
+                                                        <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                                            <Binding Path="Avatar" />
+                                                            <Binding Source="user" />
+                                                        </MultiBinding>
+                                                    </Image.Source>
+                                                    <Image.Effect>
+                                                        <DropShadowEffect
+                                                            BlurRadius="4"
+                                                            OffsetX="0"
+                                                            OffsetY="1"
+                                                            Color="{DynamicResource Avatar.Shadow}" />
+                                                    </Image.Effect>
+                                                </Image>
+                                                <!--  Information column  -->
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Margin="12,12"
+                                                    Orientation="Vertical">
+                                                    <!--  Text status row ("I'm bored", etc)  -->
+                                                    <StackPanel
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="{Binding Partner.Status, Converter={StaticResource NullDependentVisibilityConverter}}"
+                                                        Orientation="Horizontal">
+                                                        <Image
+                                                            Width="16"
+                                                            Height="16"
+                                                            Source="Assets/Universal/main_mood.png" />
+                                                        <TextBlock
+                                                            Margin="9,0,0,0"
+                                                            Text="{Binding Partner.Status, TargetNullValue=''}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <!--  Time row for remote user. TODO: implement this in Yggdrasil  -->
+                                                    <StackPanel
+                                                        x:Name="TimeRow"
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="False"
+                                                        Orientation="Horizontal">
+                                                        <Image
+                                                            Width="16"
+                                                            Height="16"
+                                                            Source="Assets/Universal/main_clock.png" />
+                                                        <TextBlock
+                                                            Margin="9,0,0,0"
+                                                            Text="{Binding Source={x:Static sys:DateTime.Now}, StringFormat={}{0:h:mm tt}}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <!--  Connection status row (online, offline, away, dnd)  -->
+                                                    <StackPanel
+                                                        Margin="0,0,0,15" x:Name="StatusRow"
+                                                        HorizontalAlignment="Left"
+                                                        Orientation="Horizontal">
+                                                        <controls:SliceControl
+                                                            Width="14"
+                                                            Height="14"
+                                                            DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                                                            ElementCount="22"
+                                                            Interactive="False"
+                                                            SliceMode="0"
+                                                            Source="Assets/Universal/icon_skype-status-small.png"
+                                                            StackDirection="Horizontal" />
+                                                        <TextBlock
+                                                            Margin="11,0,0,0"
+                                                            Text="{Binding Partner.ConnectionStatus, Converter={StaticResource StatIntToText}}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="{x:Type yggdrasil:Group}">
+                                            <ItemsControl ItemsSource="{Binding Members}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <StaticResource ResourceKey="HorizontalCenterVirtualizingItemsPanel" />
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type yggdrasil:User}">
+                                                        <StackPanel
+                                                            Width="120"
+                                                            Margin="10,0"
+                                                            Orientation="Vertical">
+                                                            <!--  Name row with status icon  -->
+                                                            <StackPanel
+                                                                Margin="0,0,0,2"
+                                                                HorizontalAlignment="Center"
+                                                                Orientation="Horizontal">
+                                                                <controls:SliceControl
+                                                                    Width="16"
+                                                                    Height="16"
+                                                                    VerticalAlignment="Center"
+                                                                    DefaultIndex="{Binding ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                                                                    ElementCount="22"
+                                                                    Interactive="False"
+                                                                    SliceMode="0"
+                                                                    Source="Assets/Universal/icon_skype-status.png"
+                                                                    StackDirection="Horizontal" />
+                                                                <TextBlock
+                                                                    MaxWidth="100"
+                                                                    Margin="5,0,0,1"
+                                                                    VerticalAlignment="Center"
+                                                                    Text="{Binding DisplayName}"
+                                                                    TextTrimming="CharacterEllipsis"
+                                                                    TextWrapping="NoWrap" />
+                                                            </StackPanel>
+                                                            <!--  Profile picture  -->
+                                                            <Image
+                                                                Width="85"
+                                                                Margin="0,3,0,0"
+                                                                Stretch="UniformToFill">
+                                                                <Image.Source>
+                                                                    <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                                                        <Binding Path="Avatar" />
+                                                                        <Binding Source="user" />
+                                                                    </MultiBinding>
+                                                                </Image.Source>
+                                                                <Image.Effect>
+                                                                    <DropShadowEffect
+                                                                        BlurRadius="4"
+                                                                        OffsetX="0"
+                                                                        OffsetY="1"
+                                                                        Color="{DynamicResource Avatar.Shadow}" />
+                                                                </Image.Effect>
+                                                            </Image>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="{x:Type yggdrasil:Server}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <!--  Profile picture column  -->
+                                                <Image
+                                                    x:Name="CPAProfilePic"
+                                                    Grid.Column="0"
+                                                    Margin="4,4,5,9"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    Stretch="UniformToFill">
+                                                    <Image.Source>
+                                                        <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                                            <Binding Path="Avatar" />
+                                                            <Binding Source="group" />
+                                                        </MultiBinding>
+                                                    </Image.Source>
+                                                    <Image.Effect>
+                                                        <DropShadowEffect
+                                                            BlurRadius="4"
+                                                            OffsetX="0"
+                                                            OffsetY="1"
+                                                            Color="{DynamicResource Avatar.Shadow}" />
+                                                    </Image.Effect>
+                                                </Image>
+                                                <!--  Information column  -->
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Margin="12,12"
+                                                    Orientation="Vertical">
+                                                    <!--  Server channel count row  -->
+                                                    <StackPanel
+                                                        x:Name="StatusRow"
+                                                        HorizontalAlignment="Left"
+                                                        Orientation="Horizontal">
+                                                        <controls:SliceControl
+                                                            Width="14"
+                                                            Height="14"
+                                                            DefaultIndex="2"
+                                                            ElementCount="11"
+                                                            Interactive="False"
+                                                            SliceMode="0"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
+                                                            StackDirection="Horizontal" />
+                                                        <TextBlock
+                                                            Margin="11,0,0,0"
+                                                            Text="{Binding Channels.Count, StringFormat='{}Server - {0} channels'}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="{x:Type yggdrasil:ServerChannel}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <!--  Profile picture column  -->
+                                                <Image
+                                                    x:Name="CPAProfilePic"
+                                                    Grid.Column="0"
+                                                    Margin="4,4,5,9"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    Stretch="UniformToFill">
+                                                    <Image.Source>
+                                                        <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                                            <Binding Path="Avatar" />
+                                                            <Binding Source="group" />
+                                                        </MultiBinding>
+                                                    </Image.Source>
+                                                    <Image.Effect>
+                                                        <DropShadowEffect
+                                                            BlurRadius="4"
+                                                            OffsetX="0"
+                                                            OffsetY="1"
+                                                            Color="{DynamicResource Avatar.Shadow}" />
+                                                    </Image.Effect>
+                                                </Image>
+                                                <!--  Information column  -->
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Margin="12,12"
+                                                    Orientation="Vertical">
+                                                    <!--  Server channel descriptor row  -->
+                                                    <StackPanel
+                                                        Margin="0,0,0,15" x:Name="StatusRow"
+                                                        HorizontalAlignment="Left"
+                                                        Orientation="Horizontal">
+                                                        <controls:SliceControl
+                                                            Width="14"
+                                                            Height="14"
+                                                            DefaultIndex="{Binding ChannelType, Converter={StaticResource ChannelTypeConverter}}"
+                                                            ElementCount="11"
+                                                            Interactive="False"
+                                                            SliceMode="0"
+                                                            Source="Assets/Universal/icon_skype-channel.png"
+                                                            StackDirection="Horizontal" />
+                                                        <TextBlock
+                                                            Margin="11,0,0,0"
+                                                            Text="Server channel"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel
+                                                        Margin="0,0,0,15"
+                                                        HorizontalAlignment="Left"
+                                                        IsVisible="{Binding Description, Converter={StaticResource NullDependentVisibilityConverter}}"
+                                                        Orientation="Horizontal">
+                                                        <Image
+                                                            Width="16"
+                                                            Height="16"
+                                                            Source="Assets/Universal/main_mood.png" />
+                                                        <TextBlock
+                                                            Margin="9,0,0,0"
+                                                            Text="{Binding Description, TargetNullValue=''}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ContentControl.DataTemplates>
+                                </ContentControl>
+                            </Grid>
+
+                            <Panel Grid.Row="2" Cursor="SizeNorthSouth">
+                                <Rectangle
+                                    x:Name="ChatTopBarSplitter"
+                                    Fill="Transparent"
+                                    PointerMoved="ChatTopBarSplitter_PointerMoved"
+                                    PointerPressed="ChatTopBarSplitter_Press" />
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False"
+                                    IsVisible="{Binding IsVisible, ElementName=ChatTopBarSplitter}"
+                                    Orientation="Horizontal"
+                                    Spacing="2">
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                    <Rectangle
+                                        Width="2"
+                                        Height="2"
+                                        Fill="{DynamicResource Text.VeryHighContrast}"
+                                        Opacity="0.5" />
+                                </StackPanel>
+                            </Panel>
+                            <Border
+                                x:Name="MessageWindow"
+                                Grid.Row="3"
+                                Margin="0,4,0,0"
+                                Background="{DynamicResource Metro.Background}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="34" />
+                                        <RowDefinition Height="1" />
+                                        <RowDefinition Height="181*" />
+                                        <RowDefinition Height="367*" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel
+                                        Grid.Row="0"
+                                        Margin="7,0,0,2"
+                                        HorizontalAlignment="Left"
+                                        Orientation="Horizontal">
+                                        <controls:SliceControl
+                                            x:Name="VideoCallButton"
+                                            Width="NaN"
+                                            Command="{Binding DataContext.VideoCallCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="1"
+                                            LeftWidth="22"
+                                            PressedIndex="2"
+                                            RightWidth="22"
+                                            Source="Assets/Universal/main_btn_video_call.png"
+                                            StackDirection="Vertical"
+                                            Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_STARTVIDEOCALL]}"
+                                            TextColor="{DynamicResource Card.Background}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="25"
+                                            TextRightMargin="9"
+                                            TextSize="13"
+                                            TextWeight="Bold" />
+                                        <controls:SliceControl
+                                            x:Name="CallButton"
+                                            Width="NaN"
+                                            Margin="10,0,0,0"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="1"
+                                            LeftWidth="23"
+                                            PointerReleased="CallButtonClick"
+                                            PressedIndex="2"
+                                            RightWidth="4"
+                                            Source="Assets/Universal/main_btn_call_left.png"
+                                            StackDirection="Vertical"
+                                            Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_CALL]}"
+                                            TextColor="{DynamicResource Card.Background}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="26"
+                                            TextSize="13"
+                                            TextWeight="Bold" />
+                                        <controls:SliceControl
+                                            x:Name="CallDropdown"
+                                            Width="24"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="1"
+                                            LeftWidth="1"
+                                            PressedIndex="2"
+                                            RightWidth="1"
+                                            Source="Assets/Universal/main_btn_call_right.png"
+                                            StackDirection="Vertical" />
+                                        <controls:SliceControl
+                                            Width="37"
+                                            Margin="10,0,0,0"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="1"
+                                            PointerReleased="AddButtonClick"
+                                            PressedIndex="2"
+                                            SliceMode="0"
+                                            Source="Assets/Themeable/main_add.png"
+                                            StackDirection="Vertical"
+                                            Themeable="True" />
+                                        <controls:SliceControl
+                                            x:Name="WifiButton"
+                                            Width="44"
+                                            Margin="10,0,0,0"
+                                            Command="{Binding DataContext.RunSpeedTestCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            HoverIndex="1"
+                                            PressedIndex="2"
+                                            SliceMode="0"
+                                            Source="Assets/Themeable/main_network-none.png"
+                                            StackDirection="Vertical"
+                                            Themeable="True" />
+                                    </StackPanel>
+                                    <Rectangle
+                                        Grid.Row="1"
+                                        Height="1"
+                                        Fill="{DynamicResource Chatbar.Divider}" />
+                                    <Image
+                                        x:Name="Spinner"
+                                        Grid.Row="3"
+                                        Width="90"
+                                        Height="90"
+                                        Margin="523,48.333,523,229"
+                                        IsVisible="True"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        Source="Assets/Universal/anim_spinner.png" />
+                                    <ItemsControl
+                                        x:Name="ConversationItemsList"
+                                        Grid.Row="2"
+                                        Grid.RowSpan="2"
+                                        Margin="0,0,0,0"
+                                        Loaded="ConversationItemsList_Loaded"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        Theme="{StaticResource NoInsetItemsControl}"
+    mc:Ignorable="d">
+                                        <ItemsControl.ItemsPanel>
+                                            <StaticResource ResourceKey="StackPanelItemsPanel" />
+                                        </ItemsControl.ItemsPanel>
+
+                                    </ItemsControl>
+                                    <Grid
+                                        Grid.Row="5"
+                                        Margin="0,0,0,5"
+                                        VerticalAlignment="Bottom">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            Width="429"
+                                            Orientation="Vertical">
+                                            <StackPanel
+                                                x:Name="TypingIndicator"
+                                                Margin="0,0,0,7"
+                                                HorizontalAlignment="Right"
+                                                IsVisible="False"
+                                                Orientation="Horizontal">
+                                                <controls:SliceControl
+                                                    x:Name="TypingIndicatorIcon"
+                                                    Width="23"
+                                                    AnimationFps="30"
+                                                    DefaultIndex="0"
+                                                    ElementCount="37"
+                                                    HoverIndex="-1"
+                                                    IsAnimation="True"
+                                                    PressedIndex="-1"
+                                                    SliceMode="0"
+                                                    Source="Assets/Universal/main_pencil-write.png"
+                                                    StackDirection="Vertical" />
+                                                <TextBlock
+                                                    x:Name="TypingIndicatorText"
+                                                    Margin="3,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{DynamicResource Text.MediumContrast}" />
+                                            </StackPanel>
+                                            <Border
+                                                x:Name="MessageBoxPanel"
+                                                HorizontalAlignment="Stretch"
+                                                BorderBrush="{DynamicResource Sidebar.Header}"
+                                                BorderThickness="1">
+                                                <Grid>
+                                                    <controls:SliceControl
+                                                        x:Name="EmojiButton"
+                                                        Width="18"
+                                                        Height="17"
+                                                        Margin="0,4,4,0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Top"
+                                                        DefaultIndex="0"
+                                                        ElementCount="5"
+                                                        HoverIndex="1"
+                                                        PointerReleased="EmojiButton_Click"
+                                                        PressedIndex="2"
+                                                        SliceMode="0"
+                                                        Source="Assets/Themeable/main_emoji.png"
+                                                        StackDirection="Vertical"
+                                                        Themeable="True" />
+                                                    <Popup
+                                                        x:Name="EmojiFlyout"
+                                                        HorizontalOffset="-20"
+                                                        IsLightDismissEnabled="True"
+                                                        Placement="Top"
+                                                        PlacementTarget="{Binding ElementName=EmojiButton}">
+                                                        <Border
+                                                            Padding="2"
+                                                            Background="{DynamicResource EmojiFlyout.Background}"
+                                                            BorderBrush="{DynamicResource EmojiFlyout.Border}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4">
+                                                            <ScrollViewer
+                                                                MaxWidth="257"
+                                                                MaxHeight="278"
+                                                                HorizontalScrollBarVisibility="Disabled"
+                                                                VerticalScrollBarVisibility="Visible">
+                                                                <ScrollViewer.Styles>
+                                                                    <Style Selector="ScrollBar">
+                                                                        <Setter Property="Width" Value="8" />
+                                                                        <Setter Property="Background" Value="Transparent" />
+                                                                    </Style>
+                                                                </ScrollViewer.Styles>
+                                                                <WrapPanel x:Name="EmojiWrapPanel" Orientation="Horizontal" />
+                                                            </ScrollViewer>
+                                                        </Border>
+                                                    </Popup>
+                                                    <TextBox
+                                                        x:Name="MessageTextBox"
+                                                        MinHeight="37"
+                                                        MaxHeight="{Binding Bounds.Height, ElementName=MessageWindow, Converter={StaticResource HalfValueConverter}}"
+                                                        Padding="2,4,30,4"
+                                                        AcceptsReturn="True"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        GotFocus="MessageTextBox_Focused"
+                                                        LostFocus="MessageTextBox_Unfocused"
+                                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                        TextChanged="MessageTextBox_TextChanged"
+                                                        TextWrapping="Wrap"
+                                                        UseLayoutRounding="True" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                        <controls:SliceControl
+                                            x:Name="SendMsgButton"
+                                            Grid.Column="2"
+                                            Width="NaN"
+                                            Margin="8,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            DefaultIndex="0"
+                                            ElementCount="5"
+                                            Focusable="False"
+                                            HoverIndex="1"
+                                            IsEnabled="False"
+                                            LeftWidth="22"
+                                            PointerReleased="OnMsgSendClickButton"
+                                            PressedIndex="2"
+                                            RightWidth="22"
+                                            Source="Assets/Universal/main_msg-send-button-full.png"
+                                            StackDirection="Vertical"
+                                            Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_SENDMESSAGE]}"
+                                            TextColor="{DynamicResource Card.Background}"
+                                            TextFont="Arial"
+                                            TextLeftMargin="26"
+                                            TextSize="13"
+                                            TextWeight="Bold" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+</UserControl>

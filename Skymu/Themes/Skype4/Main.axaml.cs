@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -23,8 +23,31 @@ using Avalonia.Input;
 
 namespace Skymu.Skype4
 {
-    public partial class Main : MainWindowBase
+    public partial class Main : MainWindowBase, ISplitShellWindow
     {
+        public bool JoinEnabled { get; set; } = true;
+        public Action JoinAction { get; set; }
+
+        public Main(Control detachedContent, string title, bool joinEnabled)
+        {
+            InitializeComponent();
+            _shellWindow = true;
+            Title = string.IsNullOrWhiteSpace(title) ? "Skymu" : title;
+            JoinEnabled = joinEnabled;
+            InitializeShellWindow(useNativeFrame: !joinEnabled);
+            var contentArea = this.FindControl<Grid>("ContentArea");
+            if (contentArea != null)
+            {
+                contentArea.Children.Clear();
+                contentArea.ColumnDefinitions.Clear();
+                contentArea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                detachedContent.HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch;
+                detachedContent.VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch;
+                Grid.SetColumn(detachedContent, 0);
+                contentArea.Children.Add(detachedContent);
+            }
+            try { this.Icon = new WindowIcon(global::Avalonia.Platform.AssetLoader.Open(new Uri("avares://Skymu/Themes/" + Universal.Theme + "/Assets/Universal/chat.ico"))); } catch { }
+        }
 
         protected override string AeroTitleFont => "Arial";
         protected override bool ResizesTabColumns => false;
@@ -44,7 +67,7 @@ namespace Skymu.Skype4
 
         protected override void ShowChatView()
         {
-            StatusHeader.SetState(ButtonVisualState.Default);
+            Part<global::Skymu.Controls.SliceControl>("StatusHeader")?.SetState(ButtonVisualState.Default);
             Home.IsVisible = false;
             ChatArea.IsVisible = true;
         }
@@ -55,7 +78,7 @@ namespace Skymu.Skype4
 
         protected override void OnTabSelecting(SliceControl tab_to_select)
         {
-            ConversationsHint.IsVisible = false;
+            { var __c = Part<global::Avalonia.Controls.Control>("ConversationsHint"); if (__c != null) __c.IsVisible = false; }
         }
 
         protected override void OnTabSelected(SliceControl tab_to_select)
@@ -74,7 +97,7 @@ namespace Skymu.Skype4
                     SplashHeader.Text = "Conversations";
                     SplashDescription.Text = "Choose a conversation to pick up again.";
                     if (Settings.InboxNoticeShown != true)
-                        ConversationsHint.IsVisible = true;
+                        { var __c = Part<global::Avalonia.Controls.Control>("ConversationsHint"); if (__c != null) __c.IsVisible = false; }
                     break;
             }
         }
@@ -83,17 +106,17 @@ namespace Skymu.Skype4
 
         #region Event handlers
 
-        private void SBNewBtn_Click(object sender, PointerReleasedEventArgs e)
+        internal void SBNewBtn_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            var menu = (ContextMenu)SBNewBtn.Resources["Menu"];
-            menu.PlacementTarget = SBNewBtn;
+            var menu = (ContextMenu)Part<global::Skymu.Controls.SliceControl>("SBNewBtn")!.Resources["Menu"];
+            menu.PlacementTarget = Part<global::Skymu.Controls.SliceControl>("SBNewBtn")!;
             menu.Placement = PlacementMode.Bottom;
             menu.Open();
         }
 
-        private void NewMenuItemClick(object sender, RoutedEventArgs e)
+        internal void NewMenuItemClick(object sender, RoutedEventArgs e)
         {
             string name = ((MenuItem)sender).Name.Substring(3);
             switch (name)
@@ -110,23 +133,23 @@ namespace Skymu.Skype4
             }
         }
 
-        private async void OnContactsLink(object sender, PointerReleasedEventArgs e)
+        internal async void OnContactsLink(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             await SelectTab(btnContacts);
         }
 
-        private void CloseConversationHint(object sender, PointerReleasedEventArgs e)
+        internal void CloseConversationHint(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            ConversationsHint.IsVisible = false;
+            { var __c = Part<global::Avalonia.Controls.Control>("ConversationsHint"); if (__c != null) __c.IsVisible = false; }
             Settings.InboxNoticeShown = true;
             Settings.Save();
         }
 
-        private void Directory_Click(object sender, PointerReleasedEventArgs e)
+        internal void Directory_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -139,12 +162,12 @@ namespace Skymu.Skype4
 
         protected override void ShowOwnName(string name)
         {
-            StatusHeader.Text = name;
+            { var __c = Part<global::Skymu.Controls.SliceControl>("StatusHeader"); if (__c != null) __c.Text = name; }
         }
 
         protected override void ShowCreditText(string text)
         {
-            SkypeCreditBox.Text = text;
+            { var __c = Part<global::Avalonia.Controls.TextBlock>("SkypeCreditBox"); if (__c != null) __c.Text = text; }
         }
 
         protected override void ShowLogin()
@@ -175,6 +198,16 @@ namespace Skymu.Skype4
                     });
                 };
             }
+        }
+
+        protected override global::Avalonia.Controls.Window CreateSplitShellWindow(Control content, string title, bool joinEnabled)
+        {
+            return new Main(content, title, joinEnabled);
+        }
+
+        protected override global::Avalonia.Controls.Control GetSplitContent()
+        {
+            return this.FindControl<global::Avalonia.Controls.Control>("RightPane") ?? base.GetSplitContent();
         }
 
         #endregion

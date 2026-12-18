@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Yggdrasil API copyright © OmegaAOL 2026.
+// Yggdrasil API copyright ï¿½ OmegaAOL 2026.
 /*==========================================================*/
 // License: https://opensource.org/license/mit
 // SPDX-License-Identifier: MIT
@@ -419,6 +419,34 @@ namespace Yggdrasil.Models
 
     }
 
+    public class ThreadInfo
+    {
+        public string Identifier { get; set; }
+        public string Name { get; set; }
+        public string ParentMessageIdentifier { get; set; }
+        public int MessageCount { get; set; }
+        public string ParentChannelId { get; set; }
+    }
+
+    public class ForumPost : Metadata
+    {
+        public User Author { get; set; }
+        public DateTime Timestamp { get; set; }
+        public int MessageCount { get; set; }
+        public string LastMessagePreview { get; set; }
+        public string ThreadId { get; set; }
+
+        public ForumPost(string identifier, string name, User author = null, DateTime timestamp = default, int messageCount = 0, string lastMessagePreview = null, byte[] avatar = null, string threadId = null)
+            : base(name, identifier, avatar, null, null)
+        {
+            Author = author;
+            Timestamp = timestamp;
+            MessageCount = messageCount;
+            LastMessagePreview = lastMessagePreview;
+            ThreadId = threadId ?? identifier;
+        }
+    }
+
     public class Attachment : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
@@ -562,6 +590,7 @@ namespace Yggdrasil.Models
 
         // Role color of the author in the server this message came from; 0 means no role color.
         public uint RoleColor { get; set; }
+        public ThreadInfo Thread { get; set; }
 
         public string PreviousMessageIdentifier { get; set; } // TODO: TO BE REMOVED!!
         public bool PreviousMessageIsAction { get; set; } // TODO: REMOVE THIS TOO!!!
@@ -574,7 +603,8 @@ namespace Yggdrasil.Models
             Attachment[] attachments = null,
             Message parent_message = null,
             bool is_forwarded = false,
-            uint role_color = 0
+            uint role_color = 0,
+            ThreadInfo thread = null
         )
         {
             Identifier = identifier;
@@ -585,6 +615,7 @@ namespace Yggdrasil.Models
             ParentMessage = parent_message;
             IsForwarded = is_forwarded;
             RoleColor = role_color;
+            Thread = thread;
         }
     }
 

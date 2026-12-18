@@ -1,0 +1,1384 @@
+<!--
+    ============================================================
+    Copyright (C) The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Skype7.Sidebar"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Skymu.Controls"
+    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:global="clr-namespace:Skymu"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
+    xmlns:local="clr-namespace:Skymu.Skype7"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="ListBox.skype7sidebar /template/ ScrollViewer /template/ ScrollBar:vertical">
+            <Setter Property="Theme" Value="{StaticResource Skype7SidebarScrollBar}" />
+        </Style>
+        <Style Selector="TreeView.skype7sidebar /template/ ScrollViewer /template/ ScrollBar:vertical">
+            <Setter Property="Theme" Value="{StaticResource Skype7SidebarScrollBar}" />
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="Theme" Value="{StaticResource SkypeHint}" />
+            <Style.Animations>
+                <Animation
+                    Easing="LinearEasing"
+                    FillMode="Forward"
+                    Duration="0:0:0.18">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <ControlTheme x:Key="TextBlockViewerStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </ControlTheme>
+        <ControlTheme x:Key="SkypeHint" TargetType="ToolTip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#646464" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Grid Margin="0,0,10,10" Background="Transparent">
+                            <Border
+                                Padding="{TemplateBinding Padding}"
+                                Background="#FFFFE1"
+                                BorderBrush="#646464"
+                                BorderThickness="1"
+                                BoxShadow="2 2 7 0 #8C202020">
+
+                                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="Skype7ComposerBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#2B2B30" />
+            <Setter Property="CaretBrush" Value="#2B2B30" />
+            <Setter Property="SelectionBrush" Value="#00AFF0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderThickness="0">
+                            <ScrollViewer
+                                x:Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+                                <TextPresenter
+                                    x:Name="PART_TextPresenter"
+                                    CaretBrush="{TemplateBinding CaretBrush}"
+                                    SelectionBrush="{TemplateBinding SelectionBrush}"
+                                    Text="{TemplateBinding Text}"
+                                    TextWrapping="Wrap" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="ToolbarHit" TargetType="Path">
+            <Setter Property="Fill" Value="#DCF4FD" />
+            <Setter Property="Opacity" Value="0" />
+        </ControlTheme>
+        <ControlTheme x:Key="ChatAuthorStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="#A2C5D3" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+        </ControlTheme>
+        <ControlTheme x:Key="SelectableMessageText" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="#2B2B30" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Cursor" Value="IBeam" />
+            <Setter Property="SelectionBrush" Value="#00AFF0" />
+        </ControlTheme>
+        <ControlTheme x:Key="Skype7SearchBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0,0,4,0" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#2B2B30" />
+            <Setter Property="CaretBrush" Value="#2B2B30" />
+            <Setter Property="SelectionBrush" Value="#00AFF0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderThickness="0"
+                            TextElement.FontFamily="{TemplateBinding FontFamily}"
+                            TextElement.FontSize="{TemplateBinding FontSize}"
+                            TextElement.Foreground="{TemplateBinding Foreground}">
+                            <TextPresenter
+                                x:Name="PART_TextPresenter"
+                                VerticalAlignment="Center"
+                                CaretBrush="{TemplateBinding CaretBrush}"
+                                SelectionBrush="{TemplateBinding SelectionBrush}"
+                                Text="{TemplateBinding Text}"
+                                TextWrapping="NoWrap" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
+        <converters:MsgByteArrayToImageConverter x:Key="MsgByteArrayToImageConverter" />
+        <converters:SenderToColorConverter x:Key="SenderToColorConverter" />
+        <converters:NullDependentVisibilityConverter x:Key="NullDependentVisibilityConverter" />
+        <converters:NullDependentMarginConverter x:Key="NullDependentMarginConverter" />
+        <converters:NullDependentBoolean x:Key="NullDependentBoolean" />
+        <converters:StatusToTextConverter x:Key="StatIntToText" />
+        <converters:ForwardedMessageStatusConverter x:Key="ForwardedMessageStatusConverter" />
+        <converters:HalfValueConverter x:Key="HalfValueConverter" />
+        <converters:ReplyBodyConverter x:Key="ReplyBodyConverter" />
+        <converters:ConnectionStatusConverter x:Key="ConnectionStatusConverter" />
+        <converters:ChannelTypeConverter x:Key="ChannelTypeConverter" />
+        <converters:TextStatusConverter x:Key="TextStatusConverter" />
+        <converters:MsgIDMultiToVisibilityConverter x:Key="IDToVisibilityConverter" />
+        <converters:IsSelfConverter x:Key="IsSelfConverter" />
+        <converters:PreviewVisibilityConverter x:Key="PreviewVisibilityConverter" />
+        <converters:CompactConversationTypeConverter x:Key="CompactConversationTypeConverter" />
+        <converters:CountGreaterThanZeroConverter x:Key="CountGreaterThanZeroConverter" />
+        <converters:CompactRecentsNameForegroundConverter x:Key="CompactRecentsNameForegroundConverter" />
+        <converters:CompactGroupNameForegroundConverter x:Key="CompactGroupNameForegroundConverter" />
+        <converters:CompactRecentsFontWeightConverter x:Key="CompactRecentsFontWeightConverter" />
+        <converters:PresenceCutoutBrushConverter x:Key="PresenceCutoutBrushConverter" />
+        <converters:SidebarSubtitleConverter x:Key="SidebarSubtitleConverter" />
+        <local:RecentRowSubtitleConverter x:Key="RecentRowSubtitleConverter" />
+        <converters:SelfMessageBubbleBrushConverter x:Key="SelfMessageBubbleBrushConverter" />
+        <converters:SelfAvatarColumnConverter x:Key="SelfAvatarColumnConverter" />
+        <converters:NotBoolConverter x:Key="NotBoolConverter" />
+        <converters:BoolToThicknessConverter
+            x:Key="SelfBubbleMarginConverter"
+            FalseThickness="0,0,32,0"
+            TrueThickness="0" />
+        <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
+        <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
+        <ControlTheme x:Key="WindowButtonStyle" TargetType="controls:SliceControl">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="-1,0,0,0" />
+            <Setter Property="HoverTransition" Value="False" />
+            <Setter Property="SliceMode" Value="0" />
+            <Setter Property="ElementCount" Value="4" />
+            <Setter Property="StackDirection" Value="Vertical" />
+            <Setter Property="DefaultIndex" Value="0" />
+            <Setter Property="HoverIndex" Value="2" />
+            <Setter Property="PressedIndex" Value="3" />
+        </ControlTheme>
+        <ControlTheme x:Key="LongIconStyle" TargetType="Image">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Width" Value="36" />
+        </ControlTheme>
+        <!--  CONTACT ITEM TEMPLATE START  -->
+        <!--  shared style for both targeted templates  -->
+        <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="#2B2B30" />
+        </ControlTheme>
+        <ControlTheme x:Key="ContactStatusStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#6E6E73" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </ControlTheme>
+        <!--  User template  -->
+        <!--  Group template  -->
+        <!--  Server template  -->
+        <!--  CONTACT ITEM TEMPLATE END  -->
+        <!--  COMPACT RECENTS TEMPLATES START  -->
+        <DataTemplate x:Key="DateHeaderTemplate" DataType="global:DateHeaderItem">
+            <Grid Height="40">
+                <TextBlock
+                    Margin="16,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    FontFamily="Segoe UI"
+                    FontSize="12"
+                    FontWeight="Normal"
+                    Foreground="#6E6E73"
+                    Text="{Binding DateText}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CompactDirectMessageTemplate" DataType="yggdrasil:DirectMessage">
+            <Grid Height="50">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid
+                    Width="40"
+                    Height="40"
+                    Margin="15,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
+                    <Grid.Clip>
+                        <EllipseGeometry
+                            Center="20,20"
+                            RadiusX="20"
+                            RadiusY="20" />
+                    </Grid.Clip>
+                    <Ellipse Fill="#B9D7E4" />
+                    <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
+                        <Image.Source>
+                            <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                <Binding Path="Avatar" />
+                                <Binding Source="user" />
+                            </MultiBinding>
+                        </Image.Source>
+                    </Image>
+                </Grid>
+                <!--  Presence badge on the bottom-right of the avatar (Skype 7 ground truth), same sprite and index mapping as Skype 5's status SliceControl  -->
+                <Ellipse
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    Margin="41,31,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Fill="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource PresenceCutoutBrushConverter}}"
+                    IsHitTestVisible="False" />
+                <controls:SliceControl
+                    Grid.Column="0"
+                    Width="14"
+                    Height="14"
+                    Margin="41,31,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    DefaultIndex="{Binding Partner.ConnectionStatus, Converter={StaticResource ConnectionStatusConverter}}"
+                    ElementCount="21"
+                    HoverIndex="-1"
+                    IsHitTestVisible="False"
+                    PressedIndex="-1"
+                    SliceMode="0"
+                    Source="Assets/Classic/presence-small.png"
+                    StackDirection="Horizontal" />
+                <!--
+                    Second line is Conversation.Description (the profile line Skype shows,
+                    e.g. "This person has not shared their details with you."), not the last
+                    chat message. The Discord PC channel object only has last_message_id,
+                    stored as LastMessageTime, and never sets Description. Discord mobile
+                    does show this preview text, so Patrick...or Omega look at the Discord mobile API
+                    See Discord.cs FetchContactsOrConversations.
+                -->
+                <Grid
+                    Grid.Column="1"
+                    Grid.ColumnSpan="2"
+                    Margin="-2,0,10,0"
+                    VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="compactName"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe UI"
+                            FontSize="13"
+                            Text="{Binding DisplayName}"
+                            TextTrimming="CharacterEllipsis">
+                            <TextBlock.FontWeight>
+                                <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                                    <Binding Path="UnreadCount" />
+                                    <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                </MultiBinding>
+                            </TextBlock.FontWeight>
+                            <TextBlock.Foreground>
+                                <MultiBinding Converter="{StaticResource CompactRecentsNameForegroundConverter}">
+                                    <Binding Path="UnreadCount" />
+                                    <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                </MultiBinding>
+                            </TextBlock.Foreground>
+                        </TextBlock>
+                        <Border
+                            x:Name="compactUnread"
+                            Grid.Column="1"
+                            Height="20"
+                            MinWidth="20"
+                            Padding="6,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource Unread.Badge.Background}"
+                            CornerRadius="10"
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe UI"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Text="{Binding UnreadCount}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="1,2,0,0"
+                        FontFamily="Segoe UI"
+                        FontSize="12"
+                        FontWeight="Normal"
+                        Foreground="#6E6E73"
+                        TextTrimming="CharacterEllipsis">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource RecentRowSubtitleConverter}">
+                                <Binding Path="Description" />
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="Partner.Status" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{StaticResource RecentRowSubtitleConverter}" ConverterParameter="visibility">
+                                <Binding Path="Description" />
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="Partner.Status" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+
+        </DataTemplate>
+        <DataTemplate x:Key="CompactGroupTemplate" DataType="yggdrasil:Group">
+            <Grid Height="50">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid
+                    Width="40"
+                    Height="40"
+                    Margin="15,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
+                    <Grid.Clip>
+                        <EllipseGeometry
+                            Center="20,20"
+                            RadiusX="20"
+                            RadiusY="20" />
+                    </Grid.Clip>
+                    <Ellipse Fill="#B9D7E4" />
+                    <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
+                        <Image.Source>
+                            <MultiBinding Converter="{StaticResource AvatarConverter}">
+                                <Binding Path="Avatar" />
+                                <Binding Source="group" />
+                            </MultiBinding>
+                        </Image.Source>
+                    </Image>
+                </Grid>
+                <Grid
+                    Grid.Column="1"
+                    Grid.ColumnSpan="2"
+                    Margin="-2,0,10,0"
+                    VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="compactGroupName"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe UI"
+                            FontSize="13"
+                            Text="{Binding DisplayName}"
+                            TextTrimming="CharacterEllipsis">
+                            <TextBlock.FontWeight>
+                                <MultiBinding Converter="{StaticResource CompactRecentsFontWeightConverter}">
+                                    <Binding Path="UnreadCount" />
+                                    <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                </MultiBinding>
+                            </TextBlock.FontWeight>
+                            <TextBlock.Foreground>
+                                <MultiBinding Converter="{StaticResource CompactGroupNameForegroundConverter}">
+                                    <Binding Path="UnreadCount" />
+                                    <Binding Path="IsSelected" RelativeSource="{RelativeSource AncestorType=ListBoxItem}" />
+                                </MultiBinding>
+                            </TextBlock.Foreground>
+                        </TextBlock>
+                        <Border
+                            x:Name="compactGroupUnread"
+                            Grid.Column="1"
+                            Height="20"
+                            MinWidth="20"
+                            Padding="6,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource Unread.Badge.Background}"
+                            CornerRadius="10"
+                            IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe UI"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Text="{Binding UnreadCount}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="1,2,0,0"
+                        FontFamily="Segoe UI"
+                        FontSize="12"
+                        FontWeight="Normal"
+                        Foreground="#6E6E73"
+                        TextTrimming="CharacterEllipsis">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource RecentRowSubtitleConverter}">
+                                <Binding Path="Description" />
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="Members" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{StaticResource RecentRowSubtitleConverter}" ConverterParameter="visibility">
+                                <Binding Path="Description" />
+                                <Binding Path="UnreadCount" />
+                                <Binding Path="Members" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+
+        </DataTemplate>
+        <!--  COMPACT RECENTS TEMPLATES END  -->
+        <!--  CONVERSATION ITEM TEMPLATES START  -->
+        <!--  MessageItem Template  -->
+        <!--  Single messages still use this if not grouped (e.g. images).  -->
+        <!--  CallStartedItem Template  -->
+        <!--  CallEndedItem Template  -->
+        <!--  CONVERSATION ITEM TEMPLATE END  -->
+        <ControlTheme x:Key="Skype7SidebarScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="MinWidth" Value="10" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Width="10" Background="Transparent">
+                            <Track
+                                x:Name="PART_Track"
+                                IsDirectionReversed="True"
+                                Maximum="{TemplateBinding Maximum}"
+                                Minimum="{TemplateBinding Minimum}"
+                                Orientation="{TemplateBinding Orientation}"
+                                ViewportSize="{TemplateBinding ViewportSize}"
+                                Value="{TemplateBinding Value,
+                                                        Mode=TwoWay}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton
+                                        Background="Transparent"
+                                        Focusable="False"
+                                        Opacity="0" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton
+                                        Background="Transparent"
+                                        Focusable="False"
+                                        Opacity="0" />
+                                </Track.IncreaseButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#BBD6E0" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="Skype7PickerScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="3" />
+            <Setter Property="MinWidth" Value="3" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Width="3" Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#C0C0C0" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="Skype7PickerScroll" TargetType="ScrollViewer">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid>
+                            <ScrollContentPresenter Name="PART_ContentPresenter" />
+                            <ScrollBar
+                                x:Name="PART_VerticalScrollBar"
+                                Width="3"
+                                Margin="0,0,3,0"
+                                HorizontalAlignment="Right"
+                                Cursor="Arrow"
+                                Minimum="0"
+                                Orientation="Vertical"
+                                Theme="{StaticResource Skype7PickerScrollBar}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="Skype7SidebarList" TargetType="ListBox">
+            <Setter Property="Background" Value="#F5FCFE" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer
+                            x:Name="ScrollViewer"
+                            Margin="0"
+                            Padding="0"
+                            Focusable="False"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme x:Key="NoInsetListBox" TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer
+                            x:Name="ScrollViewer"
+                            Margin="0"
+                            Padding="{TemplateBinding Padding}"
+                            VerticalContentAlignment="Bottom"
+                            ClipToBounds="True"
+                            Focusable="false">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
+    </UserControl.Resources>
+                        <Grid
+                            x:Name="SidebarPanel"
+                            Grid.Column="0"
+                            Margin="0"
+                            HorizontalAlignment="Stretch"
+                            Background="#F5FCFE">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <!--  Sidebar top  -->
+                            <StackPanel Grid.Row="0" Orientation="Vertical">
+                                <!--  Username section  -->
+                                <Border
+                                    Grid.Row="0"
+                                    BorderBrush="{DynamicResource Metro.Border}"
+                                    BorderThickness="0">
+                                    <Grid Height="70">
+                                        <Image
+                                            Width="130"
+                                            Height="35"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            IsHitTestVisible="False"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="Assets/Classic/user-holder.png"
+                                            Stretch="None" />
+                                        <Grid
+                                            Width="40"
+                                            Height="40"
+                                            Margin="15,24,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top">
+                                            <Grid.Clip>
+                                                <EllipseGeometry
+                                                    Center="20,20"
+                                                    RadiusX="20"
+                                                    RadiusY="20" />
+                                            </Grid.Clip>
+                                            <Ellipse Fill="#B9D7E4" />
+                                            <Image
+                                                x:Name="SelfAvatar"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Stretch="UniformToFill" />
+                                        </Grid>
+                                        <Border
+                                            Width="215"
+                                            Height="25"
+                                            Margin="60,22,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            Background="Transparent"
+                                            PointerEntered="Wash_Enter"
+                                            PointerExited="Wash_Leave">
+                                            <Grid>
+                                                <Border
+                                                    x:Name="NameWash"
+                                                    Height="19"
+                                                    VerticalAlignment="Center"
+                                                    Background="#DCF4FD"
+                                                    CornerRadius="9.5"
+                                                    IsHitTestVisible="False"
+                                                    Opacity="0" />
+                                                <TextBlock
+                                                    x:Name="StatusBox"
+                                                    Margin="8,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="Segoe UI"
+                                                    FontSize="13"
+                                                    FontWeight="Normal"
+                                                    Foreground="#2B2B30"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel
+                                            x:Name="StatusArea"
+                                            Margin="42,51,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            IsHitTestVisible="True"
+                                            Orientation="Horizontal"
+                                            PointerReleased="StatusArea_Click"
+                                            ToolTip.Tip="Change your status">
+                                            <Grid
+                                                Width="16"
+                                                Height="16"
+                                                Background="Transparent"
+                                                PointerEntered="StatusArea_MouseEnter"
+                                                PointerExited="StatusArea_MouseLeave">
+                                                <Ellipse
+                                                    Width="16"
+                                                    Height="16"
+                                                    Fill="#F5FCFE"
+                                                    IsHitTestVisible="False" />
+                                                <Image
+                                                    x:Name="StatusGlyph"
+                                                    Width="12"
+                                                    Height="12"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    IsHitTestVisible="False"
+                                                    IsVisible="False"
+                                                    RenderOptions.BitmapInterpolationMode="None"
+                                                    Source="Assets/Classic/icon-presence.png"
+                                                    Stretch="None" />
+                                                <Path
+                                                    x:Name="StatusArrow"
+                                                    Width="8"
+                                                    Height="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Data="M0.5,0.5 L4,3.6 L7.5,0.5"
+                                                    IsHitTestVisible="False"
+                                                    IsVisible="False"
+                                                    Stroke="{DynamicResource Card.Background}"
+                                                    StrokeThickness="1.4" />
+                                                <controls:SliceControl
+                                                    x:Name="StatusIcon"
+                                                    Width="12"
+                                                    Height="12"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    DefaultIndex="0"
+                                                    ElementCount="21"
+                                                    HoverIndex="-1"
+                                                    IsHitTestVisible="False"
+                                                    PressedIndex="-1"
+                                                    SliceMode="0"
+                                                    Source="Assets/Classic/presence-small.png"
+                                                    StackDirection="Horizontal" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <!--  Search, then Home / Call / New, matching Skype 7.18  -->
+                                <Border
+                                    Height="41"
+                                    Margin="0,0,0,0"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0">
+                                    <Grid>
+                                        <Rectangle
+                                            x:Name="SearchLine"
+                                            Height="1"
+                                            Margin="15,0,15,0"
+                                            VerticalAlignment="Bottom"
+                                            Fill="#D3E6EA"
+                                            IsHitTestVisible="False" />
+                                        <Image
+                                            Width="12"
+                                            Height="12"
+                                            Margin="17,1,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="Assets/Classic/icon-search.png"
+                                            Stretch="None" />
+                                        <controls:SliceControl
+                                            x:Name="PseudoSearchBox"
+                                            Width="0"
+                                            Height="0"
+                                            DefaultIndex="0"
+                                            ElementCount="2"
+                                            Interactive="False"
+                                            IsVisible="False"
+                                            PressedIndex="1"
+                                            Source="Assets/Themeable/main_search-box.png"
+                                            StackDirection="Vertical" />
+                                        <TextBox
+                                            x:Name="SearchBox"
+                                            Height="17"
+                                            Margin="40,11,16,0"
+                                            VerticalAlignment="Top"
+                                            GotFocus="SearchBox_Focused"
+                                            LostFocus="SearchBox_Unfocused"
+                                            Theme="{StaticResource Skype7SearchBox}" />
+                                    </Grid>
+                                </Border>
+
+                                <Grid
+                                    Height="30"
+                                    Margin="8,5,0,0"
+                                    HorizontalAlignment="Stretch">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="82" />
+                                        <ColumnDefinition Width="5" />
+                                        <ColumnDefinition Width="68" />
+                                        <ColumnDefinition Width="5" />
+                                        <ColumnDefinition Width="73" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Width="82">
+                                        <Path
+                                            x:Name="HomePill"
+                                            Data="M15,0 H67 A15,15 0 0 1 67,30 H15 A15,15 0 0 1 15,0 Z"
+                                            IsHitTestVisible="False"
+                                            Theme="{StaticResource ToolbarHit}" />
+                                        <TextBlock
+                                            Margin="27,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe UI"
+                                            FontSize="13"
+                                            Foreground="#2B2B30"
+                                            IsHitTestVisible="False"
+                                            Text="Home" />
+                                        <Image
+                                            Width="14"
+                                            Height="13"
+                                            Margin="10,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            RenderOptions.BitmapInterpolationMode="None"
+                                            Source="Assets/Classic/icon-home.png"
+                                            Stretch="None" />
+                                        <controls:SliceControl
+                                            x:Name="HomeButton"
+                                            Width="0"
+                                            Height="0"
+                                            IsVisible="False" />
+                                        <Border
+                                            Background="Transparent"
+                                            PointerEntered="Pill_Enter"
+                                            PointerExited="Pill_Leave"
+                                            PointerReleased="HomeButton_Click"
+                                            ToolTip.Tip="See updates from your contacts in Skype Home." />
+                                    </Grid>
+                                    <Grid Grid.Column="2" Width="68">
+                                        <Path
+                                            x:Name="CallPill"
+                                            Data="M15,0 H53 A15,15 0 0 1 53,30 H15 A15,15 0 0 1 15,0 Z"
+                                            IsHitTestVisible="False"
+                                            Theme="{StaticResource ToolbarHit}" />
+                                        <TextBlock
+                                            Margin="27,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe UI"
+                                            FontSize="13"
+                                            Foreground="#2B2B30"
+                                            IsHitTestVisible="False"
+                                            Text="Call" />
+                                        <Image
+                                            Width="8"
+                                            Height="11"
+                                            Margin="9,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            RenderOptions.BitmapInterpolationMode="None"
+                                            Source="Assets/Classic/icon-call.png"
+                                            Stretch="None" />
+                                        <Border
+                                            Background="Transparent"
+                                            PointerEntered="Pill_Enter"
+                                            PointerExited="Pill_Leave"
+                                            PointerReleased="CallPhones_Click"
+                                            ToolTip.Tip="Call mobiles and landlines from the dial pad." />
+                                    </Grid>
+                                    <Grid Grid.Column="4" Width="73">
+                                        <Path
+                                            x:Name="NewPill"
+                                            Data="M15,0 H58 A15,15 0 0 1 58,30 H15 A15,15 0 0 1 15,0 Z"
+                                            IsHitTestVisible="False"
+                                            Theme="{StaticResource ToolbarHit}" />
+                                        <TextBlock
+                                            Margin="27,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe UI"
+                                            FontSize="13"
+                                            Foreground="#2B2B30"
+                                            IsHitTestVisible="False"
+                                            Text="New" />
+                                        <Image
+                                            Width="16"
+                                            Height="16"
+                                            Margin="4,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            RenderOptions.BitmapInterpolationMode="None"
+                                            Source="Assets/Classic/icon-new.png"
+                                            Stretch="None" />
+                                        <controls:SliceControl
+                                            x:Name="AddContactButton"
+                                            Width="0"
+                                            Height="0"
+                                            IsVisible="False" />
+                                        <Border
+                                            Background="Transparent"
+                                            PointerEntered="Pill_Enter"
+                                            PointerExited="Pill_Leave"
+                                            PointerReleased="AddContact_Click"
+                                            ToolTip.Tip="Create a new conversation that anyone can join." />
+                                    </Grid>
+                                </Grid>
+                                <!--  Sidebar tabs  -->
+                                <Border
+                                    Height="40"
+                                    Margin="0,10,0,0"
+                                    BorderBrush="#D3E6EA"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid x:Name="SidebarTabs">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="95" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="80" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Grid.Column="0">
+                                            <Grid
+                                                Width="65"
+                                                Height="17"
+                                                Margin="15,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
+                                                <controls:SliceControl
+                                                    x:Name="btnContacts"
+                                                    Width="65"
+                                                    Height="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BackgroundHover="Transparent"
+                                                    BackgroundPressed="Transparent"
+                                                    Cursor="Hand"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
+                                                    HoverIndex="-1"
+                                                    IsRadioButton="True"
+                                                    LeftWidth="25"
+                                                    PointerEntered="SidebarTab_Hover"
+                                                    PointerExited="SidebarTab_Leave"
+                                                    PointerReleased="SidebarTab_BtnDown"
+                                                    PressedIndex="2"
+                                                    RightWidth="2"
+                                                    Source="Assets/Themeable/main_empty.png"
+                                                    StackDirection="Vertical"
+                                                    Text=""
+                                                    Themeable="False" />
+                                            </Grid>
+                                            <TextBlock
+                                                x:Name="TabContactsLabel"
+                                                Margin="15,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                FontFamily="Segoe UI"
+                                                FontSize="13"
+                                                FontWeight="Normal"
+                                                Foreground="#2B2B30"
+                                                IsHitTestVisible="False"
+                                                Text="CONTACTS" />
+                                            <Grid
+                                                x:Name="TabContactsMark"
+                                                Width="28"
+                                                Height="9"
+                                                Margin="34,0,0,-1"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Bottom"
+                                                IsHitTestVisible="False"
+                                                IsVisible="False">
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Grid.Column="2">
+                                            <Grid
+                                                Width="62"
+                                                Height="17"
+                                                Margin="0,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
+                                                <controls:SliceControl
+                                                    x:Name="btnServers"
+                                                    Width="62"
+                                                    Height="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BackgroundHover="Transparent"
+                                                    BackgroundPressed="Transparent"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
+                                                    HoverIndex="-1"
+                                                    IsRadioButton="True"
+                                                    LeftWidth="25"
+                                                    PointerEntered="SidebarTab_Hover"
+                                                    PointerExited="SidebarTab_Leave"
+                                                    PointerReleased="SidebarTab_BtnDown"
+                                                    PressedIndex="2"
+                                                    RightWidth="2"
+                                                    Source="Assets/Themeable/main_empty.png"
+                                                    StackDirection="Vertical"
+                                                    Text=""
+                                                    Themeable="False" />
+                                            </Grid>
+                                            <TextBlock
+                                                x:Name="TabServersLabel"
+                                                Margin="0,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                FontFamily="Segoe UI"
+                                                FontSize="13"
+                                                FontWeight="Normal"
+                                                Foreground="#2B2B30"
+                                                IsHitTestVisible="False"
+                                                Text="SERVERS" />
+                                            <Grid
+                                                x:Name="TabServersMark"
+                                                Width="28"
+                                                Height="9"
+                                                Margin="16,0,0,-1"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Bottom"
+                                                IsHitTestVisible="False"
+                                                IsVisible="False">
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Grid.Column="1">
+                                            <Grid
+                                                Width="47"
+                                                Height="17"
+                                                Margin="0,6,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Opacity="0">
+                                                <controls:SliceControl
+                                                    x:Name="btnRecents"
+                                                    Width="47"
+                                                    Height="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BackgroundHover="Transparent"
+                                                    BackgroundPressed="Transparent"
+                                                    DefaultIndex="0"
+                                                    ElementCount="5"
+                                                    HoverIndex="-1"
+                                                    IsRadioButton="True"
+                                                    LeftWidth="25"
+                                                    PointerEntered="SidebarTab_Hover"
+                                                    PointerExited="SidebarTab_Leave"
+                                                    PointerReleased="SidebarTab_BtnDown"
+                                                    PressedIndex="2"
+                                                    RightWidth="2"
+                                                    Source="Assets/Themeable/main_empty.png"
+                                                    StackDirection="Vertical"
+                                                    Text=""
+                                                    Themeable="False" />
+                                            </Grid>
+                                            <StackPanel
+                                                Margin="0,6,0,0"
+                                                VerticalAlignment="Top"
+                                                IsHitTestVisible="False"
+                                                Orientation="Horizontal">
+                                                <TextBlock
+                                                    x:Name="TabRecentsLabel"
+                                                    FontFamily="Segoe UI"
+                                                    FontSize="13"
+                                                    FontWeight="Normal"
+                                                    Foreground="#0095CC"
+                                                    Text="RECENT" />
+                                                <TextBlock
+                                                    x:Name="RecentBadge"
+                                                    Margin="5,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="Segoe UI"
+                                                    FontSize="13"
+                                                    FontWeight="Bold"
+                                                    Foreground="#FF8C00"
+                                                    Text="" />
+                                            </StackPanel>
+                                            <Grid
+                                                x:Name="TabRecentsMark"
+                                                Width="28"
+                                                Height="9"
+                                                Margin="11,0,0,-1"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Bottom"
+                                                IsHitTestVisible="False">
+                                                <Path Data="M0,9 L0,8 C8,8 10,0 14,0 C18,0 20,8 28,8 L28,9 Z" Fill="#F5FCFE" />
+                                                <Path
+                                                    Data="M0,8 C8,8 10,0 14,0 C18,0 20,8 28,8"
+                                                    Stroke="#D3E6EA"
+                                                    StrokeThickness="1" />
+                                            </Grid>
+                                        </Grid>
+                                        <StackPanel
+                                            Grid.Column="3"
+                                            Height="15"
+                                            Margin="45,8,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            Cursor="Hand"
+                                            Orientation="Horizontal"
+                                            PointerReleased="FilterAll_Click"
+                                            ToolTip.Tip="Show unread conversations">
+                                            <TextBlock
+                                                FontFamily="Segoe UI"
+                                                FontSize="12"
+                                                FontWeight="Normal"
+                                                Foreground="#6E6E73"
+                                                Text="All" />
+                                            <Image
+                                                Width="8"
+                                                Height="5"
+                                                Margin="6,1,0,0"
+                                                VerticalAlignment="Center"
+                                                IsHitTestVisible="False"
+                                                Source="Assets/Classic/icon-chevron-down.png"
+                                                Stretch="None" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                            <!--  Sidebar bottom  -->
+                            <Border
+                                Grid.Row="1"
+                                Background="#F5FCFE"
+                                BorderThickness="0">
+                                <Grid Background="#F5FCFE">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="0" />
+                                    </Grid.RowDefinitions>
+                                    <!--  Contacts/recents/servers list  -->
+                                    <Grid
+                                        x:Name="ContactsArea"
+                                        Grid.Row="0"
+                                        Background="#F5FCFE">
+                                        <ListBox
+                                            x:Name="ConversationList"
+                                            BorderThickness="0"
+                                            Classes="skype7sidebar"
+                                            PointerReleased="ConversationList_ItemClicked"
+                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                            Theme="{StaticResource Skype7SidebarList}"
+    mc:Ignorable="d">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                            <ListBox.ItemContainerTheme>
+                                                <ControlTheme TargetType="ListBoxItem">
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                    <Setter Property="Padding" Value="0" />
+                                                    <Setter Property="Focusable" Value="True" />
+                                                    <Setter Property="IsEnabled" Value="True" />
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="ItemBorder" Background="{TemplateBinding Background}">
+                                                                    <ContentPresenter
+                                                                        Name="PART_ContentPresenter"
+                                                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                        Content="{TemplateBinding Content}"
+                                                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style Selector="^:selected">
+                                                        <Setter Property="Background" Value="#C7EDFC" />
+                                                    </Style>
+                                                </ControlTheme>
+                                            </ListBox.ItemContainerTheme>
+                                        </ListBox>
+                                        <TreeView
+                                            x:Name="ServersList"
+                                            Grid.Row="1"
+                                            Padding="0"
+                                            Background="#F5FCFE"
+                                            BorderThickness="0"
+                                            Classes="skype7sidebar"
+                                            IsVisible="False"
+                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <TreeView.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel />
+                                                </ItemsPanelTemplate>
+                                            </TreeView.ItemsPanel>
+                                            <TreeView.ItemContainerTheme>
+                                                <ControlTheme TargetType="TreeViewItem">
+                                                    <Setter Property="IsExpanded" Value="False" />
+                                                    <Setter Property="Padding" Value="0" />
+                                                    <Setter Property="BorderThickness" Value="0" />
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="TreeViewItem">
+                                                                <StackPanel>
+                                                                    <Border x:Name="ItemBorder" Background="{TemplateBinding Background}">
+                                                                        <ContentPresenter
+                                                                            Name="PART_HeaderPresenter"
+                                                                            Content="{TemplateBinding Header}"
+                                                                            ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                                                    </Border>
+                                                                    <ItemsPresenter
+                                                                        Name="PART_ItemsPresenter"
+                                                                        IsVisible="{TemplateBinding IsExpanded}"
+                                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                                                </StackPanel>
+
+
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style Selector="^:selected">
+                                                        <Setter Property="Background" Value="#C7EDFC" />
+                                                    </Style>
+                                                </ControlTheme>
+                                            </TreeView.ItemContainerTheme>
+                                        </TreeView>
+                                        <!--  Add contact  -->
+                                        <Grid x:Name="AddContactGrid" IsVisible="True">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="3*" />
+                                                    <RowDefinition Height="1*" />
+                                                </Grid.RowDefinitions>
+                                                <StackPanel
+                                                    x:Name="AddContactInfoPanel"
+                                                    Grid.Row="0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    RenderTransformOrigin="0.5,0.5">
+                                                    <Image
+                                                        Width="80"
+                                                        Height="80"
+                                                        Source="Assets/Universal/main_add-contact-bg.png" />
+                                                    <controls:QuickLTB
+                                                        Key="sADD_CONTACT_PANEL_MESSAGE"
+                                                        x:Name="AddContactHint"
+                                                        Margin="25,15,25,0"
+                                                        FontFamily="Tahoma"
+                                                        FontSize="11"
+                                                        Foreground="#333333"
+                                                        TextBlock.TextAlignment="Center" />
+                                                    <TextBlock HorizontalAlignment="Center" Text="WARNING: NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <ListBox
+                                                x:Name="AddUserList"
+                                                BorderThickness="0"
+                                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                Theme="{StaticResource NoInsetListBox}"
+    mc:Ignorable="d">
+                                                <ListBox.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ListBox.ItemsPanel>
+                                                <ListBox.ItemContainerTheme>
+                                                    <ControlTheme TargetType="ListBoxItem">
+                                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                        <Setter Property="Padding" Value="0" />
+                                                        <Setter Property="Focusable" Value="True" />
+                                                        <Setter Property="IsEnabled" Value="True" />
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="ListBoxItem">
+                                                                    <Border x:Name="ItemBorder" Background="{TemplateBinding Background}">
+                                                                        <ContentPresenter
+                                                                            Name="PART_ContentPresenter"
+                                                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                            Content="{TemplateBinding Content}"
+                                                                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                                                    </Border>
+
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </ControlTheme>
+                                                </ListBox.ItemContainerTheme>
+                                            </ListBox>
+                                            <controls:SliceControl
+                                                x:Name="btnAddContactClose"
+                                                Width="20"
+                                                Height="20"
+                                                Margin="0,2,2,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                DefaultIndex="1"
+                                                ElementCount="5"
+                                                HoverIndex="1"
+                                                PointerReleased="AddContact_Close"
+                                                PressedIndex="2"
+                                                SliceMode="0"
+                                                Source="Assets/Universal/main_add-contact-close.png"
+                                                StackDirection="Vertical" />
+                                        </Grid>
+                                    </Grid>
+                                    <!--  User count  -->
+                                    <Border
+                                        Grid.Row="1"
+                                        Height="0"
+                                        Background="{DynamicResource Metro.Sidebar.UserCountTab}"
+                                        BorderBrush="{DynamicResource Metro.Border}"
+                                        BorderThickness="0"
+                                        IsVisible="False"
+                                        PointerReleased="GlobalUserCount_Click">
+                                        <TextBlock
+                                            x:Name="GlobalUserCount"
+                                            IsVisible="False"
+                                            Text="" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+</UserControl>

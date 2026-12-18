@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright � The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -63,7 +63,37 @@ namespace Skymu.Theming
     public abstract partial class MainWindowBase : Window, IMainWindowHolder
     {
         #region Parts
-        protected T Part<T>(string name) where T : class => (T)NameScope.GetNameScope(this)?.Find(name);
+        protected T Part<T>(string name) where T : class
+        {
+            object found = NameScope.GetNameScope(this)?.Find(name);
+            if (found is T t) return t;
+            global::Avalonia.Controls.Control self = this.FindControl<global::Avalonia.Controls.Control>(name);
+            if (self is T t2) return t2;
+
+            string[] hosts = new[] { "ChatHost", "SidebarHost", "HomeHost", "RightPane" };
+            foreach (string hostName in hosts)
+            {
+                global::Avalonia.Controls.Control host = this.FindControl<global::Avalonia.Controls.Control>(hostName);
+                if (host == null)
+                    continue;
+                object found2 = NameScope.GetNameScope(host)?.Find(name);
+                if (found2 is T t3) return t3;
+                global::Avalonia.Controls.Control c2 = host.FindControl<global::Avalonia.Controls.Control>(name);
+                if (c2 is T t4) return t4;
+                foreach (global::Avalonia.Visual visual in host.GetVisualDescendants())
+                {
+                    if (visual is global::Avalonia.Controls.Control vc && vc.Name == name && vc is T t5)
+                        return t5;
+                }
+            }
+
+            foreach (global::Avalonia.Visual visual in this.GetVisualDescendants())
+            {
+                if (visual is global::Avalonia.Controls.Control c && c.Name == name && c is T t6)
+                    return t6;
+            }
+            return null;
+        }
 
         protected global::Avalonia.Controls.ContentControl HomeFrame => Part<global::Avalonia.Controls.ContentControl>(nameof(HomeFrame));
         protected global::Skymu.Controls.SliceControl btnContacts => Part<global::Skymu.Controls.SliceControl>(nameof(btnContacts));
@@ -526,7 +556,7 @@ namespace Skymu.Theming
                 close.Source = GenerateTitlebarButtonImage("close", _currentFrame);
                 maximize.Source = img_maximize;
                 minimize.Source = GenerateTitlebarButtonImage("minimize", _currentFrame);
-                split.Source = img_split;
+                split.Source = _chatSplit ? img_join : img_split;
             }
 
             else // NOT using the custom border
@@ -724,7 +754,7 @@ namespace Skymu.Theming
                         Close();
                         break;
                     case "split":
-                        Universal.NotImplemented("Split Window");
+                        ToggleSplitWindow();
                         break;
                     case "minimize":
                         WindowState = WindowState.Minimized;
@@ -743,10 +773,10 @@ namespace Skymu.Theming
 
         #region Skymu Home
 
-        private Home _home;
+        private global::Skymu.Forms.SkypeHome _home;
 
 
-        protected void AttachHome(Home home)
+        protected void AttachHome(global::Skymu.Forms.SkypeHome home)
         {
             DetachHome();
             _home = home;
@@ -1130,7 +1160,7 @@ namespace Skymu.Theming
         #region Sidebar tab selection and population
 
 
-        protected void OpenImage_Click(object sender, PointerReleasedEventArgs e)
+        internal void OpenImage_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left) return;
             var context = (sender as Image)?.DataContext;
@@ -1606,6 +1636,15 @@ namespace Skymu.Theming
         private double SIDEBAR_ORIGINAL_WIDTH; // dynamic
         private double SIDEBAR_ORIGINAL_MINWIDTH;
         private GridLength SIDEBAR_SPLITTER_ORIGINAL_WIDTH;
+        private bool _chatSplit;
+        private Window _splitChatWindow;
+        protected bool _shellWindow;
+        private Control _splitDetachedContent;
+        private GridLength _splitSidebarWidth;
+        private GridLength _splitSplitterWidth;
+        private GridLength _splitChatWidth;
+        private double _splitWindowWidth;
+        private double _splitWindowMinWidth;
 
         private bool SkypeSplitterIsDragging = false;
         private bool ChatTopBarSplitterIsDragging = false;
@@ -1651,7 +1690,7 @@ namespace Skymu.Theming
             }
         }
 
-        protected void ChatTopBarSplitter_PointerMoved(object sender, PointerEventArgs e)
+        internal void ChatTopBarSplitter_PointerMoved(object sender, PointerEventArgs e)
         {
             if (ChatTopBarSplitterIsDragging)
             {
@@ -1675,7 +1714,7 @@ namespace Skymu.Theming
             }
         }
 
-        protected void ChatTopBarSplitter_Press(object sender, PointerPressedEventArgs e)
+        internal void ChatTopBarSplitter_Press(object sender, PointerPressedEventArgs e)
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
@@ -1717,7 +1756,7 @@ namespace Skymu.Theming
 
         private void Main_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            SidebarColumn.MaxWidth = this.Bounds.Width / 2;
+            SidebarColumn.MaxWidth = _chatSplit ? double.PositiveInfinity : this.Bounds.Width / 2;
             if (screen != null && location.ChatToggle)
                 TopbarWindowRow.MaxHeight = ChatArea.Bounds.Height * 0.7;
             UpdateMessageSendButtonState();
@@ -1755,7 +1794,7 @@ namespace Skymu.Theming
             await HandleServerItemSelectionPublic(item.DataContext);
         }
 
-        protected void ConversationList_ItemClicked(object sender, PointerReleasedEventArgs e)
+        internal void ConversationList_ItemClicked(object sender, PointerReleasedEventArgs e)
         {
             // load conversation
             if (e.InitialPressMouseButton == MouseButton.Left)
@@ -1790,7 +1829,7 @@ namespace Skymu.Theming
             }
         }
 
-        protected void ChatTopbarAvatar_PointerReleased(object sender, PointerReleasedEventArgs e)
+        internal void ChatTopbarAvatar_PointerReleased(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Right)
                 return;
@@ -1825,7 +1864,7 @@ namespace Skymu.Theming
             e.Handled = true;
         }
 
-        protected void Chat_Close(object sender, PointerReleasedEventArgs e)
+        internal void Chat_Close(object sender, PointerReleasedEventArgs e)
         {
             SetWindow(WindowType.Home);
         }
@@ -1852,7 +1891,7 @@ namespace Skymu.Theming
             return null;
         }
 
-        protected void StatusArea_Click(object sender, PointerReleasedEventArgs e)
+        internal void StatusArea_Click(object sender, PointerReleasedEventArgs e)
         {
             if (sender is not Control c) return;
             if (!c.TryFindResource("StatusMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
@@ -1895,7 +1934,7 @@ namespace Skymu.Theming
             return SwitchSidebarTab(tab);
         }
 
-        protected async void SidebarTab_BtnDown(object sender, PointerReleasedEventArgs e)
+        internal async void SidebarTab_BtnDown(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -1943,7 +1982,7 @@ namespace Skymu.Theming
             await EasterEgg(Egg.SkypeMemeVideo);
         }
 
-        protected void GlobalUserCount_Click(object sender, PointerReleasedEventArgs e)
+        internal void GlobalUserCount_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -1957,12 +1996,27 @@ namespace Skymu.Theming
 
         protected void Main_Closing(object sender, WindowClosingEventArgs ev)
         {
+            if (_shellWindow)
+                return;
             if (!noCloseEvent)
                 Universal.Hide(ev);
         }
 
         protected override void OnClosed(EventArgs e)
         {
+            if (_shellWindow)
+            {
+                base.OnClosed(e);
+                return;
+            }
+            if (_splitChatWindow != null)
+            {
+                Window window = _splitChatWindow;
+                _splitChatWindow = null;
+                _chatSplit = false;
+                window.Content = null;
+                window.Close();
+            }
             Settings.Default.PropertyChanged -= RefreshCreds;
             Universal.Lang.PropertyChanged -= RefreshCreds;
             if (_currentUserHandler != null && Universal.CurrentUser != null)
@@ -1995,14 +2049,14 @@ namespace Skymu.Theming
             await SetStatusFromMenuItems(sender, MenubarStatusHolder.Items);
         }
 
-        protected void MakeGroup_Click(object sender, PointerReleasedEventArgs e) { }
+        internal void MakeGroup_Click(object sender, PointerReleasedEventArgs e) { }
 
-        protected virtual void AddContact_Click(object sender, PointerReleasedEventArgs e)
+        internal virtual void AddContact_Click(object sender, PointerReleasedEventArgs e)
         {
             vmodel.ShowAddContactWindow();
         }
 
-        protected async void OnMsgSendClickButton(object sender, PointerReleasedEventArgs e)
+        internal async void OnMsgSendClickButton(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -2014,13 +2068,13 @@ namespace Skymu.Theming
             await vmodel.RunSpeedTest();
         }
 
-        protected void ConversationItemsList_Loaded(object sender, RoutedEventArgs e)
+        internal void ConversationItemsList_Loaded(object sender, RoutedEventArgs e)
         {
             HandleConversationItems();
         }
 
 
-        protected void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        internal void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (SearchBox == null)
                 return;
@@ -2041,26 +2095,26 @@ namespace Skymu.Theming
             _ = ApplySearchFilter();
         }
 
-        protected virtual void SearchBox_Focused(object sender, GotFocusEventArgs e)
+        internal virtual void SearchBox_Focused(object sender, GotFocusEventArgs e)
         {
             PseudoSearchBox.SetState(ButtonVisualState.Pressed);
             RemovePlaceholder(SearchBox);
         }
 
-        protected virtual void SearchBox_Unfocused(object sender, RoutedEventArgs e)
+        internal virtual void SearchBox_Unfocused(object sender, RoutedEventArgs e)
         {
             PseudoSearchBox.SetState(ButtonVisualState.Default);
             SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"]);
         }
 
-        protected virtual void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
+        internal virtual void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
         {
             RemovePlaceholder(MessageTextBox);
             Dispatcher.UIThread.Post(() => RemovePlaceholder(MessageTextBox), DispatcherPriority.Background);
             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
         }
 
-        protected virtual void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
+        internal virtual void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
         {
             CheckIfMTBUnfocused(true);
         }
@@ -2069,7 +2123,7 @@ namespace Skymu.Theming
 
         protected virtual void OnConversationItemsBound() { }
 
-        protected async void MessageTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        internal async void MessageTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (HandleMentionKeys(e))
                 return;
@@ -2107,7 +2161,7 @@ namespace Skymu.Theming
             vmodel.CancelReply();
         }
 
-        protected void CancelReply_Click(object sender, PointerReleasedEventArgs e)
+        internal void CancelReply_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -2185,7 +2239,7 @@ namespace Skymu.Theming
             FocusManager?.ClearFocus();
         }
 
-        protected void MessageTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        internal void MessageTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
             if (HasAnyContent(MessageTextBox))
@@ -2194,26 +2248,26 @@ namespace Skymu.Theming
             UpdateMentionMenu();
         }
 
-        protected virtual void CallPhones_Click(object sender, PointerReleasedEventArgs e)
+        internal virtual void CallPhones_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             vmodel.ShowCallPhones();
         }
 
-        protected async void AddButtonClick(object sender, PointerReleasedEventArgs e)
+        internal async void AddButtonClick(object sender, PointerReleasedEventArgs e)
         {
             await vmodel.SendFile();
         }
 
-        protected void CallButtonClick(object sender, PointerReleasedEventArgs e)
+        internal void CallButtonClick(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             InitiateCall(vmodel.SelectedConversation);
         }
 
-        protected void EmojiButton_Click(object sender, PointerReleasedEventArgs e)
+        internal void EmojiButton_Click(object sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
@@ -2321,6 +2375,7 @@ namespace Skymu.Theming
         private void SavePositioning(Window window, ColumnDefinition sidebar)
         {
             if (!Settings.SaveWindowPosition) return;
+            if (_chatSplit) return;
 
             Settings.ConvListWidth = sidebar.ActualWidth;
             Settings.X = window.Position.X;
@@ -2740,6 +2795,172 @@ namespace Skymu.Theming
             }
         }
 
+        protected void InitializeShellWindow(bool useNativeFrame = false)
+        {
+            if (Universal.Theme == "Skype7" || Universal.Theme == "Skype6")
+                _currentFrame = Enumerations.WindowChrome.Native;
+            if (useNativeFrame)
+                _currentFrame = Enumerations.WindowChrome.Native;
+
+            if (_currentFrame == WindowChrome.SkypeXP || _currentFrame == WindowChrome.Acrylic)
+            {
+                SystemDecorations = SystemDecorations.None;
+                ExtendClientAreaToDecorationsHint = true;
+                ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
+                ExtendClientAreaTitleBarHeightHint = -1;
+                if (img_maximize == null) img_maximize = GenerateTitlebarButtonImage("maximize", _currentFrame);
+                if (img_restore == null) img_restore = GenerateTitlebarButtonImage("restore", _currentFrame);
+                if (img_split == null) img_split = GenerateTitlebarButtonImage("split", _currentFrame);
+                if (img_join == null) img_join = GenerateTitlebarButtonImage("join", _currentFrame);
+                if (close != null) close.Source = GenerateTitlebarButtonImage("close", _currentFrame);
+                if (maximize != null) maximize.Source = img_maximize;
+                if (minimize != null) minimize.Source = GenerateTitlebarButtonImage("minimize", _currentFrame);
+                if (split != null) split.Source = img_join;
+            }
+            else
+            {
+                SystemDecorations = SystemDecorations.Full;
+                if (TitleBar != null) TitleBar.IsVisible = false;
+                if (WindowArea != null) WindowArea.Margin = new Thickness(0);
+                if (_currentFrame == WindowChrome.SkypeAero)
+                {
+                    new SkypeAeroFrame(this).Apply();
+                }
+            }
+        }
+
+        protected virtual Window CreateSplitShellWindow(Control content, string title, bool joinEnabled)
+        {
+            var window = new ChatSplitWindow();
+            window.Title = title ?? "Skymu";
+            if (window is ISplitShellWindow ssw)
+            {
+                ssw.JoinEnabled = joinEnabled;
+            }
+            global::Avalonia.Controls.ContentControl shellHost = window.FindControl<global::Avalonia.Controls.ContentControl>("ShellContent");
+            if (shellHost != null)
+                shellHost.Content = content;
+            else
+                window.Content = content;
+            return window;
+        }
+
+        protected virtual Control GetSplitContent()
+        {
+            return this.FindControl<Control>("RightPane") ?? this.FindControl<Control>("ChatHost") ?? (Control)ChatArea;
+        }
+
+        internal void ToggleSplitWindow()
+        {
+            if (_chatSplit)
+                JoinSplitWindow();
+            else
+                SplitChatWindow();
+        }
+
+        private void SplitChatWindow()
+        {
+            Control splitContent = GetSplitContent();
+            if (_chatSplit || splitContent == null || ContentArea == null)
+                return;
+            _splitSidebarWidth = ContentArea.ColumnDefinitions[0].Width;
+            _splitSplitterWidth = ContentArea.ColumnDefinitions[1].Width;
+            _splitChatWidth = ContentArea.ColumnDefinitions[2].Width;
+            _splitWindowWidth = Width;
+            _splitWindowMinWidth = MinWidth;
+            _splitDetachedContent = splitContent;
+
+            ContentArea.Children.Remove(splitContent);
+            if (this.FindControl<Control>("SkypeSplitter") is Control sp) { sp.IsVisible = false; if (sp.Parent is Control spp) spp.IsVisible = false; }
+            ContentArea.ColumnDefinitions[1].Width = new GridLength(0);
+            ContentArea.ColumnDefinitions[1].MinWidth = 0;
+            ContentArea.ColumnDefinitions[2].Width = new GridLength(0);
+            ContentArea.ColumnDefinitions[2].MinWidth = 0;
+            ContentArea.ColumnDefinitions[0].MinWidth = 0;
+            ContentArea.ColumnDefinitions[0].MaxWidth = double.PositiveInfinity;
+            ContentArea.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+
+            MinWidth = 200;
+            Width = 400;
+
+            Window window = CreateSplitShellWindow(splitContent, vmodel?.SelectedConversation?.DisplayName ?? Title, true);
+            if (window is MainWindowBase mwb) mwb.vmodel = this.vmodel;
+            window.DataContext = this.DataContext;
+            window.Width = Math.Max(500, _splitWindowWidth - Width);
+            window.Height = Height;
+            try
+            {
+                string themeName = Universal.Theme ?? "Skype7";
+                using (var st = Avalonia.Platform.AssetLoader.Open(new Uri($"avares://Skymu/Themes/{themeName}/Assets/Universal/chat.ico")))
+                    window.Icon = new WindowIcon(st);
+            }
+            catch { }
+            if (window is ISplitShellWindow ssw)
+            {
+                ssw.JoinEnabled = true;
+                ssw.JoinAction = () => JoinSplitWindow();
+            }
+            window.Closed += (_, __) =>
+            {
+                if (_chatSplit)
+                {
+                    _splitChatWindow = null;
+                    JoinSplitWindow();
+                }
+            };
+            _splitChatWindow = window;
+            _chatSplit = true;
+            if (split != null)
+                split.Source = img_join;
+            window.Show();
+        }
+
+        private void JoinSplitWindow()
+        {
+            Control splitContent = _splitDetachedContent ?? GetSplitContent();
+            if (!_chatSplit || splitContent == null || ContentArea == null)
+                return;
+            _chatSplit = false;
+            Window window = _splitChatWindow;
+            _splitChatWindow = null;
+            if (window != null)
+            {
+                global::Avalonia.Controls.ContentControl shellHost = window.FindControl<global::Avalonia.Controls.ContentControl>("ShellContent");
+                if (shellHost != null)
+                    shellHost.Content = null;
+                else
+                    window.Content = null;
+                window.Close();
+            }
+            if (!ContentArea.Children.Contains(splitContent))
+            {
+                splitContent.SetValue(Grid.ColumnProperty, 2);
+                splitContent.SetValue(Grid.RowProperty, 0);
+                ContentArea.Children.Add(splitContent);
+            }
+            ContentArea.ColumnDefinitions[0].MinWidth = 172;
+            ContentArea.ColumnDefinitions[0].MaxWidth = double.PositiveInfinity;
+            double savedSidebar = Settings.ConvListWidth > 0 ? Settings.ConvListWidth : (_splitSidebarWidth.Value > 0 ? _splitSidebarWidth.Value : 300);
+            ContentArea.ColumnDefinitions[0].Width = new GridLength(savedSidebar);
+            ContentArea.ColumnDefinitions[1].MinWidth = 0;
+            ContentArea.ColumnDefinitions[1].Width = _splitSplitterWidth;
+            ContentArea.ColumnDefinitions[2].MinWidth = 0;
+            ContentArea.ColumnDefinitions[2].Width = _splitChatWidth;
+            if (this.FindControl<Control>("SkypeSplitter") is Control sp2) { sp2.IsVisible = true; if (sp2.Parent is Control spp2) spp2.IsVisible = true; }
+            MinWidth = _splitWindowMinWidth > 0 ? _splitWindowMinWidth : 0;
+            if (Settings.SaveWindowPosition && Settings.Width > 0)
+            {
+                Width = Settings.Width;
+                Height = Settings.Height;
+            }
+            else
+            {
+                Width = _splitWindowWidth > 0 ? _splitWindowWidth : Width;
+            }
+            _splitDetachedContent = null;
+            if (split != null)
+                split.Source = img_split;
+        }
         private string ApplyMentionClickables(string message_body)
         {
             if (string.IsNullOrEmpty(message_body))
@@ -2952,6 +3173,141 @@ namespace Skymu.Theming
             vmodel.ClearActiveConversation();
         }
 
+        private ListBox _forumList;
+
+        private async Task LoadForumPosts(ServerChannel channel)
+        {
+            vmodel.ForumPosts.Clear();
+            if (Universal.Plugin is IForum forum)
+            {
+                ForumPost[] posts = await forum.GetForumPosts(channel.Identifier);
+                if (posts != null)
+                {
+                    foreach (ForumPost post in posts.OrderByDescending(x => x.Timestamp))
+                        vmodel.ForumPosts.Add(post);
+                }
+            }
+        }
+
+        private void ShowForumPosts()
+        {
+            if (ConversationItemsList != null)
+                ConversationItemsList.IsVisible = false;
+            if (_forumList == null)
+            {
+                _forumList = new ListBox();
+                _forumList.Background = Brushes.Transparent;
+                _forumList.BorderThickness = new Thickness(0);
+                _forumList.ItemsSource = vmodel.ForumPosts;
+                _forumList.SelectionChanged += ForumList_SelectionChanged;
+                _forumList.ItemTemplate = new FuncDataTemplate<ForumPost>((post, _) =>
+                {
+                    if (post == null)
+                        return new TextBlock();
+                    StackPanel sp = new StackPanel { Margin = new Thickness(12, 10, 12, 10), HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch };
+                    TextBlock title = new TextBlock { Text = post.DisplayName ?? post.Identifier, FontWeight = FontWeight.Bold, FontSize = 16, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center };
+                    title.Bind(TextBlock.ForegroundProperty, title.GetResourceObservable("Text.HighContrast"));
+                    sp.Children.Add(title);
+                    string date = post.Timestamp != default ? post.Timestamp.ToLocalTime().ToString("MMM d, yyyy") : string.Empty;
+                    string meta = post.MessageCount.ToString() + " messages";
+                    meta += " · " + (string.IsNullOrEmpty(date) ? "" : date + " · ") + "Forum post";
+                    TextBlock metaTb = new TextBlock { Text = meta, FontSize = 12, TextAlignment = TextAlignment.Center, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
+                    metaTb.Bind(TextBlock.ForegroundProperty, metaTb.GetResourceObservable("Text.MediumContrast"));
+                    sp.Children.Add(metaTb);
+                    if (!string.IsNullOrEmpty(post.LastMessagePreview))
+                    {
+                        TextBlock preview = new TextBlock { Text = post.LastMessagePreview, FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
+                        preview.Bind(TextBlock.ForegroundProperty, preview.GetResourceObservable("Text.LowContrast"));
+                        sp.Children.Add(preview);
+                    }
+                    Border border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(12, 6, 12, 6) };
+                    border.Bind(Border.BorderBrushProperty, border.GetResourceObservable("Text.LowContrast"));
+                    border.Child = sp;
+                    return border;
+                });
+            }
+            Grid parent = ConversationItemsList?.Parent as Grid;
+            if (parent != null && !parent.Children.Contains(_forumList))
+            {
+                Grid.SetRow(_forumList, Grid.GetRow(ConversationItemsList));
+                parent.Children.Add(_forumList);
+            }
+            _forumList.IsVisible = true;
+        }
+
+        private void HideForumPosts()
+        {
+            if (_forumList != null)
+                _forumList.IsVisible = false;
+            if (ConversationItemsList != null)
+                ConversationItemsList.IsVisible = true;
+        }
+
+        private async void ForumList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_forumList?.SelectedItem is not ForumPost post)
+                return;
+            _forumList.SelectedItem = null;
+            await OpenThreadInNewWindow(post.ThreadId ?? post.Identifier, post.DisplayName);
+        }
+
+        internal async void ThreadWidget_PointerReleased(object sender, PointerReleasedEventArgs e)
+        {
+            if (sender is Control c && c.DataContext is Message item && item.Thread != null)
+            {
+                await OpenThreadInNewWindow(item.Thread.Identifier, item.Thread.Name);
+                e.Handled = true;
+            }
+        }
+
+        private async Task OpenThreadInNewWindow(string threadId, string title)
+        {
+            if (string.IsNullOrEmpty(threadId))
+                return;
+            Conversation conv = vmodel.ConversationList?.FirstOrDefault(c => c.Identifier == threadId)
+                ?? vmodel.ServerList?.SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>()).FirstOrDefault(c => c.Identifier == threadId);
+            if (conv == null)
+                conv = new ServerChannel(title ?? threadId, threadId, (vmodel.SelectedConversation as ServerChannel)?.ParentServerID ?? string.Empty, 0, ChannelType.Standard);
+            var prevActive = Universal.ActiveViewModel;
+            MainViewModel tvm = new MainViewModel();
+            Universal.ActiveViewModel = prevActive;
+            tvm.SelectedConversation = conv;
+            try
+            {
+                List<ConversationItem> items = await Universal.Plugin.FetchMessages(conv, Fetch.Newest, 50, null);
+                foreach (ConversationItem item in items?.OrderBy(x => x.Time) ?? Enumerable.Empty<ConversationItem>())
+                    tvm.ActiveConversation.Add(item);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Forum] Failed to load thread: " + ex.Message);
+            }
+            Control chat = Universal.Theme switch
+            {
+                "Skype4" => new Skymu.Skype4.Chat(),
+                "Skype5" => new Skymu.Skype5.Chat(),
+                "Skype6" => new Skymu.Skype6.Chat(),
+                "Skype7" => new Skymu.Skype7.Chat(),
+                _ => new ListBox { ItemsSource = tvm.DisplayConversation, Background = Brushes.Transparent, BorderThickness = new Thickness(0) }
+            };
+            Window window = CreateSplitShellWindow(chat, title ?? conv.DisplayName ?? "Thread", false);
+            if (window is MainWindowBase mwb) mwb.vmodel = tvm;
+            window.DataContext = tvm;
+            window.Width = 700;
+            window.Height = 600;
+            try
+            {
+                string themeName = Universal.Theme ?? "Skype7";
+                using (var s = Avalonia.Platform.AssetLoader.Open(new Uri($"avares://Skymu/Themes/{themeName}/Assets/Universal/chat.ico")))
+                    window.Icon = new WindowIcon(s);
+            }
+            catch { }
+            window.Show();
+            var itemsControl = window.GetVisualDescendants().OfType<global::Avalonia.Controls.ItemsControl>().FirstOrDefault(x => x.Name == "ConversationItemsList");
+            if (itemsControl != null)
+                itemsControl.ItemsSource = tvm.DisplayConversation;
+        }
+
         private async Task SetConversation()
         {
             _userScrolledUp = false;
@@ -2973,6 +3329,17 @@ namespace Skymu.Theming
             }
             if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
             Spinner.IsVisible = true;
+
+            if (vmodel.SelectedConversation is ServerChannel sc && sc.ChannelType == ChannelType.Forum)
+            {
+                await LoadForumPosts(sc);
+                ShowForumPosts();
+                Spinner.IsVisible = false;
+                UpdateMessageSendButtonState();
+                return;
+            }
+
+            HideForumPosts();
 
             await vmodel.SetConversation();
 

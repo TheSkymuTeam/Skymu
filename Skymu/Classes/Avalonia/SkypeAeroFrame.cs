@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -124,7 +124,7 @@ namespace Skymu.AvaloniaTools
         private const int HTSYSMENU = 3;
 
         private System.Drawing.Bitmap _frameLogo;
-        private System.Drawing.Bitmap _btnSplit, _btnMinimize, _btnMaximize, _btnRestore, _btnClose;
+        private System.Drawing.Bitmap _btnSplit, _btnJoin, _btnMinimize, _btnMaximize, _btnRestore, _btnClose;
         private IntPtr _aeroHwnd, _aeroOverlay;
         private bool _aeroActive = true, _aeroRefreshPending, _trackingCaptionButtons;
         private int _captionButtonHover = -1, _captionButtonDown = -1;
@@ -147,6 +147,7 @@ namespace Skymu.AvaloniaTools
                 using (var s = Avalonia.Platform.AssetLoader.Open(uri)) _frameLogo = new System.Drawing.Bitmap(s);
 
                 _btnSplit    = LoadAeroButtonSheet("split");
+            _btnJoin     = LoadAeroButtonSheet("join");
                 _btnMinimize = LoadAeroButtonSheet("minimize");
                 _btnMaximize = LoadAeroButtonSheet("maximize");
                 _btnRestore  = LoadAeroButtonSheet("restore");
@@ -220,6 +221,7 @@ namespace Skymu.AvaloniaTools
 
             _frameLogo?.Dispose();
             _btnSplit?.Dispose();
+            _btnJoin?.Dispose();
             _btnMinimize?.Dispose();
             _btnMaximize?.Dispose();
             _btnRestore?.Dispose();
@@ -227,7 +229,7 @@ namespace Skymu.AvaloniaTools
             if (_blankIcon != IntPtr.Zero) DestroyIcon(_blankIcon);
 
             _frameLogo = null;
-            _btnSplit = _btnMinimize = _btnMaximize = _btnRestore = _btnClose = null;
+            _btnSplit = _btnJoin = _btnMinimize = _btnMaximize = _btnRestore = _btnClose = null;
             _blankIcon = IntPtr.Zero;
             _aeroHwnd = _aeroOverlay = IntPtr.Zero;
         }
@@ -564,7 +566,30 @@ namespace Skymu.AvaloniaTools
             switch (button)
             {
                 case 0:
-                    Universal.NotImplemented("Split Window");
+                    if (_window is Skymu.Theming.MainWindowBase mwb)
+                    {
+                        var f = typeof(Skymu.Theming.MainWindowBase).GetField("_chatSplit", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                        bool chatSplit = f != null && f.GetValue(mwb) is bool b && b;
+                        if (chatSplit)
+                        {
+                            mwb.ToggleSplitWindow();
+                        }
+                        else if (_window is Skymu.Theming.ISplitShellWindow ssw && ssw.JoinEnabled && ssw.JoinAction != null)
+                        {
+                            ssw.JoinAction.Invoke();
+                        }
+                        else
+                        {
+                            mwb.ToggleSplitWindow();
+                        }
+                    }
+                    else if (_window is Skymu.Theming.ISplitShellWindow ssw)
+                    {
+                        if (ssw.JoinEnabled)
+                            ssw.JoinAction?.Invoke();
+                    }
+                    else
+                        Universal.NotImplemented("Split Window");
                     break;
                 case 1:
                     PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_MINIMIZE, lParam);
@@ -636,9 +661,19 @@ namespace Skymu.AvaloniaTools
 
         private void DrawCaptionButtons(System.Drawing.Graphics g, System.Drawing.Rectangle[] buttons)
         {
+            bool showJoin = false;
+            if (_window is Skymu.Theming.MainWindowBase mwb)
+            {
+                var f = typeof(Skymu.Theming.MainWindowBase).GetField("_chatSplit", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (f != null && f.GetValue(mwb) is bool b) showJoin = b;
+            }
+            if (!showJoin && _window is Skymu.Theming.ISplitShellWindow ssw)
+            {
+                showJoin = ssw.JoinEnabled && ssw.JoinAction != null;
+            }
             var sheets = new[]
             {
-                _btnSplit, _btnMinimize, IsZoomed(_aeroHwnd) ? _btnRestore : _btnMaximize, _btnClose
+                showJoin ? (_btnJoin ?? _btnSplit) : _btnSplit, _btnMinimize, IsZoomed(_aeroHwnd) ? _btnRestore : _btnMaximize, _btnClose
             };
 
             for (int i = 0; i < buttons.Length; i++)

@@ -1,4 +1,4 @@
-﻿/*==========================================================*/
+/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -33,7 +33,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -1081,6 +1081,51 @@ namespace Discord
                         Debug.WriteLine("[Discord] Skipped one message preview: " + ex.Message);
                     }
                 }
+            }
+        }
+
+        public async Task<ForumPost[]> GetForumPosts(string channelId)
+        {
+            try
+            {
+                string resp = await Client.Send(
+                    $"channels/{channelId}/threads/search?archived=false&sort_by=last_message_time&sort_order=desc&limit=25&tag_setting=match_some&offset=0",
+                    HttpMethod.Get,
+                    DiscordToken,
+                    null).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(resp) || resp.StartsWith("[API/", StringComparison.Ordinal))
+                    return Array.Empty<ForumPost>();
+                JsonNode parsed = JsonNode.Parse(resp);
+                JsonArray threads = parsed as JsonArray;
+                if (threads == null && parsed is JsonObject obj && obj["threads"] is JsonArray arr)
+                    threads = arr;
+                if (threads == null)
+                    return Array.Empty<ForumPost>();
+                List<ForumPost> posts = new List<ForumPost>();
+                foreach (JsonNode node in threads)
+                {
+                    JsonObject thread = node as JsonObject;
+                    if (thread == null)
+                        continue;
+                    string id = ReadString(thread, "id");
+                    string name = ReadString(thread, "name");
+                    if (string.IsNullOrEmpty(id))
+                        continue;
+                    int count = 0;
+                    if (thread["message_count"] != null)
+                    {
+                        try { count = thread["message_count"].GetValue<int>(); } catch { }
+                    }
+                    DateTime ts = DateTime.MinValue;
+                    string last = ReadString(thread, "last_message_id");
+                    posts.Add(new ForumPost(id, name ?? id, null, ts, count, last, null, id));
+                }
+                return posts.ToArray();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] Failed to fetch forum posts: " + ex.Message);
+                return Array.Empty<ForumPost>();
             }
         }
 
