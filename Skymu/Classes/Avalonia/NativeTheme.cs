@@ -262,6 +262,7 @@ namespace Skymu.AvaloniaTools
             double menuBarH = mm.BarHeight;
             double gutterW = mm.GutterWidth;   // icon/check column width in popup menus
             string popupPad = Th(mm.PopupPadding);
+            string barPadding = N(mm.BarItemPadding.Left) + ",0," + N(mm.BarItemPadding.Right) + ",0";
 
             return @"<Styles xmlns=""https://github.com/avaloniaui""
         xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml""
@@ -724,7 +725,7 @@ namespace Skymu.AvaloniaTools
         <Setter Property=""FontSize"" Value=""" + (menuFontSize) + @"""/>
         <Setter Property=""FontWeight"" Value=""" + (menuFontWeight) + @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
-        <Setter Property=""Padding"" Value=""6,2,6,2""/>
+        <Setter Property=""Padding"" Value=""" + (barPadding) + @"""/>
         <Setter Property=""MinHeight"" Value=""0""/>
         <Setter Property=""ItemsPanel"">
           <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
@@ -891,8 +892,8 @@ namespace Skymu.AvaloniaTools
         public static MenuMetrics Current = null;
 
         public static readonly IValueConverter HeaderMargin = new FuncValueConverter<object?, Thickness>(v =>
-            Top(v)
-                ? new Thickness(Current.BarItemPadding.Left, 0, Current.BarItemPadding.Right, 1)
+            v is MenuItem m && Top(v)
+                ? new Thickness(m.Padding.Left, m.Padding.Top, m.Padding.Right, 1)
                 : new Thickness(Current.TextBorder, 0, 0, 0));
 
         public static readonly IValueConverter ItemMinHeight = new FuncValueConverter<object?, double>(v =>

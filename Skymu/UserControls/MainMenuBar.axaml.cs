@@ -15,6 +15,7 @@ using Avalonia.Media.Imaging;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.Helpers;
+using Skymu.Preferences;
 using System;
 using System.Collections.Generic;
 using Yggdrasil.Enumerations;
@@ -32,6 +33,8 @@ namespace Skymu.Controls
         private readonly NativeMenu? _menu;
         private NativeMenuItem? ExtrasMenu;
         private NativeMenuItem? GetExtrasMenuItem;
+        private readonly bool _styleMenuBar;
+        private Window? _attachedWindow;
 
         // CommandParameter marker -> frame index in the 22-frame status sprite sheet
         private static readonly Dictionary<string, int> StatusIconFrames = new()
@@ -49,6 +52,9 @@ namespace Skymu.Controls
         public MainMenuBar()
         {
             InitializeComponent();
+            _styleMenuBar = !Settings.NativeMenuBar && !OperatingSystem.IsMacOS();
+            if (_styleMenuBar)
+                MenuBarControl.Classes.Add("skype-menubar");
             _menu = Resources["HostMenu"] as NativeMenu;
 
             if (_menu != null)
@@ -70,15 +76,45 @@ namespace Skymu.Controls
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            if (TopLevel.GetTopLevel(this) is { } tl && _menu != null)
+            TopLevel? topLevel = TopLevel.GetTopLevel(this);
+            if (_styleMenuBar)
+            {
+                _attachedWindow = topLevel as Window;
+                if (_attachedWindow != null)
+                {
+                    _attachedWindow.Activated += OnWindowActivated;
+                    _attachedWindow.Deactivated += OnWindowDeactivated;
+                    SetMenuBarActive(_attachedWindow.IsActive);
+                }
+                else
+                {
+                    SetMenuBarActive(true);
+                }
+            }
+            if (topLevel is { } tl && _menu != null)
                 NativeMenu.SetMenu(tl, _menu);
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            if (_styleMenuBar && _attachedWindow != null)
+            {
+                _attachedWindow.Activated -= OnWindowActivated;
+                _attachedWindow.Deactivated -= OnWindowDeactivated;
+                _attachedWindow = null;
+            }
             if (TopLevel.GetTopLevel(this) is { } tl && ReferenceEquals(NativeMenu.GetMenu(tl), _menu))
                 NativeMenu.SetMenu(tl, null);
             base.OnDetachedFromVisualTree(e);
+        }
+
+        private void OnWindowActivated(object? sender, EventArgs e) => SetMenuBarActive(true);
+        private void OnWindowDeactivated(object? sender, EventArgs e) => SetMenuBarActive(false);
+
+        private void SetMenuBarActive(bool active)
+        {
+            MenuBarControl.Classes.Set("active", active);
+            MenuBarControl.Classes.Set("inactive", !active);
         }
 
         private static IEnumerable<NativeMenuItem> Walk(NativeMenu menu)
