@@ -975,7 +975,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/main_reply-arrow.png" />
+                            Source="Assets/Themeable/msgicon_quote.png" />
                         <TextBlock
                             Grid.Column="1"
                             FontFamily="Tahoma"

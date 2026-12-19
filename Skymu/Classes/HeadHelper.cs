@@ -21,7 +21,8 @@ namespace Skymu
     public class DateHeaderItem
     {
         public string DateText { get; set; }
-
+        public string BoldText { get; set; }
+        public string NormalText { get; set; }
         public override string ToString() => DateText ?? string.Empty;
     }
 
@@ -65,7 +66,19 @@ namespace Skymu
 
             foreach (var key in sortedKeys)
             {
-                result.Add(new DateHeaderItem { DateText = key });
+                var sample = groups[key][0].LastMessageTime;
+                var full = sample.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture);
+                var relative =
+                    key == Universal.Lang["sTODAY"] || key == Universal.Lang["sYESTERDAY"];
+
+                result.Add(
+                    new DateHeaderItem
+                    {
+                        DateText = key,
+                        BoldText = relative ? key : full,
+                        NormalText = relative ? " " + full : string.Empty,
+                    }
+                );
 
                 foreach (var convo in groups[key])
                     result.Add(convo);

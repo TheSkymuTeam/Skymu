@@ -661,10 +661,22 @@ namespace Skymu.ViewModels
         private void AppendDisplayItem(ConversationItem item, ConversationItem previous)
         {
             if (previous == null || item.Time.Date != previous.Time.Date)
+            {
+                var full = item.Time.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture);
+                var today = DateTime.Today;
+                string relative = null;
+                if (item.Time.Date == today)
+                    relative = Universal.Lang["sTODAY"];
+                else if (item.Time.Date == today.AddDays(-1))
+                    relative = Universal.Lang["sYESTERDAY"];
+
                 DisplayConversation.Add(new DateHeaderItem
                 {
-                    DateText = item.Time.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture)
+                    DateText = relative ?? full,
+                    BoldText = relative ?? full,
+                    NormalText = relative != null ? " " + full : string.Empty,
                 });
+            }
             DisplayConversation.Add(item);
         }
 

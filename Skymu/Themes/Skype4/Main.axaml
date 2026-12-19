@@ -263,33 +263,50 @@
     <Window.DataTemplates>
         <DataTemplate DataType="{x:Type global:DateHeaderItem}">
             <Grid
-                MaxWidth="650"
-                Margin="12,12,12,8"
+                MaxWidth="626"
+                Margin="0,6,65,2"
                 HorizontalAlignment="Stretch">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="148" />
+                    <ColumnDefinition Width="*" MaxWidth="428" />
+                    <ColumnDefinition Width="50" />
                 </Grid.ColumnDefinitions>
                 <Border
+                    Grid.Row="0"
+                    Grid.ColumnSpan="3"
+                    Height="1"
+                    Margin="90,0,0,0"
+                    Background="{DynamicResource Metro.Strip.Background}" />
+                <Image
+                    Grid.Row="1"
                     Grid.Column="0"
-                    Height="1"
-                    HorizontalAlignment="Stretch"
+                    Width="12"
+                    Height="12"
+                    Margin="0,5,4,7"
+                    HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    Background="{DynamicResource Text.LowContrast}" />
+                    Source="Assets/Themeable/msgicon_clock.png" />
                 <TextBlock
+                    Grid.Row="1"
                     Grid.Column="1"
-                    Margin="12,0"
-                    HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding DateText}" />
+                    FontFamily="Tahoma"
+                    FontSize="11"
+                    Foreground="{DynamicResource Text.Message}">
+                    <Run FontWeight="Bold" Text="{Binding BoldText}" />
+                    <Run FontWeight="Normal" Text="{Binding NormalText}" />
+                </TextBlock>
                 <Border
-                    Grid.Column="2"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="3"
                     Height="1"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource Text.LowContrast}" />
+                    Margin="90,0,0,0"
+                    Background="{DynamicResource Metro.Strip.Background}" />
             </Grid>
         </DataTemplate>
         <!--  User template  -->
@@ -609,7 +626,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/main_reply-arrow.png" />
+                            Source="Assets/Themeable/msgicon_quote.png" />
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
@@ -731,7 +748,7 @@
                             Width="12"
                             Margin="0,0,6,0"
                             VerticalAlignment="Center"
-                            Source="Assets/Themeable/main_reply-arrow.png" />
+                            Source="Assets/Themeable/msgicon_quote.png" />
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{DynamicResource Text.LowContrast}"
