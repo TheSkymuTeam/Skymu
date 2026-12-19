@@ -50,10 +50,10 @@
             <Setter Property="HoverIndex" Value="1" />
             <Setter Property="PressedIndex" Value="2" />
         </Style>
-        <Style Selector="controls|SliceControl.addButtonHover">
+        <Style Selector="controls|SliceControl.addButtonStyle">
             <Setter Property="TextColor" Value="{DynamicResource Text.HighContrast}" />
         </Style>
-        <Style Selector="controls|SliceControl.addButtonHover:pointerover">
+        <Style Selector="controls|SliceControl.addButtonStyle:pointerover">
             <Setter Property="TextColor" Value="#0099ff" />
         </Style>
     </Window.Styles>
@@ -579,7 +579,7 @@
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
-                    Margin="0,10,65,0"
+                    Margin="0,6,65,0"
                     HorizontalAlignment="Stretch"
                     Background="Transparent"
                     PointerReleased="ConversationGrid_PointerReleased">
@@ -669,7 +669,7 @@
                 <Grid
                     x:Name="ConversationGrid"
                     MaxWidth="626"
-                    Margin="0,10,65,0"
+                    Margin="0,6,65,0"
                     HorizontalAlignment="Stretch"
                     Background="Transparent"
                     PointerReleased="ConversationGrid_PointerReleased">
