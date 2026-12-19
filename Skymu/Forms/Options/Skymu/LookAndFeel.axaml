@@ -102,11 +102,6 @@
 
                     <ComboBoxItem
                         Padding="6,0"
-                        Content="Skype Aero with acrylic blur"
-                        Tag="{x:Static enums:WindowChrome.Acrylic}" />
-
-                    <ComboBoxItem
-                        Padding="6,0"
                         Content="Use the system window chrome"
                         Tag="{x:Static enums:WindowChrome.Native}" />
                 </ComboBox>

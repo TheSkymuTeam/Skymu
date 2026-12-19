@@ -35,7 +35,7 @@ namespace Skymu.AvaloniaTools
         private const double TitleBarHeight = 25;
 
         // keeps the icon/title/buttons from getting eaten by the rounded corners and the top edge .
-        private const double ContentTopInset = 4;
+        private const double ContentTopInset = 0;
         private const double ContentSideInset = 6;
 
         private readonly Window _window;
@@ -63,8 +63,10 @@ namespace Skymu.AvaloniaTools
 
         public void Apply()
         {
+            _window.SystemDecorations = SystemDecorations.None; // hide ALL system chromes
             // the frame owns the top margin . WindowArea has to start under the title bar or it gets drawn on top of it, and then where did the buttons go ?
             // left/right/bottom still come from the AXAML .
+            //_windowArea.Margin = new Thickness(4,4,4,4);
             Thickness m = _windowArea.Margin;
             _originalWindowAreaMargin = new Thickness(m.Left, TitleBarHeight, m.Right, m.Bottom);
             _windowArea.Margin = _originalWindowAreaMargin;

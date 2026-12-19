@@ -479,17 +479,10 @@ namespace Skymu.Theming
 
         public void InitializeWindowFrame()
         {
-            if (_currentFrame == WindowChrome.SkypeXP)
-            {
+            if (_currentFrame == WindowChrome.SkypeAero) 
+                new SkypeAeroFrame(this).Apply();
+            else if (_currentFrame == WindowChrome.SkypeXP) 
                 new SkypeXPFrame(this, FrameArea, WindowArea).Apply();
-            }
-            else
-            {
-                SystemDecorations = SystemDecorations.Full;
-                WindowArea.Margin = new Thickness(0);
-                if (_currentFrame == WindowChrome.SkypeAero)
-                    new SkypeAeroFrame(this).Apply();
-            }
         }
 
         private void TitleBar_PointerPressed(object sender, PointerPressedEventArgs e)

@@ -33,7 +33,7 @@
     CanResize="True"
     Closing="Main_Closing"
     Foreground="{DynamicResource Text.VeryHighContrast}"
-    SystemDecorations="None"
+    SystemDecorations="Full"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <Window.Styles>
@@ -844,10 +844,7 @@
         <!--  CONVERSATION ITEM TEMPLATE END  -->
     </Window.DataTemplates>
     <Grid x:Name="FrameArea">
-        <Grid
-            x:Name="WindowArea"
-            Margin="2,2,2,2"
-            PointerPressed="WindowArea_PointerPressed">
+        <Grid x:Name="WindowArea" PointerPressed="WindowArea_PointerPressed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />

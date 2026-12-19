@@ -16,7 +16,6 @@ namespace Skymu.Enumerations
         SkypeAero,
         SkypeXP,
         Native,
-        Acrylic,
         Unselected
     };
 
