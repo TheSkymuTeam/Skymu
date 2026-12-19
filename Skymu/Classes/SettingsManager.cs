@@ -212,10 +212,10 @@ namespace Skymu.Preferences
             set => WRITE("EmojiFps", value, nameof(EmojiFps), "Skymu/Appearance");
         }
 
-        public static string Colorway
+        public static string Theme
         {
-            get => SELECT("Colorway", "Default", "Skymu/Appearance");
-            set => WRITE("Colorway", value, nameof(Colorway), "Skymu/Appearance");
+            get => SELECT("Theme", "Default", "Skymu/Appearance");
+            set => WRITE("Theme", value, nameof(Theme), "Skymu/Appearance");
         }
 
         public static string ControlTheme

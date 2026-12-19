@@ -21,7 +21,7 @@ namespace Skytest.Preferences
         private readonly bool originalInboxNoticeShown = Settings.InboxNoticeShown;
         private readonly int originalEmojiFps = Settings.EmojiFps;
         private readonly string originalLanguage = Settings.Language;
-        private readonly string originalColorway = Settings.Colorway;
+        private readonly string originalTheme = Settings.Theme;
 
         public void Dispose()
         {
@@ -29,7 +29,7 @@ namespace Skytest.Preferences
             Settings.InboxNoticeShown = originalInboxNoticeShown;
             Settings.EmojiFps = originalEmojiFps;
             Settings.Language = originalLanguage;
-            Settings.Colorway = originalColorway;
+            Settings.Theme = originalTheme;
         }
 
         [Fact]
@@ -84,10 +84,10 @@ namespace Skytest.Preferences
         }
 
         [Fact]
-        public void Colorway_RoundTrips()
+        public void Theme_RoundTrips()
         {
-            Settings.Colorway = "Purple";
-            Assert.Equal("Purple", Settings.Colorway);
+            Settings.Theme = "Purple";
+            Assert.Equal("Purple", Settings.Theme);
         }
     }
 }

@@ -14,7 +14,7 @@ using Avalonia.Threading;
 using Skymu.Forms;
 using Skymu.Helpers;
 using Skymu.Sounds;
-using Skymu.Theming;
+using Skymu.Skins;
 using Skymu.WebServices;
 using System;
 using System.Collections.Generic;

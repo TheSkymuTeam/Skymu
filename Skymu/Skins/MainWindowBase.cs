@@ -58,7 +58,7 @@ using Yggdrasil;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Theming
+namespace Skymu.Skins
 {
     public abstract partial class MainWindowBase : Window, IMainWindowHolder
     {
@@ -298,12 +298,12 @@ namespace Skymu.Theming
         }
 
         private bool SidebarTabUnreadEnabled =>
-            Universal.Theme == "Skype4"
-            || Universal.Theme == "Skype5"
-            || Universal.Theme == "Skype6";
+            Universal.Skin == "Skype4"
+            || Universal.Skin == "Skype5"
+            || Universal.Skin == "Skype6";
 
         private bool SidebarTabUnreadSourceEnabled =>
-            Universal.Theme == "Skype5" || Universal.Theme == "Skype6";
+            Universal.Skin == "Skype5" || Universal.Skin == "Skype6";
 
         private readonly List<Conversation> _trackedUnreadConversations =
             new List<Conversation>();
@@ -379,7 +379,7 @@ namespace Skymu.Theming
                 bubble.IsVisible = unread && !unreadTabSource;
                 if (bubble.Child is TextBlock text)
                     text.Text = count.ToString();
-                bubble.Background = Universal.Theme == "Skype6" && bubble.Name == "btnRecentsUnread"
+                bubble.Background = Universal.Skin == "Skype6" && bubble.Name == "btnRecentsUnread"
                     ? GetBrush("Unread.Badge.Foreground")
                     : GetBrush("Unread.Badge.Background");
                 if (bubble.Child is TextBlock bubbleText)
@@ -605,7 +605,7 @@ namespace Skymu.Theming
         {
             noCloseEvent = false;
 
-            if (Universal.Theme == "Skype7" || Universal.Theme == "Skype6")
+            if (Universal.Skin == "Skype7" || Universal.Skin == "Skype6")
                 _currentFrame = Enumerations.WindowChrome.Native;
 
             AvaloniaHelpers.SetMainWindow(this);

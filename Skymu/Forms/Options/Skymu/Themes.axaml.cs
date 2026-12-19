@@ -40,7 +40,7 @@ namespace Skymu.Forms.OptionPages.Skymu
                 };
 
                 EraList.SelectedValue = Settings.Skin;
-                ColorList.SelectedValue = Settings.Colorway;
+                ColorList.SelectedValue = Settings.Theme;
             }
             finally
             {
@@ -78,8 +78,8 @@ namespace Skymu.Forms.OptionPages.Skymu
         {
             if (_syncing)
                 return;
-            if (ColorList.SelectedValue is string key && key != Settings.Colorway)
-                Settings.Colorway = key;
+            if (ColorList.SelectedValue is string key && key != Settings.Theme)
+                Settings.Theme = key;
         }
 
         public sealed class EraItem

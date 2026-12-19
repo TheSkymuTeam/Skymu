@@ -17,7 +17,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:theming="clr-namespace:Skymu.Skins"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -225,8 +225,8 @@
                     Text="Color theme" />
                 <ComboBox
                     Width="250"
-                    ItemsSource="{x:Static theming:Colorizer.Colorways}"
-                    SelectedValue="{Binding Path=[Colorway], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    ItemsSource="{x:Static theming:Themer.Themes}"
+                    SelectedValue="{Binding Path=[Theme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
                     SelectedValueBinding="{Binding Key}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
@@ -246,7 +246,7 @@
                         Height="182"
                         Background="{DynamicResource Card.Background}"
                         ItemTemplate="{StaticResource ColorRowTemplate}"
-                        ItemsSource="{x:Static theming:Colorizer.Colorways}"
+                        ItemsSource="{x:Static theming:Themer.Themes}"
                         SelectedValueBinding="{Binding Key}"
                         SelectionChanged="ColorList_SelectionChanged" />
                 </Border>

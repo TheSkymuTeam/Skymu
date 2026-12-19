@@ -45,7 +45,7 @@ namespace Skymu.Forms
 
         private void ApplyMetroColorsOnly()
         {
-            if (Universal.Theme != "Skype6" && Universal.Theme != "Skype7")
+            if (Universal.Skin != "Skype6" && Universal.Skin != "Skype7")
                 return;
 
             Alias("Home.Column.Background", "Metro.Background");

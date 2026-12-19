@@ -52,7 +52,7 @@ namespace Skymu.Helpers
         public static Bitmap Load(string path)
         {
             if (path.StartsWith("/")) path = path.Substring(1);
-            return LoadFromPackUri($"avares://Skymu/Themes/{Universal.Theme}/Assets/{path}");
+            return LoadFromPackUri($"avares://Skymu/Skins/{Universal.Skin}/Assets/{path}");
         }
 
         public static void Clear()

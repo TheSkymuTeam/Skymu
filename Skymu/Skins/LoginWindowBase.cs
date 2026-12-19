@@ -37,7 +37,7 @@ using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
 
-namespace Skymu.Theming
+namespace Skymu.Skins
 {
     public abstract class LoginWindowBase : Window
     {

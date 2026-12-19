@@ -30,7 +30,7 @@ using Skymu.Migration;
 using Skymu.Plugins;
 using Skymu.Preferences;
 using Skymu.Sounds;
-using Skymu.Theming;
+using Skymu.Skins;
 using Skymu.Versioning;
 using Skymu.WebServices;
 using System;
@@ -102,7 +102,7 @@ namespace Skymu
         public static ICall CallPlugin;
         public static ICore[] PluginList;
         public static bool SignedIn = false;
-        public static string Theme = Settings.Skin;
+        public static string Skin = Settings.Skin;
         public static Platform Platform = Runtime.GetPlatformInfo();
         public static string PlatformStr = Runtime.GetPlatformInfo().OSDisplayName;
         public static string NetVersion = RuntimeInformation.FrameworkDescription;
@@ -115,7 +115,7 @@ namespace Skymu
         private static CancellationTokenSource _pipeCts;
         private static bool _cleanedUp;
         internal static bool ConfigResetOnStartup = false;
-        /// <summary>Suppress restart prompts while colorways / migrator touch settings at startup.</summary>
+        /// <summary>Suppress restart prompts while themes / migrator touch settings at startup.</summary>
         internal static bool SuppressSettingsRestartPrompt = true;
         public static LanguageManager Lang => (LanguageManager)Current.Resources["Lang"];
 
@@ -355,11 +355,11 @@ namespace Skymu
             }
             Dispatcher.UIThread.UnhandledException += App_DispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
-            if (!Colorizer.Scan())
+            if (!Themer.Scan())
                 Universal.ExceptionHandler(
-                    new Exception("Could not find any compatible colorways in directory /Colorways.")
+                    new Exception("Could not find any compatible themes in directory /Themes.")
                 );
-            Colorizer.LoadFromSettings();
+            Themer.LoadFromSettings();
             Migrator.Run();
             ApplyNativeNotificationDefault();
             if (Settings.WindowChrome == Enumerations.WindowChrome.Unselected)
@@ -409,7 +409,7 @@ namespace Skymu
                     false
                 );
             // TODO: Dynamically switch language without restart
-            switch (Theme)
+            switch (Skin)
             {
                 case "Skype7":
                     new Skype7.Login().Show();

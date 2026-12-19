@@ -212,7 +212,7 @@ namespace Skymu.Crossplatform
 
         private static string SheetPath()
         {
-            return $"avares://Skymu/Themes/{Universal.Theme}/Assets/Universal/icon_skype-status.png";
+            return $"avares://Skymu/Skins/{Universal.Skin}/Assets/Universal/icon_skype-status.png";
         }
 
         private static Bitmap GetStatusSprite(PresenceStatus status)

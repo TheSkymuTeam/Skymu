@@ -11,9 +11,9 @@
 
 using Skymu.ViewModels;
 using Avalonia;
-using Skymu.Theming;
+using Skymu.Skins;
 
-namespace Skymu.Skype4
+namespace Skymu.Skype5
 {
     public partial class Login : LoginWindowBase
     {

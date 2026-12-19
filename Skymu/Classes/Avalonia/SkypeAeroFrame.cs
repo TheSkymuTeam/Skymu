@@ -143,7 +143,7 @@ namespace Skymu.AvaloniaTools
             }
             try
             {
-                var uri = new Uri($"avares://Skymu/Themes/{Universal.Theme}/Assets/Universal/brand_logo-window-frame.png");
+                var uri = new Uri($"avares://Skymu/Skins/{Universal.Skin}/Assets/Universal/brand_logo-window-frame.png");
                 using (var s = Avalonia.Platform.AssetLoader.Open(uri)) _frameLogo = new System.Drawing.Bitmap(s);
 
                 _btnSplit    = LoadAeroButtonSheet("split");
@@ -179,7 +179,7 @@ namespace Skymu.AvaloniaTools
 
         private static System.Drawing.Bitmap LoadAeroButtonSheet(string name)
         {
-            var uri = new Uri($"avares://Skymu/Themes/{Universal.Theme}/Assets/Universal/frame_aero_{name}.png");
+            var uri = new Uri($"avares://Skymu/Skins/{Universal.Skin}/Assets/Universal/frame_aero_{name}.png");
             using (var s = Avalonia.Platform.AssetLoader.Open(uri))
                 return new System.Drawing.Bitmap(s);
         }

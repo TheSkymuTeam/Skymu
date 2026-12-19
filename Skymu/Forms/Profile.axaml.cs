@@ -15,7 +15,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Skymu.AvaloniaTools;
-using Skymu.Theming;
+using Skymu.Skins;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;

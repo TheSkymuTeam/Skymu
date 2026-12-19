@@ -343,7 +343,7 @@ namespace Skymu.Forms
             if (messageGrid.Tag is not NotificationMessageTarget target) return;
 
             e.Handled = true;
-            if (AvaloniaHelpers.GetMainWindow() is Skymu.Theming.MainWindowBase mainWindow)
+            if (AvaloniaHelpers.GetMainWindow() is Skymu.Skins.MainWindowBase mainWindow)
                 _ = mainWindow.ActivateFromNotification(target.ConversationId, target.MessageId);
             Close();
         }

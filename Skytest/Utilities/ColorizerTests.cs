@@ -10,21 +10,21 @@
 /*==========================================================*/
 
 using System.Linq;
-using Skymu.Theming;
+using Skymu.Skins;
 using Xunit;
 
 namespace Skytest.Utilities
 {
-    public class ColorizerTests
+    public class ThemerTests
     {
         [Fact]
-        public void Scan_FindsBundledColorways()
+        public void Scan_FindsBundledThemes()
         {
             Sta.Run(() =>
             {
-                Assert.True(Colorizer.Scan());
-                Assert.NotEmpty(Colorizer.Colorways);
-                Assert.Contains(Colorizer.Colorways, entry => entry.Key == "Default");
+                Assert.True(Themer.Scan());
+                Assert.NotEmpty(Themer.Themes);
+                Assert.Contains(Themer.Themes, entry => entry.Key == "Default");
             });
         }
 
@@ -33,30 +33,30 @@ namespace Skytest.Utilities
         {
             Sta.Run(() =>
             {
-                Colorizer.Scan();
-                Assert.Contains(Colorizer.Colorways, entry => entry.Key.Equals("default", System.StringComparison.OrdinalIgnoreCase));
+                Themer.Scan();
+                Assert.Contains(Themer.Themes, entry => entry.Key.Equals("default", System.StringComparison.OrdinalIgnoreCase));
             });
         }
 
         [Fact]
-        public void Colorways_ReturnsCopy()
+        public void Themes_ReturnsCopy()
         {
             Sta.Run(() =>
             {
-                Colorizer.Scan();
-                var first = Colorizer.Colorways;
+                Themer.Scan();
+                var first = Themer.Themes;
                 first.Clear();
-                Assert.NotEmpty(Colorizer.Colorways);
+                Assert.NotEmpty(Themer.Themes);
             });
         }
 
         [Fact]
-        public void Load_KnownColorway_DoesNotThrow()
+        public void Load_KnownTheme_DoesNotThrow()
         {
             Sta.Run(() =>
             {
-                Colorizer.Scan();
-                var ex = Record.Exception(() => Colorizer.Load("Default"));
+                Themer.Scan();
+                var ex = Record.Exception(() => Themer.Load("Default"));
                 Assert.Null(ex);
             });
         }
