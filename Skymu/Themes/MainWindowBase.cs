@@ -932,9 +932,7 @@ namespace Skymu.Theming
                             RemovePlaceholder(MessageTextBox);
                             MessageTextBox.Text = vmodel.EditTarget.Text ?? string.Empty;
                             MessageTextBox.CaretIndex = MessageTextBox.Text.Length;
-                            MessageTextBox.Focus();
-                            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
-                        }
+                            MessageTextBox.Focus();                        }
                     });
                 else if (e.PropertyName == nameof(MainViewModel.SelectedConversation))
                 {
@@ -2068,7 +2066,6 @@ namespace Skymu.Theming
         {
             RemovePlaceholder(MessageTextBox);
             Dispatcher.UIThread.Post(() => RemovePlaceholder(MessageTextBox), DispatcherPriority.Background);
-            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
         }
 
         protected virtual void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
@@ -2198,7 +2195,6 @@ namespace Skymu.Theming
 
         protected void MessageTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
             if (HasAnyContent(MessageTextBox))
                 vmodel.lastTypingActivity = DateTime.UtcNow;
             OnComposerTextChanged(CheckIfMessageSendable(MessageTextBox));
@@ -2461,10 +2457,9 @@ namespace Skymu.Theming
         #endregion
 
         #region Message sending
-
         private async Task SendMessage(string message = null)
         {
-            if (!SendMsgButton.IsEnabled && message == null)
+            if (!CheckIfMessageSendable(MessageTextBox) && message == null)
                 return;
 
             string message_body = message ?? ExtractText(MessageTextBox);
@@ -2517,7 +2512,7 @@ namespace Skymu.Theming
                 {
                     SetPlaceholder(MessageTextBox, PlaceholderTextMTB);
                 }
-                if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
+                
             }
         }
 
@@ -2984,7 +2979,7 @@ namespace Skymu.Theming
             {
                 SetPlaceholder(MessageTextBox, PlaceholderTextMTB, true);
             }
-            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
+            
             Spinner.IsVisible = true;
 
             await vmodel.SetConversation();
@@ -3148,7 +3143,7 @@ namespace Skymu.Theming
             MessageTextBox.Text = text.Remove(start, length).Insert(start, insert);
             MessageTextBox.CaretIndex = start + insert.Length;
             MessageTextBox.Focus();
-            if (SendMsgButton != null) SendMsgButton.IsEnabled = CheckIfMessageSendable(MessageTextBox);
+            
         }
 
         #endregion
