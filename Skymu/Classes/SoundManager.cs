@@ -9,7 +9,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Avalonia.Platform;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 using Skymu.Preferences;
@@ -133,6 +132,24 @@ namespace Skymu.Sounds
             }
         }
 
+        static readonly Dictionary<string, string> SoundFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "IM_SENT", "IM_SENT.WAV" },
+            { "IM", "IM.WAV" },
+            { "CALL_ERROR1", "CALL_ERROR1.WAV" },
+            { "CALL_INIT", "CALL_INIT.WAV" },
+            { "CALL_OUT", "CALL_OUT.WAV" },
+            { "CALL_RECONNECT_FRONT", "CALL_RECONNECT_FRONT.WAV" },
+            { "CALL_IN", "CALL_IN.WAV" },
+            { "INCOMING_FILE", "INCOMING_FILE.WAV" },
+            { "FT_COMPLETE", "FT_COMPLETE.WAV" },
+            { "FT_FAILED", "FT_FAILED.WAV" },
+            { "HANGUP", "HANGUP.WAV" },
+            { "LOGIN", "LOGIN.WAV" },
+            { "LOGOUT", "LOGOUT.WAV" },
+            { "BUSY", "BUSY.WAV" },
+        };
+
         static void LoadSounds()
         {
             lock (sync)
@@ -140,12 +157,10 @@ namespace Skymu.Sounds
                 if (!ready)
                     return;
 
-                // Remember which loops were running so they can be restarted with the new pack.
                 var activeLoops = new List<string>(loops.Keys);
                 foreach (var key in activeLoops)
                     StopPlayback(key);
 
-                // Detach buffers from pooled sources so the old ones can be deleted.
                 foreach (var src in pool)
                 {
                     al.SourceStop(src);
@@ -155,26 +170,20 @@ namespace Skymu.Sounds
                 foreach (var buf in buffers.Values)
                     al.DeleteBuffer(buf);
                 buffers.Clear();
-                al.GetError(); // clear anything left over from a buffer that was still in use
-
-                Load("IM_SENT.WAV");
-                Load("IM.WAV");
-                Load("CALL_ERROR1.WAV");
-                Load("CALL_INIT.WAV");
-                Load("CALL_OUT.WAV");
-                Load("CALL_RECONNECT_FRONT.WAV");
-                Load("CALL_IN.WAV");
-                Load("INCOMING_FILE.WAV");
-                Load("FT_COMPLETE.WAV");
-                Load("FT_FAILED.WAV");
-                Load("HANGUP.WAV");
-                Load("LOGIN.WAV");
-                Load("LOGOUT.WAV");
-                Load("BUSY.WAV");
-
-                foreach (var key in activeLoops)
-                    PlayLoop(key);
+                al.GetError();
             }
+        }
+
+        static uint EnsureLoaded(string key)
+        {
+            if (buffers.TryGetValue(key, out uint existing))
+                return existing;
+
+            if (!SoundFiles.TryGetValue(key, out string filename))
+                return 0;
+
+            Load(filename);
+            return buffers.TryGetValue(key, out uint loaded) ? loaded : 0;
         }
 
         static void Load(string filename, string path = "", string fallback = Universal.NAME)
@@ -182,26 +191,18 @@ namespace Skymu.Sounds
             if (path == "")
                 path = Settings.SoundPack.ToString();
 
-            var uri = new Uri(
-                $"avares://Skymu/Sounds/{path}/{filename}",
-                UriKind.Absolute
-            );
-
             try
             {
-                byte[] data;
-                using (var stream = AssetLoader.Open(uri))
-                using (var ms = new MemoryStream())
+                string filePath = Path.Combine(AppContext.BaseDirectory, "Sounds", path, filename);
+                if (File.Exists(filePath))
                 {
-                    stream.CopyTo(ms);
-                    data = ms.ToArray();
-                }
-
-                uint buffer = CreateBuffer(data);
-                if (buffer != 0)
-                {
-                    buffers[Path.GetFileNameWithoutExtension(filename)] = buffer;
-                    return;
+                    byte[] data = File.ReadAllBytes(filePath);
+                    uint buffer = CreateBuffer(data);
+                    if (buffer != 0)
+                    {
+                        buffers[Path.GetFileNameWithoutExtension(filename)] = buffer;
+                        return;
+                    }
                 }
             }
             catch
@@ -309,7 +310,10 @@ namespace Skymu.Sounds
         {
             lock (sync)
             {
-                if (!ready || !buffers.TryGetValue(key, out var buffer))
+                if (!ready)
+                    return;
+                uint buffer = EnsureLoaded(key);
+                if (buffer == 0)
                     return;
 
                 uint src = AcquirePooledSource();
@@ -330,7 +334,10 @@ namespace Skymu.Sounds
             uint src;
             lock (sync)
             {
-                if (!ready || !buffers.TryGetValue(key, out var buffer))
+                if (!ready)
+                    return;
+                uint buffer = EnsureLoaded(key);
+                if (buffer == 0)
                     return;
 
                 src = CreateDedicatedSource(buffer, false);
@@ -357,7 +364,10 @@ namespace Skymu.Sounds
             {
                 StopPlayback(key);
 
-                if (!ready || !buffers.TryGetValue(key, out var buffer))
+                if (!ready)
+                    return;
+                uint buffer = EnsureLoaded(key);
+                if (buffer == 0)
                     return;
 
                 uint src = CreateDedicatedSource(buffer, true);
@@ -383,7 +393,10 @@ namespace Skymu.Sounds
             uint src;
             lock (sync)
             {
-                if (!ready || !buffers.TryGetValue(key, out var buffer))
+                if (!ready)
+                    return;
+                uint buffer = EnsureLoaded(key);
+                if (buffer == 0)
                     return;
 
                 src = CreateDedicatedSource(buffer, false);

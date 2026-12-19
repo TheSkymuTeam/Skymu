@@ -212,7 +212,7 @@
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <CheckBox
                     Padding="6,0"
-                    Content="Use hardware acceleration"
+                    Content="Use hardware acceleration (more RAM usage)"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
                     IsChecked="{Binding Path=[UseHardwareAcceleration], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
                 <TextBlock

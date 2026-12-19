@@ -132,13 +132,19 @@ namespace Discord
         {
             while (map.Count > CACHE_LIMIT)
             {
+                TKey removeKey = default;
+                bool found = false;
                 foreach (var key in map.Keys)
                 {
                     if (EqualityComparer<TKey>.Default.Equals(key, keepKey))
                         continue;
-                    map.Remove(key);
+                    removeKey = key;
+                    found = true;
                     break;
                 }
+                if (!found)
+                    break;
+                map.Remove(removeKey);
             }
         }
 
@@ -1129,7 +1135,10 @@ namespace Discord
                 return;
 
             lock (_lastMessageGate)
+            {
                 _lastMessageIds[channelId] = messageId;
+                TrimMap(_lastMessageIds, channelId);
+            }
         }
 
         private string GetLastMessageId(string channelId)
@@ -1445,7 +1454,10 @@ namespace Discord
                         && IsNewerSnowflake(existing, messageId))
                         return;
                     if (messageId != null)
+                    {
                         _dmPreviewMessageIds[conversation.Identifier] = messageId;
+                        TrimMap(_dmPreviewMessageIds, conversation.Identifier);
+                    }
                     else
                         _dmPreviewMessageIds.Remove(conversation.Identifier);
                 }
@@ -1940,7 +1952,11 @@ namespace Discord
             if (typingUser != null)
                 TypingUsersList.Remove(typingUser);
             if (_typingUsersPerChannel.TryGetValue(channelId, out var users))
+            {
                 users.Remove(userId);
+                if (users.Count == 0)
+                    _typingUsersPerChannel.Remove(channelId);
+            }
         }
 
         public async Task<bool> SetTyping(string identifier, bool typing)
@@ -2021,17 +2037,9 @@ namespace Discord
 
         private bool CheckIfGuildChannel(HelperClasses.DiscordMessageReceivedEventArgs e)
         {
-            var privateChannels = WebSocketManager.GetPrivateChannels();
-            var channel = privateChannels
-                .OfType<JsonObject>()
-                .FirstOrDefault(c => c["id"]?.GetValue<string>() == e.ChannelId);
-
-            if (channel != null)
-            {
-                int channelType = channel["type"]?.GetValue<int>() ?? -1;
-                if (channelType == DM_CHANNEL_TYPE || channelType == GROUP_CHANNEL_TYPE)
-                    return false;
-            }
+            int channelType = WebSocketManager.GetPrivateChannelType(e.ChannelId);
+            if (channelType == DM_CHANNEL_TYPE || channelType == GROUP_CHANNEL_TYPE)
+                return false;
             return true;
         }
 

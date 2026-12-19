@@ -23,6 +23,8 @@ namespace Skymu.Helpers
     class ImageHelper
     {
         private const long MaxCacheBytes = 48L * 1024 * 1024;
+        private const int AvatarDecodeWidth = 96;
+        private const int MaxAvatarCacheEntries = 256;
 
         private sealed class CacheEntry
         {
@@ -35,6 +37,17 @@ namespace Skymu.Helpers
         private static readonly Dictionary<string, CacheEntry> _cache = new Dictionary<string, CacheEntry>(StringComparer.Ordinal);
         private static readonly LinkedList<string> _cacheOrder = new LinkedList<string>();
         private static long _cacheBytes;
+
+        private sealed class AvatarCacheEntry
+        {
+            public Bitmap Bitmap;
+            public long Bytes;
+            public LinkedListNode<int> Node;
+        }
+
+        private static readonly object _avatarCacheGate = new object();
+        private static readonly Dictionary<int, AvatarCacheEntry> _avatarCache = new Dictionary<int, AvatarCacheEntry>();
+        private static readonly LinkedList<int> _avatarCacheOrder = new LinkedList<int>();
 
         public static Bitmap Load(string path)
         {
@@ -49,6 +62,11 @@ namespace Skymu.Helpers
                 _cache.Clear();
                 _cacheOrder.Clear();
                 _cacheBytes = 0;
+            }
+            lock (_avatarCacheGate)
+            {
+                _avatarCache.Clear();
+                _avatarCacheOrder.Clear();
             }
         }
 
@@ -104,17 +122,90 @@ namespace Skymu.Helpers
 
         public static Bitmap GenerateFromArray(byte[] data)
         {
-            if (data is null || data?.Length == 0) return Universal.AnonymousAvatar;
+            return GenerateFromArray(data, 0);
+        }
+
+        public static Bitmap GenerateFromArray(byte[] data, int decodeWidth)
+        {
+            if (data is null || data.Length == 0) return Universal.AnonymousAvatar;
             using (var stream = new MemoryStream(data))
             {
+                if (decodeWidth > 0)
+                    return Bitmap.DecodeToWidth(stream, decodeWidth);
                 return new Bitmap(stream);
             }
         }
 
         public static Bitmap GenerateAvatarImageFromArray(byte[] data)
         {
-            if (data is null || data?.Length == 0) return Universal.AnonymousAvatar;
-            return GenerateFromArray(data);
+            if (data is null || data.Length == 0) return Universal.AnonymousAvatar;
+
+            int key = ComputeAvatarKey(data);
+            lock (_avatarCacheGate)
+            {
+                if (_avatarCache.TryGetValue(key, out var cached))
+                {
+                    try
+                    {
+                        _ = cached.Bitmap.PixelSize;
+                        _avatarCacheOrder.Remove(cached.Node);
+                        _avatarCacheOrder.AddLast(cached.Node);
+                        return cached.Bitmap;
+                    }
+                    catch (Exception)
+                    {
+                        _avatarCacheOrder.Remove(cached.Node);
+                        _avatarCache.Remove(key);
+                    }
+                }
+            }
+
+            Bitmap img;
+            try
+            {
+                img = GenerateFromArray(data, AvatarDecodeWidth);
+            }
+            catch
+            {
+                img = GenerateFromArray(data, 0);
+            }
+            if (img == null)
+                return Universal.AnonymousAvatar;
+
+            long bytes = (long)img.PixelSize.Width * img.PixelSize.Height * 4;
+            lock (_avatarCacheGate)
+            {
+                if (_avatarCache.TryGetValue(key, out var existing))
+                {
+                    _avatarCacheOrder.Remove(existing.Node);
+                    _avatarCacheOrder.AddLast(existing.Node);
+                    return existing.Bitmap;
+                }
+
+                var node = _avatarCacheOrder.AddLast(key);
+                _avatarCache[key] = new AvatarCacheEntry { Bitmap = img, Bytes = bytes, Node = node };
+                while (_avatarCache.Count > MaxAvatarCacheEntries && _avatarCacheOrder.Count > 0)
+                {
+                    int oldest = _avatarCacheOrder.First.Value;
+                    _avatarCacheOrder.RemoveFirst();
+                    _avatarCache.Remove(oldest);
+                }
+            }
+
+            return img;
+        }
+
+        private static int ComputeAvatarKey(byte[] data)
+        {
+            unchecked
+            {
+                int hash = 17;
+                hash = hash * 31 + data.Length;
+                int step = Math.Max(1, data.Length / 64);
+                for (int i = 0; i < data.Length; i += step)
+                    hash = hash * 31 + data[i];
+                return hash;
+            }
         }
 
         public static Bitmap Darken(Bitmap source)

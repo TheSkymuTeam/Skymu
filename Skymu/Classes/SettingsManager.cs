@@ -257,7 +257,7 @@ namespace Skymu.Preferences
 
         public static bool UseHardwareAcceleration
         {
-            get => SELECT("UseHardwareAcceleration", true, "Skymu/Appearance");
+            get => SELECT("UseHardwareAcceleration", false, "Skymu/Appearance");
             set => WRITE("UseHardwareAcceleration", value, nameof(UseHardwareAcceleration), "Skymu/Appearance");
         }
 

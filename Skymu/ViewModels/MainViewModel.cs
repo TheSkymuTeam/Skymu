@@ -1394,6 +1394,7 @@ namespace Skymu.ViewModels
                 ActiveConversation.CollectionChanged -= _conversationCollectionHandler;
 
             ActiveConversation.Clear();
+            DisplayConversation.Clear();
             _conversationCollectionHandler = null;
         }
 

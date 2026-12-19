@@ -66,9 +66,36 @@ namespace Skymu.Controls
             Rebuild();
         }
 
+        protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            if (Children.Count == 0 && Attachments != null)
+                Rebuild();
+        }
+
+        protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        {
+            ClearImages();
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        private void ClearImages()
+        {
+            foreach (var child in Children)
+            {
+                if (child is Image img)
+                {
+                    if (img.Source is Bitmap bmp)
+                        bmp.Dispose();
+                    img.Source = null;
+                }
+            }
+            Children.Clear();
+        }
+
         private void Rebuild()
         {
-            Children.Clear();
+            ClearImages();
 
             foreach (Attachment attachment in EnumerateImageAttachments(Attachments))
             {
@@ -103,7 +130,8 @@ namespace Skymu.Controls
             Bitmap source;
             try
             {
-                source = ImageHelper.GenerateFromArray(attachment.File);
+                int decodeWidth = (int)Math.Max(1, Math.Min(MaxImageWidth, 512));
+                source = ImageHelper.GenerateFromArray(attachment.File, decodeWidth);
             }
             catch
             {

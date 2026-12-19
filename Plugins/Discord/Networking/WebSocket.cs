@@ -88,6 +88,19 @@ namespace Discord.Networking
             return ReadStates.TryGetValue(channelId, out string lastRead) ? lastRead : null;
         }
 
+        internal int GetPrivateChannelType(string channelId)
+        {
+            if (string.IsNullOrEmpty(channelId))
+                return -1;
+
+            foreach (var node in PrivateChannels.OfType<JsonObject>())
+            {
+                if (node["id"]?.GetValue<string>() == channelId)
+                    return node["type"]?.GetValue<int>() ?? -1;
+            }
+            return -1;
+        }
+
         internal static Dictionary<string, string> ParseReadStates(JsonNode ready)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -240,6 +253,7 @@ namespace Discord.Networking
 
             _heartbeatBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(heartbeatPayloadJson));
             _identifyBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(identifyPayloadJson));
+            identifyPayloadJson = null;
 
             _ = ConnectAsync();
             StartMessageProcessor();

@@ -125,7 +125,12 @@ namespace Discord.Networking.Managers
 
         public static JsonArray GetPrivateChannels()
         {
-            return Socket?.PrivateChannels?.DeepClone() as JsonArray ?? new JsonArray();
+            return Socket?.PrivateChannels ?? new JsonArray();
+        }
+
+        public static int GetPrivateChannelType(string channelId)
+        {
+            return Socket?.GetPrivateChannelType(channelId) ?? -1;
         }
 
         public static bool IsUnread(string channelId, string lastMessageId)
@@ -145,7 +150,7 @@ namespace Discord.Networking.Managers
 
         public static JsonArray GetGuilds()
         {
-            return Socket?.Guilds?.DeepClone() as JsonArray ?? new JsonArray();
+            return Socket?.Guilds ?? new JsonArray();
         }
     }
 }

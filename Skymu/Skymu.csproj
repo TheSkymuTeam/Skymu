@@ -100,7 +100,9 @@
 
 		<!-- Sounds -->
 		<None Remove="Sounds*\**\*" />
-		<AvaloniaResource Include="Sounds*\**\*" />
+		<Content Include="Sounds*\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 		<AvaloniaResource Remove="Shaders\**" />
 		<AvaloniaXaml Remove="Shaders\**" />
 
