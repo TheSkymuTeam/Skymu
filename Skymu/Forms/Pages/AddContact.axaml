@@ -10,6 +10,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
     ============================================================
 -->
+
 <UserControl
     x:Class="Skymu.Forms.Pages.AddContact"
     xmlns="https://github.com/avaloniaui"
@@ -43,34 +44,32 @@
         BorderThickness="0"
         SelectedIndex="0">
 
-        <!--  ============================================================  -->
-        <!--  STEP 1: SEARCH  -->
-        <!--  ============================================================  -->
+        <!--  step 1: search  -->
         <TabItem d:IsVisible="True" IsVisible="False">
             <Grid Margin="4,28,0,33" RowDefinitions="*,Auto">
 
-                <!--  Top : caption, description, input, results !  -->
+                <!--  top: caption, description, input, results  -->
                 <Grid
                     Grid.Row="0"
                     Width="497"
                     HorizontalAlignment="Left"
                     RowDefinitions="18,36,23,Auto,Auto,*">
 
-                    <!--  Bold caption  -->
                     <TextBlock
                         x:Name="TopCaption"
                         Grid.Row="0"
                         FontWeight="Bold"
                         Text="{Binding Path='[sADDADDAFRIEND_SCR1_CAPTION]', Source={StaticResource Lang}}" />
 
-                    <!--  Description , contains inline bold , Skype Name, full name, email address)  -->
                     <controls:QuickLTB
                         Key="sF_ADDFRIEND_FIND_LABEL"
                         Grid.Row="1"
+                        Width="497"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Top"
                         TextWrapping="Wrap" />
 
-                    <!--  Input row is of the dimensions 255 | 8 | 122 .  -->
+                    <!--  input row  -->
                     <Grid Grid.Row="2" ColumnDefinitions="255,8,122">
                         <TextBox
                             x:Name="UserDetailsInput"
@@ -95,14 +94,13 @@
                             IsEnabled="False" />
                     </Grid>
 
-                    <!--  MySpaceIM hint  -->
                     <TextBlock
                         Grid.Row="3"
                         Margin="0,5,0,0"
                         Text="{Binding Path='[sF_SEARCH_MANDALAY_LB_INTRO]', Source={StaticResource Lang}}"
                         TextWrapping="Wrap" />
 
-                    <!--  Progress bar OR "found" hint (never both at once)  -->
+                    <!--  progress bar or found hint  -->
                     <Panel Grid.Row="4" Margin="0,14,0,0">
                         <ProgressBar
                             x:Name="FindPBar"
@@ -115,7 +113,7 @@
                             IsVisible="False" />
                     </Panel>
 
-                    <!--  Error panel OR result list (never both at once)  -->
+                    <!--  error panel or result list  -->
                     <Panel Grid.Row="5" Margin="0,10,0,0">
 
                         <StackPanel
@@ -223,7 +221,7 @@
                     </Panel>
                 </Grid>
 
-                <!--  Bottom: "More things you can do" (anchored to the bottom of the page)  -->
+                <!--  bottom: more things you can do  -->
                 <StackPanel
                     x:Name="BottomField"
                     Grid.Row="1"
@@ -266,9 +264,7 @@
             </Grid>
         </TabItem>
 
-        <!--  ============================================================  -->
-        <!--  STEP 2: CONFIRM / SEND REQUEST  -->
-        <!--  ============================================================  -->
+        <!--  step 2: confirm  -->
         <TabItem d:IsVisible="True" IsVisible="False">
             <Grid
                 Width="497"
@@ -296,7 +292,7 @@
                     VerticalContentAlignment="Center"
                     Text="Hello, Skymu user here!" />
 
-                <!--  Found contact card  -->
+                <!--  found contact card  -->
                 <Border
                     x:Name="FoundContactDetails"
                     Grid.Row="2"
@@ -307,7 +303,7 @@
                     CornerRadius="4">
                     <Grid Height="108" ColumnDefinitions="Auto,*">
 
-                        <!--  Avatar  -->
+                        <!--  avatar  -->
                         <Image
                             x:Name="CPAProfilePic"
                             Grid.Column="0"
@@ -331,7 +327,7 @@
                             </Image.Effect>
                         </Image>
 
-                        <!--  Info  -->
+                        <!--  info  -->
                         <StackPanel
                             Grid.Column="1"
                             Margin="6,10,8,0"
@@ -343,7 +339,6 @@
                                 Text="{Binding DisplayName, TargetNullValue='Unnamed'}"
                                 TextTrimming="CharacterEllipsis" />
 
-                            <!--  Mood / text status  -->
                             <StackPanel
                                 IsVisible="{Binding Status, Converter={StaticResource NullDependentVisibilityConverter}}"
                                 Orientation="Horizontal"
@@ -358,7 +353,6 @@
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
-                            <!--  Local time of remote user (TODO: implement in Yggdrasil)  -->
                             <StackPanel
                                 x:Name="TimeRow"
                                 IsVisible="False"
@@ -374,7 +368,6 @@
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
-                            <!--  Connection status  -->
                             <StackPanel
                                 x:Name="StatusRow"
                                 Orientation="Horizontal"
@@ -399,9 +392,7 @@
             </Grid>
         </TabItem>
 
-        <!--  ============================================================  -->
-        <!--  STEP 3: REQUEST SENT  -->
-        <!--  ============================================================  -->
+        <!--  step 3: request sent  -->
         <TabItem d:IsVisible="True" IsVisible="False">
             <Grid
                 Width="497"

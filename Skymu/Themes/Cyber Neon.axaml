@@ -1,0 +1,1582 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+    
+    Cyber Neon : black glass with glossy neon blue and neon red.
+    Forked from the Aqua theme by Omega
+-->
+
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--  ================= THEME INFORMATION =================  -->
+
+            <sys:String x:Key="Theme.Name">Cyber Neon</sys:String>
+            <sys:String x:Key="Theme.Author">Skymu</sys:String>
+            <sys:String x:Key="Theme.Description">Black glass, glossy neon blue and neon red.</sys:String>
+            <sys:Int32 x:Key="Theme.Version">1</sys:Int32>
+            <sys:Boolean x:Key="Theme.IsDarkTheme">true</sys:Boolean>
+
+            <!--  ================= WINDOW CHROME =================  -->
+            <!--  window body = black glass with faint cyan scanlines  -->
+
+            <LinearGradientBrush x:Key="Active.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF2B3656" />
+                <GradientStop Offset="0.48" Color="#FF141A2C" />
+                <GradientStop Offset="0.5" Color="#FF0D111E" />
+                <GradientStop Offset="1.0" Color="#FF07090F" />
+            </LinearGradientBrush>
+            <DrawingBrush
+                x:Key="Active.Window"
+                DestinationRect="0,0,4,4"
+                SourceRect="0,0,4,4"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FF090B12" Geometry="M0,0 H4 V4 H0 Z" />
+                        <GeometryDrawing Brush="#1000E5FF" Geometry="M0,3 H4 V4 H0 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Active.Menubar" Color="#10141F" />
+            <SolidColorBrush x:Key="Active.Background" Color="#090B12" />
+
+            <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF1B2236" />
+                <GradientStop Offset="0.48" Color="#FF11162A" />
+                <GradientStop Offset="0.5" Color="#FF0B0E19" />
+                <GradientStop Offset="1.0" Color="#FF06080D" />
+            </LinearGradientBrush>
+            <DrawingBrush
+                x:Key="Inactive.Window"
+                DestinationRect="0,0,4,4"
+                SourceRect="0,0,4,4"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FF0B0D14" Geometry="M0,0 H4 V4 H0 Z" />
+                        <GeometryDrawing Brush="#0800E5FF" Geometry="M0,3 H4 V4 H0 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Inactive.Menubar" Color="#0D1018" />
+            <SolidColorBrush x:Key="Inactive.Background" Color="#0B0D14" />
+
+            <!--  ================= STANDARD COLORS AND TEXT =================  -->
+
+            <SolidColorBrush x:Key="Background" Color="#0B0D14" />
+            <SolidColorBrush x:Key="Separator" Color="#26324A" />
+            <SolidColorBrush x:Key="Card.Background" Color="#121622" />
+            <SolidColorBrush x:Key="Card.Border" Color="#4000E5FF" />
+
+            <Color x:Key="AccentColor">#00B8FF</Color>
+            <SolidColorBrush x:Key="Accent" Color="{DynamicResource AccentColor}" />
+
+            <SolidColorBrush x:Key="Text.VeryHighContrast" Color="#F2FBFF" />
+            <SolidColorBrush x:Key="Text.HighContrast" Color="#CFE6F5" />
+            <SolidColorBrush x:Key="Text.MediumContrast" Color="#8FA8BC" />
+            <SolidColorBrush x:Key="Text.LowContrast" Color="#5E7388" />
+            <SolidColorBrush x:Key="Text.VeryLowContrast" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Text.Hyperlink" Color="#3DDCFF" />
+            <SolidColorBrush x:Key="Text.Highlight" Color="#00B8FF" />
+            <SolidColorBrush x:Key="Text.Message" Color="#DDF1FC" />
+
+            <!--  ================= METRO INTERFACE =================  -->
+
+            <SolidColorBrush x:Key="Metro.Background" Color="#0E111A" />
+            <SolidColorBrush x:Key="Metro.Background.Tinted" Color="#121724" />
+            <SolidColorBrush x:Key="Metro.Separator" Color="#1E2840" />
+            <SolidColorBrush x:Key="Metro.Separator.Tinted" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Metro.Bubble" Color="#12243A" />
+            <SolidColorBrush x:Key="Metro.Bubble.Tinted" Color="#0F3A5C" />
+            <SolidColorBrush x:Key="Metro.Border" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Metro.Avatar.Background" Color="#1B2A44" />
+            <SolidColorBrush x:Key="Metro.Selected" Color="#0F3A5C" />
+            <SolidColorBrush x:Key="Metro.Sidebar.UserCountTab" Color="#161C2B" />
+            <SolidColorBrush x:Key="Metro.Text.VeryHighContrast" Color="#F7FDFF" />
+            <SolidColorBrush x:Key="Metro.Text.HighContrast" Color="#D2E6F2" />
+            <SolidColorBrush x:Key="Metro.Text.MediumContrast" Color="#8CA4B8" />
+            <SolidColorBrush x:Key="Metro.Text.LowContrast" Color="#5C7389" />
+            <SolidColorBrush x:Key="Metro.Text.Highlight" Color="#00E5FF" />
+
+            <!--  ================= MESSAGES AND NOTIFICATIONS =================  -->
+
+            <SolidColorBrush x:Key="Message.Author.Me" Color="#6F8BA3" />
+            <SolidColorBrush x:Key="Message.Author.Other" Color="#19B8FF" />
+            <SolidColorBrush x:Key="Message.Author.Unread" Color="#FF2D55" />
+            <Color x:Key="Unread.Badge.EndColor">#FFFF1744</Color>
+
+            <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
+
+            <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#FFFF7A94" />
+                <GradientStop Offset="0.5" Color="#FFFF1744" />
+                <GradientStop Offset="1" Color="#FFC00030" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Message.Author.Forward" Color="#00E5FF" />
+            <SolidColorBrush x:Key="Message.Border" Color="#26324A" />
+
+            <!--  ================= HOME SCREEN =================  -->
+
+            <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#151B2B" />
+                <GradientStop Offset="1" Color="#0C0F18" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
+                <GradientStop Offset="0" Color="#1A2236" />
+                <GradientStop Offset="1" Color="#0B0E17" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Home.AlertsContainer.Border" Color="#26324A" />
+            <SolidColorBrush x:Key="Home.Column.Background" Color="#0D1018" />
+            <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#5E7388" />
+
+            <!--  ================= PANELS AND CONTROLS =================  -->
+
+            <SolidColorBrush x:Key="Chatbar.Divider" Color="#26324A" />
+            <SolidColorBrush x:Key="Sidebar.Header" Color="#141A29" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Opaque" Color="#1F2A44" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Translucent" Color="#D11F2A44" />
+            <SolidColorBrush x:Key="Avatar.Border" Color="#8000B8FF" />
+            <SolidColorBrush x:Key="EmojiFlyout.Background" Color="#E6080A12" />
+            <SolidColorBrush x:Key="EmojiFlyout.Border" Color="#00B8FF" />
+            <SolidColorBrush x:Key="Settings.ActiveTab" Color="#00A8F0" />
+            <SolidColorBrush x:Key="Settings.ActiveTabText" Color="#FFFFFF" />
+
+            <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#1A2133" />
+                <GradientStop Offset="1" Color="#0D111B" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Metro.Strip.Background" Color="#101521" />
+            <Color x:Key="Avatar.Shadow">#8000B8FF</Color>
+
+            <!--  ================= WINDOW DECORATION =================  -->
+
+            <Color x:Key="WindowFrame.Button.Close.Glow">#FF1744</Color>
+            <Color x:Key="WindowFrame.Button.Generic.Glow">#00E5FF</Color>
+
+            <!--  ================= HIGHLIGHTING =================  -->
+
+            <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#99FF2D55" />
+                <GradientStop Offset="1" Color="#66FF1744" />
+            </LinearGradientBrush>
+
+            <!--
+                ============================================================
+                NEON PRIMITIVES (used by the control themes below)
+                ============================================================
+            -->
+
+            <SolidColorBrush x:Key="Neon.Control.Border" Color="#2A6F99" />
+            <SolidColorBrush x:Key="Neon.Control.Border.Disabled" Color="#1A2433" />
+            <SolidColorBrush x:Key="Neon.Blue.Border" Color="#5FDDFF" />
+            <SolidColorBrush x:Key="Neon.Red.Border" Color="#FF6B85" />
+            <SolidColorBrush x:Key="Neon.Text.Disabled" Color="#4A5A6B" />
+            <SolidColorBrush x:Key="Neon.Text.OnBlue" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Neon.Text.SelectionBackground" Color="#6600D4FF" />
+
+            <!--  dark glass resting button  -->
+            <LinearGradientBrush x:Key="Neon.Button.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#2C3858" />
+                <GradientStop Offset="0.5" Color="#182038" />
+                <GradientStop Offset="0.5" Color="#0F1426" />
+                <GradientStop Offset="1.0" Color="#1B2745" />
+            </LinearGradientBrush>
+            <!--  pressed = neon red gel  -->
+            <LinearGradientBrush x:Key="Neon.Button.Background.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#E03A63" />
+                <GradientStop Offset="0.5" Color="#B00F3C" />
+                <GradientStop Offset="0.5" Color="#8E0A2E" />
+                <GradientStop Offset="1.0" Color="#E8365F" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Button.Background.Disabled" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#161B28" />
+                <GradientStop Offset="1.0" Color="#10141E" />
+            </LinearGradientBrush>
+
+            <!--  neon blue gel : dark body, bright cyan glow along the bottom  -->
+            <LinearGradientBrush x:Key="Neon.Blue.Gradient" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#4CC9FF" />
+                <GradientStop Offset="0.5" Color="#0A84FF" />
+                <GradientStop Offset="0.5" Color="#0069E0" />
+                <GradientStop Offset="1.0" Color="#00E0FF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Blue.Gradient.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#4CC9FF" />
+                <GradientStop Offset="0.5" Color="#0A84FF" />
+                <GradientStop Offset="0.5" Color="#0069E0" />
+                <GradientStop Offset="1.0" Color="#00E0FF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Blue.Gradient.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#1E6FA8" />
+                <GradientStop Offset="0.5" Color="#0A4F9E" />
+                <GradientStop Offset="0.5" Color="#063F86" />
+                <GradientStop Offset="1.0" Color="#0AA0C8" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Red.Gradient" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF7A94" />
+                <GradientStop Offset="0.5" Color="#FF1744" />
+                <GradientStop Offset="0.5" Color="#E00033" />
+                <GradientStop Offset="1.0" Color="#FF5C7C" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Red.Gradient.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#FF7A94" />
+                <GradientStop Offset="0.5" Color="#FF1744" />
+                <GradientStop Offset="0.5" Color="#E00033" />
+                <GradientStop Offset="1.0" Color="#FF5C7C" />
+            </LinearGradientBrush>
+
+            <!--  wet gloss over the top half of every gel button  -->
+            <LinearGradientBrush x:Key="Neon.Gloss" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#70FFFFFF" />
+                <GradientStop Offset="1.0" Color="#0AFFFFFF" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="Neon.Menu.Highlight" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#27B4FF" />
+                <GradientStop Offset="1.0" Color="#0A5FE0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.MenuBar.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#1C2336" />
+                <GradientStop Offset="1.0" Color="#0C0F19" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Neon.MenuBar.Border" Color="#1C8DBA" />
+            <SolidColorBrush x:Key="Neon.Menu.Background" Color="#10141F" />
+            <SolidColorBrush x:Key="Neon.Menu.Border" Color="#2A8FC0" />
+            <SolidColorBrush x:Key="Neon.Menu.Separator" Color="#26324A" />
+
+            <LinearGradientBrush x:Key="Neon.Groove" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#05070C" />
+                <GradientStop Offset="1.0" Color="#1A2132" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Knob" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FFFFFF" />
+                <GradientStop Offset="1.0" Color="#7FD8FF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Scroll.Track.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#0A0D15" />
+                <GradientStop Offset="1.0" Color="#10141F" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Neon.Scroll.Track.H" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#0A0D15" />
+                <GradientStop Offset="1.0" Color="#10141F" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Neon.Scroll.Track.Border" Color="#1F2A44" />
+            <SolidColorBrush x:Key="Neon.Pane.Background" Color="#0F131D" />
+            <SolidColorBrush x:Key="Neon.Pane.Border" Color="#24506E" />
+            <SolidColorBrush x:Key="Neon.ToolTip.Background" Color="#0A0D14" />
+            <SolidColorBrush x:Key="Neon.ToolTip.Border" Color="#00B8FF" />
+
+            <DrawingBrush
+                x:Key="Neon.Progress.Stripes"
+                DestinationRect="0,0,16,16"
+                SourceRect="0,0,16,16"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <GeometryDrawing Brush="#30FFFFFF" Geometry="M16,0 L16,8 L8,16 L0,16 Z M0,0 L8,0 L0,8 Z" />
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+
+            <!--
+                ============================================================
+                CONTROL THEMES
+                ============================================================
+            -->
+
+            <!--  ===================== Button =====================  -->
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Neon.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinWidth" Value="68" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="*,*">
+                            <Border
+                                Name="PART_Border"
+                                Grid.RowSpan="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 6 0 #5500B8FF"
+                                CornerRadius="6" />
+                            <Border
+                                Name="PART_Gloss"
+                                Grid.Row="0"
+                                Margin="3,1,3,0"
+                                Background="{DynamicResource Neon.Gloss}"
+                                CornerRadius="5,5,2,2"
+                                IsHitTestVisible="False" />
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Grid.RowSpan="2"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <!--  default / accent button : blue pill with white text. Use Classes="default" or "accent"  -->
+                <Style Selector="^.default">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^.default:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^.accent">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^.accent:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient.Pressed}" />
+                </Style>
+                <!--  neon red gel : Classes="danger"  -->
+                <Style Selector="^.danger">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Red.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Red.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^.danger:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CCFF1744" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CC00D4FF" />
+                    <Setter Property="BorderBrush" Value="#7FE4FF" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CCFF1744" />
+                    <Setter Property="BorderBrush" Value="#FF6B85" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 10 1 #CC00E5FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToggleButton =====================  -->
+            <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Neon.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="*,*">
+                            <Border
+                                Name="PART_Border"
+                                Grid.RowSpan="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 6 0 #5500B8FF"
+                                CornerRadius="6" />
+                            <Border
+                                Name="PART_Gloss"
+                                Grid.Row="0"
+                                Margin="3,1,3,0"
+                                Background="{DynamicResource Neon.Gloss}"
+                                CornerRadius="5,5,2,2"
+                                IsHitTestVisible="False" />
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Grid.RowSpan="2"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:checked:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CC00D4FF" />
+                    <Setter Property="BorderBrush" Value="#7FE4FF" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CCFF1744" />
+                    <Setter Property="BorderBrush" Value="#FF6B85" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 10 1 #CC00E5FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== CheckBox =====================  -->
+            <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Border
+                                        Name="box"
+                                        Background="{DynamicResource Neon.Button.Background}"
+                                        BorderBrush="{DynamicResource Neon.Control.Border}"
+                                        BorderThickness="1"
+                                        BoxShadow="0 0 6 0 #5500B8FF"
+                                        CornerRadius="3" />
+                                    <Path
+                                        Name="check"
+                                        Data="M3.5,7 L6,9.8 L10.5,3.8"
+                                        IsVisible="False"
+                                        Stroke="White"
+                                        StrokeJoin="Round"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2" />
+                                    <Path
+                                        Name="dash"
+                                        Data="M3.5,7 L10.5,7"
+                                        IsVisible="False"
+                                        Stroke="White"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2" />
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                </Style>
+                <Style Selector="^:checked:pressed /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Path#dash">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#box">
+                    <Setter Property="BoxShadow" Value="0 0 10 1 #CC00E5FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== RadioButton =====================  -->
+            <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Ellipse
+                                        Name="outer"
+                                        Fill="{DynamicResource Neon.Button.Background}"
+                                        Stroke="{DynamicResource Neon.Control.Border}"
+                                        StrokeThickness="1" />
+                                    <Ellipse
+                                        Name="dot"
+                                        Width="6"
+                                        Height="6"
+                                        Fill="White"
+                                        IsVisible="False" />
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed /template/ Ellipse#outer">
+                    <Setter Property="Fill" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#outer">
+                    <Setter Property="Fill" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="Stroke" Value="{DynamicResource Neon.Blue.Border}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#dot">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TextBox =====================  -->
+            <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+                <Setter Property="BorderBrush" Value="#2A6F99" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CaretBrush" Value="#00E5FF" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource Neon.Text.SelectionBackground}" />
+                <Setter Property="SelectionForegroundBrush" Value="#FFFFFF" />
+                <Setter Property="Padding" Value="3,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Cursor" Value="IBeam" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 0 6 0 #2200D4FF">
+                            <Grid Margin="2,1">
+                                <ScrollViewer
+                                    Name="PART_ScrollViewer"
+                                    HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                    VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                    <Panel Margin="{TemplateBinding Padding}">
+                                        <TextBlock
+                                            Name="PART_Watermark"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{TemplateBinding Text,
+                                                                        Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                            Opacity="0.5"
+                                            Text="{TemplateBinding Watermark}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                        <TextPresenter
+                                            Name="PART_TextPresenter"
+                                            VerticalAlignment="Center"
+                                            CaretBrush="{TemplateBinding CaretBrush}"
+                                            CaretIndex="{TemplateBinding CaretIndex}"
+                                            PasswordChar="{TemplateBinding PasswordChar}"
+                                            RevealPassword="{TemplateBinding RevealPassword}"
+                                            SelectionBrush="{TemplateBinding SelectionBrush}"
+                                            SelectionEnd="{TemplateBinding SelectionEnd}"
+                                            SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                            SelectionStart="{TemplateBinding SelectionStart}"
+                                            Text="{TemplateBinding Text,
+                                                                   Mode=TwoWay}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                    </Panel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <!--  the neon focus ring  -->
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 10 1 #CC00E5FF" />
+                    <Setter Property="BorderBrush" Value="#00E5FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Background" Value="#0E121B" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ProgressBar =====================  -->
+            <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="track"
+                                Background="{DynamicResource Neon.Groove}"
+                                BorderBrush="{DynamicResource Neon.Control.Border}"
+                                BorderThickness="1"
+                                BoxShadow="inset 0 0 6 0 #2200D4FF"
+                                CornerRadius="6" />
+                            <Border
+                                Name="PART_Indicator"
+                                Background="{DynamicResource Neon.Blue.Gradient}"
+                                BorderBrush="{DynamicResource Neon.Blue.Border}"
+                                BorderThickness="1"
+                                BoxShadow="0 0 8 0 #8800D4FF"
+                                CornerRadius="6">
+                                <Border
+                                    Background="{DynamicResource Neon.Progress.Stripes}"
+                                    CornerRadius="6"
+                                    IsHitTestVisible="False" />
+                            </Border>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="12" />
+                    <Setter Property="Height" Value="12" />
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="12" />
+                    <Setter Property="Width" Value="12" />
+                </Style>
+                <Style Selector="^:horizontal /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                </Style>
+                <Style Selector="^:vertical /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="VerticalAlignment" Value="Bottom" />
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient.V}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ScrollBar =====================  -->
+            <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+                <Setter Property="Cursor" Value="Arrow" />
+                <Setter Property="AllowAutoHide" Value="False" />
+                <Style Selector="^:vertical">
+                    <Setter Property="Width" Value="15" />
+                    <Setter Property="MinWidth" Value="15" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Neon.Scroll.Track.V}"
+                                BorderBrush="{DynamicResource Neon.Scroll.Track.Border}"
+                                BorderThickness="1,0,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="True"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinHeight="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="2,1,2,1"
+                                                    Background="{DynamicResource Neon.Blue.Gradient.V}"
+                                                    BorderBrush="{DynamicResource Neon.Blue.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:horizontal">
+                    <Setter Property="Height" Value="15" />
+                    <Setter Property="MinHeight" Value="15" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Neon.Scroll.Track.H}"
+                                BorderBrush="{DynamicResource Neon.Scroll.Track.Border}"
+                                BorderThickness="0,1,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageLeftButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageRightButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinWidth="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="1,2,1,2"
+                                                    Background="{DynamicResource Neon.Blue.Gradient}"
+                                                    BorderBrush="{DynamicResource Neon.Blue.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ComboBox (pop-up button) =====================  -->
+            <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Neon.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="12,1,4,1" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="MaxDropDownHeight" Value="240" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 6 0 #5500B8FF"
+                                CornerRadius="6" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ContentControl
+                                    Grid.Column="0"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding SelectionBoxItem}"
+                                    ContentTemplate="{TemplateBinding ItemTemplate}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                                <Border
+                                    Name="PART_Arrows"
+                                    Grid.Column="1"
+                                    Width="19"
+                                    Margin="1"
+                                    Background="{DynamicResource Neon.Blue.Gradient}"
+                                    CornerRadius="0,5,5,0">
+                                    <Path
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Data="M0,4 L3.5,0 L7,4 Z M0,7 L3.5,11 L7,7 Z"
+                                        Fill="White"
+                                        Stretch="None" />
+                                </Border>
+                            </Grid>
+                            <Popup
+                                Name="PART_Popup"
+                                MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen,
+                                                         Mode=TwoWay}">
+                                <Border
+                                    Padding="0,4"
+                                    Background="{DynamicResource Neon.Menu.Background}"
+                                    BorderBrush="{DynamicResource Neon.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="5">
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CC00D4FF" />
+                    <Setter Property="BorderBrush" Value="#7FE4FF" />
+                </Style>
+                <Style Selector="^:dropdownopen /template/ Border#PART_Border">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 10 1 #CC00E5FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Background="{TemplateBinding Background}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TabControl (segmented control + pane) =====================  -->
+            <ControlTheme x:Key="{x:Type TabControl}" TargetType="TabControl">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="3" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="Auto,*">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                Grid.Row="0"
+                                Margin="0,0,0,8"
+                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            <Border
+                                Grid.Row="1"
+                                Background="{DynamicResource Neon.Pane.Background}"
+                                BorderBrush="{DynamicResource Neon.Pane.Border}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <ContentPresenter
+                                    Name="PART_SelectedContentHost"
+                                    Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding SelectedContent}"
+                                    ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Neon.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border}" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            BoxShadow="0 0 6 0 #5500B8FF"
+                            CornerRadius="6">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CC00D4FF" />
+                    <Setter Property="BorderBrush" Value="#7FE4FF" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Neon.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 12 1 #CC00D4FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Slider =====================  -->
+            <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+                <Setter Property="Background" Value="Transparent" />
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Height="5"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource Neon.Groove}"
+                                    BorderBrush="{DynamicResource Neon.Control.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 0 1 1 0 #33000000"
+                                    CornerRadius="2.5" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Horizontal"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Height="5"
+                                                        VerticalAlignment="Center"
+                                                        Background="{DynamicResource Neon.Blue.Gradient}"
+                                                        BorderBrush="{DynamicResource Neon.Blue.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="2.5" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="17"
+                                        Height="17">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Background="{DynamicResource Neon.Knob}"
+                                                    BorderBrush="#7FE4FF"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 8 0 #CC00D4FF"
+                                                    CornerRadius="9" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Width="5"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource Neon.Groove}"
+                                    BorderBrush="{DynamicResource Neon.Control.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 1 0 1 0 #33000000"
+                                    CornerRadius="2.5" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Vertical"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Width="5"
+                                                        HorizontalAlignment="Center"
+                                                        Background="{DynamicResource Neon.Blue.Gradient.V}"
+                                                        BorderBrush="{DynamicResource Neon.Blue.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="2.5" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="17"
+                                        Height="17">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Background="{DynamicResource Neon.Knob}"
+                                                    BorderBrush="#7FE4FF"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 8 0 #CC00D4FF"
+                                                    CornerRadius="9" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Menu bar =====================  -->
+
+            <!--  top-level items : the blue highlight appears while the menu is open  -->
+            <ControlTheme x:Key="Neon.MenuBarItem" TargetType="MenuItem">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,2" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <ContentPresenter
+                                    Name="PART_HeaderPresenter"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding Header}"
+                                    ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Border>
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="BottomEdgeAlignedLeft">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Neon.Menu.Background}"
+                                    BorderBrush="{DynamicResource Neon.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="0,0,5,5">
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type Menu}" TargetType="Menu">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="ItemContainerTheme" Value="{DynamicResource Neon.MenuBarItem}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{DynamicResource Neon.MenuBar.Background}"
+                            BorderBrush="{DynamicResource Neon.MenuBar.Border}"
+                            BorderThickness="0,0,0,1">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                KeyboardNavigation.TabNavigation="Continue" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== MenuItem (popup rows) =====================  -->
+            <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0,3" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <Grid Name="PART_Content">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="NeonMenuIcon" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="NeonMenuGesture" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="NeonMenuArrow" />
+                                    </Grid.ColumnDefinitions>
+                                    <Panel Grid.Column="0" MinWidth="22">
+                                        <Path
+                                            Name="check"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Data="M0,4 L3,7.5 L8.5,0.5"
+                                            IsVisible="False"
+                                            Stretch="None"
+                                            Stroke="{TemplateBinding Foreground}"
+                                            StrokeJoin="Round"
+                                            StrokeLineCap="Round"
+                                            StrokeThickness="1.8" />
+                                        <ContentControl
+                                            Name="PART_IconPresenter"
+                                            MaxWidth="16"
+                                            MaxHeight="16"
+                                            Margin="3,0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Icon}" />
+                                    </Panel>
+                                    <ContentPresenter
+                                        Name="PART_HeaderPresenter"
+                                        Grid.Column="1"
+                                        Margin="2,0,12,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Content="{TemplateBinding Header}"
+                                        ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        RecognizesAccessKey="True" />
+                                    <TextBlock
+                                        Name="PART_InputGestureText"
+                                        Grid.Column="2"
+                                        Margin="16,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Text="{Binding InputGesture, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Path
+                                        Name="rightArrow"
+                                        Grid.Column="3"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Data="M0,0 L4,4 L0,8 Z"
+                                        Fill="{TemplateBinding Foreground}"
+                                        Stretch="None" />
+                                </Grid>
+                            </Border>
+                            <Rectangle
+                                Name="PART_Separator"
+                                Height="1"
+                                Margin="0,4"
+                                VerticalAlignment="Center"
+                                Fill="{DynamicResource Neon.Menu.Separator}"
+                                IsVisible="False" />
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="RightEdgeAlignedTop">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Neon.Menu.Background}"
+                                    BorderBrush="{DynamicResource Neon.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="5">
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:empty /template/ Path#rightArrow">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Border#PART_LayoutRoot">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Rectangle#PART_Separator">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ContextMenu =====================  -->
+            <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            MinWidth="120"
+                            Padding="0,4"
+                            Background="{DynamicResource Neon.Menu.Background}"
+                            BorderBrush="{DynamicResource Neon.Menu.Border}"
+                            BorderThickness="1"
+                            CornerRadius="5">
+                            <ScrollViewer>
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Grid.IsSharedSizeScope="True"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    KeyboardNavigation.TabNavigation="Continue" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== Separator =====================  -->
+            <ControlTheme x:Key="{x:Type Separator}" TargetType="Separator">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Rectangle
+                            Height="1"
+                            Margin="0,4"
+                            Fill="{DynamicResource Neon.Menu.Separator}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== ListBox =====================  -->
+            <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 0 6 0 #2200D4FF">
+                            <ScrollViewer
+                                Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Margin="{TemplateBinding Padding}"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Background="{TemplateBinding Background}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Neon.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Neon.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToolTip =====================  -->
+            <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+                <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="#D8F4FF" />
+                <Setter Property="Background" Value="{DynamicResource Neon.ToolTip.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Neon.ToolTip.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_LayoutRoot"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="Bahnschrift, Rajdhani, Segoe UI, Consolas, sans-serif" />
+    </Style>
+
+</Styles>

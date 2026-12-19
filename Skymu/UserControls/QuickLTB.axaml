@@ -22,9 +22,6 @@
     <UserControl.Resources>
         <converters:SkyLangParseConverter x:Key="SkyLangParseConverter" />
     </UserControl.Resources>
-    <ContentControl
-        x:Name="ContentCtrl"
-        HorizontalAlignment="Stretch"
-        BorderBrush="Red"
-        BorderThickness="1" />
+    <!--  The red debug border that used to be here is gone.  -->
+    <ContentControl x:Name="ContentCtrl" HorizontalAlignment="Stretch" />
 </UserControl>

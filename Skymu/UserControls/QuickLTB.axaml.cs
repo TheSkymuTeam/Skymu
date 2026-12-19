@@ -9,12 +9,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using Avalonia.Metadata;
+using Avalonia.Media;
 
 namespace Skymu.Controls
 {
@@ -27,6 +29,13 @@ namespace Skymu.Controls
         }
         public static readonly StyledProperty<string> KeyProperty =
             AvaloniaProperty.Register<QuickLTB, string>(nameof(Key), "");
+        public TextWrapping TextWrapping
+        {
+            get { return GetValue(TextWrappingProperty); }
+            set { SetValue(TextWrappingProperty, value); }
+        }
+        public static readonly StyledProperty<TextWrapping> TextWrappingProperty =
+            AvaloniaProperty.Register<QuickLTB, TextWrapping>(nameof(TextWrapping), TextWrapping.NoWrap);
 
         public ObservableCollection<IBinding> Bindings { get; } =
             new ObservableCollection<IBinding>();
@@ -34,11 +43,17 @@ namespace Skymu.Controls
         static QuickLTB()
         {
             KeyProperty.Changed.AddClassHandler<QuickLTB>(OnKeyChange);
+            TextWrappingProperty.Changed.AddClassHandler<QuickLTB>((q, _) => q.ApplyWrapping());
         }
 
         public QuickLTB()
         {
             InitializeComponent();
+            ContentCtrl.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == ContentControl.ContentProperty)
+                    ApplyWrapping();
+            };
             UpdateBinding();
             Bindings.CollectionChanged += (_, __) => UpdateBinding();
         }
@@ -49,20 +64,35 @@ namespace Skymu.Controls
                 qltb.UpdateBinding();
         }
 
+        private void ApplyWrapping()
+        {
+            if (TextWrapping != TextWrapping.NoWrap && ContentCtrl.Content is TextBlock tb)
+                tb.TextWrapping = TextWrapping;
+        }
+
         private void UpdateBinding()
         {
             var converter = (IMultiValueConverter)this.FindResource("SkyLangParseConverter");
+
+            if (Bindings == null || Bindings.Count == 0)
+            {
+                if (string.IsNullOrEmpty(Key))
+                    return;
+                ContentCtrl.Content = converter.Convert(
+                    Array.Empty<object>(), typeof(object), Key, CultureInfo.CurrentCulture);
+                return;
+            }
+
             var multiBinding = new MultiBinding
             {
                 Converter = converter,
                 ConverterParameter = Key
             };
 
-            if (Bindings != null)
-                foreach (var binding in Bindings)
-                    multiBinding.Bindings.Add(binding);
+            foreach (var binding in Bindings)
+                multiBinding.Bindings.Add(binding);
 
-            ContentCtrl.Bind(ContentProperty, multiBinding);
+            ContentCtrl.Bind(ContentControl.ContentProperty, multiBinding);
         }
     }
 }
