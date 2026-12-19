@@ -610,12 +610,54 @@ namespace Discord
 
                 if (root["badges"] is JsonArray badges)
                 {
+                    int questsCompleted = 0;
                     foreach (var badgeNode in badges.OfType<JsonObject>())
                     {
-                        string name = badgeNode["description"]?.GetValue<string>() ?? badgeNode["id"]?.GetValue<string>();
-                        if (!string.IsNullOrEmpty(name))
-                            info.Add(new KeyValuePair<string, string>("Award badge", name));
+                        string id = badgeNode["id"]?.GetValue<string>();
+                        if (string.Equals(id, "legacy_username", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (id != null && id.StartsWith("premium_tenure", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (id != null && id.StartsWith("guild_booster", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (string.Equals(id, "quest_completed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            questsCompleted++;
+                            continue;
+                        }
+
+                        string name = badgeNode["description"]?.GetValue<string>() ?? id;
+                        if (string.IsNullOrEmpty(name))
+                            continue;
+
+                        if (string.Equals(id, "account_age", StringComparison.OrdinalIgnoreCase))
+                        {
+                            info.Add(new KeyValuePair<string, string>("Account age", GetAccountAgeName(user.CreationDate)));
+                        }
+                        else if (id != null && id.StartsWith("hypesquad_house_", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string house = name;
+                            const string prefix = "HypeSquad ";
+                            if (house.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                                house = house.Substring(prefix.Length);
+                            info.Add(new KeyValuePair<string, string>("HypeSquad", house));
+                        }
+                        else if (string.Equals(id, "gifting", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string level = name;
+                            const string prefix = "Gifting ";
+                            if (level.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                                level = level.Substring(prefix.Length);
+                            info.Add(new KeyValuePair<string, string>("Gifts given", level));
+                        }
+                        else
+                        {
+                            info.Add(new KeyValuePair<string, string>("Badge", name));
+                        }
                     }
+
+                    if (questsCompleted > 0)
+                        info.Add(new KeyValuePair<string, string>("Completed quest", "Yes"));
                 }
 
                 user.AdditionalInfo = info.Count > 0 ? info : null;
@@ -635,10 +677,27 @@ namespace Discord
             return new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMilliseconds(unixMs).UtcDateTime;
         }
 
+        private static string GetAccountAgeName(DateTime? creationDate)
+        {
+            if (!creationDate.HasValue)
+                return "Unknown";
+            int years = (int)((DateTime.UtcNow - creationDate.Value).TotalDays / 365.25);
+            if (years <= 1) return "Seed";
+            if (years == 2) return "Sprout";
+            if (years == 3) return "Sapling";
+            if (years == 4) return "Bud";
+            if (years == 5) return "Blossom";
+            if (years == 6) return "Redwood";
+            if (years == 7) return "Sequoia";
+            if (years == 8) return "Bristlecone";
+            if (years == 9) return "Stromatolite";
+            return "Primordial";
+        }
+
         private static string FormatProfileDate(string raw)
         {
             if (DateTimeOffset.TryParse(raw, out DateTimeOffset dto))
-                return dto.ToLocalTime().ToString("yyyy-MM-dd");
+                return dto.ToLocalTime().ToString("MMMM dd, yyyy", System.Globalization.CultureInfo.InvariantCulture);
             return raw;
         }
 

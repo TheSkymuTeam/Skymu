@@ -267,7 +267,7 @@ namespace Skymu.Forms
                 AddInfoRow("Pronouns", partner.Pronouns);
 
             if (partner.CreationDate.HasValue)
-                AddInfoRow("Account created", partner.CreationDate.Value.ToLocalTime().ToString("yyyy-MM-dd"));
+                AddInfoRow("Account created", partner.CreationDate.Value.ToLocalTime().ToString("MMMM dd, yyyy", System.Globalization.CultureInfo.InvariantCulture));
 
             if (!string.IsNullOrEmpty(partner.Biography))
                 AddInfoRow("Biography", partner.Biography);
