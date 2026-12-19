@@ -1,4 +1,3 @@
-/*==========================================================*/
 // Copyright © The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
@@ -13,7 +12,7 @@ using DesktopNotifications;
 using Skymu.Crossplatform;
 using System;
 
-namespace Skymu
+namespace Skymu.Crossplatform
 {
     public static class NativeNotifications
     {

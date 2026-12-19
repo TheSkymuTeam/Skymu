@@ -10,7 +10,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Skymu.Formatting;
+using Skymu.Caching;
 using Skymu.Helpers;
 
 namespace Skymu.Controls

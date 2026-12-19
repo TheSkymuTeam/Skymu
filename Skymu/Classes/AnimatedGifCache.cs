@@ -17,7 +17,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Skymu.Formatting
+namespace Skymu.Caching
 {
     public sealed class AnimatedGifCache
     {

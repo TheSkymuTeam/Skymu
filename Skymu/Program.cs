@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Win32;
 using Skymu.AvaloniaTools;
+using Skymu.Crossplatform;
 
 namespace Skymu
 {

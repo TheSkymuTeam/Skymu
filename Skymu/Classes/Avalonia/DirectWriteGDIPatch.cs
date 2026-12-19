@@ -10,12 +10,15 @@
 /*==========================================================*/
 
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Skymu.AvaloniaTools
 {
@@ -23,13 +26,34 @@ namespace Skymu.AvaloniaTools
     {
         const int RM_GDI_CLASSIC = 2, RM_NATURAL = 4, RM_NATURAL_SYMMETRIC = 5;
         const int MM_NATURAL = 0, MM_GDI_CLASSIC = 1;
-        const int GRID_FIT_ENABLED = 2; // DWRITE_GRID_FIT_MODE_ENABLED
+        const int GRID_FIT_ENABLED = 2; // DWRITE_GRID_FIT_MODE_ENABLED, basically hinting on .
 
-        // vtable slots: IDWriteFactory::CreateGlyphRunAnalysis = 23,
-        // IDWriteFactory2::CreateGlyphRunAnalysis = 30,
-        // IDWriteGlyphRunAnalysis::CreateAlphaTexture = 4
+        // vtable slots, basically the position of the function in the COM object's function table, so IDWriteFactory::CreateGlyphRunAnalysis = 23,
+        // IDWriteFactory2::CreateGlyphRunAnalysis = 30 and IDWriteGlyphRunAnalysis::CreateAlphaTexture = 4 .
+        // If microsoft ever reorder those everything explode but they won't so it's fine .
         const int SLOT_F1 = 23, SLOT_F2 = 30, SLOT_CAT = 4;
-        const double WEIGHT_GAMMA = 0.75;
+
+        // Stroke weight / crispness . Alpha goes through x^gamma, then a contrast S-curve around 0.5 .
+        //  - WEIGHT_GAMMA: lower mean heavier text, 1.0 mean untouched .
+        //  - EDGE_CONTRAST: higher mean crisper, so the faint edge pixels fade out and the stem cores saturate .
+        // Pure gamma 0.55 was too bold and blurry because it lifted the soft edge pixels as much as the stems, not great .
+        // Tuned against real GDI side by side, a lot of squinting at the screen later :
+        //   0.55 / none = too bold+blurry, 0.75 / 1.35 = too black, 0.92 / 1.08 = too light on black menu text .
+        //
+        // For quick tuning without rebuilding, set env vars before launching the app, like .
+        //   set SKYMU_TEXT_GAMMA=0.70
+        //   set SKYMU_TEXT_CONTRAST=1.25
+        // The defaults were FITTED from pixel measurements, basically i took the alpha distribution of the same text lines in real GDI and in this hook
+        // and histogram-matched them (two passes), which gave gamma ~0.75 / contrast ~1.12, so no it's not random numbers .
+        static readonly double WEIGHT_GAMMA = EnvDouble("SKYMU_TEXT_GAMMA", 0.75);
+        static readonly double EDGE_CONTRAST = EnvDouble("SKYMU_TEXT_CONTRAST", 1.12);
+
+        static double EnvDouble(string name, double fallback)
+        {
+            var s = Environment.GetEnvironmentVariable(name);
+            return double.TryParse(s, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
+        }
 
         [DllImport("dwrite.dll")]
         static extern int DWriteCreateFactory(int type, ref Guid iid, out IntPtr factory);
@@ -53,7 +77,7 @@ namespace Skymu.AvaloniaTools
         static CreateAlphaTex? _origCat, _hookCat;
         static bool _installed, _catPatched;
         static readonly object _catLock = new();
-        static readonly byte[] _lut = BuildLut(WEIGHT_GAMMA);
+        static readonly byte[] _lut = BuildLut(WEIGHT_GAMMA, EDGE_CONTRAST);
 
         public static void Install()
         {
@@ -69,6 +93,7 @@ namespace Skymu.AvaloniaTools
             {
                 Fix(run, ref rm, ref mm);
                 ZeroSubpixel(xform);
+                bx = MathF.Round(bx); by = MathF.Round(by); // GDI only place glyphs on whole pixels, no subpixel stuff, so we round it too .
                 int hr = _orig1!(self, run, ppd, xform, rm, mm, bx, by, outp);
                 if (hr == 0) PatchAlphaTexture(Marshal.ReadIntPtr(outp));
                 return hr;
@@ -79,9 +104,10 @@ namespace Skymu.AvaloniaTools
             {
                 _hook2 = (self, run, xform, rm, mm, gf, aa, bx, by, outp) =>
                 {
-                    gf = GRID_FIT_ENABLED; // force strong hinting even if Skia asked for none
+                    gf = GRID_FIT_ENABLED; // Force strong hinting even if Skia asked for none, skia is a bit too nice for what we want here .
                     Fix(run, ref rm, ref mm);
                     ZeroSubpixel(xform);
+                    bx = MathF.Round(bx); by = MathF.Round(by);
                     int hr = _orig2!(self, run, xform, rm, mm, gf, aa, bx, by, outp);
                     if (hr == 0) PatchAlphaTexture(Marshal.ReadIntPtr(outp));
                     return hr;
@@ -92,7 +118,7 @@ namespace Skymu.AvaloniaTools
 
         static void Fix(IntPtr run, ref int rm, ref int mm)
         {
-            if (rm != RM_NATURAL && rm != RM_NATURAL_SYMMETRIC) return; // leave ALIASED etc. alone!!!
+            if (rm != RM_NATURAL && rm != RM_NATURAL_SYMMETRIC) return; // Leave ALIASED and the others alone, don't touch them !!!
             rm = RM_GDI_CLASSIC;
             if (mm == MM_NATURAL) mm = MM_GDI_CLASSIC;
 
@@ -104,15 +130,19 @@ namespace Skymu.AvaloniaTools
         static void ZeroSubpixel(IntPtr xform)
         {
             if (xform == IntPtr.Zero) return;
-            Marshal.WriteInt32(xform, 16, 0); // DWRITE_MATRIX.dx
-            Marshal.WriteInt32(xform, 20, 0); // DWRITE_MATRIX.dy
+            Marshal.WriteInt32(xform, 16, 0); // DWRITE_MATRIX.dx, just zero it .
+            Marshal.WriteInt32(xform, 20, 0); // DWRITE_MATRIX.dy, same thing .
         }
 
-        static byte[] BuildLut(double g)
+        static byte[] BuildLut(double g, double contrast)
         {
             var t = new byte[256];
             for (int i = 0; i < 256; i++)
-                t[i] = (byte)Math.Round(255 * Math.Pow(i / 255.0, g));
+            {
+                double a = Math.Pow(i / 255.0, g);
+                a = (a - 0.5) * contrast + 0.5;
+                t[i] = (byte)Math.Round(255 * Math.Clamp(a, 0.0, 1.0));
+            }
             return t;
         }
         static void PatchAlphaTexture(IntPtr analysisPtr)
@@ -149,6 +179,116 @@ namespace Skymu.AvaloniaTools
             Marshal.WriteIntPtr(slotAddr, Marshal.GetFunctionPointerForDelegate(hook));
             VirtualProtect(slotAddr, (UIntPtr)IntPtr.Size, old, out _);
             return orig;
+        }
+    }
+
+    /// <summary>
+    /// Asks real GDI for the hinted per-glyph advance widths .<br/>GDI does NOT use round(designAdvance * size / upem), it use the font's hinted widths (hdmx / TrueType instructions),
+    /// which are different by a pixel for a bunch of glyphs (x, i, m, y, v, e ...) .
+    /// <br/>That mismatch against the hinted glyph bitmaps is what made pairs like "xi", "my", "ve" look badly spaced, so yeah, we just ask GDI directly instead of guessing .
+    /// </summary>
+    internal static class GdiMetrics
+    {
+        const uint DEFAULT_CHARSET = 1, CLEARTYPE_QUALITY = 5;
+
+        [DllImport("gdi32.dll")]
+        static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+        [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr CreateFontW(int h, int w, int esc, int orient, int weight,
+            uint italic, uint underline, uint strikeOut, uint charSet, uint outPrec,
+            uint clipPrec, uint quality, uint pitchFamily, string face);
+        [DllImport("gdi32.dll")]
+        static extern IntPtr SelectObject(IntPtr hdc, IntPtr obj);
+        [DllImport("gdi32.dll")]
+        static extern bool DeleteObject(IntPtr obj);
+        [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetTextFaceW(IntPtr hdc, int count, StringBuilder name);
+        [DllImport("gdi32.dll")]
+        static extern bool GetCharWidthI(IntPtr hdc, uint first, uint count, ushort[] glyphs, int[] widths);
+
+        sealed class Face
+        {
+            public IntPtr HFont;
+            public bool Valid;
+            public readonly Dictionary<ushort, int> Widths = new();
+        }
+
+        static readonly object _lock = new();
+        static readonly Dictionary<(string, int, bool, int), Face> _faces = new();
+        static IntPtr _dc;
+
+        /// <returns>The GDI advance in whole pixels, or -1 if GDI can't give us a trustworthy answer, in that case you basically do your own thing .</returns>
+        public static int GetAdvance(string? family, int weight, bool italic, int px, ushort glyph)
+        {
+            if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(family) || px <= 0)
+                return -1;
+
+            try
+            {
+                lock (_lock)
+                {
+                    if (_dc == IntPtr.Zero)
+                    {
+                        _dc = CreateCompatibleDC(IntPtr.Zero);
+                        if (_dc == IntPtr.Zero) return -1;
+                    }
+
+                    var key = (family, weight, italic, px);
+                    if (!_faces.TryGetValue(key, out var face))
+                    {
+                        face = CreateFace(family, weight, italic, px);
+                        _faces[key] = face;
+                    }
+                    if (!face.Valid) return -1;
+
+                    if (face.Widths.TryGetValue(glyph, out int cached)) return cached;
+
+                    int w = -1;
+                    IntPtr old = SelectObject(_dc, face.HFont);
+                    try
+                    {
+                        var gi = new[] { glyph };
+                        var widths = new int[1];
+                        if (GetCharWidthI(_dc, 0, 1, gi, widths) && widths[0] >= 0)
+                            w = widths[0];
+                    }
+                    finally { SelectObject(_dc, old); }
+
+                    face.Widths[glyph] = w;
+                    return w;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("GdiMetrics.GetAdvance failed: " + ex.Message);
+                return -1;
+            }
+        }
+
+        static Face CreateFace(string family, int weight, bool italic, int px)
+        {
+            var face = new Face();
+            IntPtr hfont = CreateFontW(-px, 0, 0, 0, weight, italic ? 1u : 0u, 0, 0,
+                DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, family);
+            if (hfont == IntPtr.Zero) return face;
+
+            // Make sure GDI really picked this family and didn't silently fallback to some other font, because that happen a lot
+            // for fonts that are embedded in the app and not installed in Windows, right ?
+            IntPtr old = SelectObject(_dc, hfont);
+            var sb = new StringBuilder(64);
+            GetTextFaceW(_dc, sb.Capacity, sb);
+            SelectObject(_dc, old);
+
+            if (string.Equals(sb.ToString(), family, StringComparison.OrdinalIgnoreCase))
+            {
+                face.HFont = hfont;
+                face.Valid = true;
+            }
+            else
+            {
+                DeleteObject(hfont);
+            }
+            return face;
         }
     }
 
@@ -221,6 +361,11 @@ namespace Skymu.AvaloniaTools
                 double naturalScale = upem > 0 && em > 0 ? em / upem : 0;
                 typeface.TryGetGlyph((uint)' ', out ushort space);
 
+                int px = (int)GdiEm(em);
+                string? family = typeface.FamilyName;
+                int weight = (int)typeface.Weight;
+                bool italic = typeface.Style != FontStyle.Normal;
+
                 var replacements = new GlyphInfo[result.Length];
                 for (int i = 0; i < result.Length; i++)
                 {
@@ -235,7 +380,12 @@ namespace Skymu.AvaloniaTools
                     if (isTab)
                         advance = R(glyph.GlyphAdvance);
                     else if (gdiScale > 0 && Math.Abs(shaped) > 1e-6)
-                        advance = R(design * gdiScale) + letterSpacing;
+                    {
+                        // Real GDI hinted advance first, plain linear rounding only as a fallback if GDI don't answer .
+                        // Kerning (GPOS) is dropped on purpose, GDI TextOut doesn't kern so why would we, right ?
+                        int gdi = GdiMetrics.GetAdvance(family, weight, italic, px, glyph.GlyphIndex);
+                        advance = (gdi >= 0 ? gdi : R(design * gdiScale)) + letterSpacing;
+                    }
                     else if (gdiScale > 0)
                         advance = letterSpacing;
                     else

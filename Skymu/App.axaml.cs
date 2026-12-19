@@ -21,6 +21,7 @@ using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Classic.Avalonia.Theme;
 using Skymu.AvaloniaTools;
+using Skymu.Caching;
 using Skymu.Crossplatform;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
@@ -300,7 +301,7 @@ namespace Skymu
             try
             {
                 ImageHelper.Clear();
-                Skymu.Formatting.AnimatedGifCache.ClearDefault();
+                AnimatedGifCache.ClearDefault();
                 NativeTheme.Invalidate();
                 Settings.Save();
             }

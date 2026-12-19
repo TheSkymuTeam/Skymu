@@ -62,6 +62,7 @@
     <SolidColorBrush x:Key="Text.Hyperlink" Color="#FF00AFF0" />
     <SolidColorBrush x:Key="Text.Highlight" Color="#FF18B6F1" />
     <SolidColorBrush x:Key="Metro.Text.Highlight" Color="#00AFF0" />
+    <SolidColorBrush x:Key="Text.Message" Color="#FFFFFFFF" />
 
     <SolidColorBrush x:Key="Metro.Background" Color="#FF021728" />
     <SolidColorBrush x:Key="Metro.Background.Tinted" Color="#FF021420" />
@@ -129,5 +130,8 @@
     <Color x:Key="Avatar.Shadow">#80000000</Color>
     <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
     <Color x:Key="WindowFrame.Button.Generic.Glow">#00AFF0</Color>
-    <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#4A4A2E" /><GradientStop Offset="1" Color="#6B6436" /></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#4A4A2E" />
+        <GradientStop Offset="1" Color="#6B6436" />
+    </LinearGradientBrush>
 </ResourceDictionary>
