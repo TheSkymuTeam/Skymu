@@ -1961,7 +1961,6 @@
                                             ElementCount="5"
                                             Focusable="False"
                                             HoverIndex="1"
-                                            IsEnabled="False"
                                             LeftWidth="22"
                                             PointerReleased="OnMsgSendClickButton"
                                             PressedIndex="2"
