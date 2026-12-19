@@ -11,7 +11,7 @@
 
 using Skymu.ViewModels;
 using Avalonia;
-using Skymu.Skins;
+using Skymu.Theming;
 
 namespace Skymu.Skype4
 {

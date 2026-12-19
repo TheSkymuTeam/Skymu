@@ -12,7 +12,7 @@
 using Avalonia.Threading;
 using Skymu.Forms;
 using Skymu.Preferences;
-using Skymu.Skins;
+using Skymu.Theming;
 using System;
 using Avalonia;
 using Avalonia.Interactivity;

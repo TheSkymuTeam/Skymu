@@ -1,0 +1,1579 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+    
+    OS X Aqua : a Mac OS X 10.8 (Mountain Lion) look.
+-->
+
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--  ================= THEME INFORMATION =================  -->
+
+            <sys:String x:Key="Theme.Name">OS X Aqua</sys:String>
+            <sys:String x:Key="Theme.Author">Skymu</sys:String>
+            <sys:String x:Key="Theme.Description">Aqua controls, brushed-grey window chrome and Lucida Grande, as seen in OS X Mountain Lion.</sys:String>
+            <sys:Int32 x:Key="Theme.Version">1</sys:Int32>
+            <sys:Boolean x:Key="Theme.IsDarkTheme">false</sys:Boolean>
+
+            <!--  ================= WINDOW CHROME : BRUSHED METAL =================  -->
+
+            <DrawingBrush x:Key="Active.Titlebar">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Geometry="M0,0 H96 V32 H0 Z">
+                            <GeometryDrawing.Brush>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Offset="0.0" Color="#FFF1F1F1" />
+                                    <GradientStop Offset="0.5" Color="#FFD2D2D2" />
+                                    <GradientStop Offset="1.0" Color="#FFAEAEAE" />
+                                </LinearGradientBrush>
+                            </GeometryDrawing.Brush>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#33FFFFFF" Geometry="M0,2 H70 V3 H0 Z M20,7 H96 V8 H20 Z M0,12 H45 V13 H0 Z M50,15 H96 V16 H50 Z M10,21 H80 V22 H10 Z M0,26 H60 V27 H0 Z M35,30 H96 V31 H35 Z" />
+                        <GeometryDrawing Brush="#1E000000" Geometry="M30,4 H96 V5 H30 Z M0,9 H55 V10 H0 Z M40,18 H96 V19 H40 Z M0,23 H28 V24 H0 Z M55,27 H96 V28 H55 Z M5,0 H50 V1 H5 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <DrawingBrush
+                x:Key="Active.Window"
+                DestinationRect="0,0,96,32"
+                SourceRect="0,0,96,32"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FFCFCFCF" Geometry="M0,0 H96 V32 H0 Z" />
+                        <GeometryDrawing Brush="#2CFFFFFF" Geometry="M0,2 H70 V3 H0 Z M20,7 H96 V8 H20 Z M0,12 H45 V13 H0 Z M50,15 H96 V16 H50 Z M10,21 H80 V22 H10 Z M0,26 H60 V27 H0 Z M35,30 H96 V31 H35 Z" />
+                        <GeometryDrawing Brush="#1C000000" Geometry="M30,4 H96 V5 H30 Z M0,9 H55 V10 H0 Z M40,18 H96 V19 H40 Z M0,23 H28 V24 H0 Z M55,27 H96 V28 H55 Z M5,0 H50 V1 H5 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Active.Menubar" Color="#D9D9D9" />
+            <SolidColorBrush x:Key="Active.Background" Color="#C9C9C9" />
+
+            <DrawingBrush x:Key="Inactive.Titlebar">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Geometry="M0,0 H96 V32 H0 Z">
+                            <GeometryDrawing.Brush>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Offset="0.0" Color="#FFF6F6F6" />
+                                    <GradientStop Offset="0.5" Color="#FFE6E6E6" />
+                                    <GradientStop Offset="1.0" Color="#FFD2D2D2" />
+                                </LinearGradientBrush>
+                            </GeometryDrawing.Brush>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#26FFFFFF" Geometry="M0,2 H70 V3 H0 Z M20,7 H96 V8 H20 Z M0,12 H45 V13 H0 Z M50,15 H96 V16 H50 Z M10,21 H80 V22 H10 Z M0,26 H60 V27 H0 Z M35,30 H96 V31 H35 Z" />
+                        <GeometryDrawing Brush="#12000000" Geometry="M30,4 H96 V5 H30 Z M0,9 H55 V10 H0 Z M40,18 H96 V19 H40 Z M0,23 H28 V24 H0 Z M55,27 H96 V28 H55 Z M5,0 H50 V1 H5 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <DrawingBrush
+                x:Key="Inactive.Window"
+                DestinationRect="0,0,96,32"
+                SourceRect="0,0,96,32"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FFE4E4E4" Geometry="M0,0 H96 V32 H0 Z" />
+                        <GeometryDrawing Brush="#26FFFFFF" Geometry="M0,2 H70 V3 H0 Z M20,7 H96 V8 H20 Z M0,12 H45 V13 H0 Z M50,15 H96 V16 H50 Z M10,21 H80 V22 H10 Z M0,26 H60 V27 H0 Z M35,30 H96 V31 H35 Z" />
+                        <GeometryDrawing Brush="#10000000" Geometry="M30,4 H96 V5 H30 Z M0,9 H55 V10 H0 Z M40,18 H96 V19 H40 Z M0,23 H28 V24 H0 Z M55,27 H96 V28 H55 Z M5,0 H50 V1 H5 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Inactive.Menubar" Color="#EAEAEA" />
+            <SolidColorBrush x:Key="Inactive.Background" Color="#DEDEDE" />
+
+            <!--  ================= STANDARD COLORS AND TEXT =================  -->
+
+            <SolidColorBrush x:Key="Background" Color="#D2D2D2" />
+            <SolidColorBrush x:Key="Separator" Color="#B2B2B2" />
+            <SolidColorBrush x:Key="Card.Background" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Card.Border" Color="#33000000" />
+
+            <Color x:Key="AccentColor">#3B8EF0</Color>
+            <SolidColorBrush x:Key="Accent" Color="{DynamicResource AccentColor}" />
+
+            <SolidColorBrush x:Key="Text.VeryHighContrast" Color="#000000" />
+            <SolidColorBrush x:Key="Text.HighContrast" Color="#262626" />
+            <SolidColorBrush x:Key="Text.MediumContrast" Color="#555555" />
+            <SolidColorBrush x:Key="Text.LowContrast" Color="#8A8A8A" />
+            <SolidColorBrush x:Key="Text.VeryLowContrast" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Text.Hyperlink" Color="#1A5FD0" />
+            <SolidColorBrush x:Key="Text.Highlight" Color="#3875D7" />
+            <SolidColorBrush x:Key="Text.Message" Color="#1A1A1A" />
+
+            <!--  ================= METRO INTERFACE =================  -->
+
+            <SolidColorBrush x:Key="Metro.Background" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Metro.Background.Tinted" Color="#F5F6F8" />
+            <SolidColorBrush x:Key="Metro.Separator" Color="#DEDEDE" />
+            <SolidColorBrush x:Key="Metro.Separator.Tinted" Color="#CBD0D8" />
+            <SolidColorBrush x:Key="Metro.Bubble" Color="#E6EFFB" />
+            <SolidColorBrush x:Key="Metro.Bubble.Tinted" Color="#C9DCF7" />
+            <SolidColorBrush x:Key="Metro.Border" Color="#BEBEBE" />
+            <SolidColorBrush x:Key="Metro.Avatar.Background" Color="#B8C4D2" />
+            <SolidColorBrush x:Key="Metro.Selected" Color="#C9DCF7" />
+            <SolidColorBrush x:Key="Metro.Sidebar.UserCountTab" Color="#EDEDED" />
+            <SolidColorBrush x:Key="Metro.Text.VeryHighContrast" Color="#111111" />
+            <SolidColorBrush x:Key="Metro.Text.HighContrast" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="Metro.Text.MediumContrast" Color="#6B6B6B" />
+            <SolidColorBrush x:Key="Metro.Text.LowContrast" Color="#9AA3AE" />
+            <SolidColorBrush x:Key="Metro.Text.Highlight" Color="#1F6FDB" />
+
+            <!--  ================= MESSAGES AND NOTIFICATIONS =================  -->
+
+            <SolidColorBrush x:Key="Message.Author.Me" Color="#8A8A8A" />
+            <SolidColorBrush x:Key="Message.Author.Other" Color="#2B6CC4" />
+            <SolidColorBrush x:Key="Message.Author.Unread" Color="#F5A623" />
+            <Color x:Key="Unread.Badge.EndColor">#FFD0261A</Color>
+
+            <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
+
+            <!--  OS X notification badge : glossy red  -->
+            <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#FFFF7B72" />
+                <GradientStop Offset="0.5" Color="#FFE8352B" />
+                <GradientStop Offset="1" Color="#FFD0261A" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Message.Author.Forward" Color="#2EA043" />
+            <SolidColorBrush x:Key="Message.Border" Color="#D8D8D8" />
+
+            <!--  ================= HOME SCREEN =================  -->
+
+            <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#FFFFFF" />
+                <GradientStop Offset="1" Color="#F1F1F1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
+                <GradientStop Offset="0" Color="#FFFFFF" />
+                <GradientStop Offset="1" Color="#E1E1E1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Home.AlertsContainer.Border" Color="#CFCFCF" />
+            <SolidColorBrush x:Key="Home.Column.Background" Color="#E3E3E3" />
+            <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#B5B5B5" />
+            <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#9A9A9A" />
+
+            <!--  ================= PANELS AND CONTROLS =================  -->
+
+            <SolidColorBrush x:Key="Chatbar.Divider" Color="#B2B2B2" />
+            <SolidColorBrush x:Key="Sidebar.Header" Color="#C6C6C6" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Opaque" Color="#B6B6B6" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Translucent" Color="#D1A8A8A8" />
+            <SolidColorBrush x:Key="Avatar.Border" Color="#80A8A8A8" />
+
+            <SolidColorBrush x:Key="EmojiFlyout.Background" Color="#CC202020" />
+            <SolidColorBrush x:Key="EmojiFlyout.Border" Color="#666666" />
+
+            <SolidColorBrush x:Key="Settings.ActiveTab" Color="#3B8EF0" />
+            <SolidColorBrush x:Key="Settings.ActiveTabText" Color="#FFFFFF" />
+
+            <!--  ================= WINDOW DECORATION =================  -->
+
+            <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#E6E6E6" />
+                <GradientStop Offset="1" Color="#C6C6C6" />
+            </LinearGradientBrush>
+
+            <!--  ================= METRO INTERFACE =================  -->
+
+            <SolidColorBrush x:Key="Metro.Strip.Background" Color="#CFCFCF" />
+
+            <!--  ================= PANELS AND CONTROLS =================  -->
+
+            <Color x:Key="Avatar.Shadow">#80808080</Color>
+
+            <!--  ================= WINDOW DECORATION =================  -->
+
+            <!--  traffic-light close button glows red, the others glow Aqua blue  -->
+            <Color x:Key="WindowFrame.Button.Close.Glow">#FF5F57</Color>
+            <Color x:Key="WindowFrame.Button.Generic.Glow">#3B99FC</Color>
+
+            <!--  ================= HIGHLIGHTING =================  -->
+
+            <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#FFF6A0" />
+                <GradientStop Offset="1" Color="#FFE97A" />
+            </LinearGradientBrush>
+
+            <!--
+                ============================================================
+                AQUA PRIMITIVES (used by the control themes below)
+                ============================================================
+            -->
+
+            <SolidColorBrush x:Key="Aqua.Control.Border" Color="#9A9A9A" />
+            <SolidColorBrush x:Key="Aqua.Control.Border.Disabled" Color="#C6C6C6" />
+            <SolidColorBrush x:Key="Aqua.Blue.Border" Color="#2D6BC4" />
+            <SolidColorBrush x:Key="Aqua.Text.Disabled" Color="#A2A2A2" />
+            <SolidColorBrush x:Key="Aqua.Text.OnBlue" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Aqua.Text.SelectionBackground" Color="#B4D5FE" />
+
+            <!--  white push button : bright top, slightly darker lower half  -->
+            <LinearGradientBrush x:Key="Aqua.Button.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#F2F2F2" />
+                <GradientStop Offset="0.5" Color="#DADADA" />
+                <GradientStop Offset="0.5" Color="#CFCFCF" />
+                <GradientStop Offset="1.0" Color="#EFEFEF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Aqua.Button.Background.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#D3D3D3" />
+                <GradientStop Offset="0.5" Color="#DEDEDE" />
+                <GradientStop Offset="0.5" Color="#D0D0D0" />
+                <GradientStop Offset="1.0" Color="#E4E4E4" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Aqua.Button.Background.Disabled" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#F8F8F8" />
+                <GradientStop Offset="1.0" Color="#EEEEEE" />
+            </LinearGradientBrush>
+
+            <!--  the famous glossy Aqua blue  -->
+            <LinearGradientBrush x:Key="Aqua.Blue.Gradient" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#4A9AF5" />
+                <GradientStop Offset="0.5" Color="#2679E8" />
+                <GradientStop Offset="0.5" Color="#2C87F0" />
+                <GradientStop Offset="1.0" Color="#82CFFE" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Aqua.Blue.Gradient.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#4A9AF5" />
+                <GradientStop Offset="0.5" Color="#2679E8" />
+                <GradientStop Offset="0.5" Color="#2C87F0" />
+                <GradientStop Offset="1.0" Color="#82CFFE" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Aqua.Blue.Gradient.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#6FA2E4" />
+                <GradientStop Offset="0.5" Color="#3A78D6" />
+                <GradientStop Offset="0.5" Color="#1F5DC4" />
+                <GradientStop Offset="1.0" Color="#3F8BE6" />
+            </LinearGradientBrush>
+
+            <!--  the wet-look highlight on the top half of every gel button  -->
+            <LinearGradientBrush x:Key="Aqua.Gloss" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#D8FFFFFF" />
+                <GradientStop Offset="1.0" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+
+            <!--  menu / list selection  -->
+            <LinearGradientBrush x:Key="Aqua.Menu.Highlight" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#5E9FF8" />
+                <GradientStop Offset="1.0" Color="#2865DA" />
+            </LinearGradientBrush>
+
+            <!--  menu bar  -->
+            <LinearGradientBrush x:Key="Aqua.MenuBar.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#F3F3F3" />
+                <GradientStop Offset="1.0" Color="#D9D9D9" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Aqua.MenuBar.Border" Color="#9C9C9C" />
+
+            <!--  popup menus and drop-down lists  -->
+            <SolidColorBrush x:Key="Aqua.Menu.Background" Color="#F1F1F1" />
+            <SolidColorBrush x:Key="Aqua.Menu.Border" Color="#A8A8A8" />
+            <SolidColorBrush x:Key="Aqua.Menu.Separator" Color="#D0D0D0" />
+
+            <!--  sunken groove : slider / progress track  -->
+            <LinearGradientBrush x:Key="Aqua.Groove" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#BEBEBE" />
+                <GradientStop Offset="1.0" Color="#E2E2E2" />
+            </LinearGradientBrush>
+
+            <!--  slider knob  -->
+            <LinearGradientBrush x:Key="Aqua.Knob" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FFFFFF" />
+                <GradientStop Offset="1.0" Color="#D6D6D6" />
+            </LinearGradientBrush>
+
+            <!--  scrollbars  -->
+            <LinearGradientBrush x:Key="Aqua.Scroll.Track.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#E4E4E4" />
+                <GradientStop Offset="1.0" Color="#F7F7F7" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Aqua.Scroll.Track.H" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#E4E4E4" />
+                <GradientStop Offset="1.0" Color="#F7F7F7" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Aqua.Scroll.Track.Border" Color="#CFCFCF" />
+
+            <!--  tab pane / tooltip  -->
+            <SolidColorBrush x:Key="Aqua.Pane.Background" Color="#F6F6F6" />
+            <SolidColorBrush x:Key="Aqua.Pane.Border" Color="#B9B9B9" />
+            <SolidColorBrush x:Key="Aqua.ToolTip.Background" Color="#FFFFD2" />
+            <SolidColorBrush x:Key="Aqua.ToolTip.Border" Color="#B4B49A" />
+
+            <!--  barber-pole stripes laid over the progress fill  -->
+            <DrawingBrush
+                x:Key="Aqua.Progress.Stripes"
+                DestinationRect="0,0,16,16"
+                SourceRect="0,0,16,16"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <GeometryDrawing Brush="#30FFFFFF" Geometry="M16,0 L16,8 L8,16 L0,16 Z M0,0 L8,0 L0,8 Z" />
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+
+            <!--
+                ============================================================
+                CONTROL THEMES
+                ============================================================
+            -->
+
+            <!--  ===================== Button =====================  -->
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinWidth" Value="68" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="*,*">
+                            <Border
+                                Name="PART_Border"
+                                Grid.RowSpan="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 1 0 0 #99FFFFFF"
+                                CornerRadius="11" />
+                            <Border
+                                Name="PART_Gloss"
+                                Grid.Row="0"
+                                Margin="5,2,5,0"
+                                Background="{DynamicResource Aqua.Gloss}"
+                                CornerRadius="9,9,3,3"
+                                IsHitTestVisible="False" />
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Grid.RowSpan="2"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <!--  default / accent button : blue pill with white text. Use Classes="default" or "accent"  -->
+                <Style Selector="^.default">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^.default:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^.accent">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^.accent:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #993B99FC" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToggleButton =====================  -->
+            <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="*,*">
+                            <Border
+                                Name="PART_Border"
+                                Grid.RowSpan="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 1 0 0 #99FFFFFF"
+                                CornerRadius="11" />
+                            <Border
+                                Name="PART_Gloss"
+                                Grid.Row="0"
+                                Margin="5,2,5,0"
+                                Background="{DynamicResource Aqua.Gloss}"
+                                CornerRadius="9,9,3,3"
+                                IsHitTestVisible="False" />
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Grid.RowSpan="2"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:checked:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #993B99FC" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== CheckBox =====================  -->
+            <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Border
+                                        Name="box"
+                                        Background="{DynamicResource Aqua.Button.Background}"
+                                        BorderBrush="{DynamicResource Aqua.Control.Border}"
+                                        BorderThickness="1"
+                                        BoxShadow="0 1 0 0 #99FFFFFF"
+                                        CornerRadius="3" />
+                                    <Path
+                                        Name="check"
+                                        Data="M3.5,7 L6,9.8 L10.5,3.8"
+                                        IsVisible="False"
+                                        Stroke="White"
+                                        StrokeJoin="Round"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2" />
+                                    <Path
+                                        Name="dash"
+                                        Data="M3.5,7 L10.5,7"
+                                        IsVisible="False"
+                                        Stroke="White"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2" />
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                </Style>
+                <Style Selector="^:checked:pressed /template/ Border#box">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Path#dash">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#box">
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #993B99FC" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== RadioButton =====================  -->
+            <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Ellipse
+                                        Name="outer"
+                                        Fill="{DynamicResource Aqua.Button.Background}"
+                                        Stroke="{DynamicResource Aqua.Control.Border}"
+                                        StrokeThickness="1" />
+                                    <Ellipse
+                                        Name="dot"
+                                        Width="6"
+                                        Height="6"
+                                        Fill="White"
+                                        IsVisible="False" />
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed /template/ Ellipse#outer">
+                    <Setter Property="Fill" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#outer">
+                    <Setter Property="Fill" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="Stroke" Value="{DynamicResource Aqua.Blue.Border}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#dot">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TextBox =====================  -->
+            <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+                <Setter Property="BorderBrush" Value="#A0A0A0" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CaretBrush" Value="#000000" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource Aqua.Text.SelectionBackground}" />
+                <Setter Property="SelectionForegroundBrush" Value="#000000" />
+                <Setter Property="Padding" Value="3,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Cursor" Value="IBeam" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 1 2 0 #40000000">
+                            <Grid Margin="2,1">
+                                <ScrollViewer
+                                    Name="PART_ScrollViewer"
+                                    HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                    VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                    <Panel Margin="{TemplateBinding Padding}">
+                                        <TextBlock
+                                            Name="PART_Watermark"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{TemplateBinding Text,
+                                                                        Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                            Opacity="0.5"
+                                            Text="{TemplateBinding Watermark}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                        <TextPresenter
+                                            Name="PART_TextPresenter"
+                                            VerticalAlignment="Center"
+                                            CaretBrush="{TemplateBinding CaretBrush}"
+                                            CaretIndex="{TemplateBinding CaretIndex}"
+                                            PasswordChar="{TemplateBinding PasswordChar}"
+                                            RevealPassword="{TemplateBinding RevealPassword}"
+                                            SelectionBrush="{TemplateBinding SelectionBrush}"
+                                            SelectionEnd="{TemplateBinding SelectionEnd}"
+                                            SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                            SelectionStart="{TemplateBinding SelectionStart}"
+                                            Text="{TemplateBinding Text,
+                                                                   Mode=TwoWay}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                    </Panel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <!--  the Aqua focus ring  -->
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #993B99FC" />
+                    <Setter Property="BorderBrush" Value="#5E9BE6" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Background" Value="#F0F0F0" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ProgressBar =====================  -->
+            <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="track"
+                                Background="{DynamicResource Aqua.Groove}"
+                                BorderBrush="{DynamicResource Aqua.Control.Border}"
+                                BorderThickness="1"
+                                BoxShadow="inset 0 1 2 0 #40000000"
+                                CornerRadius="6" />
+                            <Border
+                                Name="PART_Indicator"
+                                Background="{DynamicResource Aqua.Blue.Gradient}"
+                                BorderBrush="{DynamicResource Aqua.Blue.Border}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <Border
+                                    Background="{DynamicResource Aqua.Progress.Stripes}"
+                                    CornerRadius="6"
+                                    IsHitTestVisible="False" />
+                            </Border>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="12" />
+                    <Setter Property="Height" Value="12" />
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="12" />
+                    <Setter Property="Width" Value="12" />
+                </Style>
+                <Style Selector="^:horizontal /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                </Style>
+                <Style Selector="^:vertical /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="VerticalAlignment" Value="Bottom" />
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient.V}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ScrollBar =====================  -->
+            <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+                <Setter Property="Cursor" Value="Arrow" />
+                <Setter Property="AllowAutoHide" Value="False" />
+                <Style Selector="^:vertical">
+                    <Setter Property="Width" Value="15" />
+                    <Setter Property="MinWidth" Value="15" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Aqua.Scroll.Track.V}"
+                                BorderBrush="{DynamicResource Aqua.Scroll.Track.Border}"
+                                BorderThickness="1,0,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="True"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinHeight="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="2,1,2,1"
+                                                    Background="{DynamicResource Aqua.Blue.Gradient.V}"
+                                                    BorderBrush="{DynamicResource Aqua.Blue.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:horizontal">
+                    <Setter Property="Height" Value="15" />
+                    <Setter Property="MinHeight" Value="15" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Aqua.Scroll.Track.H}"
+                                BorderBrush="{DynamicResource Aqua.Scroll.Track.Border}"
+                                BorderThickness="0,1,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageLeftButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageRightButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinWidth="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="1,2,1,2"
+                                                    Background="{DynamicResource Aqua.Blue.Gradient}"
+                                                    BorderBrush="{DynamicResource Aqua.Blue.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ComboBox (pop-up button) =====================  -->
+            <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="12,1,4,1" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="MaxDropDownHeight" Value="240" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 1 0 0 #99FFFFFF"
+                                CornerRadius="11" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ContentControl
+                                    Grid.Column="0"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding SelectionBoxItem}"
+                                    ContentTemplate="{TemplateBinding ItemTemplate}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                                <Border
+                                    Name="PART_Arrows"
+                                    Grid.Column="1"
+                                    Width="19"
+                                    Margin="1"
+                                    Background="{DynamicResource Aqua.Blue.Gradient}"
+                                    CornerRadius="0,10,10,0">
+                                    <Path
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Data="M0,4 L3.5,0 L7,4 Z M0,7 L3.5,11 L7,7 Z"
+                                        Fill="White"
+                                        Stretch="None" />
+                                </Border>
+                            </Grid>
+                            <Popup
+                                Name="PART_Popup"
+                                MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen,
+                                                         Mode=TwoWay}">
+                                <Border
+                                    Padding="0,4"
+                                    Background="{DynamicResource Aqua.Menu.Background}"
+                                    BorderBrush="{DynamicResource Aqua.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="5">
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:dropdownopen /template/ Border#PART_Border">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #993B99FC" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Background="{TemplateBinding Background}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TabControl (segmented control + pane) =====================  -->
+            <ControlTheme x:Key="{x:Type TabControl}" TargetType="TabControl">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="3" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="Auto,*">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                Grid.Row="0"
+                                Margin="0,0,0,8"
+                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            <Border
+                                Grid.Row="1"
+                                Background="{DynamicResource Aqua.Pane.Background}"
+                                BorderBrush="{DynamicResource Aqua.Pane.Border}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <ContentPresenter
+                                    Name="PART_SelectedContentHost"
+                                    Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding SelectedContent}"
+                                    ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border}" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            BoxShadow="0 1 0 0 #99FFFFFF"
+                            CornerRadius="11">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Button.Background.Pressed}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Blue.Gradient}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Blue.Border}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Slider =====================  -->
+            <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+                <Setter Property="Background" Value="Transparent" />
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Height="5"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource Aqua.Groove}"
+                                    BorderBrush="{DynamicResource Aqua.Control.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 0 1 1 0 #33000000"
+                                    CornerRadius="2.5" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Horizontal"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Height="5"
+                                                        VerticalAlignment="Center"
+                                                        Background="{DynamicResource Aqua.Blue.Gradient}"
+                                                        BorderBrush="{DynamicResource Aqua.Blue.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="2.5" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="17"
+                                        Height="17">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Background="{DynamicResource Aqua.Knob}"
+                                                    BorderBrush="#8A8A8A"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 1 2 0 #55000000"
+                                                    CornerRadius="9" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Width="5"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource Aqua.Groove}"
+                                    BorderBrush="{DynamicResource Aqua.Control.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 1 0 1 0 #33000000"
+                                    CornerRadius="2.5" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Vertical"
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Width="5"
+                                                        HorizontalAlignment="Center"
+                                                        Background="{DynamicResource Aqua.Blue.Gradient.V}"
+                                                        BorderBrush="{DynamicResource Aqua.Blue.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="2.5" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="17"
+                                        Height="17">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Background="{DynamicResource Aqua.Knob}"
+                                                    BorderBrush="#8A8A8A"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 1 2 0 #55000000"
+                                                    CornerRadius="9" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Menu bar =====================  -->
+
+            <!--  top-level items : the blue highlight appears while the menu is open  -->
+            <ControlTheme x:Key="Aqua.MenuBarItem" TargetType="MenuItem">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,2" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <ContentPresenter
+                                    Name="PART_HeaderPresenter"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding Header}"
+                                    ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Border>
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="BottomEdgeAlignedLeft">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Aqua.Menu.Background}"
+                                    BorderBrush="{DynamicResource Aqua.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="0,0,5,5">
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type Menu}" TargetType="Menu">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="ItemContainerTheme" Value="{DynamicResource Aqua.MenuBarItem}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{DynamicResource Aqua.MenuBar.Background}"
+                            BorderBrush="{DynamicResource Aqua.MenuBar.Border}"
+                            BorderThickness="0,0,0,1">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                KeyboardNavigation.TabNavigation="Continue" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== MenuItem (popup rows) =====================  -->
+            <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0,3" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <Grid Name="PART_Content">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AquaMenuIcon" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AquaMenuGesture" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="AquaMenuArrow" />
+                                    </Grid.ColumnDefinitions>
+                                    <Panel Grid.Column="0" MinWidth="22">
+                                        <Path
+                                            Name="check"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Data="M0,4 L3,7.5 L8.5,0.5"
+                                            IsVisible="False"
+                                            Stretch="None"
+                                            Stroke="{TemplateBinding Foreground}"
+                                            StrokeJoin="Round"
+                                            StrokeLineCap="Round"
+                                            StrokeThickness="1.8" />
+                                        <ContentControl
+                                            Name="PART_IconPresenter"
+                                            MaxWidth="16"
+                                            MaxHeight="16"
+                                            Margin="3,0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Icon}" />
+                                    </Panel>
+                                    <ContentPresenter
+                                        Name="PART_HeaderPresenter"
+                                        Grid.Column="1"
+                                        Margin="2,0,12,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Content="{TemplateBinding Header}"
+                                        ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        RecognizesAccessKey="True" />
+                                    <TextBlock
+                                        Name="PART_InputGestureText"
+                                        Grid.Column="2"
+                                        Margin="16,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Text="{Binding InputGesture, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Path
+                                        Name="rightArrow"
+                                        Grid.Column="3"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Data="M0,0 L4,4 L0,8 Z"
+                                        Fill="{TemplateBinding Foreground}"
+                                        Stretch="None" />
+                                </Grid>
+                            </Border>
+                            <Rectangle
+                                Name="PART_Separator"
+                                Height="1"
+                                Margin="0,4"
+                                VerticalAlignment="Center"
+                                Fill="{DynamicResource Aqua.Menu.Separator}"
+                                IsVisible="False" />
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="RightEdgeAlignedTop">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Aqua.Menu.Background}"
+                                    BorderBrush="{DynamicResource Aqua.Menu.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="5">
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:empty /template/ Path#rightArrow">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Border#PART_LayoutRoot">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Rectangle#PART_Separator">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ContextMenu =====================  -->
+            <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            MinWidth="120"
+                            Padding="0,4"
+                            Background="{DynamicResource Aqua.Menu.Background}"
+                            BorderBrush="{DynamicResource Aqua.Menu.Border}"
+                            BorderThickness="1"
+                            CornerRadius="5">
+                            <ScrollViewer>
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Grid.IsSharedSizeScope="True"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    KeyboardNavigation.TabNavigation="Continue" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== Separator =====================  -->
+            <ControlTheme x:Key="{x:Type Separator}" TargetType="Separator">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Rectangle
+                            Height="1"
+                            Margin="0,4"
+                            Fill="{DynamicResource Aqua.Menu.Separator}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== ListBox =====================  -->
+            <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.Control.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 1 2 0 #30000000">
+                            <ScrollViewer
+                                Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Margin="{TemplateBinding Padding}"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Background="{TemplateBinding Background}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.OnBlue}" />
+                </Style>
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Aqua.Menu.Highlight}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Aqua.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToolTip =====================  -->
+            <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+                <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="#000000" />
+                <Setter Property="Background" Value="{DynamicResource Aqua.ToolTip.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Aqua.ToolTip.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_LayoutRoot"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!--  ===================== FONT : Lucida Grande everywhere =====================  -->
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="Lucida Grande, Lucida Sans Unicode, Segoe UI, Helvetica Neue, sans-serif" />
+    </Style>
+
+</Styles>

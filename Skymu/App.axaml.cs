@@ -30,7 +30,7 @@ using Skymu.Migration;
 using Skymu.Plugins;
 using Skymu.Preferences;
 using Skymu.Sounds;
-using Skymu.Skins;
+using Skymu.Theming;
 using Skymu.Versioning;
 using Skymu.WebServices;
 using System;

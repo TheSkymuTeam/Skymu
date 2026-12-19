@@ -58,7 +58,7 @@ using Yggdrasil;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Skins
+namespace Skymu.Theming
 {
     public abstract partial class MainWindowBase : Window, IMainWindowHolder
     {

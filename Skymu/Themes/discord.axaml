@@ -20,7 +20,7 @@
         <ResourceDictionary>
             <!-- ================= THEME INFORMATION ================= -->
 
-        <sys:String x:Key="Theme.Name">Discord</sys:String>
+            <sys:String x:Key="Theme.Name">Discord</sys:String>
             <sys:String x:Key="Theme.Author">Discord, OmegaAOL</sys:String>
             <sys:String x:Key="Theme.Description">Dark theme using Discord's classic blurple colors.</sys:String>
             <sys:Int32 x:Key="Theme.Version">1</sys:Int32>

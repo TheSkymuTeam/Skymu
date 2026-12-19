@@ -20,7 +20,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Xml;
 
-namespace Skymu.Skins
+namespace Skymu.Theming
 {
     public static class Themer
     {

@@ -13,7 +13,7 @@ using Avalonia.Threading;
 using Skymu.Forms;
 using Skymu.Helpers;
 using Skymu.Sounds;
-using Skymu.Skins;
+using Skymu.Theming;
 using Skymu.WebServices;
 using System;
 using System.Linq;

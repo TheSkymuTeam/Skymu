@@ -20,7 +20,7 @@
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Skins"
+    xmlns:theming="clr-namespace:Skymu.Theming"
     Width="716"
     Height="612"
     HorizontalAlignment="Left"

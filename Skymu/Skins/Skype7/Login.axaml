@@ -19,7 +19,7 @@
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Skins"
+    xmlns:theming="clr-namespace:Skymu.Theming"
     xmlns:controls="clr-namespace:Skymu.Controls"
     Title="{Binding [sMAINMENU_SKYPE]}"
     Width="526"

@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using System.Linq;
-using Skymu.Skins;
+using Skymu.Theming;
 using Xunit;
 
 namespace Skytest.Utilities
