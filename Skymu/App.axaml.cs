@@ -61,10 +61,10 @@ namespace Skymu
         public static readonly BuildInfo BUILD_INFO = new BuildInfo(
             major: 0,
             update: 5,
-            revision: 2,
-            patch: 1,
-            update_name: "Final",
-            revision_name: "Crusade II",
+            revision: 3,
+            patch: 0,
+            update_name: "Frosted",
+            revision_name: "Donut",
             is_beta: false,
             beta_number: 0
             );
