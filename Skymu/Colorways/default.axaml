@@ -96,9 +96,9 @@
 
     <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
 
-    <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Offset="0" Color="#FFFFC400" />
-        <GradientStop Offset="1" Color="{StaticResource Unread.Badge.EndColor}" />
+    <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FFFFA907" />
+        <GradientStop Offset="1" Color="#FFFF6900" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="Message.Author.Forward" Color="#00cc88" />
     <SolidColorBrush x:Key="Message.Border" Color="#E4E8ED" />
