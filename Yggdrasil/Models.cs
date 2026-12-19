@@ -171,6 +171,13 @@ namespace Yggdrasil.Models
         private string _status;
         private string _username;
         private PresenceStatus _presence_status;
+        private string _pronouns;
+        private DateTime? _creationDate;
+        private string _bio;
+        private int _mutualFriends;
+        private int _mutualServers;
+        private List<KeyValuePair<string, string>> _additionalInfo;
+        private bool _hasRichProfile;
 
         public string Status
         {
@@ -190,6 +197,48 @@ namespace Yggdrasil.Models
             set => Set(ref _presence_status, value, nameof(ConnectionStatus));
         }
 
+        public string Pronouns
+        {
+            get => _pronouns;
+            set => Set(ref _pronouns, value, nameof(Pronouns));
+        }
+
+        public DateTime? CreationDate
+        {
+            get => _creationDate;
+            set => Set(ref _creationDate, value, nameof(CreationDate));
+        }
+
+        public string Biography
+        {
+            get => _bio;
+            set => Set(ref _bio, value, nameof(Biography));
+        }
+
+        public int MutualFriends
+        {
+            get => _mutualFriends;
+            set => Set(ref _mutualFriends, value, nameof(MutualFriends));
+        }
+
+        public int MutualServers
+        {
+            get => _mutualServers;
+            set => Set(ref _mutualServers, value, nameof(MutualServers));
+        }
+
+        public List<KeyValuePair<string, string>> AdditionalInfo
+        {
+            get => _additionalInfo;
+            set => Set(ref _additionalInfo, value, nameof(AdditionalInfo));
+        }
+
+        public bool HasRichProfile
+        {
+            get => _hasRichProfile;
+            set => Set(ref _hasRichProfile, value, nameof(HasRichProfile));
+        }
+
         public User(
             string display_name,
             string username,
@@ -197,13 +246,27 @@ namespace Yggdrasil.Models
             string status = null,
             PresenceStatus presence_status = PresenceStatus.Offline,
             byte[] avatar = null,
-            string avatar_hash = null
+            string avatar_hash = null,
+            string pronouns = null,
+            DateTime? creation_date = null,
+            string bio = null,
+            int mutual_friends = 0,
+            int mutual_servers = 0,
+            List<KeyValuePair<string, string>> additional_info = null,
+            bool has_rich_profile = false
         )
             : base(display_name, identifier, avatar, avatar_hash)
         {
             _username = username;
             _status = status;
             _presence_status = presence_status;
+            _pronouns = pronouns;
+            _creationDate = creation_date;
+            _bio = bio;
+            _mutualFriends = mutual_friends;
+            _mutualServers = mutual_servers;
+            _additionalInfo = additional_info;
+            _hasRichProfile = has_rich_profile;
         }
     }
 

@@ -92,7 +92,7 @@ namespace Yggdrasil
         /// <summary>
         ///  Returns a User object with information about the logged-in user.
         /// </summary>
-        Task<User> GetUserInfo(); // Fetches and assigns the sidebar information to the SidebarInformation variable. Returns true on success.
+        Task<User> GetUserInfo(); 
         /// <summary>
         ///  Fetches a list of the user's contacts.
         /// </summary>
@@ -242,5 +242,10 @@ namespace Yggdrasil
     public interface IForum
     {
         Task<List<ForumPost>> FetchForumPosts(ServerChannel forumChannel);
+    }
+
+    public interface IProfile
+    {
+        Task PopulateProfileData(User user);
     }
 }

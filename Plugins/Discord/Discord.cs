@@ -33,7 +33,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -552,6 +552,94 @@ namespace Discord
                     $"Parse error: {ex.Message}\nResponse from server:\n{parsedDetails?.ToJsonString() ?? "null"}"));
                 return null;
             }
+        }
+
+        public async Task PopulateProfileData(User user)
+        {
+            if (user == null || string.IsNullOrEmpty(user.Identifier) || user.HasRichProfile)
+                return;
+
+            try
+            {
+                string response = await Client.Send(
+                    $"/users/{user.Identifier}/profile?type=popout&with_mutual_guilds=true&with_mutual_friends=true&with_mutual_friends_count=false",
+                    HttpMethod.Get,
+                    DiscordToken,
+                    null, null, null).ConfigureAwait(false);
+
+                if (string.IsNullOrEmpty(response) || response.StartsWith("[API/"))
+                    return;
+
+                JsonObject root = JsonNode.Parse(response)?.AsObject();
+                if (root == null)
+                    return;
+
+                JsonObject profile = root["user_profile"] as JsonObject;
+                JsonObject profileUser = root["user"] as JsonObject;
+
+                string bio = profile?["bio"]?.GetValue<string>()
+                    ?? profileUser?["bio"]?.GetValue<string>()
+                    ?? root["bio"]?.GetValue<string>();
+                string pronouns = profile?["pronouns"]?.GetValue<string>();
+
+                user.Biography = bio;
+                user.Pronouns = pronouns;
+                user.CreationDate = GetSnowflakeCreationDate(user.Identifier);
+
+                if (root["mutual_friends_count"] != null)
+                    user.MutualFriends = root["mutual_friends_count"].GetValue<int>();
+                else if (root["mutual_friends"] is JsonArray mutualFriends)
+                    user.MutualFriends = mutualFriends.Count;
+
+                if (root["mutual_guilds"] is JsonArray mutualGuilds)
+                    user.MutualServers = mutualGuilds.Count;
+
+                var info = new List<KeyValuePair<string, string>>();
+
+                string legacyUsername = root["legacy_username"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(legacyUsername))
+                    info.Add(new KeyValuePair<string, string>("Legacy username", legacyUsername));
+
+                string premiumSince = root["premium_since"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(premiumSince))
+                    info.Add(new KeyValuePair<string, string>("Nitro since", FormatProfileDate(premiumSince)));
+
+                string premiumGuildSince = root["premium_guild_since"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(premiumGuildSince))
+                    info.Add(new KeyValuePair<string, string>("Boosting since", FormatProfileDate(premiumGuildSince)));
+
+                if (root["badges"] is JsonArray badges)
+                {
+                    foreach (var badgeNode in badges.OfType<JsonObject>())
+                    {
+                        string name = badgeNode["description"]?.GetValue<string>() ?? badgeNode["id"]?.GetValue<string>();
+                        if (!string.IsNullOrEmpty(name))
+                            info.Add(new KeyValuePair<string, string>("Award badge", name));
+                    }
+                }
+
+                user.AdditionalInfo = info.Count > 0 ? info : null;
+                user.HasRichProfile = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[Discord] PopulateProfileData failed: " + ex.Message);
+            }
+        }
+
+        private static DateTime? GetSnowflakeCreationDate(string id)
+        {
+            if (!ulong.TryParse(id, out ulong snowflake))
+                return null;
+            long unixMs = (long)((snowflake >> 22) + 1420070400000UL);
+            return new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMilliseconds(unixMs).UtcDateTime;
+        }
+
+        private static string FormatProfileDate(string raw)
+        {
+            if (DateTimeOffset.TryParse(raw, out DateTimeOffset dto))
+                return dto.ToLocalTime().ToString("yyyy-MM-dd");
+            return raw;
         }
 
         #endregion

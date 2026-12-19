@@ -21,6 +21,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using Yggdrasil;
 using Yggdrasil.Models;
 
 namespace Skymu.Forms
@@ -75,7 +77,11 @@ namespace Skymu.Forms
             DataContext = this;
             InitializeComponent();
 
-            Opened += (_, _) => ApplyToolWindowStyle();
+            Opened += async (_, _) =>
+            {
+                ApplyToolWindowStyle();
+                await LoadRichProfileAsync();
+            };
 
             closeButton.Click += (_, _) => Close();
             chatButton.PointerReleased += ChatButton_Click;
@@ -187,11 +193,37 @@ namespace Skymu.Forms
             Close();
         }
 
+        private async Task LoadRichProfileAsync()
+        {
+            User user = (Conversation as DirectMessage)?.Partner;
+            if (user == null)
+                return;
+
+            if (!(Universal.Plugin is IProfile profileProvider))
+                return;
+
+            try
+            {
+                await profileProvider.PopulateProfileData(user);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("[Profile] Failed to populate rich profile: " + ex.Message);
+                return;
+            }
+
+            if (!IsVisible)
+                return;
+
+            PopulateInfoRows(Conversation);
+        }
+
         private void PopulateInfoRows(Conversation conversation)
         {
             if (conversation == null)
                 return;
 
+            infoPanel.Children.Clear();
             avatarImage.Source = Skymu.Helpers.ImageHelper.GenerateFromArray(conversation.Avatar);
 
             if (conversation is DirectMessage dm)
@@ -231,6 +263,21 @@ namespace Skymu.Forms
             if (!string.IsNullOrEmpty(partner.Username))
                 AddInfoRow(Universal.Lang["sF_USERENTRY_LABEL_USERNAME"], partner.Username);
 
+            if (!string.IsNullOrEmpty(partner.Pronouns))
+                AddInfoRow("Pronouns", partner.Pronouns);
+
+            if (partner.CreationDate.HasValue)
+                AddInfoRow("Account created", partner.CreationDate.Value.ToLocalTime().ToString("yyyy-MM-dd"));
+
+            if (!string.IsNullOrEmpty(partner.Biography))
+                AddInfoRow("Biography", partner.Biography);
+
+            if (partner.HasRichProfile)
+            {
+                AddInfoRow("Mutual friends", partner.MutualFriends.ToString());
+                AddInfoRow("Mutual servers", partner.MutualServers.ToString());
+            }
+
             List<Role> roles = GetServerRolesForUser(partner.Identifier);
             if (roles != null && roles.Count > 0)
             {
@@ -240,6 +287,15 @@ namespace Skymu.Forms
                     .Select(r => r.DisplayName));
                 if (!string.IsNullOrEmpty(rolesText))
                     AddInfoRow("Server roles", rolesText);
+            }
+
+            if (partner.AdditionalInfo != null)
+            {
+                foreach (KeyValuePair<string, string> field in partner.AdditionalInfo)
+                {
+                    if (!string.IsNullOrEmpty(field.Key) && !string.IsNullOrEmpty(field.Value))
+                        AddInfoRow(field.Key, field.Value);
+                }
             }
         }
 
