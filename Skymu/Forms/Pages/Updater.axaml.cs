@@ -54,7 +54,8 @@ namespace Skymu.Forms.Pages
 
             update_info = await GetUpdateInfo();
 
-            string versionString = update_info?.info?.GetVersionString();
+            string versionString = update_info?.info?.GetVersionString();
+
             bool skipped = !IsNullOrEmpty(Settings.SkippedVersion)
                 && versionString == Settings.SkippedVersion;
 
