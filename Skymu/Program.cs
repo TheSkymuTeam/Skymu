@@ -18,33 +18,19 @@ namespace Skymu
 
         public static AppBuilder BuildAvaloniaApp()
         {
-            // Windows 8 (NT 6.2) goes to ANGLE with low latency.
-            // Windows 7 and earlier goes to Vulkan, then software rendering.
-            // All other ANGLE modes are disabled because they are super fucking slow.
-            bool use_angle_render = Universal.Platform.NTVersion >= 6.2; 
-
-            var win32Options = use_angle_render
-                ? new Win32PlatformOptions
+             var win32Options = new Win32PlatformOptions
                 {
                     RenderingMode = new[]
                     {
-                        Win32RenderingMode.AngleEgl,
-                    },
-                    CompositionMode = new[]
-                    {
-                        Win32CompositionMode.LowLatencyDxgiSwapChain,
-                    },
-                }
-                : new Win32PlatformOptions
-                {
-                    RenderingMode = new[]
-                    {
-                        Win32RenderingMode.Vulkan,
+                        Win32RenderingMode.Wgl,
                         Win32RenderingMode.Software,
+
                     },
                     CompositionMode = new[]
                     {
+                        Win32CompositionMode.DirectComposition,
                         Win32CompositionMode.RedirectionSurface,
+
                     },
                 };
 
