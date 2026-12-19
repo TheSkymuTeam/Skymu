@@ -102,9 +102,11 @@
                         SliceMode="0"
                         Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/profile_more.png'}"
                         Text="{Binding [sZAPBUTTON_MORE], Source={StaticResource Lang}}"
+                        TextColor="{DynamicResource Text.MediumContrast}"
+                        TextFont="Tahoma"
                         TextLeftMargin="7"
                         TextRightMargin="7"
-                        TextSize="12" />
+                        TextSize="11" />
                 </StackPanel>
             </Grid>
         </Border>

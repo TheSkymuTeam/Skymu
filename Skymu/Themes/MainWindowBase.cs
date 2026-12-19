@@ -76,15 +76,10 @@ namespace Skymu.Theming
         protected global::Skymu.Controls.SliceControl WifiButton => Part<global::Skymu.Controls.SliceControl>(nameof(WifiButton));
         protected global::Skymu.Controls.SliceControl PseudoSearchBox => Part<global::Skymu.Controls.SliceControl>(nameof(PseudoSearchBox));
         protected global::Skymu.Controls.SliceControl StatusIcon => Part<global::Skymu.Controls.SliceControl>(nameof(StatusIcon));
-        protected global::Skymu.Controls.SliceControl close => Part<global::Skymu.Controls.SliceControl>(nameof(close));
-        protected global::Skymu.Controls.SliceControl minimize => Part<global::Skymu.Controls.SliceControl>(nameof(minimize));
-        protected global::Skymu.Controls.SliceControl maximize => Part<global::Skymu.Controls.SliceControl>(nameof(maximize));
-        protected global::Skymu.Controls.SliceControl split => Part<global::Skymu.Controls.SliceControl>(nameof(split));
         protected global::Avalonia.Controls.Grid ChatArea => Part<global::Avalonia.Controls.Grid>(nameof(ChatArea));
         protected global::Avalonia.Controls.Grid ContentArea => Part<global::Avalonia.Controls.Grid>(nameof(ContentArea));
         protected global::Avalonia.Controls.Grid WindowArea => Part<global::Avalonia.Controls.Grid>(nameof(WindowArea));
         protected global::Avalonia.Controls.Grid FrameArea => Part<global::Avalonia.Controls.Grid>(nameof(FrameArea));
-        protected global::Avalonia.Controls.Grid TitleBar => Part<global::Avalonia.Controls.Grid>(nameof(TitleBar));
         protected global::Avalonia.Controls.ContentControl ChatProfileArea => Part<global::Avalonia.Controls.ContentControl>(nameof(ChatProfileArea));
         protected global::Avalonia.Controls.ContentControl FillMessagePanelHost => Part<global::Avalonia.Controls.ContentControl>(nameof(FillMessagePanelHost));
         protected global::Avalonia.Controls.ContentControl FillWindowHost => Part<global::Avalonia.Controls.ContentControl>(nameof(FillWindowHost));
@@ -108,11 +103,8 @@ namespace Skymu.Theming
         protected global::Avalonia.Controls.Border MessageWindow => Part<global::Avalonia.Controls.Border>(nameof(MessageWindow));
         protected global::Avalonia.Controls.TextBox SearchBox => Part<global::Avalonia.Controls.TextBox>(nameof(SearchBox));
         protected global::Avalonia.Controls.Image Spinner => Part<global::Avalonia.Controls.Image>(nameof(Spinner));
-        protected private global::Avalonia.Controls.TextBlock TitleMain => Part<global::Avalonia.Controls.TextBlock>(nameof(TitleMain));
         protected global::Avalonia.Controls.TextBlock TypingIndicatorText => Part<global::Avalonia.Controls.TextBlock>(nameof(TypingIndicatorText));
         protected global::Avalonia.Controls.Control ProfileGrid => Part<global::Avalonia.Controls.Control>(nameof(ProfileGrid));
-        protected Image TitleBarIcon => Part<Image>(nameof(TitleBarIcon));
-
         protected global::Avalonia.Controls.Grid SidebarTabs => Part<global::Avalonia.Controls.Grid>(nameof(SidebarTabs));
         protected RowDefinition ChatTopBarRow => ChatArea?.RowDefinitions[0];
         protected RowDefinition TopbarWindowRow => ChatArea?.RowDefinitions[1];
@@ -297,9 +289,7 @@ namespace Skymu.Theming
 
         #region Custom window logic
 
-        private bool IsSkinned => TitleBar != null;
-
-        protected virtual string AeroTitleFont => "Segoe UI";
+        private bool IsSkinned => true;
 
         private IBrush GetBrush(string key)
         {
@@ -486,82 +476,20 @@ namespace Skymu.Theming
                 UpdateSidebarTabUnread();
         }
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == WindowStateProperty)
-                Window_StateChanged(this, EventArgs.Empty);
-        }
-
 
         public void InitializeWindowFrame()
         {
-            if (_currentFrame == WindowChrome.SkypeXP || _currentFrame == WindowChrome.Acrylic) // using Skymu's custom border
+            if (_currentFrame == WindowChrome.SkypeXP)
             {
-                // avalonia extend the window frame into the client area
-                ExtendClientAreaToDecorationsHint = true;
-                TitleBar.PointerPressed += TitleBar_PointerPressed;
-                SetClickable(TitleBarIcon, close, minimize, maximize, split);
-                TitleMain.IsVisible = true;
-                if (_currentFrame == Enumerations.WindowChrome.Acrylic) // switch configuration from SkypeXP to Acrylic
-                {
-                    // to have transparency
-                    TitleBar.Background = Brushes.Transparent;
-                    TransparencyLevelHint = new[] { WindowTransparencyLevel.AcrylicBlur };
-                    // acrylic tint
-                    this.Background = new SolidColorBrush(Color.FromArgb(0x60, 0x74, 0xA3, 0xD2));
-                    // Titlebar font styling
-                    TitleMain.FontFamily = new FontFamily(AeroTitleFont);
-                    TitleMain.FontWeight = FontWeight.Normal;
-                    TitleMain.FontSize = 12;
-                    TitleMain.Foreground = Brushes.White;
-                    TitleBarIcon.Margin = new Thickness(8, 5, 0, 0);
-                }
-
-                img_maximize = GenerateTitlebarButtonImage("maximize", _currentFrame);
-                img_restore = GenerateTitlebarButtonImage("restore", _currentFrame);
-                img_split = GenerateTitlebarButtonImage("split", _currentFrame);
-                img_join = GenerateTitlebarButtonImage("join", _currentFrame);
-
-                close.Source = GenerateTitlebarButtonImage("close", _currentFrame);
-                maximize.Source = img_maximize;
-                minimize.Source = GenerateTitlebarButtonImage("minimize", _currentFrame);
-                split.Source = img_split;
+                new SkypeXPFrame(this, FrameArea, WindowArea).Apply();
             }
-
-            else // NOT using the custom border
+            else
             {
                 SystemDecorations = SystemDecorations.Full;
-                TitleBar.IsVisible = false;
                 WindowArea.Margin = new Thickness(0);
-                if (_currentFrame == WindowChrome.SkypeAero) // oh my aeros
-                {
+                if (_currentFrame == WindowChrome.SkypeAero)
                     new SkypeAeroFrame(this).Apply();
-                }
             }
-        }
-        
-
-
-
-        private DropShadowEffect CreateDropShadow(string color)
-        {
-            Application.Current.TryGetResource(color, ActualThemeVariant, out var resource);
-            return new DropShadowEffect()
-            {
-                Color = (Color)resource,
-                BlurRadius = 15,
-                OffsetX = 0,
-                OffsetY = 0,
-                Opacity = 1,
-            };
-        }
-
-        private void SetClickable(params IInputElement[] buttons)
-        {
-            foreach (var b in buttons)
-                if (b is Control c)
-                    _chromeClickable.Add(c);
         }
 
         private void TitleBar_PointerPressed(object sender, PointerPressedEventArgs e)
@@ -580,60 +508,6 @@ namespace Skymu.Theming
                 BeginMoveDrag(e);
         }
 
-        private void HandleWindowStateChanged()
-        {
-            if (OriginalWindowAreaMargin.Top != 0)
-            {
-                if (WindowState == WindowState.Maximized)
-                {
-                    maximize.Source = img_restore;
-                    FrameArea.Margin = new Thickness(0, 5, 0, 0);
-                    Thickness ReducedWinAreaMargin = new Thickness(
-    OriginalWindowAreaMargin.Left,
-    OriginalWindowAreaMargin.Top - 4,
-    OriginalWindowAreaMargin.Right,
-    OriginalWindowAreaMargin.Bottom);
-                    WindowArea.Margin = ReducedWinAreaMargin;
-                }
-                else
-                {
-                    maximize.Source = img_maximize;
-                    FrameArea.Margin = new Thickness(0);
-                    WindowArea.Margin = OriginalWindowAreaMargin;
-                }
-            }
-        }
-
-        private void HandleWindowButtonEnter(SliceControl button)
-        {
-            if (button != null && _currentFrame != WindowChrome.SkypeXP)
-            {
-                if (button.Name == "close")
-                {
-                    button.Effect = CreateDropShadow("WindowFrame.Button.Close.Glow");
-                }
-                else
-                {
-                    button.Effect = CreateDropShadow("WindowFrame.Button.Generic.Glow");
-                }
-            }
-        }
-
-        private void HandleWindowButtonLeave(SliceControl button)
-        {
-            if (vmodel.IsWindowActive)
-            {
-                if (button != null)
-                {
-                    button.Effect = null;
-                }
-            }
-            else if (!vmodel.IsWindowActive)
-            {
-                button.Effect = null;
-            }
-        }
-
         private void FillSolid()
         {
             ContentBgTop.Fill = GetBrush("Background");
@@ -641,11 +515,6 @@ namespace Skymu.Theming
             if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Background");
             MenuBarDivider.Fill = GetBrush("Card.Border");
             MenuBarArea.Background = GetBrush("Background");
-            if (_currentFrame == Enumerations.WindowChrome.SkypeXP)
-            {
-                TitleBar.Background = GetBrush("Background");
-                this.Background = GetBrush("Background");
-            }
         }
 
         private void HandleWindowActivated()
@@ -659,11 +528,6 @@ namespace Skymu.Theming
             if (!IsSkinned)
                 return;
 
-            foreach (var button in new[] { close, minimize, maximize, split })
-            {
-                button.DefaultIndex = 0;
-            }
-
             if (Settings.FallbackFillColors)
             {
                 FillSolid();
@@ -674,12 +538,6 @@ namespace Skymu.Theming
             ContentBgBottom.Fill = GetBrush("Active.Background");
             if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Active.Menubar");
             if (_currentFrame != Enumerations.WindowChrome.Native) MenuBarDivider.Fill = GetBrush("Active.Background");
-
-            if (_currentFrame == Enumerations.WindowChrome.SkypeXP)
-            {
-                TitleBar.Background = GetBrush("Active.Titlebar");
-                this.Background = GetBrush("Active.Background");
-            }
         }
 
         private void HandleWindowDeactivated()
@@ -690,11 +548,6 @@ namespace Skymu.Theming
 
             if (!IsSkinned)
                 return;
-
-            foreach (var button in new[] { close, minimize, maximize, split })
-            {
-                button.DefaultIndex = 3;
-            }
 
             if (Settings.FallbackFillColors)
             {
@@ -707,36 +560,6 @@ namespace Skymu.Theming
             if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Inactive.Menubar");
             if (_currentFrame != Enumerations.WindowChrome.Native) MenuBarDivider.Fill = GetBrush("Inactive.Background");
 
-            if (_currentFrame == Enumerations.WindowChrome.SkypeXP)
-            {
-                TitleBar.Background = GetBrush("Inactive.Titlebar");
-                this.Background = GetBrush("Inactive.Background");
-            }
-        }
-
-        private void HandleWindowButtonClick(SliceControl button)
-        {
-            if (button != null)
-            {
-                switch (button.Name)
-                {
-                    case "close":
-                        Close();
-                        break;
-                    case "split":
-                        Universal.NotImplemented("Split Window");
-                        break;
-                    case "minimize":
-                        WindowState = WindowState.Minimized;
-                        break;
-                    case "maximize":
-                        if (WindowState == WindowState.Normal)
-                            WindowState = WindowState.Maximized;
-                        else
-                            WindowState = WindowState.Normal;
-                        break;
-                }
-            }
         }
 
         #endregion
@@ -1911,28 +1734,6 @@ namespace Skymu.Theming
             await ChangeSidebarTab(sender as SliceControl);
         }
 
-        protected void TitleButton_Click(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            HandleWindowButtonClick(sender as SliceControl);
-        }
-
-        protected void TitleButton_PointerExited(object sender, PointerEventArgs e)
-        {
-            HandleWindowButtonLeave(sender as SliceControl);
-        }
-
-        protected void TitleButton_PointerEntered(object sender, PointerEventArgs e)
-        {
-            HandleWindowButtonEnter(sender as SliceControl);
-        }
-
-        protected void Window_StateChanged(object sender, EventArgs e)
-        {
-            HandleWindowStateChanged();
-        }
-
         protected void Window_Activated(object sender, EventArgs e)
         {
             HandleWindowActivated();
@@ -1943,13 +1744,6 @@ namespace Skymu.Theming
         {
             HandleWindowDeactivated();
             SuspendMentionPopup();
-        }
-
-        protected async void TitleBarIcon_PointerPressed(object sender, PointerPressedEventArgs e)
-        {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                return;
-            await EasterEgg(Egg.SkypeMemeVideo);
         }
 
         protected void GlobalUserCount_Click(object sender, PointerReleasedEventArgs e)
@@ -2284,16 +2078,6 @@ namespace Skymu.Theming
             return mtb.Text ?? string.Empty;
         }
 
-        private Bitmap GenerateTitlebarButtonImage(string name, Enumerations.WindowChrome chrome)
-        {
-            string framedir = "aero";
-            if (chrome == Enumerations.WindowChrome.SkypeXP) framedir = "basic";
-
-            return ImageHelper.Load(
-                $"Universal/frame_{framedir}_{name}.png"
-            );
-        }
-
         private async void HandleStatusItemClick(MenuItem item, SliceControl statusIcon)
         {
             string name = item.Name.Substring(3);
@@ -2335,29 +2119,6 @@ namespace Skymu.Theming
             Settings.Height = window.Height;
             Settings.Width = window.Width;
             Settings.Maximized = window.WindowState == WindowState.Maximized;
-        }
-
-        private enum Egg
-        {
-            SkypeMemeVideo
-        }
-
-        private async Task EasterEgg(Egg egg)
-        {
-            switch (egg)
-            {
-                case Egg.SkypeMemeVideo:
-                    // changed this because just clicking AND it being hand cursor... no bro .... so now u hold 2 seconds - TODO: make it show the actual menu, I fuckin knewww it was like that bro
-                    await SoundManager.PlayAsync("BUSY");
-                    string url;
-                    Random _random = new Random(); // what is this bro // for the easter egg to decide what video to show
-                    if (_random.Next(0, 100) < 12) // oh hello im le underscore yeah I change everything and it totally makes sense guys
-                        url = Universal.EASTER_CHANTE_SKYPE; // one of the uploads called him ksi bruh are we dead ass ... french ksi wtf......
-                    else
-                        url = Universal.EASTER_SKYPE_SOUNDS_REMIX;
-                    Universal.OpenURL(url);
-                    break;
-            }
         }
 
         private string GetCreditText()

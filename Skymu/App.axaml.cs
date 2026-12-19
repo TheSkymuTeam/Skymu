@@ -78,7 +78,7 @@ namespace Skymu
         public const string DISCORD_SERVER_INVITE = "https://www.skymu.app/discord";
         public const string SKYMU_WEBSITE_HELP = "https://www.skymu.app/wiki/about";
         public const string SKYMU_WEBSITE = "https://www.skymu.app";
-        public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/legal/privacy";
+        public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/privacy";
         public const string SKYMU_WEBSERVICES_PACKAGE_REPO = "https://www.skymu.app/packages";
         public const string SKYMU_WEBSERVICES_DIRECTORY = "https://www.skymu.app/directory/";
 

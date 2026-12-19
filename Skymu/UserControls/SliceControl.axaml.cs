@@ -29,10 +29,6 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace Skymu.Controls {
-    public enum SpriteStackDirection {
-        Vertical,
-        Horizontal,
-    }
 
     public enum ButtonVisualState {
         Default,
@@ -372,14 +368,14 @@ namespace Skymu.Controls {
         public static readonly StyledProperty<double> SpriteSpacingProperty =
             AvaloniaProperty.Register<SliceControl, double>(nameof(SpriteSpacing), 0.0);
 
-        public SpriteStackDirection StackDirection {
-            get { return (SpriteStackDirection)GetValue(StackDirectionProperty); }
+        public Orientation StackDirection {
+            get { return (Orientation)GetValue(StackDirectionProperty); }
             set { SetValue(StackDirectionProperty, value); }
         }
-        public static readonly StyledProperty<SpriteStackDirection> StackDirectionProperty =
-            AvaloniaProperty.Register<SliceControl, SpriteStackDirection>(
+        public static readonly StyledProperty<Orientation> StackDirectionProperty =
+            AvaloniaProperty.Register<SliceControl, Orientation>(
                 "StackDirection",
-                SpriteStackDirection.Vertical
+                Orientation.Vertical
             );
 
         public int DefaultIndex {
@@ -958,7 +954,7 @@ namespace Skymu.Controls {
             if(index >= ElementCount)
                 index = ElementCount - 1;
 
-            if(StackDirection == SpriteStackDirection.Vertical) {
+            if(StackDirection == Orientation.Vertical) {
                 double singleHeightPx =
                     (bmp.PixelSize.Height - (ElementCount - 1) * SpriteSpacing) / ElementCount;
                 double spannedHeightPx =
@@ -980,12 +976,12 @@ namespace Skymu.Controls {
                 return Bounds.Height;
 
             double singleHeight =
-                StackDirection == SpriteStackDirection.Vertical
+                StackDirection == Orientation.Vertical
                     ? (bmp.PixelSize.Height - (ElementCount - 1) * SpriteSpacing) / ElementCount
                     : bmp.PixelSize.Height;
 
             int span = Math.Max(1, ElementSpan);
-            return StackDirection == SpriteStackDirection.Vertical
+            return StackDirection == Orientation.Vertical
                 ? singleHeight * span + SpriteSpacing * (span - 1)
                 : singleHeight;
         }

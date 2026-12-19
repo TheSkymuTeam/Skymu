@@ -76,7 +76,6 @@ namespace Skymu.Skype7
 
         #endregion
 
-
         #region Home and Chat window switching
 
         protected override void SetWindow(WindowType type, bool force = false)

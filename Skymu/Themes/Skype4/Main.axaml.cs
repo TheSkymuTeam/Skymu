@@ -25,8 +25,6 @@ namespace Skymu.Skype4
 {
     public partial class Main : MainWindowBase
     {
-
-        protected override string AeroTitleFont => "Arial";
         protected override bool ResizesTabColumns => false;
 
         protected override CallScreen.LocationChangeEventArgs GetInitialCallLocation()

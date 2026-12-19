@@ -841,7 +841,7 @@ namespace Skymu.Formatting
                 Height = 20,
                 Tag = emojiName,
                 ElementCount = sourceImg.PixelSize.Height / 20,
-                StackDirection = SpriteStackDirection.Vertical,
+                StackDirection = Orientation.Vertical,
                 DefaultIndex = 0,
                 SliceMode = 0,
                 Interactive = false,

@@ -58,7 +58,7 @@ namespace Skymu.Controls
                 AnimationFps = 60,
                 IsAnimation = true,
                 SliceMode = 0,
-                StackDirection = SpriteStackDirection.Vertical,
+                StackDirection = Avalonia.Layout.Orientation.Vertical,
                 HoverIndex = -1,
                 PressedIndex = -1,
             };

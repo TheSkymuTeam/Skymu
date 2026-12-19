@@ -271,7 +271,7 @@ namespace Skymu.Forms
             {
                 Source = Helpers.ImageHelper.Load("Universal/icon_skype-status.png"),
                 ElementCount = 22,
-                StackDirection = SpriteStackDirection.Horizontal,
+                StackDirection = Orientation.Horizontal,
                 DefaultIndex = isGroupChat
                     ? 21
                     : MainViewModel.GetIntFromStatus(message.Author.ConnectionStatus),

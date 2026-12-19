@@ -648,7 +648,7 @@ namespace Discord
                             const string prefix = "Gifting ";
                             if (level.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                                 level = level.Substring(prefix.Length);
-                            info.Add(new KeyValuePair<string, string>("Gifts given", level));
+                            info.Add(new KeyValuePair<string, string>("Gifting level", level));
                         }
                         else
                         {

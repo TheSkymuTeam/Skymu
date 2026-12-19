@@ -65,16 +65,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <ControlTheme x:Key="TitlebarTextStyle" TargetType="TextBlock">
-                <Setter Property="Margin" Value="0,0,0,0" />
-                <Setter Property="IsVisible" Value="False" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Panel.ZIndex" Value="2" />
-                <Setter Property="FontFamily" Value="Arial" />
-                <Setter Property="FontSize" Value="13" />
-                <Setter Property="FontWeight" Value="Bold" />
-                <Setter Property="Text" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
-            </ControlTheme>
 
 
             <!--  CONTACT ITEM TEMPLATE START  -->
@@ -855,75 +845,8 @@
     </Window.DataTemplates>
     <Grid x:Name="FrameArea">
         <Grid
-            x:Name="TitleBar"
-            Height="25"
-            VerticalAlignment="Top"
-            Background="{DynamicResource Active.Titlebar}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="121" />
-            </Grid.ColumnDefinitions>
-            <StackPanel
-                x:Name="CaptionButtons"
-                Grid.Column="1"
-                Margin="0,0,5,0"
-                Orientation="Horizontal">
-                <controls:SliceControl
-                    x:Name="split"
-                    Width="26"
-                    Classes="windowButton"
-                    PointerEntered="TitleButton_PointerEntered"
-                    PointerExited="TitleButton_PointerExited"
-                    PointerReleased="TitleButton_Click"
-                    Source="Assets/Universal/frame_basic_split.png" />
-                <controls:SliceControl
-                    x:Name="minimize"
-                    Width="24"
-                    Classes="windowButton"
-                    PointerEntered="TitleButton_PointerEntered"
-                    PointerExited="TitleButton_PointerExited"
-                    PointerReleased="TitleButton_Click"
-                    Source="Assets/Universal/frame_basic_minimize.png" />
-                <controls:SliceControl
-                    x:Name="maximize"
-                    Width="24"
-                    Classes="windowButton"
-                    PointerEntered="TitleButton_PointerEntered"
-                    PointerExited="TitleButton_PointerExited"
-                    PointerReleased="TitleButton_Click"
-                    Source="Assets/Universal/frame_basic_maximize.png" />
-                <controls:SliceControl
-                    x:Name="close"
-                    Width="42"
-                    Classes="windowButton"
-                    PointerEntered="TitleButton_PointerEntered"
-                    PointerExited="TitleButton_PointerExited"
-                    PointerReleased="TitleButton_Click"
-                    Source="Assets/Universal/frame_basic_close.png" />
-            </StackPanel>
-            <StackPanel
-                Grid.Column="0"
-                HorizontalAlignment="Left"
-                Orientation="Horizontal">
-                <Image
-                    x:Name="TitleBarIcon"
-                    Margin="8,0,0,0"
-                    VerticalAlignment="Center"
-                    PointerPressed="TitleBarIcon_PointerPressed"
-                    Source="Assets/Universal/brand_logo-window-frame.png"
-                    Theme="{StaticResource LongIconStyle}" />
-                <Grid Margin="6,0">
-                    <TextBlock
-                        x:Name="TitleMain"
-                        Foreground="{DynamicResource Text.HighContrast}"
-                        IsVisible="True"
-                        Theme="{StaticResource TitlebarTextStyle}" />
-                </Grid>
-            </StackPanel>
-        </Grid>
-        <Grid
             x:Name="WindowArea"
-            Margin="2,25,2,2"
+            Margin="2,2,2,2"
             PointerPressed="WindowArea_PointerPressed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
