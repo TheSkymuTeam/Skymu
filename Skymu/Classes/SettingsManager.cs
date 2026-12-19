@@ -255,6 +255,12 @@ namespace Skymu.Preferences
             set => WRITE("NikoIcons", value, nameof(NikoIcons), "Skymu/Appearance");
         }
 
+        public static bool UseHardwareAcceleration
+        {
+            get => SELECT("UseHardwareAcceleration", false, "Skymu/Appearance");
+            set => WRITE("UseHardwareAcceleration", value, nameof(UseHardwareAcceleration), "Skymu/Appearance");
+        }
+
         #endregion
 
         #region Skymu/Debug
