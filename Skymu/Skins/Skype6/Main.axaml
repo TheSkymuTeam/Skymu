@@ -1961,6 +1961,7 @@
                                                         AcceptsReturn="True"
                                                         Background="Transparent"
                                                         BorderThickness="0"
+                                                        Foreground="{DynamicResource Text.VeryHighContrast}"
                                                         GotFocus="MessageTextBox_Focused"
                                                         LostFocus="MessageTextBox_Unfocused"
                                                         ScrollViewer.VerticalScrollBarVisibility="Auto"

@@ -2038,7 +2038,7 @@ namespace Skymu.Theming
             if (tb.Tag as string == TAG_PLACEHOLDER)
             {
                 tb.Text = string.Empty;
-                tb.Foreground = Brushes.Black;
+                tb.Foreground = GetBrush("Text.VeryHighContrast");
                 tb.Tag = null;
             }
         }

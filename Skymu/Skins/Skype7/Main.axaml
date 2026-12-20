@@ -84,8 +84,8 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="#2B2B30" />
-            <Setter Property="CaretBrush" Value="#2B2B30" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource Text.VeryHighContrast}" />
             <Setter Property="SelectionBrush" Value="#00AFF0" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -101,6 +101,7 @@
                                 <TextPresenter
                                     x:Name="PART_TextPresenter"
                                     CaretBrush="{TemplateBinding CaretBrush}"
+                                    Foreground="{TemplateBinding Foreground}"
                                     SelectionBrush="{TemplateBinding SelectionBrush}"
                                     Text="{TemplateBinding Text}"
                                     TextWrapping="Wrap" />
