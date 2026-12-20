@@ -4,6 +4,7 @@ using Avalonia.Win32;
 using Skymu.AvaloniaTools;
 using Skymu.Crossplatform;
 using Skymu.Preferences;
+using NativeTheme.Avalonia;
 
 namespace Skymu
 {
