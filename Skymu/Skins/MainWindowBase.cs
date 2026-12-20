@@ -288,9 +288,6 @@ namespace Skymu.Theming
         #endregion
 
         #region Custom window logic
-
-        private bool IsSkinned => true;
-
         private IBrush GetBrush(string key)
         {
             Application.Current.TryGetResource(key, ActualThemeVariant, out var resource);
@@ -518,12 +515,14 @@ namespace Skymu.Theming
                 vmodel.OnWindowActivated();
             }
 
-            if (!IsSkinned)
-                return;
-
             if (Settings.FallbackFillColors)
             {
                 FillSolid();
+                return;
+            }
+
+            if (Universal.Skin == "Skype6" || Universal.Skin == "Skype7")
+            {
                 return;
             }
 
@@ -538,13 +537,14 @@ namespace Skymu.Theming
             if (vmodel != null)
                 vmodel.IsWindowActive = false;
 
-
-            if (!IsSkinned)
-                return;
-
             if (Settings.FallbackFillColors)
             {
                 FillSolid();
+                return;
+            }
+
+            if (Universal.Skin == "Skype6" || Universal.Skin == "Skype7")
+            {
                 return;
             }
 
@@ -756,7 +756,7 @@ namespace Skymu.Theming
                 }
             };
 
-            if (IsSkinned)
+           // if (IsSkinned)
                 InitializeWindowFrame();
 
             EmojiFlyout.Opened += (s, e) =>

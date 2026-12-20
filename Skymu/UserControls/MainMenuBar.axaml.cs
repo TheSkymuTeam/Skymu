@@ -52,7 +52,7 @@ namespace Skymu.Controls
         public MainMenuBar()
         {
             InitializeComponent();
-            _styleMenuBar = !Settings.NativeMenuBar && !OperatingSystem.IsMacOS();
+            _styleMenuBar = !Settings.NativeMenuBar && !OperatingSystem.IsMacOS() && !(Universal.Skin == "Skype6" || Universal.Skin == "Skype7");
             if (_styleMenuBar)
                 MenuBarControl.Classes.Add("skype-menubar");
             _menu = Resources["HostMenu"] as NativeMenu;
