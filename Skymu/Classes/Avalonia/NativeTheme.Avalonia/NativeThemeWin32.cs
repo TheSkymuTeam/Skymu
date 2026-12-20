@@ -31,21 +31,71 @@ namespace NativeTheme.Avalonia
             && Win32.IsThemeActive()
             && !IsUsingLuna10();
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr LoadLibraryEx(
+    string fileName,
+    IntPtr file,
+    uint flags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "LoadStringW")]
+        private static extern int LoadString(
+            IntPtr instance,
+            uint id,
+            StringBuilder buffer,
+            int bufferMax);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool FreeLibrary(IntPtr module);
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int GetCurrentThemeName(
+    StringBuilder themeFileName,
+    int maxNameChars,
+    StringBuilder colorName,
+    int maxColorChars,
+    StringBuilder sizeName,
+    int maxSizeChars);
+
         [SupportedOSPlatform("windows")]
-        public static bool IsUsingLuna10() // for some reason this larp makes nativetheme crash the application
+        public static bool IsUsingLuna10() // for SOME reason this larp makes nativetheme crash the whole app, wtf...
         {
-            const string keyPath = @"Software\Microsoft\Windows\CurrentVersion\Themes";
+            StringBuilder themePath = new StringBuilder(1024);
+            StringBuilder color = new StringBuilder(256);
+            StringBuilder size = new StringBuilder(256);
 
-            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(keyPath);
-            string? themePath = key?.GetValue("CurrentTheme") as string;
-
-            if (string.IsNullOrWhiteSpace(themePath) || !File.Exists(themePath))
-            {
+            if (GetCurrentThemeName(
+                themePath, themePath.Capacity,
+                color, color.Capacity,
+                size, size.Capacity) != 0)
                 return false;
+
+            const uint LOAD_LIBRARY_AS_DATAFILE = 0x00000002;
+            const uint LOAD_LIBRARY_AS_IMAGE_RESOURCE = 0x00000020;
+
+            IntPtr module = LoadLibraryEx(
+                themePath.ToString(),
+                IntPtr.Zero,
+                LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+
+            if (module == IntPtr.Zero)
+                return false;
+
+            try
+            {
+                StringBuilder value = new StringBuilder(256);
+
+                int length = LoadString(module, 104, value, value.Capacity);
+
+                return length > 0
+                    && string.Equals(
+                        value.ToString(),
+                        "vaporvan",
+                        StringComparison.OrdinalIgnoreCase);
             }
-            return 
-                File.ReadAllText(themePath).Contains("Luna10", StringComparison.OrdinalIgnoreCase) // stock luna10
-                || File.ReadAllText(themePath).Contains(@"\luna\", StringComparison.OrdinalIgnoreCase); // projek01
+            finally
+            {
+                FreeLibrary(module);
+            }
         }
 
         static string Hex(int colorIndex)
