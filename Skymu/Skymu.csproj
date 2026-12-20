@@ -141,7 +141,7 @@
 		<PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
 		<PackageReference Include="Silk.NET.OpenAL.Soft.Native" Version="1.23.1" />
 		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
-		<PackageReference Include="System.Text.Json" Version="10.0.9" />
+		<PackageReference Include="System.Text.Json" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -158,8 +158,22 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <AvaloniaXaml Remove="Themes\CyberGelDark.axaml" />
+	  <AvaloniaXaml Remove="Themes\CyberGelLight.axaml" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <Folder Include="Skins\Skype7\Assets\Universal\" />
 	  <Folder Include="Skins\Skype7\Assets\Themeable\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Update="Themes\CyberGelDark.axaml">
+	    <SubType>Designer</SubType>
+	  </Content>
+	  <Content Update="Themes\CyberGelLight.axaml">
+	    <SubType>Designer</SubType>
+	  </Content>
 	</ItemGroup>
 
 

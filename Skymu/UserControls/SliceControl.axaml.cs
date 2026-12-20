@@ -1164,22 +1164,63 @@ namespace Skymu.Controls {
                 brush.Source = target;
         }
 
-        private unsafe Bitmap DarkenBitmap(Bitmap src, double intensity = 0.9)
+        static Color? FindColor(string key)
         {
-            int f = (int)((1.0 - intensity * 0.9) * 256); // 0.19 -> 48/256
+            var app = Application.Current;
+            if (app != null && app.TryGetResource(key, app.ActualThemeVariant, out var res))
+            {
+                if (res is ISolidColorBrush b) return b.Color;
+                if (res is Color c) return c;
+            }
+            return null;
+        }
+
+        static float Lerp(float a, float b, float t) => a + (b - a) * t;
+        private unsafe Bitmap DarkenBitmap(Bitmap src, double darkness = 0.1, double vignette = 0.25,
+                                           double lo = 0.04, double hi = 0.80, double gamma = 1.4)
+        {
+            Color bg = FindColor("Background") ?? Colors.Black;
+
+            float hiScale = 1f - (float)darkness;   
+            float loScale = hiScale * 0.3f;          
+
+            float hr = bg.R * hiScale, hg = bg.G * hiScale, hb = bg.B * hiScale;
+            float sr = bg.R * loScale, sg = bg.G * loScale, sb = bg.B * loScale;
+
+            var ramp = new float[256];
+            for (int i = 0; i < 256; i++)
+            {
+                float l = Math.Clamp(((i / 255f) - (float)lo) / (float)(hi - lo), 0f, 1f);
+                ramp[i] = (float)Math.Pow(l, gamma);
+            }
+
+            float vg = (float)vignette;
+
             var wb = new WriteableBitmap(src.PixelSize, src.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
             using (var fb = wb.Lock())
             {
                 src.CopyPixels(fb, AlphaFormat.Premul);
-                for (int y = 0; y < fb.Size.Height; y++)
+                int w = fb.Size.Width, h = fb.Size.Height;
+
+                for (int y = 0; y < h; y++)
                 {
                     byte* row = (byte*)fb.Address + y * fb.RowBytes;
-                    for (int x = 0; x < fb.Size.Width; x++)
+
+                    float dy = (y - h * 0.5f) / (h * 0.5f);
+                    float vig = 1f - vg * (dy * dy);
+
+                    for (int x = 0; x < w; x++)
                     {
-                        byte* p = row + x * 4; // B, G, R, A
-                        p[0] = (byte)((p[0] * f) >> 8);
-                        p[1] = (byte)((p[1] * f) >> 8);
-                        p[2] = (byte)((p[2] * f) >> 8);
+                        byte* p = row + x * 4;
+                        float a = p[3] / 255f;
+                        if (a <= 0f) continue;
+
+                        float lum = (0.114f * p[0] + 0.587f * p[1] + 0.299f * p[2]) / (255f * a);
+                        float t = ramp[(int)Math.Clamp(lum * 255f, 0f, 255f)];
+
+                        p[0] = (byte)Math.Clamp(Lerp(sb, hb, t) * vig * a, 0, 255);
+                        p[1] = (byte)Math.Clamp(Lerp(sg, hg, t) * vig * a, 0, 255);
+                        p[2] = (byte)Math.Clamp(Lerp(sr, hr, t) * vig * a, 0, 255);
                     }
                 }
             }

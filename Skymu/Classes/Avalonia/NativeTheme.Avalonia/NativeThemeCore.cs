@@ -262,7 +262,7 @@ namespace NativeTheme.Avalonia
 
             return @"<Styles xmlns=""https://github.com/avaloniaui""
         xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml""
-        xmlns:n=""clr-namespace:Skymu.AvaloniaTools;assembly=" + (asm) + @""">
+        xmlns:n=""clr-namespace:NativeTheme.Avalonia;assembly=" + (asm) + @""">
   <Styles.Resources>
     <ResourceDictionary>
 

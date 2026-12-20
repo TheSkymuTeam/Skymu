@@ -1,0 +1,2360 @@
+<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+    
+    Covered: Button, ToggleButton, CheckBox, RadioButton, TextBox, ProgressBar,
+    ScrollBar, ComboBox(+Item), TabControl(+Item), Slider, Menu, MenuItem,
+    ContextMenu, Separator, ListBox(+Item), ToolTip.
+-->
+
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--  ================= THEME INFORMATION =================  -->
+
+            <sys:String x:Key="Theme.Name">Cyber Gel Dark</sys:String>
+            <sys:String x:Key="Theme.Author">Skymu</sys:String>
+            <sys:String x:Key="Theme.Description">Black glass with translucent deep-blue and red cyber gel.</sys:String>
+            <sys:Int32 x:Key="Theme.Version">1</sys:Int32>
+            <sys:Boolean x:Key="Theme.IsDarkTheme">true</sys:Boolean>
+
+            <!--  ================= WINDOW CHROME =================  -->
+            <!--  window body = black glass with faint cyan scanlines  -->
+
+            <LinearGradientBrush x:Key="Active.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF2B3656" />
+                <GradientStop Offset="0.48" Color="#FF141A2C" />
+                <GradientStop Offset="0.5" Color="#FF0D111E" />
+                <GradientStop Offset="1.0" Color="#FF07090F" />
+            </LinearGradientBrush>
+            <DrawingBrush
+                x:Key="Active.Window"
+                DestinationRect="0,0,4,4"
+                SourceRect="0,0,4,4"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FF090B12" Geometry="M0,0 H4 V4 H0 Z" />
+                        <GeometryDrawing Brush="#1000E5FF" Geometry="M0,3 H4 V4 H0 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Active.Menubar" Color="#10141F" />
+            <SolidColorBrush x:Key="Active.Background" Color="#090B12" />
+
+            <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF1B2236" />
+                <GradientStop Offset="0.48" Color="#FF11162A" />
+                <GradientStop Offset="0.5" Color="#FF0B0E19" />
+                <GradientStop Offset="1.0" Color="#FF06080D" />
+            </LinearGradientBrush>
+            <DrawingBrush
+                x:Key="Inactive.Window"
+                DestinationRect="0,0,4,4"
+                SourceRect="0,0,4,4"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#FF0B0D14" Geometry="M0,0 H4 V4 H0 Z" />
+                        <GeometryDrawing Brush="#0800E5FF" Geometry="M0,3 H4 V4 H0 Z" />
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <SolidColorBrush x:Key="Inactive.Menubar" Color="#0D1018" />
+            <SolidColorBrush x:Key="Inactive.Background" Color="#0B0D14" />
+
+            <!--  ================= STANDARD COLORS AND TEXT =================  -->
+
+            <SolidColorBrush x:Key="Background" Color="#0B0D14" />
+            <SolidColorBrush x:Key="Separator" Color="#26324A" />
+            <SolidColorBrush x:Key="Card.Background" Color="#121622" />
+            <SolidColorBrush x:Key="Card.Border" Color="#4000E5FF" />
+
+            <Color x:Key="AccentColor">#00B8FF</Color>
+            <SolidColorBrush x:Key="Accent" Color="{DynamicResource AccentColor}" />
+
+            <SolidColorBrush x:Key="Text.VeryHighContrast" Color="#F2FBFF" />
+            <SolidColorBrush x:Key="Text.HighContrast" Color="#CFE6F5" />
+            <SolidColorBrush x:Key="Text.MediumContrast" Color="#8FA8BC" />
+            <SolidColorBrush x:Key="Text.LowContrast" Color="#5E7388" />
+            <SolidColorBrush x:Key="Text.VeryLowContrast" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Text.Hyperlink" Color="#3DDCFF" />
+            <SolidColorBrush x:Key="Text.Highlight" Color="#00B8FF" />
+            <SolidColorBrush x:Key="Text.Message" Color="#DDF1FC" />
+
+            <!--  ================= METRO INTERFACE =================  -->
+
+            <SolidColorBrush x:Key="Metro.Background" Color="#0E111A" />
+            <SolidColorBrush x:Key="Metro.Background.Tinted" Color="#121724" />
+            <SolidColorBrush x:Key="Metro.Separator" Color="#1E2840" />
+            <SolidColorBrush x:Key="Metro.Separator.Tinted" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Metro.Bubble" Color="#12243A" />
+            <SolidColorBrush x:Key="Metro.Bubble.Tinted" Color="#0F3A5C" />
+            <SolidColorBrush x:Key="Metro.Border" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Metro.Avatar.Background" Color="#1B2A44" />
+            <SolidColorBrush x:Key="Metro.Selected" Color="#0F3A5C" />
+            <SolidColorBrush x:Key="Metro.Sidebar.UserCountTab" Color="#161C2B" />
+            <SolidColorBrush x:Key="Metro.Text.VeryHighContrast" Color="#F7FDFF" />
+            <SolidColorBrush x:Key="Metro.Text.HighContrast" Color="#D2E6F2" />
+            <SolidColorBrush x:Key="Metro.Text.MediumContrast" Color="#8CA4B8" />
+            <SolidColorBrush x:Key="Metro.Text.LowContrast" Color="#5C7389" />
+            <SolidColorBrush x:Key="Metro.Text.Highlight" Color="#00E5FF" />
+
+            <!--  ================= MESSAGES AND NOTIFICATIONS =================  -->
+
+            <SolidColorBrush x:Key="Message.Author.Me" Color="#6F8BA3" />
+            <SolidColorBrush x:Key="Message.Author.Other" Color="#19B8FF" />
+            <SolidColorBrush x:Key="Message.Author.Unread" Color="#FF2D55" />
+            <Color x:Key="Unread.Badge.EndColor">#FFFF1744</Color>
+
+            <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
+
+            <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#FFFF7A94" />
+                <GradientStop Offset="0.5" Color="#FFFF1744" />
+                <GradientStop Offset="1" Color="#FFC00030" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Message.Author.Forward" Color="#00E5FF" />
+            <SolidColorBrush x:Key="Message.Border" Color="#26324A" />
+
+            <!--  ================= HOME SCREEN =================  -->
+
+            <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#151B2B" />
+                <GradientStop Offset="1" Color="#0C0F18" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
+                <GradientStop Offset="0" Color="#1A2236" />
+                <GradientStop Offset="1" Color="#0B0E17" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Home.AlertsContainer.Border" Color="#26324A" />
+            <SolidColorBrush x:Key="Home.Column.Background" Color="#0D1018" />
+            <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#2A3B5C" />
+            <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#5E7388" />
+
+            <!--  ================= PANELS AND CONTROLS =================  -->
+
+            <SolidColorBrush x:Key="Chatbar.Divider" Color="#26324A" />
+            <SolidColorBrush x:Key="Sidebar.Header" Color="#141A29" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Opaque" Color="#1F2A44" />
+            <SolidColorBrush x:Key="Sidebar.Divider.Translucent" Color="#D11F2A44" />
+            <SolidColorBrush x:Key="Avatar.Border" Color="#8000B8FF" />
+            <SolidColorBrush x:Key="EmojiFlyout.Background" Color="#E6080A12" />
+            <SolidColorBrush x:Key="EmojiFlyout.Border" Color="#00B8FF" />
+            <SolidColorBrush x:Key="Settings.ActiveTab" Color="#00A8F0" />
+            <SolidColorBrush x:Key="Settings.ActiveTabText" Color="#FFFFFF" />
+
+            <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#1A2133" />
+                <GradientStop Offset="1" Color="#0D111B" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Metro.Strip.Background" Color="#101521" />
+            <Color x:Key="Avatar.Shadow">#8000B8FF</Color>
+
+            <!--  ================= WINDOW DECORATION =================  -->
+
+            <Color x:Key="WindowFrame.Button.Close.Glow">#FF1744</Color>
+            <Color x:Key="WindowFrame.Button.Generic.Glow">#00E5FF</Color>
+
+            <!--  ================= HIGHLIGHTING =================  -->
+
+            <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#99FF2D55" />
+                <GradientStop Offset="1" Color="#66FF1744" />
+            </LinearGradientBrush>
+
+            <!--
+                ============================================================
+                GEL PRIMITIVES (used by the control themes below)
+                ============================================================
+            -->
+
+            <!--  glass edges : lit from above, fading to the bottom  -->
+            <LinearGradientBrush x:Key="Gel.Edge" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#9055C8F5" />
+                <GradientStop Offset="1.0" Color="#4A1F7FB0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Edge.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FF8FE8FF" />
+                <GradientStop Offset="1.0" Color="#D000B8FF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Edge.Red" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#FFFF9AAE" />
+                <GradientStop Offset="1.0" Color="#D0FF2D55" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Gel.Edge.Flat" Color="#2A6F99" />
+            <SolidColorBrush x:Key="Gel.Edge.Disabled" Color="#401F7FB0" />
+            <SolidColorBrush x:Key="Gel.Divider" Color="#4D5FB8E8" />
+            <SolidColorBrush x:Key="Gel.Text.Disabled" Color="#4A5A6B" />
+            <SolidColorBrush x:Key="Gel.Text.OnGel" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Gel.Text.SelectionBackground" Color="#6600D4FF" />
+
+            <!--  resting glass : translucent, tinted body with a darker lower lobe  -->
+            <LinearGradientBrush x:Key="Gel.Glass" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#B0304468" />
+                <GradientStop Offset="0.5" Color="#B01B2A48" />
+                <GradientStop Offset="0.5" Color="#C00E1830" />
+                <GradientStop Offset="1.0" Color="#B01A2E52" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Glass.Disabled" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#8016203A" />
+                <GradientStop Offset="1.0" Color="#80101826" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Gel.Input.Background" Color="#CC0A0E18" />
+            <SolidColorBrush x:Key="Gel.Input.Disabled" Color="#990E121B" />
+
+            <!--
+                deep translucent gel : a thin meniscus highlight on top, dark body,
+                soft cyan caustic along the bottom. Same stops for every orientation.
+            -->
+            <LinearGradientBrush x:Key="Gel.Blue" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#B060C4FF" />
+                <GradientStop Offset="0.07" Color="#CC1B6FDC" />
+                <GradientStop Offset="0.55" Color="#E60A3A9E" />
+                <GradientStop Offset="1.0" Color="#E600A9E8" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Blue.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#B060C4FF" />
+                <GradientStop Offset="0.07" Color="#CC1B6FDC" />
+                <GradientStop Offset="0.55" Color="#E60A3A9E" />
+                <GradientStop Offset="1.0" Color="#E600A9E8" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Blue.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#CC7FD2FF" />
+                <GradientStop Offset="0.07" Color="#E02E88F0" />
+                <GradientStop Offset="0.55" Color="#F0125BC8" />
+                <GradientStop Offset="1.0" Color="#F000C2FF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Blue.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#B0407FB0" />
+                <GradientStop Offset="0.07" Color="#CC0F4C93" />
+                <GradientStop Offset="0.55" Color="#E6062A70" />
+                <GradientStop Offset="1.0" Color="#E60A86B8" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Red" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#B0FF9AB0" />
+                <GradientStop Offset="0.07" Color="#CCE02D55" />
+                <GradientStop Offset="0.55" Color="#E69A0F33" />
+                <GradientStop Offset="1.0" Color="#E6FF4D6E" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Red.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#B0FF9AB0" />
+                <GradientStop Offset="0.07" Color="#CCE02D55" />
+                <GradientStop Offset="0.55" Color="#E69A0F33" />
+                <GradientStop Offset="1.0" Color="#E6FF4D6E" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Red.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#CCFFB0C0" />
+                <GradientStop Offset="0.07" Color="#E0F0426A" />
+                <GradientStop Offset="0.55" Color="#F0B81845" />
+                <GradientStop Offset="1.0" Color="#F0FF5C7C" />
+            </LinearGradientBrush>
+
+            <!--  soft specular sheen over the top half, and caustic glow at the bottom  -->
+            <LinearGradientBrush x:Key="Gel.Gloss" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#50FFFFFF" />
+                <GradientStop Offset="1.0" Color="#03FFFFFF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Glow" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#0000C8FF" />
+                <GradientStop Offset="1.0" Color="#4D00C8FF" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="Gel.MenuBar.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#1C2336" />
+                <GradientStop Offset="1.0" Color="#0C0F19" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Gel.MenuBar.Border" Color="#1F6F95" />
+            <SolidColorBrush x:Key="Gel.Menu.Background" Color="#F2101520" />
+            <SolidColorBrush x:Key="Gel.Menu.Border" Color="#2A6F99" />
+            <SolidColorBrush x:Key="Gel.Menu.Separator" Color="#26324A" />
+
+            <LinearGradientBrush x:Key="Gel.Groove" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#05070C" />
+                <GradientStop Offset="1.0" Color="#1A2132" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Knob" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#9ADFFF" />
+                <GradientStop Offset="0.35" Color="#0A5FD0" />
+                <GradientStop Offset="1.0" Color="#00A9E8" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Scroll.Track.V" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0.0" Color="#0A0D15" />
+                <GradientStop Offset="1.0" Color="#10141F" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Gel.Scroll.Track.H" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0.0" Color="#0A0D15" />
+                <GradientStop Offset="1.0" Color="#10141F" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Gel.Scroll.Track.Border" Color="#1F2A44" />
+            <SolidColorBrush x:Key="Gel.Pane.Background" Color="#CC0F131D" />
+            <SolidColorBrush x:Key="Gel.Pane.Border" Color="#24506E" />
+            <SolidColorBrush x:Key="Gel.ToolTip.Background" Color="#F00A0D14" />
+            <SolidColorBrush x:Key="Gel.ToolTip.Border" Color="#2A8FC0" />
+
+            <DrawingBrush
+                x:Key="Gel.Progress.Stripes"
+                DestinationRect="0,0,16,16"
+                SourceRect="0,0,16,16"
+                TileMode="Tile">
+                <DrawingBrush.Drawing>
+                    <GeometryDrawing Brush="#26FFFFFF" Geometry="M16,0 L16,8 L8,16 L0,16 Z M0,0 L8,0 L0,8 Z" />
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+
+            <!--
+                ============================================================
+                CONTROL THEMES
+                ============================================================
+            -->
+
+            <!--  ===================== Button =====================  -->
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Glass}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinWidth" Value="68" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel Name="PART_Root">
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 5 0 #3800B8FF"
+                                CornerRadius="4">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+                            <Border
+                                Margin="{TemplateBinding BorderThickness}"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Grid RowDefinitions="*,*">
+                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
+                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Red}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <!--  default / accent button : deep blue gel. Use Classes="default" or "accent"  -->
+                <Style Selector="^.default">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^.default:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue.Pressed}" />
+                </Style>
+                <Style Selector="^.default /template/ Border#PART_HoverFill">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue.Hot}" />
+                </Style>
+                <Style Selector="^.accent">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^.accent:pressed">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue.Pressed}" />
+                </Style>
+                <Style Selector="^.accent /template/ Border#PART_HoverFill">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue.Hot}" />
+                </Style>
+                <!--  red gel : Classes="danger"  -->
+                <Style Selector="^.danger">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Red}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^.danger /template/ Border#PART_HoverFill">
+                    <Setter Property="Background" Value="{DynamicResource Gel.Red.Hot}" />
+                </Style>
+                <Style Selector="^.danger:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                </Style>
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_PressFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 8 1 #B000B8FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Gel.Glass.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="none" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_PressFill">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Glow">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.3" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToggleButton =====================  -->
+            <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Glass}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,2" />
+
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel Name="PART_Root">
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 5 0 #3800B8FF"
+                                CornerRadius="4">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+                            <Border
+                                Margin="{TemplateBinding BorderThickness}"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Grid RowDefinitions="*,*">
+                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
+                                    <Border Name="PART_CheckedFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Red}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:checked">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#PART_CheckedFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                </Style>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_PressFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 8 1 #B000B8FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Gel.Glass.Disabled}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Disabled}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="none" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_PressFill">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Glow">
+                    <Setter Property="Opacity" Value="0" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Gloss">
+                    <Setter Property="Opacity" Value="0.3" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== CheckBox =====================  -->
+            <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Border
+                                        Name="box"
+                                        Background="{DynamicResource Gel.Glass}"
+                                        BorderBrush="{DynamicResource Gel.Edge}"
+                                        BorderThickness="1"
+                                        BoxShadow="0 0 5 0 #3800B8FF"
+                                        CornerRadius="3">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border
+                                        Margin="1"
+                                        ClipToBounds="True"
+                                        CornerRadius="2"
+                                        IsHitTestVisible="False">
+                                        <Panel>
+                                            <Border Name="fillBlue"
+                                                Background="{DynamicResource Gel.Blue}"
+                                                IsHitTestVisible="False"
+                                                Opacity="0"
+                                                RenderTransform="scale(1,0.01)"
+                                                RenderTransformOrigin="50%,100%">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                        <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.34" />
+                                                    </Transitions>
+                                                </Border.Transitions>
+                                            </Border>
+                                            <Border Name="fillRed"
+                                                Background="{DynamicResource Gel.Red}"
+                                                IsHitTestVisible="False"
+                                                Opacity="0"
+                                                RenderTransform="scale(1,0.01)"
+                                                RenderTransformOrigin="50%,100%">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                        <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.2" />
+                                                    </Transitions>
+                                                </Border.Transitions>
+                                            </Border>
+                                            <Border
+                                                Height="5"
+                                                Margin="1,0"
+                                                VerticalAlignment="Top"
+                                                Background="{DynamicResource Gel.Gloss}"
+                                                CornerRadius="2,2,3,3" />
+                                        </Panel>
+                                    </Border>
+                                    <Path
+                                        Name="check"
+                                        Data="M3.5,7 L6,9.8 L10.5,3.8"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(0.2)"
+                                        RenderTransformOrigin="50%,50%"
+                                        Stroke="White"
+                                        StrokeJoin="Round"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2">
+                                        <Path.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.38" />
+                                            </Transitions>
+                                        </Path.Transitions>
+                                    </Path>
+                                    <Path
+                                        Name="dash"
+                                        Data="M3.5,7 L10.5,7"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(0.2)"
+                                        RenderTransformOrigin="50%,50%"
+                                        Stroke="White"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="2">
+                                        <Path.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.38" />
+                                            </Transitions>
+                                        </Path.Transitions>
+                                    </Path>
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#box">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#box">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Border#box">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#fillBlue">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Border#fillBlue">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#fillRed">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#box">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1)" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Path#dash">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1)" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#box">
+                    <Setter Property="BoxShadow" Value="0 0 8 1 #B000B8FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== RadioButton =====================  -->
+            <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel
+                                    Width="14"
+                                    Height="14"
+                                    Margin="0,1,0,0"
+                                    VerticalAlignment="Center">
+                                    <Ellipse
+                                        Name="outer"
+                                        Fill="{DynamicResource Gel.Glass}"
+                                        Stroke="{DynamicResource Gel.Edge}"
+                                        StrokeThickness="1" />
+                                    <Ellipse
+                                        Name="fillBlue"
+                                        Margin="1"
+                                        Fill="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0">
+                                        <Ellipse.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.3" />
+                                            </Transitions>
+                                        </Ellipse.Transitions>
+                                    </Ellipse>
+                                    <Ellipse
+                                        Name="fillRed"
+                                        Margin="1"
+                                        Fill="{DynamicResource Gel.Red}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0">
+                                        <Ellipse.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.15" />
+                                            </Transitions>
+                                        </Ellipse.Transitions>
+                                    </Ellipse>
+                                    <Ellipse
+                                        Width="8"
+                                        Height="4"
+                                        Margin="0,1,0,0"
+                                        VerticalAlignment="Top"
+                                        Fill="{DynamicResource Gel.Gloss}"
+                                        IsHitTestVisible="False" />
+                                    <Ellipse
+                                        Name="dot"
+                                        Width="6"
+                                        Height="6"
+                                        Fill="White"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(0.2)"
+                                        RenderTransformOrigin="50%,50%">
+                                        <Ellipse.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Ellipse.Transitions>
+                                    </Ellipse>
+                                </Panel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Ellipse#outer">
+                    <Setter Property="Stroke" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#outer">
+                    <Setter Property="Stroke" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#fillBlue">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:pressed /template/ Ellipse#fillRed">
+                    <Setter Property="Opacity" Value="1" />
+                </Style>
+                <Style Selector="^:checked /template/ Ellipse#dot">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TextBox =====================  -->
+            <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Input.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Flat}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CaretBrush" Value="#00D8FF" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource Gel.Text.SelectionBackground}" />
+                <Setter Property="SelectionForegroundBrush" Value="#FFFFFF" />
+                <Setter Property="Padding" Value="3,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Cursor" Value="IBeam" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 1 5 0 #3300B8FF"
+                            CornerRadius="4">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <Grid Margin="2,1">
+                                <ScrollViewer
+                                    Name="PART_ScrollViewer"
+                                    HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                    VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                    <Panel Margin="{TemplateBinding Padding}">
+                                        <TextBlock
+                                            Name="PART_Watermark"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                            Opacity="0.5"
+                                            Text="{TemplateBinding Watermark}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                        <TextPresenter
+                                            Name="PART_TextPresenter"
+                                            VerticalAlignment="Center"
+                                            CaretBrush="{TemplateBinding CaretBrush}"
+                                            CaretIndex="{TemplateBinding CaretIndex}"
+                                            PasswordChar="{TemplateBinding PasswordChar}"
+                                            RevealPassword="{TemplateBinding RevealPassword}"
+                                            SelectionBrush="{TemplateBinding SelectionBrush}"
+                                            SelectionEnd="{TemplateBinding SelectionEnd}"
+                                            SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                            SelectionStart="{TemplateBinding SelectionStart}"
+                                            Text="{TemplateBinding Text, Mode=TwoWay}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                    </Panel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <!--  the gel focus ring  -->
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 8 1 #B000B8FF" />
+                    <Setter Property="BorderBrush" Value="#00D8FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Background" Value="{DynamicResource Gel.Input.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ProgressBar =====================  -->
+            <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="track"
+                                Background="{DynamicResource Gel.Groove}"
+                                BorderBrush="{DynamicResource Gel.Edge.Flat}"
+                                BorderThickness="1"
+                                BoxShadow="inset 0 1 3 0 #55000000"
+                                CornerRadius="3" />
+                            <Border
+                                Name="PART_Indicator"
+                                Background="{DynamicResource Gel.Blue}"
+                                BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                BorderThickness="1"
+                                BoxShadow="0 0 7 0 #8800B8FF"
+                                CornerRadius="3">
+                                <Border
+                                    ClipToBounds="True"
+                                    CornerRadius="2"
+                                    IsHitTestVisible="False">
+                                    <Panel>
+                                        <Border Background="{DynamicResource Gel.Progress.Stripes}" />
+                                        <Border
+                                            Height="5"
+                                            Margin="1,0"
+                                            VerticalAlignment="Top"
+                                            Background="{DynamicResource Gel.Gloss}"
+                                            CornerRadius="2,2,3,3" />
+                                    </Panel>
+                                </Border>
+                            </Border>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^ /template/ Border#PART_Indicator">
+                    <Style.Animations>
+                        <Animation
+                            Easing="SineEaseInOut"
+                            IterationCount="Infinite"
+                            PlaybackDirection="Alternate"
+                            Duration="0:0:1.4">
+                            <KeyFrame Cue="0%">
+                                <Setter Property="Opacity" Value="0.75" />
+                            </KeyFrame>
+                            <KeyFrame Cue="100%">
+                                <Setter Property="Opacity" Value="1" />
+                            </KeyFrame>
+                        </Animation>
+                    </Style.Animations>
+                </Style>
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="12" />
+                    <Setter Property="Height" Value="12" />
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="12" />
+                    <Setter Property="Width" Value="12" />
+                </Style>
+                <Style Selector="^:horizontal /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                </Style>
+                <Style Selector="^:vertical /template/ Border#PART_Indicator">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="VerticalAlignment" Value="Bottom" />
+                    <Setter Property="Background" Value="{DynamicResource Gel.Blue.V}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ScrollBar =====================  -->
+            <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+                <Setter Property="Cursor" Value="Arrow" />
+                <Setter Property="AllowAutoHide" Value="False" />
+                <Style Selector="^:vertical">
+                    <Setter Property="Width" Value="14" />
+                    <Setter Property="MinWidth" Value="14" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Gel.Scroll.Track.V}"
+                                BorderBrush="{DynamicResource Gel.Scroll.Track.Border}"
+                                BorderThickness="1,0,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="True"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinHeight="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="2,1,2,1"
+                                                    Background="{DynamicResource Gel.Blue.V}"
+                                                    BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 4 0 #5500B8FF"
+                                                    CornerRadius="3">
+                                                    <Border.Transitions>
+                                                        <Transitions>
+                                                            <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                                        </Transitions>
+                                                    </Border.Transitions>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                        <Thumb.Styles>
+                                            <Style Selector="Thumb:pointerover /template/ Border#pill">
+                                                <Setter Property="BoxShadow" Value="0 0 10 1 #CC00B8FF" />
+                                            </Style>
+                                            <Style Selector="Thumb:pressed /template/ Border#pill">
+                                                <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                                                <Setter Property="Background" Value="{DynamicResource Gel.Red.V}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                                            </Style>
+                                        </Thumb.Styles>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:horizontal">
+                    <Setter Property="Height" Value="14" />
+                    <Setter Property="MinHeight" Value="14" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border
+                                Background="{DynamicResource Gel.Scroll.Track.H}"
+                                BorderBrush="{DynamicResource Gel.Scroll.Track.Border}"
+                                BorderThickness="0,1,0,0">
+                                <Track
+                                    Name="PART_Track"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="{TemplateBinding Orientation}"
+                                    ViewportSize="{TemplateBinding ViewportSize}"
+                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageLeftButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageRightButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="thumb" MinWidth="24">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="pill"
+                                                    Margin="1,2,1,2"
+                                                    Background="{DynamicResource Gel.Blue}"
+                                                    BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 4 0 #5500B8FF"
+                                                    CornerRadius="3">
+                                                    <Border.Transitions>
+                                                        <Transitions>
+                                                            <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                                        </Transitions>
+                                                    </Border.Transitions>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                        <Thumb.Styles>
+                                            <Style Selector="Thumb:pointerover /template/ Border#pill">
+                                                <Setter Property="BoxShadow" Value="0 0 10 1 #CC00B8FF" />
+                                            </Style>
+                                            <Style Selector="Thumb:pressed /template/ Border#pill">
+                                                <Setter Property="BoxShadow" Value="0 0 9 0 #99FF2D55" />
+                                                <Setter Property="Background" Value="{DynamicResource Gel.Red}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                                            </Style>
+                                        </Thumb.Styles>
+                                    </Thumb>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ComboBox (pop-up button) =====================  -->
+            <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Glass}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="8,1,4,1" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="MaxDropDownHeight" Value="240" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="0 0 5 0 #3800B8FF"
+                                CornerRadius="4">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+                            <Border
+                                Margin="{TemplateBinding BorderThickness}"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Grid RowDefinitions="*,*">
+                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" />
+                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" />
+                                </Grid>
+                            </Border>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ContentControl
+                                    Grid.Column="0"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding SelectionBoxItem}"
+                                    ContentTemplate="{TemplateBinding ItemTemplate}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                                <Panel
+                                    Name="arrows"
+                                    Grid.Column="1"
+                                    Width="22"
+                                    IsHitTestVisible="False">
+                                    <Rectangle
+                                        Width="1"
+                                        Margin="0,4"
+                                        HorizontalAlignment="Left"
+                                        Fill="{DynamicResource Gel.Divider}" />
+                                    <Path
+                                        Name="chevron"
+                                        Margin="1,0,0,0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Data="M0.5,0.5 L4,4 L7.5,0.5"
+                                        RenderTransform="rotate(0deg)"
+                                        RenderTransformOrigin="50%,50%"
+                                        Stretch="None"
+                                        Stroke="{TemplateBinding Foreground}"
+                                        StrokeJoin="Round"
+                                        StrokeLineCap="Round"
+                                        StrokeThickness="1.6">
+                                        <Path.Transitions>
+                                            <Transitions>
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.3" />
+                                            </Transitions>
+                                        </Path.Transitions>
+                                    </Path>
+                                </Panel>
+                            </Grid>
+                            <Popup
+                                Name="PART_Popup"
+                                MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Gel.Menu.Background}"
+                                    BorderBrush="{DynamicResource Gel.Menu.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="0 0 8 0 #3300B8FF"
+                                    Classes="gelpop"
+                                    CornerRadius="4">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform />
+                                    </Border.RenderTransform>
+                                    <Border.Styles>
+                                        <Style Selector="Border.gelpop">
+                                            <Style.Animations>
+                                                <Animation Easing="CubicEaseOut" Duration="0:0:0.24">
+                                                    <KeyFrame Cue="0%">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                        <Setter Property="TranslateTransform.Y" Value="-8" />
+                                                    </KeyFrame>
+                                                    <KeyFrame Cue="100%">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="TranslateTransform.Y" Value="0" />
+                                                    </KeyFrame>
+                                                </Animation>
+                                            </Style.Animations>
+                                        </Style>
+                                    </Border.Styles>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:dropdownopen">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:dropdownopen /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:dropdownopen /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:dropdownopen /template/ Path#chevron">
+                    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                </Style>
+                <Style Selector="^:focus /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 8 1 #B000B8FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ComboBoxItem =====================  -->
+            <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_GelClip"
+                                Margin="3,1"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Border
+                                    Name="PART_Gel"
+                                    Background="{DynamicResource Gel.Blue}"
+                                    Opacity="0"
+                                    RenderTransform="scale(0.01,1)"
+                                    RenderTransformOrigin="0%,50%">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
+                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                    <Border
+                                        Height="8"
+                                        Margin="2,1,2,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,5,5" />
+                                </Border>
+                            </Border>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Background="{TemplateBinding Background}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== TabControl (segmented control + pane) =====================  -->
+            <ControlTheme x:Key="{x:Type TabControl}" TargetType="TabControl">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="3" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid RowDefinitions="Auto,*">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                Grid.Row="0"
+                                Margin="0,0,0,8"
+                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            <Border
+                                Grid.Row="1"
+                                Background="{DynamicResource Gel.Pane.Background}"
+                                BorderBrush="{DynamicResource Gel.Pane.Border}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <ContentPresenter
+                                    Name="PART_SelectedContentHost"
+                                    Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding SelectedContent}"
+                                    ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== TabItem =====================  -->
+            <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Glass}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge}" />
+                <Setter Property="Padding" Value="16,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel Name="PART_Root">
+                            <Border
+                                Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                BoxShadow="0 0 5 0 #3800B8FF"
+                                CornerRadius="4">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+                            <Border
+                                Margin="1"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Grid RowDefinitions="*,*">
+                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
+                                    <Border Name="PART_SelectedFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Blue}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                        Background="{DynamicResource Gel.Red}"
+                                        IsHitTestVisible="False"
+                                        Opacity="0"
+                                        RenderTransform="scale(1,0.01)"
+                                        RenderTransformOrigin="50%,100%">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
+                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                RecognizesAccessKey="True" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Hot}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 9 0 #9900B8FF" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_SelectedFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_HoverFill">
+                    <Setter Property="Opacity" Value="0.7" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_PressFill">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Slider =====================  -->
+            <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+                <Setter Property="Background" Value="Transparent" />
+                <Style Selector="^:horizontal">
+                    <Setter Property="MinHeight" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Height="4"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource Gel.Groove}"
+                                    BorderBrush="{DynamicResource Gel.Edge.Flat}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 0 1 2 0 #55000000"
+                                    CornerRadius="2" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Horizontal"
+                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Height="4"
+                                                        VerticalAlignment="Center"
+                                                        Background="{DynamicResource Gel.Blue}"
+                                                        BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                        BorderThickness="1"
+                                                        BoxShadow="0 0 5 0 #8800B8FF"
+                                                        CornerRadius="2" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="16"
+                                        Height="16">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="knob"
+                                                    Background="{DynamicResource Gel.Knob}"
+                                                    BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 6 0 #AA00B8FF"
+                                                    CornerRadius="8">
+                                                    <Border.Transitions>
+                                                        <Transitions>
+                                                            <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                                        </Transitions>
+                                                    </Border.Transitions>
+                                                    <Ellipse
+                                                        Width="8"
+                                                        Height="5"
+                                                        Margin="0,1,0,0"
+                                                        VerticalAlignment="Top"
+                                                        Fill="{DynamicResource Gel.Gloss}"
+                                                        IsHitTestVisible="False" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                        <Thumb.Styles>
+                                            <Style Selector="Thumb:pointerover /template/ Border#knob">
+                                                <Setter Property="BoxShadow" Value="0 0 11 2 #EE00B8FF" />
+                                            </Style>
+                                            <Style Selector="Thumb:pressed /template/ Border#knob">
+                                                <Setter Property="BoxShadow" Value="0 0 11 2 #EEFF2D55" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                                            </Style>
+                                        </Thumb.Styles>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:vertical">
+                    <Setter Property="MinWidth" Value="20" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Panel Background="Transparent">
+                                <Border
+                                    Width="4"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource Gel.Groove}"
+                                    BorderBrush="{DynamicResource Gel.Edge.Flat}"
+                                    BorderThickness="1"
+                                    BoxShadow="inset 1 0 2 0 #55000000"
+                                    CornerRadius="2" />
+                                <Track
+                                    Name="PART_Track"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Vertical"
+                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border
+                                                        Width="4"
+                                                        HorizontalAlignment="Center"
+                                                        Background="{DynamicResource Gel.Blue.V}"
+                                                        BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                        BorderThickness="1"
+                                                        BoxShadow="0 0 5 0 #8800B8FF"
+                                                        CornerRadius="2" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate>
+                                                    <Border Background="Transparent" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.IncreaseButton>
+                                    <Thumb
+                                        Name="thumb"
+                                        Width="16"
+                                        Height="16">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Border
+                                                    Name="knob"
+                                                    Background="{DynamicResource Gel.Knob}"
+                                                    BorderBrush="{DynamicResource Gel.Edge.Hot}"
+                                                    BorderThickness="1"
+                                                    BoxShadow="0 0 6 0 #AA00B8FF"
+                                                    CornerRadius="8">
+                                                    <Border.Transitions>
+                                                        <Transitions>
+                                                            <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" />
+                                                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                                                        </Transitions>
+                                                    </Border.Transitions>
+                                                    <Ellipse
+                                                        Width="8"
+                                                        Height="5"
+                                                        Margin="0,1,0,0"
+                                                        VerticalAlignment="Top"
+                                                        Fill="{DynamicResource Gel.Gloss}"
+                                                        IsHitTestVisible="False" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                        <Thumb.Styles>
+                                            <Style Selector="Thumb:pointerover /template/ Border#knob">
+                                                <Setter Property="BoxShadow" Value="0 0 11 2 #EE00B8FF" />
+                                            </Style>
+                                            <Style Selector="Thumb:pressed /template/ Border#knob">
+                                                <Setter Property="BoxShadow" Value="0 0 11 2 #EEFF2D55" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Red}" />
+                                            </Style>
+                                        </Thumb.Styles>
+                                    </Thumb>
+                                </Track>
+                            </Panel>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Menu bar : top-level items, the gel flows in while the menu is open =====================  -->
+            <ControlTheme x:Key="Gel.MenuBarItem" TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="10,2" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_GelClip"
+                                Margin="3,1"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Border
+                                    Name="PART_Gel"
+                                    Background="{DynamicResource Gel.Blue}"
+                                    Opacity="0"
+                                    RenderTransform="scale(0.01,1)"
+                                    RenderTransformOrigin="0%,50%">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
+                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                    <Border
+                                        Height="8"
+                                        Margin="2,1,2,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,5,5" />
+                                </Border>
+                            </Border>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <ContentPresenter
+                                    Name="PART_HeaderPresenter"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding Header}"
+                                    ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    RecognizesAccessKey="True" />
+                            </Border>
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="BottomEdgeAlignedLeft">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Gel.Menu.Background}"
+                                    BorderBrush="{DynamicResource Gel.Menu.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="0 0 8 0 #3300B8FF"
+                                    Classes="gelpop"
+                                    CornerRadius="0,0,4,4">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform />
+                                    </Border.RenderTransform>
+                                    <Border.Styles>
+                                        <Style Selector="Border.gelpop">
+                                            <Style.Animations>
+                                                <Animation Easing="CubicEaseOut" Duration="0:0:0.24">
+                                                    <KeyFrame Cue="0%">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                        <Setter Property="TranslateTransform.Y" Value="-8" />
+                                                    </KeyFrame>
+                                                    <KeyFrame Cue="100%">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="TranslateTransform.Y" Value="0" />
+                                                    </KeyFrame>
+                                                </Animation>
+                                            </Style.Animations>
+                                        </Style>
+                                    </Border.Styles>
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== Menu bar =====================  -->
+            <ControlTheme x:Key="{x:Type Menu}" TargetType="Menu">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="ItemContainerTheme" Value="{DynamicResource Gel.MenuBarItem}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{DynamicResource Gel.MenuBar.Background}"
+                            BorderBrush="{DynamicResource Gel.MenuBar.Border}"
+                            BorderThickness="0,0,0,1">
+                            <ItemsPresenter
+                                Name="PART_ItemsPresenter"
+                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                KeyboardNavigation.TabNavigation="Continue" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== MenuItem (popup rows) =====================  -->
+            <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0,3" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_GelClip"
+                                Margin="3,1"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Border
+                                    Name="PART_Gel"
+                                    Background="{DynamicResource Gel.Blue}"
+                                    Opacity="0"
+                                    RenderTransform="scale(0.01,1)"
+                                    RenderTransformOrigin="0%,50%">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
+                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                    <Border
+                                        Height="8"
+                                        Margin="2,1,2,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,5,5" />
+                                </Border>
+                            </Border>
+                            <Border
+                                Name="PART_LayoutRoot"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                                <Grid Name="PART_Content">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="GelMenuIcon" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="GelMenuGesture" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="GelMenuArrow" />
+                                    </Grid.ColumnDefinitions>
+                                    <Panel Grid.Column="0" MinWidth="22">
+                                        <Path
+                                            Name="check"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Data="M0,4 L3,7.5 L8.5,0.5"
+                                            IsVisible="False"
+                                            Stretch="None"
+                                            Stroke="{TemplateBinding Foreground}"
+                                            StrokeJoin="Round"
+                                            StrokeLineCap="Round"
+                                            StrokeThickness="1.8" />
+                                        <ContentControl
+                                            Name="PART_IconPresenter"
+                                            MaxWidth="16"
+                                            MaxHeight="16"
+                                            Margin="3,0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Icon}" />
+                                    </Panel>
+                                    <ContentPresenter
+                                        Name="PART_HeaderPresenter"
+                                        Grid.Column="1"
+                                        Margin="2,0,12,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Content="{TemplateBinding Header}"
+                                        ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        RecognizesAccessKey="True" />
+                                    <TextBlock
+                                        Name="PART_InputGestureText"
+                                        Grid.Column="2"
+                                        Margin="16,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.7"
+                                        Text="{Binding InputGesture, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Path
+                                        Name="rightArrow"
+                                        Grid.Column="3"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Data="M0,0 L4,4 L0,8 Z"
+                                        Fill="{TemplateBinding Foreground}"
+                                        Stretch="None" />
+                                </Grid>
+                            </Border>
+                            <Rectangle
+                                Name="PART_Separator"
+                                Height="1"
+                                Margin="0,4"
+                                VerticalAlignment="Center"
+                                Fill="{DynamicResource Gel.Menu.Separator}"
+                                IsVisible="False" />
+                            <Popup
+                                Name="PART_Popup"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
+                                OverlayInputPassThroughElement="{Binding $parent[Menu]}"
+                                Placement="RightEdgeAlignedTop">
+                                <Border
+                                    MinWidth="120"
+                                    Padding="0,4"
+                                    Background="{DynamicResource Gel.Menu.Background}"
+                                    BorderBrush="{DynamicResource Gel.Menu.Border}"
+                                    BorderThickness="1"
+                                    BoxShadow="0 0 8 0 #3300B8FF"
+                                    Classes="gelpop"
+                                    CornerRadius="4">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform />
+                                    </Border.RenderTransform>
+                                    <Border.Styles>
+                                        <Style Selector="Border.gelpop">
+                                            <Style.Animations>
+                                                <Animation Easing="CubicEaseOut" Duration="0:0:0.24">
+                                                    <KeyFrame Cue="0%">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                        <Setter Property="TranslateTransform.Y" Value="-8" />
+                                                    </KeyFrame>
+                                                    <KeyFrame Cue="100%">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="TranslateTransform.Y" Value="0" />
+                                                    </KeyFrame>
+                                                </Animation>
+                                            </Style.Animations>
+                                        </Style>
+                                    </Border.Styles>
+                                    <ScrollViewer>
+                                        <ItemsPresenter
+                                            Name="PART_ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:open">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:open /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#check">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:empty /template/ Path#rightArrow">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Border#PART_LayoutRoot">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:separator /template/ Rectangle#PART_Separator">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ContextMenu =====================  -->
+            <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            MinWidth="120"
+                            Padding="0,4"
+                            Background="{DynamicResource Gel.Menu.Background}"
+                            BorderBrush="{DynamicResource Gel.Menu.Border}"
+                            BorderThickness="1"
+                            BoxShadow="0 0 8 0 #3300B8FF"
+                            Classes="gelpop"
+                            CornerRadius="4">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <Border.Styles>
+                                <Style Selector="Border.gelpop">
+                                    <Style.Animations>
+                                        <Animation Easing="CubicEaseOut" Duration="0:0:0.24">
+                                            <KeyFrame Cue="0%">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Setter Property="TranslateTransform.Y" Value="-8" />
+                                            </KeyFrame>
+                                            <KeyFrame Cue="100%">
+                                                <Setter Property="Opacity" Value="1" />
+                                                <Setter Property="TranslateTransform.Y" Value="0" />
+                                            </KeyFrame>
+                                        </Animation>
+                                    </Style.Animations>
+                                </Style>
+                            </Border.Styles>
+                            <ScrollViewer>
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Grid.IsSharedSizeScope="True"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    KeyboardNavigation.TabNavigation="Continue" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== Separator =====================  -->
+            <ControlTheme x:Key="{x:Type Separator}" TargetType="Separator">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Rectangle
+                            Height="1"
+                            Margin="0,4"
+                            Fill="{DynamicResource Gel.Menu.Separator}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--  ===================== ListBox =====================  -->
+            <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="{DynamicResource Gel.Input.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.Edge.Flat}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="inset 0 1 5 0 #3300B8FF"
+                            CornerRadius="4">
+                            <ScrollViewer
+                                Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <ItemsPresenter
+                                    Name="PART_ItemsPresenter"
+                                    Margin="{TemplateBinding Padding}"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ListBoxItem =====================  -->
+            <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border
+                                Name="PART_GelClip"
+                                Margin="3,1"
+                                ClipToBounds="True"
+                                CornerRadius="3"
+                                IsHitTestVisible="False">
+                                <Border
+                                    Name="PART_Gel"
+                                    Background="{DynamicResource Gel.Blue}"
+                                    Opacity="0"
+                                    RenderTransform="scale(0.01,1)"
+                                    RenderTransformOrigin="0%,50%">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
+                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                    <Border
+                                        Height="8"
+                                        Margin="2,1,2,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,5,5" />
+                                </Border>
+                            </Border>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Background="{TemplateBinding Background}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.OnGel}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Gel">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="scale(1,1)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Gel.Text.Disabled}" />
+                </Style>
+            </ControlTheme>
+
+            <!--  ===================== ToolTip =====================  -->
+            <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+                <Setter Property="Foreground" Value="#D8F4FF" />
+                <Setter Property="Background" Value="{DynamicResource Gel.ToolTip.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Gel.ToolTip.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border
+                            Name="PART_LayoutRoot"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+</Styles>
