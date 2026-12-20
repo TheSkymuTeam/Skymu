@@ -27,8 +27,9 @@
     - Lines starting with ' are comments; blank lines are ignored.
     - Metadata keys: Theme_Name, Description, Author, Version, IsDarkTheme
     - Color values: RRGGBB or AARRGGBB (with or without #)
-    - Gradients: LinearGradient(offset:#AARRGGBB, offset:#RRGGBB, ...)
-      Stops are rendered top-to-bottom (StartPoint 0%,0% EndPoint 0%,100%).
+    - Gradients: Gradient(color:offset, color:offset, ..., [startXxstartY], [endXxendY], [Absolute|Relative])
+      Default points: top-to-bottom (0x0 to 0%x100%, Relative).
+      Example: Gradient(FFFFFF:0, D9E8F0:1, 0x0, 0x37, Absolute)
     - References: @DynamicResource(Key) or @StaticResource(Key)
       (resolved against values defined in the same theme file)
 */
@@ -407,8 +408,8 @@ namespace Skymu.Theming
                 return referenced;
             }
 
-            if (value.StartsWith("LinearGradient(", StringComparison.OrdinalIgnoreCase) && value.EndsWith(")"))
-                return ParseSkLinearGradient(value);
+            if (value.StartsWith("Gradient(", StringComparison.OrdinalIgnoreCase) && value.EndsWith(")"))
+                return ParseSkLinearGradient(value, "Gradient(");
 
             if (TryParseSkColor(value, out Color parsedColor))
             {
@@ -451,37 +452,160 @@ namespace Skymu.Theming
             return inner.Length > 0;
         }
 
-        private static IBrush ParseSkLinearGradient(string value)
+        private static IBrush ParseSkLinearGradient(string value, string prefix)
         {
-            string inner = value.Substring("LinearGradient(".Length, value.Length - "LinearGradient(".Length - 1);
+            string inner = value.Substring(prefix.Length, value.Length - prefix.Length - 1);
             string[] parts = inner.Split(',');
 
-            var brush = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative)
-            };
+            var startPoint = new RelativePoint(0, 0, RelativeUnit.Relative);
+            var endPoint = new RelativePoint(0, 1, RelativeUnit.Relative);
+            RelativeUnit? pointUnit = null;
+            var stops = new List<GradientStop>();
+            var points = new List<RelativePoint>();
 
             foreach (string part in parts)
             {
-                string stopText = part.Trim();
-                int colonIndex = stopText.IndexOf(':');
-                if (colonIndex < 0)
+                string token = part.Trim();
+                if (token.Length == 0)
                     continue;
 
-                string offsetText = stopText.Substring(0, colonIndex).Trim();
-                string colorText = stopText.Substring(colonIndex + 1).Trim();
-
-                if (!double.TryParse(offsetText, NumberStyles.Float, CultureInfo.InvariantCulture, out double offset))
+                if (TryParseSkPointUnitSetting(token, out RelativeUnit parsedUnit))
+                {
+                    pointUnit = parsedUnit;
                     continue;
+                }
 
-                if (!TryParseSkColor(colorText, out Color color))
+                if (TryParseSkPoint(token, pointUnit ?? RelativeUnit.Relative, out RelativePoint parsedPoint))
+                {
+                    points.Add(parsedPoint);
                     continue;
+                }
 
-                brush.GradientStops.Add(new GradientStop(color, offset));
+                if (TryParseSkGradientStop(token, out GradientStop stop))
+                {
+                    stops.Add(stop);
+                    continue;
+                }
             }
 
+            if (pointUnit.HasValue)
+            {
+                for (int i = 0; i < points.Count; i++)
+                    points[i] = new RelativePoint(points[i].Point, pointUnit.Value);
+            }
+
+            if (points.Count > 0)
+                startPoint = new RelativePoint(points[0].Point, pointUnit ?? points[0].Unit);
+            if (points.Count > 1)
+                endPoint = new RelativePoint(points[1].Point, pointUnit ?? points[1].Unit);
+
+            var brush = new LinearGradientBrush
+            {
+                StartPoint = startPoint,
+                EndPoint = endPoint
+            };
+
+            foreach (GradientStop stop in stops)
+                brush.GradientStops.Add(stop);
+
             return brush;
+        }
+
+        private static bool TryParseSkPointUnitSetting(string token, out RelativeUnit unit)
+        {
+            unit = RelativeUnit.Relative;
+
+            if (string.Equals(token, "Absolute", StringComparison.OrdinalIgnoreCase))
+            {
+                unit = RelativeUnit.Absolute;
+                return true;
+            }
+
+            if (string.Equals(token, "Relative", StringComparison.OrdinalIgnoreCase))
+            {
+                unit = RelativeUnit.Relative;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryParseSkPoint(string value, RelativeUnit unit, out RelativePoint point)
+        {
+            point = default;
+
+            int separatorIndex = value.IndexOf('x');
+            if (separatorIndex < 0)
+                separatorIndex = value.IndexOf('X');
+            if (separatorIndex < 0)
+                return false;
+
+            string xText = value.Substring(0, separatorIndex).Trim();
+            string yText = value.Substring(separatorIndex + 1).Trim();
+
+            if (xText.Length == 0 || yText.Length == 0)
+                return false;
+
+            bool relativeX = xText.EndsWith("%");
+            bool relativeY = yText.EndsWith("%");
+            if (relativeX) xText = xText.Substring(0, xText.Length - 1);
+            if (relativeY) yText = yText.Substring(0, yText.Length - 1);
+
+            if (!double.TryParse(xText, NumberStyles.Float, CultureInfo.InvariantCulture, out double x))
+                return false;
+            if (!double.TryParse(yText, NumberStyles.Float, CultureInfo.InvariantCulture, out double y))
+                return false;
+
+            if (relativeX || relativeY)
+                unit = RelativeUnit.Relative;
+
+            if (unit == RelativeUnit.Relative)
+            {
+                if (relativeX) x /= 100.0;
+                if (relativeY) y /= 100.0;
+            }
+
+            point = new RelativePoint(x, y, unit);
+            return true;
+        }
+
+        private static bool TryParseSkGradientStop(string token, out GradientStop stop)
+        {
+            stop = default;
+
+            int colonIndex = token.IndexOf(':');
+            if (colonIndex < 0)
+                return false;
+
+            string left = token.Substring(0, colonIndex).Trim();
+            string right = token.Substring(colonIndex + 1).Trim();
+
+            string colorText;
+            string offsetText;
+
+            if (TryParseSkColor(left, out _))
+            {
+                colorText = left;
+                offsetText = right;
+            }
+            else if (TryParseSkColor(right, out _))
+            {
+                colorText = right;
+                offsetText = left;
+            }
+            else
+            {
+                return false;
+            }
+
+            if (!double.TryParse(offsetText, NumberStyles.Float, CultureInfo.InvariantCulture, out double offset))
+                return false;
+
+            if (!TryParseSkColor(colorText, out Color color))
+                return false;
+
+            stop = new GradientStop(color, offset);
+            return true;
         }
 
         private static bool TryParseSkColor(string value, out Color color)

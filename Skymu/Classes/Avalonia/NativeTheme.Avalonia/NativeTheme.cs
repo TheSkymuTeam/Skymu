@@ -1,12 +1,8 @@
 ﻿/*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
-// For any inquiries or concerns, email contact@skymu.app.
+// NativeTheme.Avalonia copyright (C) OmegaAOL, 2026.
 /*==========================================================*/
-// Modification or redistribution of this code is governed
-// by the terms set out in the GNU GPL 2.0 or later.
-/*==========================================================*/
-// License: https://www.skymu.app/licenses/gpl-2.0
-// SPDX-License-Identifier: GPL-2.0-or-later
+// License: https://opensource.org/license/mit
+// SPDX-License-Identifier: MIT
 /*==========================================================*/
 
 // SO FAR COVERED : Button, CheckBox, RadioButton, TextBox, ProgressBar, ScrollBar, ComboBox (+ComboBoxItem), TabControl (top placement only), Slider, Menu, MenuItem, ContextMenu, Separator
@@ -35,7 +31,7 @@ using Avalonia.Styling;
 using Avalonia.Themes.Simple;
 using Avalonia.VisualTree;
 
-namespace Skymu.AvaloniaTools
+namespace NativeTheme.Avalonia
 {
     public enum NativePartKind
     {

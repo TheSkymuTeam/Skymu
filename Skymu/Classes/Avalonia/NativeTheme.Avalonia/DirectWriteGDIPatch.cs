@@ -1,12 +1,8 @@
 ﻿/*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
-// For any inquiries or concerns, email contact@skymu.app.
+// NativeTheme.Avalonia copyright (C) OmegaAOL, 2026.
 /*==========================================================*/
-// Modification or redistribution of this code is governed
-// by the terms set out in the GNU GPL 2.0 or later.
-/*==========================================================*/
-// License: https://www.skymu.app/licenses/gpl-2.0
-// SPDX-License-Identifier: GPL-2.0-or-later
+// License: https://opensource.org/license/mit
+// SPDX-License-Identifier: MIT
 /*==========================================================*/
 
 using Avalonia;
@@ -20,7 +16,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Skymu.AvaloniaTools
+namespace NativeTheme.Avalonia
 {
     public static class DWriteGdiClassicHook // Hook into Direct Write la, tell it to render using GDI metrics la, and also adjust the kerning .
     {

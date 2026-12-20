@@ -1,3 +1,10 @@
+/*==========================================================*/
+// NativeTheme.Avalonia copyright (C) OmegaAOL, 2026.
+/*==========================================================*/
+// License: https://opensource.org/license/mit
+// SPDX-License-Identifier: MIT
+/*==========================================================*/
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,7 +13,7 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace Skymu.AvaloniaTools
+namespace NativeTheme.Avalonia
 {
     internal sealed class MacOSThemeBackend : INativeThemeBackend
     {
