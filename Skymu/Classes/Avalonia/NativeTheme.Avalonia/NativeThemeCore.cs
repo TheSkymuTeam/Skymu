@@ -112,7 +112,7 @@ namespace NativeTheme.Avalonia
         void Clear();
     }
 
-    public static class NativeTheme
+    public static class NativeThemeCore
     {
         record struct Key(NativePartKind Kind, bool Vertical, int State, int W, int H, uint Dpi);
 
@@ -216,7 +216,7 @@ namespace NativeTheme.Avalonia
                 return styles;
 
             styles.Add(AvaloniaRuntimeXamlLoader.Parse<Styles>(
-                BuildXaml(Backend!.GetMetrics()), typeof(NativeTheme).Assembly));
+                BuildXaml(Backend!.GetMetrics()), typeof(NativeThemeCore).Assembly));
             return styles;
         }
 
@@ -233,7 +233,7 @@ namespace NativeTheme.Avalonia
 
         static string BuildXaml(NativeThemeMetrics metrics)
         {
-            string asm = typeof(NativeTheme).Assembly.GetName().Name!;
+            string asm = typeof(NativeThemeCore).Assembly.GetName().Name!;
             string btnText = metrics.ButtonText, windowText = metrics.WindowText, window = metrics.Window;
             string gray = metrics.GrayText, highlight = metrics.Highlight, highlightText = metrics.HighlightText;
 
@@ -938,7 +938,7 @@ namespace NativeTheme.Avalonia
             _owner = TemplatedParent as Control;
             if (_owner != null)
                 _owner.Classes.CollectionChanged += OnOwnerClasses;
-            NativeTheme.Changed += OnThemeChanged;
+            NativeThemeCore.Changed += OnThemeChanged;
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -947,7 +947,7 @@ namespace NativeTheme.Avalonia
             if (_owner != null)
                 _owner.Classes.CollectionChanged -= OnOwnerClasses;
             _owner = null;
-            NativeTheme.Changed -= OnThemeChanged;
+            NativeThemeCore.Changed -= OnThemeChanged;
             StopAnimation();
             _target = -1;
         }
@@ -983,7 +983,7 @@ namespace NativeTheme.Avalonia
             return f;
         }
 
-        int State() => NativeTheme.Backend!.ResolveState(Kind, PartFlags());
+        int State() => NativeThemeCore.Backend!.ResolveState(Kind, PartFlags());
 
         bool Vertical => Has(":vertical");
 
@@ -991,7 +991,7 @@ namespace NativeTheme.Avalonia
         {
             if (Kind is NativePartKind.CheckBox or NativePartKind.RadioButton)
             {
-                var size = NativeTheme.Backend!.PartSize(Kind, Vertical, State(), Dpi);
+                var size = NativeThemeCore.Backend!.PartSize(Kind, Vertical, State(), Dpi);
                 double scale = Scale;
                 return new Size(size.Width / scale, size.Height / scale);
             }
@@ -1020,8 +1020,8 @@ namespace NativeTheme.Avalonia
 
             if (_animating)
             {
-                var from = NativeTheme.GetPartBitmap(Kind, Vertical, _from, pw, ph, Dpi);
-                var to = NativeTheme.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
+                var from = NativeThemeCore.GetPartBitmap(Kind, Vertical, _from, pw, ph, Dpi);
+                var to = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
 
                 if (from != null) context.DrawImage(from, src, dest);
                 if (to != null)
@@ -1033,7 +1033,7 @@ namespace NativeTheme.Avalonia
             }
             else
             {
-                var bmp = NativeTheme.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
+                var bmp = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
                 if (bmp != null)
                     context.DrawImage(bmp, src, dest);
             }
@@ -1041,7 +1041,7 @@ namespace NativeTheme.Avalonia
 
         void StartTransition(int to)
         {
-            double ms = NativeTheme.Backend!.TransitionMs(Kind, Vertical, _target, to, Dpi);
+            double ms = NativeThemeCore.Backend!.TransitionMs(Kind, Vertical, _target, to, Dpi);
             if (ms <= 0)
             {
                 StopAnimation();

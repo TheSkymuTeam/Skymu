@@ -20,6 +20,7 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Classic.Avalonia.Theme;
+using NativeTheme.Avalonia;
 using Skymu.AvaloniaTools;
 using Skymu.Caching;
 using Skymu.Crossplatform;
@@ -302,7 +303,7 @@ namespace Skymu
             {
                 ImageHelper.Clear();
                 AnimatedGifCache.ClearDefault();
-                NativeTheme.Invalidate();
+                NativeTheme.Avalonia.NativeThemeCore.Invalidate();
                 Settings.Save();
             }
             catch { }
@@ -724,7 +725,7 @@ namespace Skymu
             IStyle theme;
             if (themeName.Contains("Fluent")) theme = new FluentTheme();
             else if (themeName.Contains("Classic")) theme = new ClassicTheme();
-            else if (themeName.Contains("Native")) theme = NativeTheme.Generate(); // TODO crossplatform Native theme?
+            else if (themeName.Contains("Native")) theme = NativeThemeCore.Generate(); // TODO crossplatform Native theme?
             else theme = new SimpleTheme();
 
             try
