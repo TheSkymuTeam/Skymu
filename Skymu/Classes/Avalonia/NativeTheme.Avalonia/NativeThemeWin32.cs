@@ -24,7 +24,9 @@ namespace NativeTheme.Avalonia
         const int TMT_BORDERSIZE = 2403, TMT_SIZINGMARGINS = 3601, TMT_CONTENTMARGINS = 3602;
 
         public bool IsSupported =>
-            OperatingSystem.IsWindows() && Win32.IsThemeActive();
+            OperatingSystem.IsWindows() 
+            && Win32.IsThemeActive() 
+            && !System.IO.Directory.Exists(@"C:\Windows\Resources\Themes\Luna10"); // for some reason this larp breaks nativetheme
 
         static string Hex(int colorIndex)
         {
