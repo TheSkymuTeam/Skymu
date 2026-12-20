@@ -27,6 +27,26 @@ namespace Skymu
             StringComparer.OrdinalIgnoreCase
         );
         public IReadOnlyDictionary<string, string> Languages => llist;
+        public KeyValuePair<string, string> SelectedLanguage
+        {
+            get
+            {
+                string lang = Settings.Language ?? "English";
+
+                foreach (var item in llist)
+                {
+                    if (item.Key.Equals(lang, StringComparison.OrdinalIgnoreCase))
+                        return item;
+                }
+
+                return default(KeyValuePair<string, string>);
+            }
+            set
+            {
+                if (!string.IsNullOrEmpty(value.Key))
+                    Settings.Language = value.Key;
+            }
+        }
         private string currentPath;
         public string this[string key]
         {
