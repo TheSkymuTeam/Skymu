@@ -1472,7 +1472,7 @@
                                         PressedIndex="2"
                                         Source="Assets/Themeable/main_tab-middle.png"
                                         StackDirection="Vertical"
-                                        Text="Report a bug"
+                                        Text="{Binding Source={StaticResource Lang}, Path=[sZAPBUTTON_GIVEFEEDBACK]}"
                                         TextColor="{DynamicResource Text.HighContrast}"
                                         TextFont="Arial"
                                         TextLeftMargin="31"

@@ -59,7 +59,6 @@ namespace Skymu.Skype5
 
         #endregion
 
-
         #region Home and Chat window switching
 
         protected override void ShowHomeView()
@@ -95,7 +94,6 @@ namespace Skymu.Skype5
         }
 
         #endregion
-
 
         #region Resizing stuff
 

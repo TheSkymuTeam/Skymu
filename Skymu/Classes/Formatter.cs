@@ -10,8 +10,7 @@
 /*==========================================================*/
 
 using Avalonia;
-// using Emoji.Wpf; // Color Emoji Textblock. CAUSES PERFORMANCE DELAYS, DO NOT USE
-using Avalonia.Controls; // Standard Textblock with unicode emoji in tahoma
+using Avalonia.Controls; 
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -35,7 +34,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Yggdrasil.Models;
-using static QRCoder.PayloadGenerator;
 using AvaloniaInline = Avalonia.Controls.Documents.Inline;
 using MarkdigBlock = Markdig.Syntax.Block;
 using MarkdigInline = Markdig.Syntax.Inlines.Inline;

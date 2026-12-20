@@ -9,13 +9,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Preferences;
-using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.Interactivity;
-using Skymu.Controls;
+using Avalonia.Media;
+using Skymu.Preferences;
+using System;
 
 namespace Skymu.Forms
 {

@@ -17,7 +17,6 @@ using System.Linq;
 using System.Xml.Linq;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
-using Skymu.Preferences;
 
 namespace Skymu.Credentials
 {

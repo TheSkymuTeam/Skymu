@@ -13,7 +13,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
@@ -27,7 +26,6 @@ using Skymu.Crossplatform;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.Helpers;
-using Skymu.Migration;
 using Skymu.Plugins;
 using Skymu.Preferences;
 using Skymu.Sounds;
@@ -361,7 +359,6 @@ namespace Skymu
                     new Exception("Could not find any compatible themes in directory /Themes.")
                 );
             Themer.LoadFromSettings();
-            Migrator.Run();
             ApplyNativeNotificationDefault();
             if (Settings.WindowChrome == Enumerations.WindowChrome.Unselected)
             {

@@ -12,7 +12,6 @@
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
@@ -23,14 +22,12 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Skymu.AvaloniaTools;
 using Skymu.Controls;
-using Skymu.Converters;
 using Skymu.Crossplatform;
 using Skymu.Emoji;
 using Skymu.Enumerations;
@@ -40,19 +37,14 @@ using Skymu.Forms.Pages;
 using Skymu.Helpers;
 using Skymu.Infrastructure;
 using Skymu.Preferences;
-using Skymu.Sounds;
 using Skymu.ViewModels;
-using Skymu.WebServices;
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil;
 using Yggdrasil.Enumerations;
@@ -2841,7 +2833,7 @@ namespace Skymu.Theming
                     Background = Brushes.Transparent,
                     Cursor = new Cursor(StandardCursorType.Hand),
                 };
-                ToolTip.SetTip(border, SharedServices.ConvertHexKeyToUnicode(emojiKey));
+                ToolTip.SetTip(border, ConvertHexKeyToUnicode(emojiKey));
                 try
                 {
                     var sliceControl = Formatter.MakeEmoji(emojiFilename);
@@ -2892,12 +2884,31 @@ namespace Skymu.Theming
             int start = Math.Min(MessageTextBox.SelectionStart, MessageTextBox.SelectionEnd);
             int length = Math.Abs(MessageTextBox.SelectionEnd - MessageTextBox.SelectionStart);
             string text = MessageTextBox.Text ?? string.Empty;
-            string insert = SharedServices.ConvertHexKeyToUnicode(emojiKey) + " ";
+            string insert = ConvertHexKeyToUnicode(emojiKey) + " ";
 
             MessageTextBox.Text = text.Remove(start, length).Insert(start, insert);
             MessageTextBox.CaretIndex = start + insert.Length;
             MessageTextBox.Focus();
             
+        }
+
+        #endregion
+
+        #region From SharedServices.cs
+
+        public static string ConvertHexKeyToUnicode(string hexKey)
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                foreach (var part in hexKey.Split('-'))
+                    sb.Append(char.ConvertFromUtf32(Convert.ToInt32(part, 16)));
+                return sb.ToString();
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         #endregion
@@ -2912,6 +2923,30 @@ namespace Skymu.Theming
         private void RefreshCreds(object sender = null, PropertyChangedEventArgs e = null)
         {
             ShowCreditText(GetCreditText());
+        }
+    }
+
+    public class CompactRecentsTemplateSelector : IDataTemplate
+    {
+        public IDataTemplate DateHeaderTemplate { get; set; }
+        public IDataTemplate CompactDirectMessageTemplate { get; set; }
+        public IDataTemplate CompactGroupTemplate { get; set; }
+
+        public bool Match(object data) =>
+            data is DateHeaderItem || data is DirectMessage || data is Group;
+
+        public Control Build(object data)
+        {
+            IDataTemplate template = null;
+
+            if (data is DateHeaderItem)
+                template = DateHeaderTemplate;
+            else if (data is DirectMessage)
+                template = CompactDirectMessageTemplate;
+            else if (data is Group)
+                template = CompactGroupTemplate;
+
+            return template?.Build(data);
         }
     }
 }

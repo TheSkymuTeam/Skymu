@@ -1,19 +1,10 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Media;
-using Avalonia.Platform;
 using Avalonia.Platform.Storage;
-using Avalonia.Skia;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
-using static QRCoder.PayloadGenerator.SwissQrCode;
 
 namespace Skymu.AvaloniaTools
 {

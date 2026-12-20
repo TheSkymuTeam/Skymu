@@ -12,27 +12,19 @@
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Skymu.AvaloniaTools;
 using Skymu.Crossplatform;
-using Skymu.Credentials;
-
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
 using Skymu.Preferences;
 using Skymu.Sounds;
 using Skymu.ViewModels;
 using System;
-using System.ComponentModel;
-using System.Linq;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
