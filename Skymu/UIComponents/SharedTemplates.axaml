@@ -7,6 +7,27 @@
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
+
+    <ControlTemplate x:Key="FlatExpandToggleTemplate" TargetType="ToggleButton">
+        <Grid Width="12" Height="12">
+            <Ellipse
+                Fill="{DynamicResource Card.Background}"
+                Stroke="{DynamicResource Text.LowContrast}"
+                StrokeThickness="1" />
+            <Path
+                Margin="1.2,0,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="M 0,0 L 3.5,3 L 0,6 Z"
+                Fill="{DynamicResource Text.LowContrast}"
+                RenderTransformOrigin="33.3%,50%">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}, Converter={StaticResource BoolToAngle}}" />
+                </Path.RenderTransform>
+            </Path>
+        </Grid>
+    </ControlTemplate>
+
     <ControlTemplate x:Key="CompactListBoxItemTemplate" TargetType="ListBoxItem">
         <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
             <ContentPresenter
@@ -19,12 +40,23 @@
     </ControlTemplate>
 
     <ControlTemplate x:Key="CompactTreeViewItemTemplate" TargetType="TreeViewItem">
-        <StackPanel>
-            <Border x:Name="ItemBorder" Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}">
+        <StackPanel Margin="0" Spacing="0">
+            <Border
+                x:Name="ItemBorder"
+                MinHeight="0"
+                Margin="0"
+                Padding="0"
+                Background="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SelectedToSelectionBrush}}"
+                BorderThickness="0">
                 <ContentPresenter
                     Name="PART_HeaderPresenter"
+                    MinHeight="0"
+                    Margin="0"
+                    Padding="0"
                     HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top"
                     HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Top"
                     Content="{TemplateBinding Header}"
                     ContentTemplate="{TemplateBinding HeaderTemplate}" />
             </Border>
@@ -35,6 +67,19 @@
                 ItemsPanel="{TemplateBinding ItemsPanel}" />
         </StackPanel>
     </ControlTemplate>
+
+    <ControlTheme x:Key="CompactTreeViewItemTheme" TargetType="TreeViewItem">
+        <Setter Property="IsExpanded" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template" Value="{StaticResource CompactTreeViewItemTemplate}" />
+        <Style Selector="^:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Background" Value="#14000000" />
+        </Style>
+    </ControlTheme>
 
     <ControlTheme x:Key="ContactStatusStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11" />
@@ -91,6 +136,30 @@
         </Setter>
     </ControlTheme>
 
+    <ControlTheme x:Key="NoInsetTreeView" TargetType="TreeView">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeView">
+                    <ScrollViewer
+                        x:Name="PART_ScrollViewer"
+                        Margin="0"
+                        Padding="0"
+                        Background="{TemplateBinding Background}"
+                        Focusable="false"
+                        HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                        VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                        <ItemsPresenter
+                            Name="PART_ItemsPresenter"
+                            Margin="0"
+                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </ControlTheme>
+
     <ControlTheme x:Key="TextBlockViewerStyle" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
@@ -107,7 +176,7 @@
         <VirtualizingStackPanel />
     </ItemsPanelTemplate>
     <ItemsPanelTemplate x:Key="StackPanelItemsPanel">
-        <StackPanel />
+        <StackPanel Spacing="0" />
     </ItemsPanelTemplate>
     <ItemsPanelTemplate x:Key="HorizontalCenterVirtualizingItemsPanel">
         <VirtualizingStackPanel

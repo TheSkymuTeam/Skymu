@@ -860,29 +860,8 @@
                     Margin="0,0,4,0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource AncestorType=TreeViewItem}, Mode=TwoWay}">
-                    <ToggleButton.Template>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Grid Width="12" Height="12">
-                                <Image
-                                    Width="12"
-                                    Height="12"
-                                    Source="Assets/Universal/main_collapse-toggle-background.png" />
-                                <Image
-                                    x:Name="ToggleImage"
-                                    Width="12"
-                                    Height="12"
-                                    RenderTransformOrigin="0.5,0.5"
-                                    Source="Assets/Universal/main_collapse-toggle-arrow.png">
-                                    <Image.RenderTransform>
-                                        <RotateTransform Angle="0" />
-                                    </Image.RenderTransform>
-                                </Image>
-                            </Grid>
-
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                </ToggleButton>
+                    IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource AncestorType=TreeViewItem}, Mode=TwoWay}"
+                    Template="{StaticResource FlatExpandToggleTemplate}" />
             </Grid>
         </TreeDataTemplate>
         <DataTemplate DataType="{x:Type global:CategoryHeaderItem}">
@@ -1957,7 +1936,8 @@
                                                     <Setter Property="Background" Value="Transparent" />
                                                     <Setter Property="Template">
                                                         <Setter.Value>
-                                                            <ControlTemplate TargetType="TreeViewItem"><StackPanel Margin="0">
+                                                            <ControlTemplate TargetType="TreeViewItem">
+                                                                <StackPanel Margin="0">
                                                                     <Border x:Name="ItemBorder" Background="{TemplateBinding Background}">
                                                                         <ContentPresenter
                                                                             Name="PART_HeaderPresenter"

@@ -452,7 +452,7 @@
             </Border>
         </DataTemplate>
         <DataTemplate DataType="{x:Type yggdrasil:ServerChannel}">
-            <Grid Height="22" Margin="0,0,0,0">
+            <Grid Height="22" Margin="0,1,2,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
@@ -545,28 +545,8 @@
                     Margin="0,0,4,0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource AncestorType=TreeViewItem}, Mode=TwoWay}">
-                    <ToggleButton.Template>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Grid Width="12" Height="12">
-                                <Image
-                                    Width="12"
-                                    Height="12"
-                                    Source="Assets/Universal/main_collapse-toggle-background.png" />
-                                <Image
-                                    x:Name="ToggleImage"
-                                    Width="12"
-                                    Height="12"
-                                    RenderTransformOrigin="0.5,0.5"
-                                    Source="Assets/Universal/main_collapse-toggle-arrow.png">
-                                    <Image.RenderTransform>
-                                        <RotateTransform Angle="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}, Converter={StaticResource BoolToAngle}}" />
-                                    </Image.RenderTransform>
-                                </Image>
-                            </Grid>
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                </ToggleButton>
+                    IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource AncestorType=TreeViewItem}, Mode=TwoWay}"
+                    Template="{StaticResource FlatExpandToggleTemplate}" />
             </Grid>
         </TreeDataTemplate>
         <!--  CONTACT ITEM TEMPLATE END  -->
@@ -1220,32 +1200,13 @@
                                             Background="{DynamicResource Card.Background}"
                                             BorderThickness="0"
                                             IsVisible="False"
+                                            ItemContainerTheme="{StaticResource CompactTreeViewItemTheme}"
                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                            ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                            ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                            Theme="{StaticResource NoInsetTreeView}">
                                             <TreeView.ItemsPanel>
                                                 <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </TreeView.ItemsPanel>
-                                            <TreeView.Styles>
-                                                <Style Selector="TreeViewItem">
-                                                    <Setter Property="IsExpanded" Value="False" />
-                                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
-                                                    <Setter Property="Margin" Value="0" />
-                                                    <Setter Property="Padding" Value="0" />
-                                                    <Setter Property="BorderThickness" Value="0" />
-
-                                                    <Setter Property="Template">
-                                                        <Setter.Value>
-                                                            <StaticResource ResourceKey="CompactTreeViewItemTemplate" />
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Style>
-                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
-                                                    <Setter Property="Background" Value="{DynamicResource ThemeControlHighlightMidBrush}" />
-                                                </Style>
-                                                <Style Selector="TreeViewItem:pointerover:not(:selected) /template/ ContentPresenter#PART_HeaderPresenter">
-                                                    <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
-                                                </Style>
-                                            </TreeView.Styles>
                                         </TreeView>
                                         <!--  Add contact  -->
                                         <Grid x:Name="AddContactGrid" IsVisible="True">
