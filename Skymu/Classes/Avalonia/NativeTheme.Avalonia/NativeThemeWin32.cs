@@ -5,13 +5,16 @@
 // SPDX-License-Identifier: MIT
 /*==========================================================*/
 
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Microsoft.Win32;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Text;
 
 namespace NativeTheme.Avalonia
 {
@@ -24,9 +27,26 @@ namespace NativeTheme.Avalonia
         const int TMT_BORDERSIZE = 2403, TMT_SIZINGMARGINS = 3601, TMT_CONTENTMARGINS = 3602;
 
         public bool IsSupported =>
-            OperatingSystem.IsWindows() 
-            && Win32.IsThemeActive() 
-            && !System.IO.Directory.Exists(@"C:\Windows\Resources\Themes\Luna10"); // for some reason this larp breaks nativetheme
+            OperatingSystem.IsWindows()
+            && Win32.IsThemeActive()
+            && !IsUsingLuna10();
+
+        [SupportedOSPlatform("windows")]
+        public static bool IsUsingLuna10() // for some reason this larp makes nativetheme crash the application
+        {
+            const string keyPath = @"Software\Microsoft\Windows\CurrentVersion\Themes";
+
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(keyPath);
+            string? themePath = key?.GetValue("CurrentTheme") as string;
+
+            if (string.IsNullOrWhiteSpace(themePath) || !File.Exists(themePath))
+            {
+                return false;
+            }
+            return 
+                File.ReadAllText(themePath).Contains("Luna10", StringComparison.OrdinalIgnoreCase) // stock luna10
+                || File.ReadAllText(themePath).Contains(@"\luna\", StringComparison.OrdinalIgnoreCase); // projek01
+        }
 
         static string Hex(int colorIndex)
         {
