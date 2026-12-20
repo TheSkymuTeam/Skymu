@@ -362,7 +362,6 @@
                             MinWidth="20"
                             Padding="6,0"
                             VerticalAlignment="Center"
-                            Background="{DynamicResource Unread.Badge.Background}"
                             CornerRadius="10"
                             IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                             <TextBlock
@@ -371,7 +370,7 @@
                                 FontFamily="Segoe UI"
                                 FontSize="12"
                                 FontWeight="Bold"
-                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Foreground="{DynamicResource Unread.Badge.Foreground}"
                                 Text="{Binding UnreadCount}" />
                         </Border>
                     </Grid>
@@ -473,7 +472,6 @@
                             MinWidth="20"
                             Padding="6,0"
                             VerticalAlignment="Center"
-                            Background="{DynamicResource Unread.Badge.Background}"
                             CornerRadius="10"
                             IsVisible="{Binding UnreadCount, Converter={StaticResource CountGreaterThanZeroConverter}}">
                             <TextBlock
@@ -482,7 +480,7 @@
                                 FontFamily="Segoe UI"
                                 FontSize="12"
                                 FontWeight="Bold"
-                                Foreground="{DynamicResource Text.VeryLowContrast}"
+                                Foreground="{DynamicResource Unread.Badge.Foreground}"
                                 Text="{Binding UnreadCount}" />
                         </Border>
                     </Grid>
@@ -1836,7 +1834,7 @@
                                                     FontFamily="Segoe UI"
                                                     FontSize="13"
                                                     FontWeight="Bold"
-                                                    Foreground="#FF8C00"
+                                                    Foreground="{DynamicResource Unread.Badge.Foreground}"
                                                     Text="" />
                                             </StackPanel>
                                             <Grid

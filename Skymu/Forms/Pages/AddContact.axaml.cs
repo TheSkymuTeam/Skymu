@@ -151,12 +151,12 @@ namespace Skymu.Forms.Pages
             FoundData = UserListView.SelectedItem as Metadata;
             if (FoundData is User fu)
                 FoundUser = fu;
-            MainTabControl.SelectedIndex = 1;
+            MainCarousel.SelectedIndex = 1;
             window.ButtonLeftText = Universal.Lang["sZAPBUTTON_SEND"];
             window.ButtonEdgeLeftEnabled = true;
             window.ButtonEdgeLeftAction = () =>
             {
-                MainTabControl.SelectedIndex = 0;
+                MainCarousel.SelectedIndex = 0;
                 window.ButtonEdgeLeftEnabled = false;
                 window.ButtonLeftAction = NextStep;
             };
@@ -186,7 +186,7 @@ namespace Skymu.Forms.Pages
                 // TODO: failure handling
                 return;
             }
-            MainTabControl.SelectedIndex = 2;
+            MainCarousel.SelectedIndex = 2;
             window.ButtonEdgeLeftEnabled = false;
             window.ButtonLeft.IsVisible = false; // seanFinx Crazy Hack V2
         }
