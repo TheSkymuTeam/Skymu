@@ -2179,7 +2179,6 @@
                                                                         VerticalAlignment="Top"
                                                                         CaretBrush="{TemplateBinding CaretBrush}"
                                                                         CaretIndex="{TemplateBinding CaretIndex}"
-                                                                        Foreground="{TemplateBinding Foreground}"
                                                                         SelectionBrush="{TemplateBinding SelectionBrush}"
                                                                         SelectionEnd="{TemplateBinding SelectionEnd}"
                                                                         SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"

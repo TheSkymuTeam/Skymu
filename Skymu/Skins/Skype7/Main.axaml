@@ -101,7 +101,6 @@
                                 <TextPresenter
                                     x:Name="PART_TextPresenter"
                                     CaretBrush="{TemplateBinding CaretBrush}"
-                                    Foreground="{TemplateBinding Foreground}"
                                     SelectionBrush="{TemplateBinding SelectionBrush}"
                                     Text="{TemplateBinding Text}"
                                     TextWrapping="Wrap" />
