@@ -128,7 +128,7 @@
             <!--  eras heading, toggle right  -->
             <Grid Margin="0,0,0,5" ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Vertical">
-                    <TextBlock FontWeight="Bold" Text="Eras" />
+                    <TextBlock FontWeight="Bold" Text="Era skins" />
                     <TextBlock
                         Margin="0,5,0,0"
                         Foreground="{DynamicResource Text.MediumContrast}"
@@ -209,11 +209,11 @@
                 Fill="{DynamicResource Card.Border}" />
 
             <!--  Color &amp; texture packs  -->
-            <TextBlock FontWeight="Bold" Text="Color &amp; texture packs" />
+            <TextBlock FontWeight="Bold" Text="Themes" />
             <TextBlock
                 Margin="0,5,0,5"
                 Foreground="{DynamicResource Text.MediumContrast}"
-                Text="(Requires restart)" />
+                Text="Looking for dark theme? Select Cyber Gel Dark (recommended) or Discord." />
 
             <StackPanel
                 x:Name="ColorDropdownPanel"

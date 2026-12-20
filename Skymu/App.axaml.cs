@@ -63,7 +63,7 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 3,
-            patch: 1,
+            patch: 2,
             update_name: "Frosted",
             revision_name: "Donut",
             is_beta: false,
