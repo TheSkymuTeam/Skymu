@@ -1175,26 +1175,12 @@ namespace Skymu.Controls {
             return null;
         }
 
-        static float Lerp(float a, float b, float t) => a + (b - a) * t;
-        private unsafe Bitmap DarkenBitmap(Bitmap src, double darkness = 0.1, double vignette = 0.25,
-                                           double lo = 0.04, double hi = 0.80, double gamma = 1.4)
+        private unsafe Bitmap DarkenBitmap(Bitmap src, double gain = 1.0, double iconCut = 0.08)
         {
             Color bg = FindColor("Background") ?? Colors.Black;
-
-            float hiScale = 1f - (float)darkness;   
-            float loScale = hiScale * 0.3f;          
-
-            float hr = bg.R * hiScale, hg = bg.G * hiScale, hb = bg.B * hiScale;
-            float sr = bg.R * loScale, sg = bg.G * loScale, sb = bg.B * loScale;
-
-            var ramp = new float[256];
-            for (int i = 0; i < 256; i++)
-            {
-                float l = Math.Clamp(((i / 255f) - (float)lo) / (float)(hi - lo), 0f, 1f);
-                ramp[i] = (float)Math.Pow(l, gamma);
-            }
-
-            float vg = (float)vignette;
+            Color icon = FindColor("Text.VeryHighContrast") ?? Color.Parse("#F2F6FA");
+            bool darkBg = (0.299f * bg.R + 0.587f * bg.G + 0.114f * bg.B) < 128f;
+            float k = (float)gain * 255f;
 
             var wb = new WriteableBitmap(src.PixelSize, src.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
             using (var fb = wb.Lock())
@@ -1202,25 +1188,80 @@ namespace Skymu.Controls {
                 src.CopyPixels(fb, AlphaFormat.Premul);
                 int w = fb.Size.Width, h = fb.Size.Height;
 
+                var histLight = new int[256];
+                var histAll = new int[256];
+                long lightCount = 0;
                 for (int y = 0; y < h; y++)
                 {
                     byte* row = (byte*)fb.Address + y * fb.RowBytes;
+                    for (int x = 0; x < w; x++)
+                    {
+                        byte* p = row + x * 4;
+                        if (p[3] < 200) continue;
+                        float a = p[3] / 255f;
+                        float b = p[0] / a, g = p[1] / a, r = p[2] / a;
+                        float mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b));
+                        if (mx <= 0f || (mx - mn) / mx > 0.15f) continue;      
+                        float lum = (0.114f * b + 0.587f * g + 0.299f * r) / 255f;
+                        int li = (int)Math.Clamp(lum * 255f, 0f, 255f);
+                        histAll[li]++;
+                        if (lum >= 0.5f) { histLight[li]++; lightCount++; }
+                    }
+                }
+                float refL = darkBg ? 0.8f : 0.9f;
+                if (lightCount > 0)
+                {
+                    long target = darkBg ? lightCount / 10 : lightCount * 9 / 10;
+                    long run = 0;
+                    for (int i = 0; i < 256; i++)
+                    {
+                        run += histLight[i];
+                        if (run >= target) { refL = i / 255f; break; }
+                    }
+                }
+                float iconL = 0f;  
+                {
+                    long run = 0;
+                    for (int i = 0; i < 256; i++)
+                    {
+                        run += histAll[i];
+                        if (run >= 20) { iconL = i / 255f; break; }
+                    }
+                }
+                float cut = refL - (float)iconCut;
+                iconL = Math.Min(iconL, cut - 0.1f);
 
-                    float dy = (y - h * 0.5f) / (h * 0.5f);
-                    float vig = 1f - vg * (dy * dy);
-
+                for (int y = 0; y < h; y++)
+                {
+                    byte* row = (byte*)fb.Address + y * fb.RowBytes;
                     for (int x = 0; x < w; x++)
                     {
                         byte* p = row + x * 4;
                         float a = p[3] / 255f;
                         if (a <= 0f) continue;
 
-                        float lum = (0.114f * p[0] + 0.587f * p[1] + 0.299f * p[2]) / (255f * a);
-                        float t = ramp[(int)Math.Clamp(lum * 255f, 0f, 255f)];
+                        float b = p[0] / a, g = p[1] / a, r = p[2] / a;
+                        float lum = (0.114f * b + 0.587f * g + 0.299f * r) / 255f;
 
-                        p[0] = (byte)Math.Clamp(Lerp(sb, hb, t) * vig * a, 0, 255);
-                        p[1] = (byte)Math.Clamp(Lerp(sg, hg, t) * vig * a, 0, 255);
-                        p[2] = (byte)Math.Clamp(Lerp(sr, hr, t) * vig * a, 0, 255);
+                        float c = darkBg ? Math.Clamp((cut - lum) / (cut - iconL), 0f, 1f) : 0f;
+
+                        float lumEff = darkBg ? Math.Max(lum, refL) : lum;
+                        float d = (lumEff - refL) * k;
+                        float bb = Math.Clamp(bg.B + d, 0f, 255f);
+                        float bgG = Math.Clamp(bg.G + d, 0f, 255f);
+                        float br = Math.Clamp(bg.R + d, 0f, 255f);
+
+                        float nb = (bb + (icon.B - bb) * c) * a;
+                        float ng = (bgG + (icon.G - bgG) * c) * a;
+                        float nr = (br + (icon.R - br) * c) * a;
+
+                        float mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b));
+                        float sat = mx > 0f ? (mx - mn) / mx : 0f;
+                        float keep = Math.Clamp((sat - 0.15f) / 0.25f, 0f, 1f);
+
+                        p[0] = (byte)Math.Clamp(nb + (p[0] - nb) * keep, 0, 255);
+                        p[1] = (byte)Math.Clamp(ng + (p[1] - ng) * keep, 0, 255);
+                        p[2] = (byte)Math.Clamp(nr + (p[2] - nr) * keep, 0, 255);
                     }
                 }
             }
