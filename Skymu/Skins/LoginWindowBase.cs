@@ -79,7 +79,7 @@ namespace Skymu.Theming
             PasswordTokenBox.IsEnabled = true;
             PasswordLabel.FontStyle = FontStyle.Normal;
             PasswordLabel.Text = listing.TextPassword ?? Universal.Lang["sF_USERENTRY_LABEL_PASSWORD"];
-            LoginButton.Text = Universal.Lang["sZAPBUTTON_SIGNIN"];
+            SetLoginButtonText(Universal.Lang["sZAPBUTTON_SIGNIN"]);
 
             SkypeName.Foreground = new SolidColorBrush(Colors.Black);
             UsernameBox.IsEnabled = true;
@@ -90,26 +90,26 @@ namespace Skymu.Theming
             {
                 PasswordLabel.Foreground = new SolidColorBrush(Colors.DarkGray);
                 PasswordTokenBox.IsEnabled = false;
-                PasswordLabel.Text = "field not required";
+                PasswordLabel.Text = "(field not required)";
                 PasswordLabel.FontStyle = FontStyle.Italic;
 
                 switch (listing.AuthenticationType)
                 {
                     case AuthenticationMethod.QRCode:
-                        LoginButton.Text = "Scan QR code";
+                        SetLoginButtonText("Scan QR code");
                         SkypeName.Foreground = new SolidColorBrush(Colors.DarkGray);
                         UsernameBox.IsEnabled = false;
                         SkypeName.FontStyle = FontStyle.Italic;
-                        SkypeName.Text = "field not required";
+                        SkypeName.Text = "(field not required)";
                         break;
                     case AuthenticationMethod.Passwordless:
-                        LoginButton.Text = "Send code";
+                        SetLoginButtonText("Send code");
                         break;
                     case AuthenticationMethod.External:
-                        LoginButton.Text = "External login";
+                        SetLoginButtonText("External login");
                         break;
                     default:
-                        LoginButton.Text = Universal.Lang["sZAPBUTTON_SIGNIN"];
+                        SetLoginButtonText(Universal.Lang["sZAPBUTTON_SIGNIN"]);
                         break;
                 }
             }
@@ -127,6 +127,19 @@ namespace Skymu.Theming
         private void BoxKeyUp(object sender, KeyEventArgs e)
         {
             CheckEnableLoginButton();
+        }
+
+        private void SetLoginButtonText(string text)
+        {
+            switch (LoginButton)
+            {
+                case Button b:
+                    b.Content = text;
+                    break;
+                case Skymu.Controls.SliceControl sc:
+                    sc.Text = text;
+                    break;
+            }
         }
 
         private void CheckEnableLoginButton()
@@ -183,7 +196,7 @@ namespace Skymu.Theming
 
         private void StartSpinnerAnimation()
         {
-            if (Spinner == null) return;
+            if (Spinner is not Image) return; // xaml spinners animate themselves
 
             Spinner.RenderTransformOrigin = new RelativePoint(0.50785, 0.5001, RelativeUnit.Relative);
 
@@ -281,9 +294,9 @@ namespace Skymu.Theming
         protected global::Avalonia.Controls.TextBox PasswordTokenBox => Part<global::Avalonia.Controls.TextBox>(nameof(PasswordTokenBox));
         protected global::Avalonia.Controls.ComboBox ProtocolComboBox => Part<global::Avalonia.Controls.ComboBox>(nameof(ProtocolComboBox));
         protected global::Avalonia.Controls.TextBlock SkypeName => Part<global::Avalonia.Controls.TextBlock>(nameof(SkypeName));
-        protected global::Avalonia.Controls.Image Spinner => Part<global::Avalonia.Controls.Image>(nameof(Spinner));
+        protected global::Avalonia.Controls.Control Spinner => Part<global::Avalonia.Controls.Control>(nameof(Spinner));
         protected global::Avalonia.Controls.TextBox UsernameBox => Part<global::Avalonia.Controls.TextBox>(nameof(UsernameBox));
-        protected global::Skymu.Controls.SliceControl LoginButton => Part<global::Skymu.Controls.SliceControl>(nameof(LoginButton));
+        protected global::Avalonia.Controls.Control LoginButton => Part<global::Avalonia.Controls.Control>(nameof(LoginButton));
 
         #endregion
     }

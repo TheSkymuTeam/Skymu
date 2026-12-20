@@ -10,23 +10,17 @@
 /*==========================================================*/
 
 using Skymu.ViewModels;
-using Avalonia;
 using Skymu.Theming;
 
 namespace Skymu.Skype6
 {
     public partial class Login : LoginWindowBase
     {
-        public Login() 
+        public Login()
         {
             InitializeComponent();
             //ThemeManager.Load("default"); // TODO themes login
             InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
-        }
-
-        protected override void OnLoginButtonUpdated(bool enabled)
-        {
-            LoginButton.Opacity = enabled ? 1 : 0.4;
         }
     }
 }

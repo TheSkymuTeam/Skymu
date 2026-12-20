@@ -14,203 +14,499 @@
     x:Class="Skymu.Skype7.Login"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converters="clr-namespace:Skymu.Converters"
+    xmlns:controls="clr-namespace:Skymu.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:preferences="clr-namespace:Skymu.Preferences"
     xmlns:theming="clr-namespace:Skymu.Theming"
-    xmlns:controls="clr-namespace:Skymu.Controls"
     Title="{Binding [sMAINMENU_SKYPE]}"
-    Width="526"
-    Height="429"
-    Background="{DynamicResource Accent}"
+    Width="720"
+    Height="492"
+    Background="{DynamicResource Metro.Background}"
+    CanResize="False"
     Closing="Login_Closing"
     DataContext="{StaticResource Lang}"
-    
-    
     Loaded="Login_Loaded"
-    CanResize="False"
-    
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-<Window.Styles>
-    <Style Selector="HyperlinkButton">
-        <Setter Property="Foreground" Value="{DynamicResource Text.Hyperlink}" />
-    </Style>
-</Window.Styles>
-    <Grid>
 
+    <Window.Resources>
+        <DrawingImage x:Key="SkypeLogo">
+            <DrawingImage.Drawing>
+                <DrawingGroup ClipGeometry="M-10.62993,-10.62993 V364.96093 H814.79193 V-10.62993 H-10.62993 Z">
+                    <DrawingGroup.Transform>
+                        <TranslateTransform X="10.62993" Y="10.62993" />
+                    </DrawingGroup.Transform>
+                    <GeometryDrawing Brush="{DynamicResource Accent}" Geometry="F1 M825.42186,375.59086z M0,0z M703.971,161.294C701.648,141.96 687.229,127.802 668.449,127.802 647.37,127.802 634.68,140.794 630.055,161.294L703.971,161.294z M550.349,177.17C550.349,152.346 539.391,131.545 516.862,131.279 492.326,130.979 483.092,153.215 483.092,177.17 483.092,198.819 491.179,223.935 516.862,223.935 543.702,223.652 550.349,196.797 550.349,177.17z M743.81,167.349C743.81,132.697 716.091,98.352 667.59,98.352 626.207,98.352 598.771,120.984 590.554,156.667 583.336,117.17 556.481,98.352 526.389,98.352 505.895,98.352 488.864,107.019 481.926,124.915L481.364,124.915 481.364,118.279C481.364,105.294 474.724,98.352 462.291,98.352 453.19,98.352 447.555,101.846 444.968,108.356 441.935,103.274 436.179,98.352 426.203,98.352 414.645,98.352 408.891,106.434 405.995,117.115L380.298,212.685 379.719,212.685 352.583,114.239C349.995,104.7 342.191,98.352 330.925,98.352 323.034,98.352 316.207,102.664 312.785,109.197 309.242,102.746 301.981,98.352 295.093,98.352 288.754,98.352 283.266,101.816 278.947,106.434L232.17,158.404 232.17,62.563C232.17,48.698 223.799,41.487 211.1,41.487 198.395,41.487 190.031,48.698 190.031,62.563L190.031,194.239C183.164,174.182,159.731,166.206,139.506,161.57L121.909,157.544C108.906,154.646 99.3848000000001,152.346 99.3848000000001,142.522 99.3848000000001,133.567 108.906,129.536 123.63,129.536 150.188,129.536 150.774,148.881 167.216,148.881 178.198,148.881 184.845,140.21 184.845,130.41 184.845,111.067 152.5,98.352 120.461,98.352 91.2989000000001,98.352 57.2339000000001,111.067 57.2339000000001,145.412 57.2339000000001,173.711 76.2890000000001,183.816 100.825,189.882L125.659,195.927C140.671,199.682 149.899,201.416 149.899,212.09 149.899,220.752 140.378,227.412 125.346,227.412 94.1968000000001,227.412 92.4585000000001,201.416 74.2651000000001,201.416 62.4244000000001,201.416 57.2339000000001,209.795 57.2339000000001,219.034 57.2339000000001,239.815 88.9869000000001,256.85 127.099,256.85 154.271,256.85 182.455,245.166 190.031,220.264L190.031,235.771C190.031,249.629 198.395,256.85 211.1,256.85 223.799,256.85 232.17,249.629 232.17,235.771L232.17,203.721 246.906,190.732 286.733,247.021C289.911,251.655 295.4,256.85 305.785,256.85 317.04,256.85 325.702,247.021 325.702,236.347 325.702,229.414 322.829,224.795 321.376,222.784L277.5,163.881 308.681,131.279C309.96,129.877 311.089,128.709 312.042,127.459 312.89,130.295 314.084,133.689 315.636,138.196L359.519,263.193C356.327,276.201,350.262,276.485,344.775,276.485L340.456,276.485C329.194,276.485 321.12,282.251 321.12,293.516 321.12,303.614 328.908,312.861 347.66,312.861 374.243,312.861 385.785,297.841 395.895,268.98L443.254,134.714 443.254,291.797C443.254,305.64 451.628,312.861 464.323,312.861 477.029,312.861 485.378,305.64 485.378,291.797L485.378,235.479 485.984,235.479C493.776,249.043 508.2,256.85 527.546,256.85 563.659,256.85 583.971,231.885 590.324,200.83 597.453,230.449 621.091,256.85 669.03,256.85 694.43,256.85 735.154,245.005 735.154,219.61 735.154,211.806 727.936,203.145 717.824,203.145 700.788,203.145 700.788,223.935 669.03,223.935 644.499,223.935 630.055,207.764 630.055,185.532L725.334,185.532C739.484,185.532,743.81,181.79,743.81,167.349z M756.926,101.367L756.926,127.892 762.38,127.892 762.38,109.297 762.46,109.297 768.974,127.892 773.481,127.892 779.99,109.096 780.05,109.096 780.05,127.892 785.538,127.892 785.538,101.367 777.306,101.367 771.422,119.621 771.362,119.621 765.142,101.367 756.924,101.367z M740.075,106.257L740.075,127.892 745.944,127.892 745.944,106.257 753.894,106.257 753.894,101.367 732.116,101.367 732.116,106.257 740.075,106.257z M775.3,152.2C776.804,159.656 777.609,167.361 777.609,175.246 777.609,239.072 725.861,290.84 662.029,290.84 638,290.84 615.666,283.496 597.189,270.938 580.935,285.489 559.568,294.395 536.051,294.395 531.725,294.395 527.497,294.004 523.317,293.418 517.536,320.566 493.439,340.947 464.557,340.947 441.471,340.947 421.453,327.92 411.389,308.818 402.557,335.254 377.649,354.331 348.271,354.331 319.245,354.331 294.637,335.737 285.512,309.818 284.734,309.848 283.986,309.951 283.22,309.951 251.464,309.951 223.432,294.395 206.03,270.596 186.706,284.239 163.136,292.305 137.656,292.305 72.1434999999998,292.305 19.0550999999998,239.193 19.0550999999998,173.681 19.0550999999998,170.022 19.2211999999998,166.389 19.5604999999998,162.825 7.5806,151.862 0,136.165 0,118.64 0,85.586 26.814,58.786 59.8633,58.786 70.1148,58.786 79.7364,61.362 88.1762,65.901 103.242,58.967 119.977,55.063 137.656,55.063 143.717,55.063 149.701,55.525 155.502,56.396 155.482,55.703 155.412,55.033 155.412,54.323 155.412,24.313 179.733,-7.105427357601E-15 209.751,-7.105427357601E-15 239.58,-7.105427357601E-15 263.775,24.043 264.062,53.823 276.57,46.413 291.121,42.08 306.726,42.08 330.31,42.08 351.611,51.831 366.866,67.51 385.122,41.062 415.609,23.723 450.164,23.723 488.011,23.723 520.96,44.551 538.275,75.356 545.569,70.786 554.182,68.112 563.406,68.112 575.852,68.112 587.131,72.92 595.609,80.742 614.398,67.51 637.279,59.672 662.025,59.672 686.516,59.672 709.221,67.317 727.909,80.32 735.96,71.851 747.307,66.536 759.93,66.536 784.354,66.536 804.162,86.352 804.162,110.774 804.162,129.8 792.131,145.948 775.296,152.2" />
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!--  underline only input boxes  -->
+        <Style Selector="TextBox.s7">
+            <Setter Property="Width" Value="332" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Padding" Value="0,0,30,0" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource Metro.Text.HighContrast}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Background="Transparent">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <TextBlock
+                                x:Name="PART_Watermark"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource Metro.Text.MediumContrast}"
+                                IsHitTestVisible="False"
+                                IsVisible="{TemplateBinding Text,
+                                                            Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                Text="{TemplateBinding Watermark}"
+                                TextWrapping="NoWrap" />
+                            <ScrollViewer
+                                x:Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="Hidden"
+                                VerticalScrollBarVisibility="Disabled">
+                                <TextPresenter
+                                    x:Name="PART_TextPresenter"
+                                    VerticalAlignment="Center"
+                                    CaretBrush="{TemplateBinding CaretBrush}"
+                                    CaretIndex="{TemplateBinding CaretIndex}"
+                                    PasswordChar="{TemplateBinding PasswordChar}"
+                                    RevealPassword="{TemplateBinding RevealPassword}"
+                                    SelectionBrush="{TemplateBinding SelectionBrush}"
+                                    SelectionEnd="{TemplateBinding SelectionEnd}"
+                                    SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                    SelectionStart="{TemplateBinding SelectionStart}"
+                                    Text="{TemplateBinding Text,
+                                                           Mode=TwoWay}" />
+                            </ScrollViewer>
+                        </Grid>
+                        <Border
+                            x:Name="Line"
+                            Height="1"
+                            VerticalAlignment="Bottom"
+                            Background="{DynamicResource Metro.Separator.Tinted}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.s7:pointerover /template/ Border#Line">
+            <Setter Property="Background" Value="{DynamicResource Metro.Avatar.Background}" />
+        </Style>
+        <Style Selector="TextBox.s7:focus /template/ Border#Line">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="TextBox.s7:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!--  flat pill sign in button  -->
+        <Style Selector="Button.pill7">
+            <Setter Property="MinWidth" Value="127" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="28,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryLowContrast}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        x:Name="Pill"
+                        Background="{DynamicResource Accent}"
+                        ClipToBounds="True"
+                        CornerRadius="20">
+                        <Grid>
+                            <Border
+                                x:Name="Shade"
+                                Background="{DynamicResource Text.VeryHighContrast}"
+                                Opacity="0.3" />
+                            <ContentPresenter
+                                x:Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.pill7:pointerover /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.22" />
+        </Style>
+        <Style Selector="Button.pill7:pressed /template/ Border#Shade">
+            <Setter Property="Opacity" Value="0.42" />
+        </Style>
+        <Style Selector="Button.pill7:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!--  blue bold links  -->
+        <Style Selector="Button.link7">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Metro.Text.Highlight}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter
+                        x:Name="PART_ContentPresenter"
+                        Content="{TemplateBinding Content}"
+                        Foreground="{TemplateBinding Foreground}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.link7:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="Button.link7:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Metro.Text.VeryHighContrast}" />
+        </Style>
+
+        <!--  metro dot spinner  -->
+        <Style Selector="Grid.o1">
+            <Style.Animations>
+                <Animation
+                    Delay="0:0:0"
+                    IterationCount="Infinite"
+                    Duration="0:0:2.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="25%">
+                        <Setter Property="RotateTransform.Angle" Value="120" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="RotateTransform.Angle" Value="200" />
+                    </KeyFrame>
+                    <KeyFrame Cue="75%">
+                        <Setter Property="RotateTransform.Angle" Value="250" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Grid.o2">
+            <Style.Animations>
+                <Animation
+                    Delay="0:0:0.2"
+                    IterationCount="Infinite"
+                    Duration="0:0:2.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="25%">
+                        <Setter Property="RotateTransform.Angle" Value="120" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="RotateTransform.Angle" Value="200" />
+                    </KeyFrame>
+                    <KeyFrame Cue="75%">
+                        <Setter Property="RotateTransform.Angle" Value="250" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Grid.o3">
+            <Style.Animations>
+                <Animation
+                    Delay="0:0:0.4"
+                    IterationCount="Infinite"
+                    Duration="0:0:2.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="25%">
+                        <Setter Property="RotateTransform.Angle" Value="120" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="RotateTransform.Angle" Value="200" />
+                    </KeyFrame>
+                    <KeyFrame Cue="75%">
+                        <Setter Property="RotateTransform.Angle" Value="250" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Grid.o4">
+            <Style.Animations>
+                <Animation
+                    Delay="0:0:0.6"
+                    IterationCount="Infinite"
+                    Duration="0:0:2.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="25%">
+                        <Setter Property="RotateTransform.Angle" Value="120" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="RotateTransform.Angle" Value="200" />
+                    </KeyFrame>
+                    <KeyFrame Cue="75%">
+                        <Setter Property="RotateTransform.Angle" Value="250" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Grid.o5">
+            <Style.Animations>
+                <Animation
+                    Delay="0:0:0.8"
+                    IterationCount="Infinite"
+                    Duration="0:0:2.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="25%">
+                        <Setter Property="RotateTransform.Angle" Value="120" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="RotateTransform.Angle" Value="200" />
+                    </KeyFrame>
+                    <KeyFrame Cue="75%">
+                        <Setter Property="RotateTransform.Angle" Value="250" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Window.Styles>
+
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition  Height="20" />
+            <RowDefinition Height="19" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Rectangle
-            Grid.RowSpan="3"
-            Grid.ColumnSpan="3"
-            Width="300"
-            HorizontalAlignment="Center"
-            Fill="{DynamicResource Card.Background}"
-            Stretch="Fill" />
-         <controls:LoginMenuBar Grid.Row="0" x:Name="MenuBar"/>
+
+        <!--  menu bar  -->
+        <controls:LoginMenuBar x:Name="MenuBar" Grid.Row="0" />
+
         <Grid Grid.Row="1">
+
+            <!--  logo  -->
             <Image
-                Width="510"
-                Height="371"
-                Stretch="Fill" />
-            <Image
+                x:Name="Logo"
+                Width="136"
+                Height="62"
+                Margin="0,35,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Source="{StaticResource SkypeLogo}"
+                Stretch="Uniform" />
+
+            <!--  metro dot spinner  -->
+            <Grid
                 x:Name="Spinner"
-                Width="128"
-                Height="128"
-                Margin="0,0,0,48"
-                RenderTransformOrigin="0.50785,0.5001"
-                Source="Assets/Universal/anim_spinner.png"
+                Width="48"
+                Height="48"
+                Margin="0,217,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
                 IsVisible="False">
-            </Image>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="270" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="68" />
-                    <RowDefinition Height="18" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <TextBlock
-                    x:Name="header"
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Bottom"
-                    FontFamily="Arial"
-                    FontSize="20"
-                    FontWeight="Bold"
-                    Foreground="{DynamicResource Accent}"
-                    Text="{Binding [sF_LOGIN_WELCOME]}" />
-                <Grid
-                    x:Name="LoginControls"
-                    Grid.Row="2"
-                    Grid.Column="1">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="71" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Width="240">
-                        <!--  Protocol box  -->
-                        <TextBlock
-                            x:Name="ProtocolText"
-                            Margin="0,10,0,4"
-                            FontWeight="Normal"
-                            Text="Messaging service" />
-                        <ComboBox
-                            x:Name="ProtocolComboBox"
-                            Width="240"
-                            Height="21"
-                            Margin="0,0,0,6"
-                            Padding="6,3"
-                            IsEditable="False"
-                            SelectionChanged="ProtocolSelectionChanged" />
-
-                        <!--  Username box  -->
-                        <TextBlock
-                            x:Name="SkypeName"
-                            Margin="0,0,0,4"
-                            FontWeight="Normal"
-                            Text="{Binding [sF_USERENTRY_LABEL_USERNAME]}" />
-                        <TextBox
-                            x:Name="UsernameBox"
-                            Width="240"
-                            Height="21"
-                            Margin="0,0,0,6" />
-
-                        <!--  Password box  -->
-                        <TextBlock
-                            x:Name="PasswordLabel"
-                            Margin="0,0,0,4"
-                            FontWeight="Normal"
-                            Text="{Binding [sF_USERENTRY_LABEL_PASSWORD]}" />
-						<TextBox
-                            x:Name="PasswordTokenBox"
-                            PasswordChar="●"
-                            Width="240"
-                            Height="21"
-                            Margin="0,0,0,7" />
-<HyperlinkButton
-    x:Name="ForgotPasswordLink"
-    Height="28"
-    Margin="0,0,0,0"
-    FontWeight="Normal"
-    Content="Unable to login? Ask for help here!"
-    Click="Hyperlink_Click" />
-
-                        <!--  Sign-in button  -->
-
-
-                    </StackPanel>
-                    <controls:SliceControl
-                        x:Name="LoginButton"
-                        Grid.Row="1"
-                        Width="240"
-                        Margin="0,0,0,20"
-                        Cursor="Hand"
-                        DefaultIndex="0"
-                        DisabledIndex="0"
-                        ElementCount="5"
-                        HoverIndex="1"
-                        IsEnabled="False"
-                        LeftWidth="15"
-                        PressedIndex="4"
-                        RightWidth="15"
-                        Source="Assets/Themeable/login_pill.png"
-                        StackDirection="Vertical"
-                        Text="{Binding [sZAPBUTTON_SIGNIN]}"
-                        TextColor="{DynamicResource Text.HighContrast}"
-                        TextFont="Tahoma"
-                        TextHorizontalAlignment="Center"
-                        TextSize="11"
-                        TextWeight="Bold"
-                        Themeable="True" />
-                    <!--  Footer panel  -->
-                    <Border
-                        x:Name="FooterPanel"
-                        Grid.Row="3"
-                        Width="270"
-                        Height="55"
+                <Grid Classes="o1">
+                    <Grid.RenderTransform>
+                        <RotateTransform />
+                    </Grid.RenderTransform>
+                    <Ellipse
+                        Width="6"
+                        Height="6"
+                        HorizontalAlignment="Center"
                         VerticalAlignment="Top"
-                        Background="{DynamicResource Accent}"
-                        CornerRadius="5">
-                        <StackPanel
-                            Grid.Row="1"
-                            Margin="15,0"
-                            VerticalAlignment="Center">
-                            <CheckBox
-                                x:Name="SaveCredentials"
-                                Height="16"
-                                Margin="0,0,0,5"
-                                Padding="5,0,0,0"
-                                Content="{Binding [sF_USERENTRY_CB_STOREPASSWORD]}"
-                                
-                                
-                                Foreground="{DynamicResource Text.VeryLowContrast}"
-                                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
-                            <CheckBox
-                                x:Name="StartOnWinStart"
-                                Height="16"
-                                Padding="5,0,0,0"
-                                Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
-                                
-                                
-                                Foreground="{DynamicResource Text.VeryLowContrast}"
-                                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
-                        </StackPanel>
-                    </Border>
+                        Fill="{DynamicResource Metro.Text.Highlight}" />
                 </Grid>
+                <Grid Classes="o2">
+                    <Grid.RenderTransform>
+                        <RotateTransform />
+                    </Grid.RenderTransform>
+                    <Ellipse
+                        Width="6"
+                        Height="6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Fill="{DynamicResource Metro.Text.Highlight}" />
+                </Grid>
+                <Grid Classes="o3">
+                    <Grid.RenderTransform>
+                        <RotateTransform />
+                    </Grid.RenderTransform>
+                    <Ellipse
+                        Width="6"
+                        Height="6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Fill="{DynamicResource Metro.Text.Highlight}" />
+                </Grid>
+                <Grid Classes="o4">
+                    <Grid.RenderTransform>
+                        <RotateTransform />
+                    </Grid.RenderTransform>
+                    <Ellipse
+                        Width="6"
+                        Height="6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Fill="{DynamicResource Metro.Text.Highlight}" />
+                </Grid>
+                <Grid Classes="o5">
+                    <Grid.RenderTransform>
+                        <RotateTransform />
+                    </Grid.RenderTransform>
+                    <Ellipse
+                        Width="6"
+                        Height="6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Fill="{DynamicResource Metro.Text.Highlight}" />
+                </Grid>
+            </Grid>
+
+            <!--  not shown in this look but the code behind sets it  -->
+            <TextBlock
+                x:Name="header"
+                IsVisible="False"
+                Text="{Binding [sF_LOGIN_WELCOME]}" />
+
+            <!--  main controls  -->
+            <Grid
+                x:Name="LoginControls"
+                Width="332"
+                Margin="0,150,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="27" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="31" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  hidden labels the code behind still wants  -->
+                <TextBlock
+                    x:Name="SkypeName"
+                    IsVisible="False"
+                    Text="{Binding [sF_USERENTRY_LABEL_USERNAME]}" />
+                <TextBlock
+                    x:Name="PasswordLabel"
+                    IsVisible="False"
+                    Text="{Binding [sF_USERENTRY_LABEL_PASSWORD]}" />
+
+                <!--  skype name with the decorative chevron  -->
+                <Grid Grid.Row="0">
+                    <TextBox
+                        x:Name="UsernameBox"
+                        Classes="s7"
+                        Watermark="{Binding #SkypeName.Text}" />
+                    <Path
+                        Margin="0,2,4,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Data="M0,0 L4.5,4.5 L9,0"
+                        IsHitTestVisible="False"
+                        Stroke="{DynamicResource Metro.Text.Highlight}"
+                        StrokeThickness="2" />
+                </Grid>
+
+                <!--  password  -->
+                <TextBox
+                    x:Name="PasswordTokenBox"
+                    Grid.Row="1"
+                    Classes="s7"
+                    PasswordChar="●"
+                    Watermark="{Binding #PasswordLabel.Text}" />
+
+                <!--  sign in  -->
+                <Button
+                    x:Name="LoginButton"
+                    Grid.Row="3"
+                    HorizontalAlignment="Center"
+                    Classes="pill7"
+                    Content="{Binding [sZAPBUTTON_SIGNIN]}"
+                    IsEnabled="False" />
+
+                <!--  create account  -->
+                <Button
+                    Grid.Row="5"
+                    HorizontalAlignment="Center"
+                    Classes="link7"
+                    Content="Create an account" />
+            </Grid>
+
+            <!--  bottom row  -->
+            <Grid
+                x:Name="FooterPanel"
+                Height="20"
+                Margin="20,0,20,16"
+                VerticalAlignment="Bottom"
+                IsVisible="{Binding !#Spinner.IsVisible}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!--  protocol picker  -->
+                <ComboBox
+                    x:Name="ProtocolComboBox"
+                    Grid.Column="0"
+                    Width="170"
+                    Height="24"
+                    MinHeight="0"
+                    Padding="6,0"
+                    VerticalAlignment="Center"
+                    FontFamily="Segoe UI"
+                    FontSize="12"
+                    IsEditable="False"
+                    SelectionChanged="ProtocolSelectionChanged" />
+
+                <!--  sign me in when skype starts  -->
+                <CheckBox
+                    x:Name="StartOnWinStart"
+                    Grid.Column="2"
+                    MinHeight="0"
+                    Padding="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
+                    FontFamily="Segoe UI"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource Metro.Text.Highlight}"
+                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+
+                <!--  still here for the code behind  -->
+                <CheckBox
+                    x:Name="SaveCredentials"
+                    IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    IsVisible="False" />
             </Grid>
         </Grid>
     </Grid>
 </theming:LoginWindowBase>
-
-
