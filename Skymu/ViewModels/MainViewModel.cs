@@ -277,26 +277,36 @@ namespace Skymu.ViewModels
                 if (attachments == null || attachments.Length == 0 || _isDownloading)
                     return;
                 _isDownloading = true;
-
-                string url = attachments[0].Url;
-                string tempPath = Path.Combine(Path.GetTempPath(), $"{Universal.NAME.ToLowerInvariant()}_attachment_temp");
-                using (var response = await Universal.SkymuHttpClient.GetStreamAsync(url))
-                using (var fileStream = File.Create(tempPath))
+                try
                 {
-                    await response.CopyToAsync(fileStream);
-                }
-                string ext = ImageHelper.ResolveExtension(
-                    File.ReadAllBytes(tempPath),
-                    attachments[0].Name
-                ); // TODO spin off to helper method
-                if (ext == attachments[0].Name) return; // if the extension was not a recognised image, we quit before malicious files can execute 
-                string finalPath = tempPath + ext;
-                if (File.Exists(finalPath))
-                    File.Delete(finalPath);
-                File.Move(tempPath, finalPath);
-                Universal.OpenURL(finalPath);
+                    string url = attachments[0].Url;
+                    string tempPath = Path.Combine(Path.GetTempPath(), $"{Universal.NAME.ToLowerInvariant()}_attachment_temp");
+                    using (var response = await Universal.SkymuHttpClient.GetStreamAsync(url))
+                    using (var fileStream = File.Create(tempPath))
+                    {
+                        await response.CopyToAsync(fileStream);
+                    }
 
-                _isDownloading = false;
+                    byte[] bytes = File.ReadAllBytes(tempPath);
+                    string resolvedName = ImageHelper.ResolveExtension(bytes, attachments[0].Name ?? "image");
+                    string ext = Path.GetExtension(resolvedName)?.ToLowerInvariant();
+                    if (string.IsNullOrEmpty(ext))
+                    {
+                        if (File.Exists(tempPath))
+                            File.Delete(tempPath);
+                        return;
+                    }
+
+                    string finalPath = tempPath + ext;
+                    if (File.Exists(finalPath))
+                        File.Delete(finalPath);
+                    File.Move(tempPath, finalPath);
+                    Universal.OpenURL(finalPath);
+                }
+                finally
+                {
+                    _isDownloading = false;
+                }
             });
         public IRelayCommand VideoCallCommand { get; }
         public IAsyncRelayCommand CallCommand { get; }
