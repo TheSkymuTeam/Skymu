@@ -33,7 +33,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile, IReactions
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -2092,6 +2092,15 @@ namespace Discord
                             }
                             break;
                         }
+                    case MessageEventType.ReactionAdd:
+                    case MessageEventType.ReactionRemove:
+                        {
+                            if (e.Reaction == null || string.IsNullOrEmpty(e.Identifier))
+                                break;
+                            e.Reaction.Me = e.ReactionUserId != null && e.ReactionUserId == _currentUser?.Identifier;
+                            MessageTube?.Invoke(this, new MessageReactionUpdatedBottle(e.ChannelId, e.Identifier, e.Reaction, e.EventType == MessageEventType.ReactionAdd));
+                            break;
+                        }
                 }
             }
             catch (Exception ex)
@@ -2322,6 +2331,35 @@ namespace Discord
         public Task<bool> SetVideoEnabled(ActiveCall call, bool enabled) => Task.FromResult(false);
 
         #endregion
+
+        public async Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction)
+        {
+            return await SetReaction(conversation, message_id, reaction, true).ConfigureAwait(false);
+        }
+
+        public async Task<bool> RemoveReaction(Conversation conversation, string message_id, MessageReaction reaction)
+        {
+            return await SetReaction(conversation, message_id, reaction, false).ConfigureAwait(false);
+        }
+
+        private async Task<bool> SetReaction(Conversation conversation, string message_id, MessageReaction reaction, bool add)
+        {
+            if (conversation == null || string.IsNullOrEmpty(message_id) || reaction == null)
+                return false;
+            string emoji = BuildReactionEmoji(reaction);
+            if (string.IsNullOrEmpty(emoji))
+                return false;
+            string endpoint = $"channels/{conversation.Identifier}/messages/{message_id}/reactions/{Uri.EscapeDataString(emoji)}/@me";
+            string resp = await Client.Send(endpoint, add ? HttpMethod.Put : HttpMethod.Delete, DiscordToken, add ? (object)new { } : null).ConfigureAwait(false);
+            return resp != null && !resp.StartsWith("[API/");
+        }
+
+        private static string BuildReactionEmoji(MessageReaction reaction)
+        {
+            if (reaction.IsCustom && !string.IsNullOrEmpty(reaction.EmojiId))
+                return (reaction.EmojiName ?? reaction.Emoji ?? "emoji") + ":" + reaction.EmojiId;
+            return reaction.Emoji ?? reaction.EmojiName;
+        }
 
         #region Avatars
 

@@ -33,6 +33,12 @@
                     <NativeMenuItemSeparator />
                     <NativeMenuItem Click="OnAbout" Header="{Binding [sMAINMENU_HELP_ABOUT], Source={StaticResource Lang}}" />
                     <NativeMenuItem Click="OnPrivacyPolicy" Header="{Binding [sMAINMENU_HELP_PRIVACY], Source={StaticResource Lang}}" />
+                    <NativeMenuItemSeparator />
+
+                    <NativeMenuItem
+                        Click="OnDonate"
+                        Header="Donate to Skymu"
+                        IsEnabled="True" />
                 </NativeMenu>
             </NativeMenuItem>
 

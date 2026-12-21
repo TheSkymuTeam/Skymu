@@ -20,7 +20,9 @@ namespace Discord.Helpers
         Create,
         Delete,
         BulkDelete,
-        Update
+        Update,
+        ReactionAdd,
+        ReactionRemove
     }
 
     internal class HelperClasses
@@ -40,6 +42,8 @@ namespace Discord.Helpers
             public Message ParentMessage { get; set; } = null;
             public uint RoleColor { get; set; }
             public ConversationItem Item { get; set; }
+            public MessageReaction Reaction { get; set; }
+            public string ReactionUserId { get; set; }
         }
     }
 }

@@ -464,6 +464,20 @@ namespace Skymu.ViewModels
             Universal.NotImplemented("Message bookmarking");
         }
 
+        public async Task ToggleReaction(Message message, MessageReaction reaction)
+        {
+            if (message == null || reaction == null || SelectedConversation == null)
+                return;
+            if (string.IsNullOrEmpty(message.Identifier) || message.Identifier.StartsWith(SKYMU_SENDING))
+                return;
+            if (!(Universal.Plugin is IReactions reactions))
+                return;
+            if (reaction.Me)
+                await reactions.RemoveReaction(SelectedConversation, message.Identifier, reaction);
+            else
+                await reactions.AddReaction(SelectedConversation, message.Identifier, reaction);
+        }
+
         #endregion
 
         #region Init
@@ -1336,6 +1350,45 @@ namespace Skymu.ViewModels
             ActiveConversation.CollectionChanged += _conversationCollectionHandler;
         }
 
+        private static void ApplyReactionUpdate(Message message, MessageReaction reaction, bool added)
+        {
+            if (message == null || reaction == null)
+                return;
+            if (message.Reactions == null)
+                message.Reactions = new ObservableCollection<MessageReaction>();
+
+            MessageReaction existing = message.Reactions.FirstOrDefault(r =>
+                string.Equals(r.EmojiId, reaction.EmojiId, StringComparison.Ordinal)
+                && string.Equals(r.Emoji, reaction.Emoji, StringComparison.Ordinal)
+                && r.IsCustom == reaction.IsCustom);
+
+            if (added)
+            {
+                if (existing == null)
+                {
+                    reaction.Count = Math.Max(1, reaction.Count);
+                    message.Reactions.Add(reaction);
+                }
+                else
+                {
+                    existing.Count = existing.Count + Math.Max(1, reaction.Count);
+                    if (reaction.Me)
+                        existing.Me = true;
+                }
+            }
+            else
+            {
+                if (existing != null)
+                {
+                    existing.Count = Math.Max(0, existing.Count - Math.Max(1, reaction.Count));
+                    if (reaction.Me)
+                        existing.Me = false;
+                    if (existing.Count <= 0)
+                        message.Reactions.Remove(existing);
+                }
+            }
+        }
+
         private Message FindPendingPreviewMatch(Message message)
         {
             return _pendingPreviewMessages.Values.LastOrDefault(p =>
@@ -1562,6 +1615,34 @@ namespace Skymu.ViewModels
                     );
 
                     ActiveConversation.Insert(insertIndex, edited_msg);
+                }
+            }
+            else if (e is MessageReactionUpdatedBottle eReact)
+            {
+                Message msg = null;
+                if (SelectedConversation?.Identifier == e.ConversationId)
+                {
+                    msg = ActiveConversation.FirstOrDefault(x => x.Identifier == eReact.MessageId) as Message;
+                }
+                if (msg != null)
+                {
+                    ApplyReactionUpdate(msg, eReact.Reaction, eReact.Added);
+                    var conversation = ConversationList.FirstOrDefault(c => c.Identifier == eReact.ConversationId);
+                    if (conversation != null)
+                        Database.Messages.UpdateReactions(eReact.MessageId, conversation, msg.Reactions);
+                }
+                else
+                {
+                    var conversation = ConversationList.FirstOrDefault(c => c.Identifier == eReact.ConversationId);
+                    if (conversation != null)
+                    {
+                        var stored = Database.Messages.Read(conversation).FirstOrDefault(x => x.Identifier == eReact.MessageId) as Message;
+                        if (stored != null)
+                        {
+                            ApplyReactionUpdate(stored, eReact.Reaction, eReact.Added);
+                            Database.Messages.UpdateReactions(eReact.MessageId, conversation, stored.Reactions);
+                        }
+                    }
                 }
             }
         }

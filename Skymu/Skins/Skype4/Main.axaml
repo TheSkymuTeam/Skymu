@@ -647,6 +647,13 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
+                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid
@@ -777,6 +784,13 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
+                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
                     </StackPanel>
                     <!--  Timestamp  -->
                     <Grid

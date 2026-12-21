@@ -162,6 +162,26 @@ namespace Yggdrasil.Bottles
         }
     }
 
+    public class MessageReactionUpdatedBottle : MessageBottle
+    {
+        public string MessageId { get; }
+        public MessageReaction Reaction { get; }
+        public bool Added { get; }
+
+        public MessageReactionUpdatedBottle(
+            string conversation_id,
+            string message_id,
+            MessageReaction reaction,
+            bool added
+        )
+            : base(conversation_id)
+        {
+            MessageId = message_id;
+            Reaction = reaction;
+            Added = added;
+        }
+    }
+
     /// <summary>
     ///  Event arguments used to report an authoritative unread count for a conversation.
     ///  The count is absolute: 0 means read, any positive value replaces the host's cached count.

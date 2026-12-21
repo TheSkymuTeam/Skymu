@@ -1085,15 +1085,23 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="yggdrasil:Message">
-                                        <TextBlock
-                                            Margin="0,2,0,0"
-                                            Cursor="IBeam"
-                                            FontFamily="Segoe UI"
-                                            FontSize="13"
-                                            Foreground="#2B2B30"
-                                            Tag="transcript"
-                                            Text="{Binding Text, Mode=OneWay}"
-                                            TextWrapping="Wrap" />
+                                        <StackPanel Margin="0,2,0,0">
+                                            <TextBlock
+                                                Cursor="IBeam"
+                                                FontFamily="Segoe UI"
+                                                FontSize="13"
+                                                Foreground="#2B2B30"
+                                                Tag="transcript"
+                                                Text="{Binding Text, Mode=OneWay}"
+                                                TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,2,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -1219,6 +1227,13 @@
                                     MaxImageHeight="220"
                                     MaxImageWidth="280"
                                     OpenImage="OpenImage_Click" />
+                                <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
                             </StackPanel>
                         </Border>
                         <Path
@@ -2361,7 +2376,7 @@
                                                     <StackPanel Orientation="Horizontal" />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
+<ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border
                                                         Height="18"
@@ -2395,18 +2410,7 @@
                                 <ContentControl
                                     x:Name="HomeFrame"
                                     HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Stretch"
-                                    IsVisible="False" />
-                                <ContentControl
-                                    x:Name="HomeUnavailableFrame"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Stretch"
-                                    HorizontalContentAlignment="Stretch"
-                                    VerticalContentAlignment="Stretch"
-                                    Background="{DynamicResource Card.Background}"
-                                    IsVisible="False">
-                                    <Border Background="{DynamicResource Card.Background}" />
-                                </ContentControl>
+                                    VerticalAlignment="Stretch" />
                                 <ContentControl x:Name="FillMessagePanelHost" IsVisible="False" />
                                 <ContentControl
                                     x:Name="ChatProfileArea"

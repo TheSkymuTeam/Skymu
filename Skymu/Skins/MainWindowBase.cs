@@ -172,19 +172,20 @@ namespace Skymu.Theming
         protected Metadata SelectedContact;
 
         #endregion
-
-
-
+        
         protected abstract void ShowHomeView();
         protected abstract void ShowChatView();
         protected abstract void ShowOwnName(string name);
         protected abstract void ShowLogin();
-
         protected virtual void ShowCreditText(string text) { }
         protected virtual Task GenerateHome() => Task.CompletedTask;
         protected virtual void OnUserCountUpdated(string text) { }
         protected virtual void OnServersUnsupported() { }
         protected virtual void OnConversationSelecting() { }
+        protected virtual void OnTabSelecting(SliceControl tab_to_select) { }
+        protected virtual void OnTabSelected(SliceControl tab_to_select) { }
+        protected virtual bool ResizesTabColumns => true;
+        protected virtual void OnSidebarResized() { }
 
         #region Home and Chat window switching
 
@@ -932,11 +933,6 @@ namespace Skymu.Theming
 
         #endregion
 
-        protected virtual void OnTabSelecting(SliceControl tab_to_select) { }
-        protected virtual void OnTabSelected(SliceControl tab_to_select) { }
-        protected virtual bool ResizesTabColumns => true;
-        protected virtual void OnSidebarResized() { }
-
         #region Sidebar tab selection and population
 
 
@@ -947,6 +943,26 @@ namespace Skymu.Theming
             var message = context as Message ?? (context as Skymu.Skype7.MessageGroup)?.FirstMessage;
             if (message != null)
                 Universal.ActiveViewModel.OpenImageCommand.Execute(message.Attachments);
+        }
+
+        protected async void Reaction_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is Button button) || !(button.DataContext is MessageReaction reaction))
+                return;
+            Message message = null;
+            Control current = button.Parent as Control;
+            while (current != null)
+            {
+                if (current.DataContext is Message m)
+                {
+                    message = m;
+                    break;
+                }
+                current = current.Parent as Control;
+            }
+            if (message == null || Universal.ActiveViewModel == null)
+                return;
+            await Universal.ActiveViewModel.ToggleReaction(message, reaction);
         }
 
         private async void HandleConversationSelection(object selected_item)

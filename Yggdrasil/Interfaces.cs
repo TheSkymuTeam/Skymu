@@ -248,4 +248,10 @@ namespace Yggdrasil
     {
         Task PopulateProfileData(User user);
     }
+
+    public interface IReactions
+    {
+        Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction);
+        Task<bool> RemoveReaction(Conversation conversation, string message_id, MessageReaction reaction);
+    }
 }

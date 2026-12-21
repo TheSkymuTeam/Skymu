@@ -473,21 +473,21 @@
 
                 <!--  sign me in when skype starts  -->
                 <CheckBox
-                    x:Name="StartOnWinStart"
+                    x:Name="SaveCredentials"
                     Grid.Column="2"
                     MinHeight="0"
                     Padding="8,0,0,0"
                     VerticalAlignment="Center"
-                    Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
+                    Content="{Binding [sF_USERENTRY_CB_STOREPASSWORD]}"
                     FontFamily="Segoe UI"
                     FontSize="13"
                     Foreground="{DynamicResource Text.VeryLowContrast}"
-                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
 
                 <!--  still here for the code behind  -->
                 <CheckBox
-                    x:Name="SaveCredentials"
-                    IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    x:Name="StartOnWinStart"
+                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
                     IsVisible="False" />
             </Grid>
         </Grid>

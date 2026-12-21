@@ -78,6 +78,7 @@ namespace Skymu
         public const string SKYMU_WEBSITE_HELP = "https://www.skymu.app/wiki/about";
         public const string SKYMU_WEBSITE = "https://www.skymu.app";
         public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/privacy";
+        public const string SKYMU_WEBSITE_DONATE = "https://www.skymu.app/donate";
         public const string SKYMU_WEBSERVICES_PACKAGE_REPO = "https://www.skymu.app/packages";
         public const string SKYMU_WEBSERVICES_DIRECTORY = "https://www.skymu.app/directory/";
 

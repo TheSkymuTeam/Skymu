@@ -449,6 +449,12 @@ namespace Discord.Networking
                             case "MESSAGE_DELETE_BULK":
                                 await HandleMessageDeleteBulk(json["d"]).ConfigureAwait(false);
                                 break;
+                            case "MESSAGE_REACTION_ADD":
+                                HandleMessageReaction(json["d"], MessageEventType.ReactionAdd);
+                                break;
+                            case "MESSAGE_REACTION_REMOVE":
+                                HandleMessageReaction(json["d"], MessageEventType.ReactionRemove);
+                                break;
                             case "TYPING_START":
                                 HandleTypingEvent(json["d"]);
                                 break;
@@ -595,6 +601,37 @@ namespace Discord.Networking
             _messageQueue.Writer.TryWrite(args);
 
             return Task.CompletedTask;
+        }
+
+        private void HandleMessageReaction(JsonNode data, MessageEventType eventType)
+        {
+            if (data is null) return;
+            string channelId = data["channel_id"]?.GetValue<string>();
+            string messageId = data["message_id"]?.GetValue<string>();
+            string userId = data["user_id"]?.GetValue<string>();
+            JsonObject emoji = data["emoji"] as JsonObject;
+            string name = emoji?["name"]?.GetValue<string>();
+            string id = emoji?["id"]?.GetValue<string>();
+            if (string.IsNullOrEmpty(channelId) || string.IsNullOrEmpty(messageId) || (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(id)))
+                return;
+            bool isCustom = !string.IsNullOrEmpty(id);
+            var args = new HelperClasses.DiscordMessageReceivedEventArgs
+            {
+                EventType = eventType,
+                ChannelId = channelId,
+                Identifier = messageId,
+                ReactionUserId = userId,
+                Reaction = new MessageReaction
+                {
+                    Emoji = name,
+                    EmojiName = name,
+                    EmojiId = id,
+                    IsCustom = isCustom,
+                    Count = 1,
+                    Me = false
+                }
+            };
+            _messageQueue.Writer.TryWrite(args);
         }
 
 

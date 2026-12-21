@@ -14,6 +14,7 @@ using System;
 using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json.Nodes;
@@ -75,7 +76,7 @@ namespace Discord.Helpers
             if (!isForwarded && messageType == 3)
                 return BuildCallNotice(message, messageId, sender, timestamp);
 
-            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor);
+            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor, ParseReactions(message));
         }
 
         private static ConversationItem BuildCallNotice(JsonNode message, string messageId, User sender, DateTime timestamp)
@@ -376,6 +377,37 @@ namespace Discord.Helpers
             {
                 return null;
             }
+        }
+
+        public static ObservableCollection<MessageReaction> ParseReactions(JsonNode message)
+        {
+            var result = new ObservableCollection<MessageReaction>();
+            if (!(message?["reactions"] is JsonArray reactions) || reactions.Count == 0)
+                return result;
+            foreach (JsonNode reactionNode in reactions)
+            {
+                if (!(reactionNode is JsonObject obj))
+                    continue;
+                JsonObject emoji = obj["emoji"] as JsonObject;
+                string name = emoji?["name"]?.GetValue<string>();
+                string id = emoji?["id"]?.GetValue<string>();
+                int count = 0;
+                int.TryParse(obj["count"]?.ToString(), out count);
+                bool me = obj["me"]?.GetValue<bool>() ?? false;
+                bool isCustom = !string.IsNullOrEmpty(id);
+                if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(id))
+                    continue;
+                result.Add(new MessageReaction
+                {
+                    Emoji = name,
+                    EmojiName = name,
+                    EmojiId = id,
+                    IsCustom = isCustom,
+                    Count = count,
+                    Me = me
+                });
+            }
+            return result;
         }
 
         public static DateTime ParseTimestamp(string ts) =>

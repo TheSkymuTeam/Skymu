@@ -643,6 +643,84 @@ namespace Yggdrasil.Models
         public string ConversationId { get; set; } // Identifier of the conversation that the item is in
     }
 
+    public class MessageReaction : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private int _count;
+        private bool _me;
+        private string _emoji;
+        private string _emojiId;
+        private string _emojiName;
+        private bool _isCustom;
+
+        public string Emoji
+        {
+            get => _emoji;
+            set
+            {
+                if (_emoji == value) return;
+                _emoji = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Emoji)));
+            }
+        }
+
+        public string EmojiId
+        {
+            get => _emojiId;
+            set
+            {
+                if (_emojiId == value) return;
+                _emojiId = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EmojiId)));
+            }
+        }
+
+        public string EmojiName
+        {
+            get => _emojiName;
+            set
+            {
+                if (_emojiName == value) return;
+                _emojiName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EmojiName)));
+            }
+        }
+
+        public bool IsCustom
+        {
+            get => _isCustom;
+            set
+            {
+                if (_isCustom == value) return;
+                _isCustom = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCustom)));
+            }
+        }
+
+        public int Count
+        {
+            get => _count;
+            set
+            {
+                if (_count == value) return;
+                _count = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Count)));
+            }
+        }
+
+        public bool Me
+        {
+            get => _me;
+            set
+            {
+                if (_me == value) return;
+                _me = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Me)));
+            }
+        }
+    }
+
     public class Message : ConversationItem
     {
         public User Author { get; set; } // Who sent the message
@@ -653,6 +731,8 @@ namespace Yggdrasil.Models
 
         // Role color of the author in the server this message came from; 0 means no role color.
         public uint RoleColor { get; set; }
+
+        public ObservableCollection<MessageReaction> Reactions { get; set; }
 
         public string PreviousMessageIdentifier { get; set; } // TODO: TO BE REMOVED!!
         public bool PreviousMessageIsAction { get; set; } // TODO: REMOVE THIS TOO!!!
@@ -665,7 +745,8 @@ namespace Yggdrasil.Models
             Attachment[] attachments = null,
             Message parent_message = null,
             bool is_forwarded = false,
-            uint role_color = 0
+            uint role_color = 0,
+            ObservableCollection<MessageReaction> reactions = null
         )
         {
             Identifier = identifier;
@@ -676,6 +757,7 @@ namespace Yggdrasil.Models
             ParentMessage = parent_message;
             IsForwarded = is_forwarded;
             RoleColor = role_color;
+            Reactions = reactions ?? new ObservableCollection<MessageReaction>();
         }
     }
 
@@ -689,9 +771,10 @@ namespace Yggdrasil.Models
             Attachment[] attachments = null,
             Message parent_message = null,
             bool is_forwarded = false,
-            uint role_color = 0
+            uint role_color = 0,
+            ObservableCollection<MessageReaction> reactions = null
         )
-            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded, role_color) { }
+            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded, role_color, reactions) { }
     }
 
     public class CallStartedNotice : ConversationItem

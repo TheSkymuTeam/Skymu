@@ -100,8 +100,7 @@ namespace Skymu.Skype7
             ChatProfileArea.IsVisible = false;
             MessageWindow.IsVisible = false;
             ChatTopBarBorder.IsVisible = false;
-            HomeFrame.IsVisible = false;
-            HomeUnavailableFrame.IsVisible = true;
+            HomeFrame.IsVisible = true;        
         }
 
         protected override void ShowChatView()
@@ -117,7 +116,6 @@ namespace Skymu.Skype7
             ChatTopBarBorder.IsVisible = true;
             ChatProfileArea.IsVisible = true;
             MessageWindow.IsVisible = true;
-            HomeUnavailableFrame.IsVisible = false;
             HomeFrame.IsVisible = false;
             UseComposerHint();
             LayoutChatColumn();
@@ -407,9 +405,11 @@ namespace Skymu.Skype7
 
         protected override Task GenerateHome()
         {
-            // shared home control is 5/6 banner, 7 don't have that so keep it invisible like Skymu's money
-            HomeFrame.IsVisible = false;
-            HomeUnavailableFrame.IsVisible = true;
+            AttachHome(new Home(
+                Universal.CurrentUser,
+                vmodel.ContactList.Reverse().ToList(),
+                dm => vmodel.EnsureDirectMessageAvatarHydrated(dm)
+            ));
             return Task.CompletedTask;
         }
 

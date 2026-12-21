@@ -184,6 +184,7 @@ namespace Skymu.Controls
         private void OnPrivacyPolicy(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_PRIVACY);
         private void OnOptions(object? sender, EventArgs e) => new Options().Show();
         private void OnCheckUpdates(object? sender, EventArgs e) => new Updater(true);
+        private void OnDonate(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_DONATE);
         private void OnHome(object? sender, EventArgs e) => Raise(Action.Home);
         private void OnContacts(object? sender, EventArgs e) => Raise(Action.Contacts);
         private void OnServers(object? sender, EventArgs e) => Raise(Action.Servers);

@@ -155,10 +155,10 @@ namespace Skymu.Theming
         protected void OnConnectionOptions(object sender, EventArgs e) { new Options().Show(); }
         protected void OnAccessibility(object sender, EventArgs e) { Universal.NotImplemented(Universal.Lang["sMAINMENU_TOOLS_ACCESSIBILITY"]); }
         protected void OnHelp(object sender, EventArgs e) { Universal.OpenURL(Universal.SKYMU_WEBSITE_HELP); }
-        protected void OnCheckUpdates(object sender, EventArgs e) { new Updater(true); }
         protected void OnPrivacy(object sender, EventArgs e) { Universal.OpenURL(Universal.SKYMU_WEBSITE_PRIVACY); }
         protected void OnAbout(object sender, EventArgs e) { new About().Show(); }
         protected void OnClose(object sender, EventArgs e) { Universal.Close(false); }
+        protected void OnDonate(object sender, EventArgs e) { Universal.OpenURL(Universal.SKYMU_WEBSITE_DONATE); }
 
         private static (string, EventHandler) MI(string label, EventHandler handler) { return (label, handler); }
         private static (string, EventHandler) SEP() { return ("$", null); }

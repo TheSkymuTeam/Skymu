@@ -46,6 +46,7 @@ namespace Skymu.Controls
         private void OnClose(object? sender, EventArgs e) => Universal.Close();
         private void OnOptions(object? sender, EventArgs e) => new Options().Show();
         private void OnCheckUpdates(object? sender, EventArgs e) => new Updater(true);
+        private void OnDonate(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_DONATE);
         private void OnAbout(object? sender, EventArgs e) => new About().Show();
         private void OnPrivacyPolicy(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_PRIVACY);
     }

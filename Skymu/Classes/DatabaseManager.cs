@@ -33,9 +33,11 @@ using Skymu.Helpers;
 using Skymu.Preferences;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
@@ -2631,6 +2633,7 @@ namespace Skymu.Databases
                 public long Timestamp;
                 public string PkId;
                 public string ParentId;
+                public string ReactionThread;
             }
 
             public List<ConversationItem> Read(Conversation conversation, int limit = 0)
@@ -2675,17 +2678,17 @@ namespace Skymu.Databases
                         cmd.CommandText =
                             limit > 0
                                 ? $@"SELECT type, author, from_username, from_dispname,
-                body_xml, timestamp__ms, timestamp, pk_id, parent_id
+                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
          FROM (
              SELECT type, author, from_username, from_dispname,
-                    body_xml, timestamp__ms, timestamp, pk_id, parent_id
+                    body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
              FROM Messages
              WHERE convo_id = @convo_id{beforeClause}
              ORDER BY timestamp DESC{limitClause}
          )
          ORDER BY timestamp ASC;"
                                 : $@"SELECT type, author, from_username, from_dispname,
-                body_xml, timestamp__ms, timestamp, pk_id, parent_id
+                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
          FROM Messages
          WHERE convo_id = @convo_id{beforeClause}
          ORDER BY timestamp ASC;";
@@ -2713,7 +2716,8 @@ namespace Skymu.Databases
                                     PkId = reader.IsDBNull(7)
                                         ? null
                                         : reader.GetInt64(7).ToString(),
-                                    ParentId = reader.IsDBNull(8) ? null : reader.GetString(8)
+                                    ParentId = reader.IsDBNull(8) ? null : reader.GetString(8),
+                                    ReactionThread = reader.IsDBNull(9) ? null : reader.GetString(9)
                                 };
                                 rows.Add(row);
                                 if (row.PkId != null)
@@ -2753,7 +2757,7 @@ namespace Skymu.Databases
                         {
                             case 61:
                             case 68:
-                                var msg = new Message(row.PkId, sender, time, text: row.Body);
+                                var msg = new Message(row.PkId, sender, time, text: row.Body, reactions: DeserializeReactions(row.ReactionThread));
                                 if (row.PkId != null && attachmentMap.TryGetValue(row.PkId, out var attachments))
                                     msg.Attachments = attachments;
                                 if (row.ParentId != null)
@@ -2815,7 +2819,7 @@ namespace Skymu.Databases
                         cmd.CommandText =
                             @"
                 SELECT type, author, from_username, from_dispname,
-                       body_xml, timestamp__ms, timestamp, pk_id
+                       body_xml, timestamp__ms, timestamp, pk_id, reaction_thread
                 FROM Messages WHERE pk_id = @pk_id AND convo_id = @convo_id LIMIT 1;";
                         cmd.Parameters.Add("@pk_id", SqliteType.Text).Value = pkId;
                         cmd.Parameters.Add("@convo_id", SqliteType.Integer).Value = convoId;
@@ -2834,6 +2838,7 @@ namespace Skymu.Databases
                             long tsMs = r.IsDBNull(5) ? 0 : r.GetInt64(5);
                             long tsSec = r.IsDBNull(6) ? 0 : r.GetInt64(6);
                             string pid = r.IsDBNull(7) ? null : r.GetString(7);
+                            string reactionThread = r.IsDBNull(8) ? null : r.GetString(8);
 
                             contactMap.TryGetValue(authorId ?? string.Empty, out User sender);
                             if (sender == null && authorId != null)
@@ -2846,7 +2851,7 @@ namespace Skymu.Databases
                                     ? DateTimeOffset.FromUnixTimeMilliseconds(tsMs).LocalDateTime
                                     : DateTimeOffset.FromUnixTimeSeconds(tsSec).LocalDateTime;
 
-                            return new Message(pid, sender, time, text: body);
+                            return new Message(pid, sender, time, text: body, reactions: DeserializeReactions(reactionThread));
                         }
                     }
                 }
@@ -2855,6 +2860,59 @@ namespace Skymu.Databases
                     if (ownsConnection)
                         connection.Dispose();
                 }
+            }
+
+            private static string SerializeReactions(ObservableCollection<MessageReaction> reactions)
+            {
+                if (reactions == null || reactions.Count == 0)
+                    return null;
+                var items = new List<Dictionary<string, object>>();
+                foreach (var r in reactions)
+                {
+                    if (r == null)
+                        continue;
+                    items.Add(new Dictionary<string, object>
+                    {
+                        ["emoji"] = r.Emoji,
+                        ["emoji_id"] = r.EmojiId,
+                        ["emoji_name"] = r.EmojiName,
+                        ["is_custom"] = r.IsCustom,
+                        ["count"] = r.Count,
+                        ["me"] = r.Me
+                    });
+                }
+                if (items.Count == 0)
+                    return null;
+                return JsonSerializer.Serialize(items);
+            }
+
+            private static ObservableCollection<MessageReaction> DeserializeReactions(string value)
+            {
+                var result = new ObservableCollection<MessageReaction>();
+                if (string.IsNullOrEmpty(value))
+                    return result;
+                try
+                {
+                    using (JsonDocument doc = JsonDocument.Parse(value))
+                    {
+                        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                            return result;
+                        foreach (JsonElement el in doc.RootElement.EnumerateArray())
+                        {
+                            var r = new MessageReaction();
+                            if (el.TryGetProperty("emoji", out var emoji) && emoji.ValueKind == JsonValueKind.String) r.Emoji = emoji.GetString();
+                            if (el.TryGetProperty("emoji_id", out var emojiId) && emojiId.ValueKind == JsonValueKind.String) r.EmojiId = emojiId.GetString();
+                            if (el.TryGetProperty("emoji_name", out var emojiName) && emojiName.ValueKind == JsonValueKind.String) r.EmojiName = emojiName.GetString();
+                            if (el.TryGetProperty("is_custom", out var isCustom) && (isCustom.ValueKind == JsonValueKind.True || isCustom.ValueKind == JsonValueKind.False)) r.IsCustom = isCustom.GetBoolean();
+                            if (el.TryGetProperty("count", out var count) && count.TryGetInt32(out int c)) r.Count = c;
+                            if (el.TryGetProperty("me", out var me) && (me.ValueKind == JsonValueKind.True || me.ValueKind == JsonValueKind.False)) r.Me = me.GetBoolean();
+                            if (!string.IsNullOrEmpty(r.Emoji) || !string.IsNullOrEmpty(r.EmojiId) || !string.IsNullOrEmpty(r.EmojiName))
+                                result.Add(r);
+                        }
+                    }
+                }
+                catch { }
+                return result;
             }
 
             public bool Write( // JUMP messages write
@@ -2904,25 +2962,28 @@ namespace Skymu.Databases
                         chatmsg_type, body_xml, dialog_partner, convo_id, type,
                         pk_id, remote_id, parent_id, timestamp__ms, 
                         identities, leavereason, chatmsg_status, body_is_rawxml,
-                        edited_by, edited_timestamp, sending_status, consumption_status
+                        edited_by, edited_timestamp, sending_status, consumption_status,
+                        reaction_thread
                     )
                     VALUES (
                         @is_permanent, @chatname, @timestamp, @author, @from_dispname, @from_username,
                         @chatmsg_type, @body_xml, @dialog_partner, @convo_id, @type,
                         @pk_id, @remote_id, @parent_id, @timestamp__ms, 
                         NULL, NULL, 4, 0,
-                        NULL, NULL, 2, 0
+                        NULL, NULL, 2, 0,
+                        @reaction_thread
                     )
                     ON CONFLICT(pk_id, convo_id) DO UPDATE SET
-                        timestamp     = excluded.timestamp,
-                        author        = excluded.author,
-                        from_dispname = excluded.from_dispname,
-                        from_username = excluded.from_username,
-                        chatmsg_type  = excluded.chatmsg_type,
-                        body_xml      = excluded.body_xml,
-                        type          = excluded.type,
-                        timestamp__ms = excluded.timestamp__ms,
-                        parent_id     = excluded.parent_id";
+                        timestamp       = excluded.timestamp,
+                        author          = excluded.author,
+                        from_dispname   = excluded.from_dispname,
+                        from_username   = excluded.from_username,
+                        chatmsg_type    = excluded.chatmsg_type,
+                        body_xml        = excluded.body_xml,
+                        type            = excluded.type,
+                        timestamp__ms   = excluded.timestamp__ms,
+                        parent_id       = excluded.parent_id,
+                        reaction_thread = excluded.reaction_thread";
 
                             cmd.Parameters.Add("@is_permanent", SqliteType.Integer);
                             cmd.Parameters.Add("@chatname", SqliteType.Text);
@@ -2939,6 +3000,7 @@ namespace Skymu.Databases
                             cmd.Parameters.Add("@remote_id", SqliteType.Integer);
                             cmd.Parameters.Add("@parent_id", SqliteType.Integer);
                             cmd.Parameters.Add("@timestamp__ms", SqliteType.Integer);
+                            cmd.Parameters.Add("@reaction_thread", SqliteType.Text);
 
                             foreach (ConversationItem item in items)
                             {
@@ -2986,6 +3048,8 @@ namespace Skymu.Databases
                                     cmd.Parameters["@parent_id"].Value =
                                         (object)message.ParentMessage?.Identifier ?? DBNull.Value;
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
+                                    cmd.Parameters["@reaction_thread"].Value =
+                                        (object)SerializeReactions(message.Reactions) ?? DBNull.Value;
                                 }
                                 else if (item is CallStartedNotice callStarted)
                                 {
@@ -3018,6 +3082,7 @@ namespace Skymu.Databases
                                         (object)item.Identifier ?? DBNull.Value;
                                     cmd.Parameters["@parent_id"].Value = DBNull.Value;
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
+                                    cmd.Parameters["@reaction_thread"].Value = DBNull.Value;
                                 }
                                 else if (item is CallEndedNotice callEnded)
                                 {
@@ -3051,6 +3116,7 @@ namespace Skymu.Databases
                                         (object)item.Identifier ?? DBNull.Value;
                                     cmd.Parameters["@parent_id"].Value = DBNull.Value;
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
+                                    cmd.Parameters["@reaction_thread"].Value = DBNull.Value;
                                 }
                                 else
                                 {
@@ -3114,6 +3180,23 @@ namespace Skymu.Databases
             public bool WriteRow(ConversationItem item, Conversation conversation)
             {
                 return Write(new ConversationItem[1] { item }, conversation);
+            }
+
+            public bool UpdateReactions(string messageId, Conversation conversation, ObservableCollection<MessageReaction> reactions)
+            {
+                if (string.IsNullOrEmpty(messageId) || conversation == null)
+                    return false;
+                using (SqliteConnection connection = _db.CreateConnection())
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        @"UPDATE Messages SET reaction_thread = @reaction_thread
+                          WHERE pk_id = @pk_id AND convo_id = (SELECT id FROM Conversations WHERE conversation_id = @conversation_id LIMIT 1);";
+                    cmd.Parameters.Add("@reaction_thread", SqliteType.Text).Value = (object)SerializeReactions(reactions) ?? DBNull.Value;
+                    cmd.Parameters.Add("@pk_id", SqliteType.Text).Value = (object)messageId ?? DBNull.Value;
+                    cmd.Parameters.Add("@conversation_id", SqliteType.Text).Value = (object)ConvertIdentifier(conversation.Identifier) ?? DBNull.Value;
+                    return cmd.ExecuteNonQuery() > 0;
+                }
             }
         }
 
