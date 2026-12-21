@@ -185,26 +185,6 @@
             Orientation="Horizontal" />
     </ItemsPanelTemplate>
     <DataTemplate x:Key="ReactionPillTemplate" DataType="yggdrasil:MessageReaction">
-        <Button Padding="4,2" Margin="0,0,4,4" MinWidth="0" MinHeight="0" HorizontalAlignment="Left" Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1" CornerRadius="3" Classes.reacted="{Binding Me}" Click="Reaction_Click">
-            <Button.Styles>
-                <Style Selector="Button.reacted">
-                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-                </Style>
-                <Style Selector="Button:pointerover">
-                    <Setter Property="BorderBrush" Value="{DynamicResource Unread.Badge.Foreground}" />
-                </Style>
-            </Button.Styles>
-            <Button.Template>
-                <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                    </Border>
-                </ControlTemplate>
-            </Button.Template>
-            <StackPanel Orientation="Horizontal" Spacing="4">
-                <ContentControl Content="{Binding Emoji, Converter={x:Static converters:ReactionEmojiConverter.Instance}}" />
-                <TextBlock Text="{Binding Count}" Foreground="{DynamicResource Text.MediumContrast}" VerticalAlignment="Center" FontSize="11" />
-            </StackPanel>
-        </Button>
+        <controls:ReactionPill />
     </DataTemplate>
 </ResourceDictionary>

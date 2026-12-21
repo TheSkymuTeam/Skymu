@@ -945,26 +945,6 @@ namespace Skymu.Theming
                 Universal.ActiveViewModel.OpenImageCommand.Execute(message.Attachments);
         }
 
-        protected async void Reaction_Click(object sender, RoutedEventArgs e)
-        {
-            if (!(sender is Button button) || !(button.DataContext is MessageReaction reaction))
-                return;
-            Message message = null;
-            Control current = button.Parent as Control;
-            while (current != null)
-            {
-                if (current.DataContext is Message m)
-                {
-                    message = m;
-                    break;
-                }
-                current = current.Parent as Control;
-            }
-            if (message == null || Universal.ActiveViewModel == null)
-                return;
-            await Universal.ActiveViewModel.ToggleReaction(message, reaction);
-        }
-
         private async void HandleConversationSelection(object selected_item)
         {
             if (selected_item == null)
