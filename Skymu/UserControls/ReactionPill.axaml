@@ -4,8 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
-    <Button Padding="4,2" Margin="0,0,4,4" MinWidth="0" MinHeight="0" HorizontalAlignment="Left" Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1" CornerRadius="3" Classes.reacted="{Binding Me}" Click="Button_Click">
+    <Button Padding="4,2" Margin="0,0,4,4" MinWidth="0" MinHeight="0" HorizontalAlignment="Left" BorderThickness="1" CornerRadius="3" Classes.reacted="{Binding Me}" Click="Button_Click">
         <Button.Styles>
+            <Style Selector="Button">
+                <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Card.Border}" />
+            </Style>
             <Style Selector="Button.reacted">
                 <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
             </Style>
