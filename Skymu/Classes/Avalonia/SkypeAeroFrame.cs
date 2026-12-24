@@ -9,6 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+// TODO make this modify the existing frame. this code basically uses a hack that overlays a new window frame over the existing one and then adds the title bar buttons and long icon, obviously that's a terrible system for many reasons although it seems to perform fineish on my Reloaded7 and stock Win11 machines, if we can somehow hook into Avalonia to edit the existing frame on Windows in place let's do it, I don't see why not tbh after all it's a real windowframe, just Avalonia being gay.
+
 using Avalonia.Controls;
 using Avalonia.Threading;
 using System;
