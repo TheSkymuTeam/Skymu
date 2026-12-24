@@ -56,9 +56,18 @@ namespace Skymu.Skype7
         protected override bool ResizesTabColumns => false;
         protected override bool KeepConversationOnTabSwitch => true;
 
-        static readonly SolidColorBrush TabBlue = new(Color.FromRgb(0x00, 0x95, 0xCC));
-        static readonly SolidColorBrush TabDark = new(Color.FromRgb(0x2B, 0x2B, 0x30));
-        static readonly SolidColorBrush ComposerHintBrush = new(Color.FromRgb(0x73, 0xD3, 0xF7));
+        private IBrush ThemeBrush(string key, IBrush fallback = null)
+        {
+            if (Application.Current != null &&
+                Application.Current.TryGetResource(key, ActualThemeVariant, out object resource) &&
+                resource is IBrush brush)
+                return brush;
+            return fallback ?? Brushes.Transparent;
+        }
+
+        private IBrush TabBlue => ThemeBrush("Metro.Text.Highlight");
+        private IBrush TabDark => ThemeBrush("Metro.Text.HighContrast");
+        private IBrush ComposerHintBrush => ThemeBrush("Metro.Text.LowContrast");
 
         public static readonly StyledProperty<Thickness> ChatContentMarginProperty =
             AvaloniaProperty.Register<Main, Thickness>(nameof(ChatContentMargin));
@@ -326,14 +335,14 @@ namespace Skymu.Skype7
         {
             base.MessageTextBox_Focused(sender, e);
             if (ComposerLine != null)
-                ComposerLine.Background = new SolidColorBrush(Color.FromRgb(0x00, 0xAF, 0xF0));
+                ComposerLine.Background = ThemeBrush("Accent");
         }
 
         protected override void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
         {
             base.MessageTextBox_Unfocused(sender, e);
             if (ComposerLine != null)
-                ComposerLine.Background = new SolidColorBrush(Color.FromRgb(0x66, 0xCF, 0xF6));
+                ComposerLine.Background = ThemeBrush("Metro.Text.Highlight");
             if (MessageTextBox?.Tag as string == "PLACEHOLDER")
                 MessageTextBox.Foreground = ComposerHintBrush;
         }
@@ -695,7 +704,7 @@ namespace Skymu.Skype7
             Fade(NameWash, 0, 270);
         }
 
-        private static readonly IBrush EmojiHotBrush = new SolidColorBrush(Color.FromRgb(0x00, 0xAF, 0xF0));
+        private IBrush EmojiHotBrush => ThemeBrush("Accent");
         private Border _emojiHot;
 
         private void Pill_Enter(object sender, PointerEventArgs e)
@@ -894,8 +903,8 @@ namespace Skymu.Skype7
         TextBlock _selEnd;
         int _selEndIndex;
         TranscriptSelectionOverlay _selectionOverlay;
-        static readonly IBrush TranscriptHighlight = new SolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD7));
-        static readonly IBrush TranscriptSelectedText = Brushes.White;
+        private IBrush TranscriptHighlight => ThemeBrush("Text.Hyperlink");
+        private IBrush TranscriptSelectedText => ThemeBrush("Text.VeryLowContrast");
 
         void HookTranscriptSelection()
         {
@@ -1112,7 +1121,7 @@ namespace Skymu.Skype7
                         raw,
                         new Typeface(block.FontFamily, block.FontStyle, block.FontWeight),
                         block.FontSize,
-                        TranscriptSelectedText,
+                        _main.TranscriptSelectedText,
                         TextAlignment.Left,
                         block.TextWrapping,
                         block.TextTrimming,
@@ -1126,7 +1135,7 @@ namespace Skymu.Skype7
                     foreach (Rect rect in layout.HitTestTextRange(start, length))
                     {
                         var drawn = rect.Translate(new Vector(origin.X, origin.Y));
-                        context.FillRectangle(TranscriptHighlight, drawn);
+                        context.FillRectangle(_main.TranscriptHighlight, drawn);
                         using (context.PushClip(new RoundedRect(drawn)))
                             layout.Draw(context, origin);
                     }
