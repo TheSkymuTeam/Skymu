@@ -9,6 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+// Todo pixel perfect accuracy, we own the whole frame so its eazy
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
