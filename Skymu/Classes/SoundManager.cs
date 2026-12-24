@@ -9,6 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+// TODO apparently the sound does not work on win7
+
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 using Skymu.Preferences;
