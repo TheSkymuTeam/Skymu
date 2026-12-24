@@ -9,6 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+// User directory API meant to work with the HTTP PHP server at skymu.app/directory/server.php (I think thats the path???). NOT THE OLD WEBSOCKET SERVER!! DO NOT HOOK THE WEBSOCKET SERVER UP TO THIS!
+
 using Skymu.Preferences;
 using System;
 using System.Net.Http;
