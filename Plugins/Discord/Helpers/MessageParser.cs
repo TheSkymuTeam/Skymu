@@ -75,8 +75,10 @@ namespace Discord.Helpers
 
             if (!isForwarded && messageType == 3)
                 return BuildCallNotice(message, messageId, sender, timestamp);
+            if (!isForwarded && messageType == 46)
+                return BuildPollClosedNotice(message, messageId, sender, timestamp);
 
-            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor, ParseReactions(message));
+            return new Message(messageId, sender, timestamp, content, media, parent, isForwarded, roleColor, ParseReactions(message), ParsePoll(message));
         }
 
         private static ConversationItem BuildCallNotice(JsonNode message, string messageId, User sender, DateTime timestamp)
@@ -377,6 +379,70 @@ namespace Discord.Helpers
             {
                 return null;
             }
+        }
+
+        public static Poll ParsePoll(JsonNode message)
+        {
+            if (!(message?["poll"] is JsonObject pollObj)) return null;
+            var poll = new Poll();
+            poll.Question = pollObj["question"]?["text"]?.GetValue<string>();
+            poll.AllowMultiselect = pollObj["allow_multiselect"]?.GetValue<bool>() ?? false;
+            var results = pollObj["results"] as JsonObject;
+            poll.IsClosed = results?["is_finalized"]?.GetValue<bool>() ?? false;
+            if (!poll.IsClosed)
+            {
+                string expiry = pollObj["expiry"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(expiry) && DateTime.TryParse(expiry, out DateTime exp) && exp <= DateTime.UtcNow)
+                    poll.IsClosed = true;
+            }
+            var counts = new Dictionary<int, (int count, bool me)>();
+            if (results?["answer_counts"] is JsonArray answerCounts)
+            {
+                foreach (JsonNode n in answerCounts)
+                {
+                    if (!(n is JsonObject o)) continue;
+                    int id = o["id"]?.GetValue<int>() ?? 0;
+                    int count = o["count"]?.GetValue<int>() ?? 0;
+                    bool me = o["me_voted"]?.GetValue<bool>() ?? false;
+                    counts[id] = (count, me);
+                }
+            }
+            if (pollObj["answers"] is JsonArray answers)
+            {
+                foreach (JsonNode n in answers)
+                {
+                    if (!(n is JsonObject o)) continue;
+                    int id = o["answer_id"]?.GetValue<int>() ?? 0;
+                    string text = o["poll_media"]?["text"]?.GetValue<string>();
+                    counts.TryGetValue(id, out var c);
+                    poll.Answers.Add(new PollAnswer { Id = id, Text = text, Votes = c.count, MeVoted = c.me });
+                }
+            }
+            return poll;
+        }
+
+        private static ConversationItem BuildPollClosedNotice(JsonNode message, string messageId, User sender, DateTime timestamp)
+        {
+            string pollName = null;
+            string winner = null;
+            int pct = 0;
+            Poll poll = ParsePoll(message);
+            if (poll != null)
+            {
+                pollName = poll.Question;
+                int total = 0;
+                foreach (var a in poll.Answers) total += a.Votes;
+                PollAnswer best = null;
+                foreach (var a in poll.Answers) { if (best == null || a.Votes > best.Votes) best = a; }
+                if (best != null)
+                {
+                    winner = best.Text;
+                    pct = total > 0 ? (int)Math.Round(best.Votes * 100.0 / total) : 0;
+                }
+            }
+            if (string.IsNullOrEmpty(pollName))
+                pollName = message["content"]?.GetValue<string>();
+            return new PollClosedNotice(sender, pollName, winner, pct, timestamp) { Identifier = messageId, Time = timestamp };
         }
 
         public static ObservableCollection<MessageReaction> ParseReactions(JsonNode message)

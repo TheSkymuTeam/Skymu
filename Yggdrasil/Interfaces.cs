@@ -254,4 +254,10 @@ namespace Yggdrasil
         Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction);
         Task<bool> RemoveReaction(Conversation conversation, string message_id, MessageReaction reaction);
     }
+
+    public interface IPolls
+    {
+        Task<bool> VotePoll(Conversation conversation, string message_id, IEnumerable<int> answer_ids);
+        Task<bool> RemovePollVote(Conversation conversation, string message_id, IEnumerable<int> answer_ids);
+    }
 }

@@ -33,7 +33,7 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile, IReactions
+    public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile, IReactions, IPolls
     {
         #region Variables and plugin metadata
         public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
@@ -2359,6 +2359,32 @@ namespace Discord
             if (reaction.IsCustom && !string.IsNullOrEmpty(reaction.EmojiId))
                 return (reaction.EmojiName ?? reaction.Emoji ?? "emoji") + ":" + reaction.EmojiId;
             return reaction.Emoji ?? reaction.EmojiName;
+        }
+
+        public async Task<bool> VotePoll(Conversation conversation, string message_id, IEnumerable<int> answer_ids)
+        {
+            if (conversation == null || string.IsNullOrEmpty(message_id) || answer_ids == null)
+                return false;
+            bool ok = true;
+            foreach (int id in answer_ids)
+            {
+                string resp = await Client.Send($"channels/{conversation.Identifier}/polls/{message_id}/answers/{id}", HttpMethod.Put, DiscordToken, new { }).ConfigureAwait(false);
+                ok = ok && resp != null && !resp.StartsWith("[API/");
+            }
+            return ok;
+        }
+
+        public async Task<bool> RemovePollVote(Conversation conversation, string message_id, IEnumerable<int> answer_ids)
+        {
+            if (conversation == null || string.IsNullOrEmpty(message_id) || answer_ids == null)
+                return false;
+            bool ok = true;
+            foreach (int id in answer_ids)
+            {
+                string resp = await Client.Send($"channels/{conversation.Identifier}/polls/{message_id}/answers/{id}", HttpMethod.Delete, DiscordToken, null).ConfigureAwait(false);
+                ok = ok && resp != null && !resp.StartsWith("[API/");
+            }
+            return ok;
         }
 
         #region Avatars

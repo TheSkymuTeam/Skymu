@@ -478,6 +478,56 @@ namespace Skymu.ViewModels
                 await reactions.AddReaction(SelectedConversation, message.Identifier, reaction);
         }
 
+        public async Task TogglePollVote(Message message, PollAnswer answer)
+        {
+            if (message == null || message.Poll == null || answer == null || SelectedConversation == null)
+                return;
+            if (string.IsNullOrEmpty(message.Identifier) || message.Identifier.StartsWith(SKYMU_SENDING))
+                return;
+            if (!(Universal.Plugin is IPolls polls))
+                return;
+            if (message.Poll.IsClosed)
+                return;
+            bool changed = false;
+            if (answer.MeVoted)
+            {
+                bool ok = await polls.RemovePollVote(SelectedConversation, message.Identifier, new[] { answer.Id });
+                if (ok)
+                {
+                    answer.MeVoted = false;
+                    answer.Votes = Math.Max(0, answer.Votes - 1);
+                    changed = true;
+                }
+            }
+            else
+            {
+                bool ok = await polls.VotePoll(SelectedConversation, message.Identifier, new[] { answer.Id });
+                if (ok)
+                {
+                    if (!message.Poll.AllowMultiselect)
+                    {
+                        foreach (var a in message.Poll.Answers)
+                        {
+                            if (a.MeVoted && a.Id != answer.Id)
+                            {
+                                a.MeVoted = false;
+                                a.Votes = Math.Max(0, a.Votes - 1);
+                            }
+                        }
+                    }
+                    answer.MeVoted = true;
+                    answer.Votes = answer.Votes + 1;
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                var conv = ConversationList.FirstOrDefault(c => c.Identifier == SelectedConversation.Identifier);
+                if (conv != null)
+                    Database.Messages.UpdatePoll(message.Identifier, conv, message.Poll);
+            }
+        }
+
         #endregion
 
         #region Init

@@ -906,6 +906,7 @@ namespace Skymu.Databases
                         awareness_liveState                     TEXT,
                         join_url                                TEXT,
                         reaction_thread                         TEXT,
+                        poll_thread                             TEXT,
                         parent_thread                           TEXT,
                         consumption_horizon_rid                 INTEGER,
                         consumption_horizon_crc                 INTEGER,
@@ -1057,6 +1058,7 @@ namespace Skymu.Databases
                         language                        TEXT,
                         bots_settings                   TEXT,
                         reaction_thread                 TEXT,
+                        poll_thread                     TEXT,
                         content_flags                   INTEGER,
                         UNIQUE(pk_id, convo_id)
                     );
@@ -1255,6 +1257,12 @@ namespace Skymu.Databases
                         extprop_hide_from_history   INTEGER
                     );";
                 cmd.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand alter = connection.CreateCommand())
+            {
+                alter.CommandText = "ALTER TABLE Messages ADD COLUMN poll_thread TEXT;";
+                try { alter.ExecuteNonQuery(); } catch { }
             }
         }
         #endregion
@@ -2634,6 +2642,7 @@ namespace Skymu.Databases
                 public string PkId;
                 public string ParentId;
                 public string ReactionThread;
+                public string PollThread;
             }
 
             public List<ConversationItem> Read(Conversation conversation, int limit = 0)
@@ -2678,17 +2687,17 @@ namespace Skymu.Databases
                         cmd.CommandText =
                             limit > 0
                                 ? $@"SELECT type, author, from_username, from_dispname,
-                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
+                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread, poll_thread
          FROM (
              SELECT type, author, from_username, from_dispname,
-                    body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
+                    body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread, poll_thread
              FROM Messages
              WHERE convo_id = @convo_id{beforeClause}
              ORDER BY timestamp DESC{limitClause}
          )
          ORDER BY timestamp ASC;"
                                 : $@"SELECT type, author, from_username, from_dispname,
-                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread
+                body_xml, timestamp__ms, timestamp, pk_id, parent_id, reaction_thread, poll_thread
          FROM Messages
          WHERE convo_id = @convo_id{beforeClause}
          ORDER BY timestamp ASC;";
@@ -2717,7 +2726,8 @@ namespace Skymu.Databases
                                         ? null
                                         : reader.GetInt64(7).ToString(),
                                     ParentId = reader.IsDBNull(8) ? null : reader.GetString(8),
-                                    ReactionThread = reader.IsDBNull(9) ? null : reader.GetString(9)
+                                    ReactionThread = reader.IsDBNull(9) ? null : reader.GetString(9),
+                                    PollThread = reader.IsDBNull(10) ? null : reader.GetString(10)
                                 };
                                 rows.Add(row);
                                 if (row.PkId != null)
@@ -2757,7 +2767,7 @@ namespace Skymu.Databases
                         {
                             case 61:
                             case 68:
-                                var msg = new Message(row.PkId, sender, time, text: row.Body, reactions: DeserializeReactions(row.ReactionThread));
+                                var msg = new Message(row.PkId, sender, time, text: row.Body, reactions: DeserializeReactions(row.ReactionThread), poll: DeserializePoll(row.PollThread));
                                 if (row.PkId != null && attachmentMap.TryGetValue(row.PkId, out var attachments))
                                     msg.Attachments = attachments;
                                 if (row.ParentId != null)
@@ -2794,6 +2804,11 @@ namespace Skymu.Databases
                                 );
                                 break;
 
+                            case 46:
+                                DeserializePollClosed(row.Body, out string pollName, out string winner, out int pct);
+                                items.Add(new PollClosedNotice(sender, pollName, winner, pct, time));
+                                break;
+
                         }
                     }
                 }
@@ -2819,7 +2834,7 @@ namespace Skymu.Databases
                         cmd.CommandText =
                             @"
                 SELECT type, author, from_username, from_dispname,
-                       body_xml, timestamp__ms, timestamp, pk_id, reaction_thread
+                       body_xml, timestamp__ms, timestamp, pk_id, reaction_thread, poll_thread
                 FROM Messages WHERE pk_id = @pk_id AND convo_id = @convo_id LIMIT 1;";
                         cmd.Parameters.Add("@pk_id", SqliteType.Text).Value = pkId;
                         cmd.Parameters.Add("@convo_id", SqliteType.Integer).Value = convoId;
@@ -2839,6 +2854,7 @@ namespace Skymu.Databases
                             long tsSec = r.IsDBNull(6) ? 0 : r.GetInt64(6);
                             string pid = r.IsDBNull(7) ? null : r.GetString(7);
                             string reactionThread = r.IsDBNull(8) ? null : r.GetString(8);
+                            string pollThread = r.IsDBNull(9) ? null : r.GetString(9);
 
                             contactMap.TryGetValue(authorId ?? string.Empty, out User sender);
                             if (sender == null && authorId != null)
@@ -2851,7 +2867,7 @@ namespace Skymu.Databases
                                     ? DateTimeOffset.FromUnixTimeMilliseconds(tsMs).LocalDateTime
                                     : DateTimeOffset.FromUnixTimeSeconds(tsSec).LocalDateTime;
 
-                            return new Message(pid, sender, time, text: body, reactions: DeserializeReactions(reactionThread));
+                            return new Message(pid, sender, time, text: body, reactions: DeserializeReactions(reactionThread), poll: DeserializePoll(pollThread));
                         }
                     }
                 }
@@ -2860,6 +2876,94 @@ namespace Skymu.Databases
                     if (ownsConnection)
                         connection.Dispose();
                 }
+            }
+
+            private static string SerializePoll(Poll poll)
+            {
+                if (poll == null)
+                    return null;
+                var data = new Dictionary<string, object>
+                {
+                    ["question"] = poll.Question,
+                    ["is_closed"] = poll.IsClosed,
+                    ["allow_multiselect"] = poll.AllowMultiselect,
+                    ["answers"] = (poll.Answers ?? new ObservableCollection<PollAnswer>()).Select(a => new Dictionary<string, object>
+                    {
+                        ["id"] = a.Id,
+                        ["text"] = a.Text,
+                        ["votes"] = a.Votes,
+                        ["me_voted"] = a.MeVoted
+                    }).ToList()
+                };
+                return JsonSerializer.Serialize(data);
+            }
+
+            private static Poll DeserializePoll(string value)
+            {
+                if (string.IsNullOrEmpty(value))
+                    return null;
+                try
+                {
+                    using (JsonDocument doc = JsonDocument.Parse(value))
+                    {
+                        JsonElement root = doc.RootElement;
+                        if (root.ValueKind != JsonValueKind.Object)
+                            return null;
+                        var poll = new Poll();
+                        if (root.TryGetProperty("question", out var q) && q.ValueKind == JsonValueKind.String) poll.Question = q.GetString();
+                        if (root.TryGetProperty("is_closed", out var ic) && (ic.ValueKind == JsonValueKind.True || ic.ValueKind == JsonValueKind.False)) poll.IsClosed = ic.GetBoolean();
+                        if (root.TryGetProperty("allow_multiselect", out var am) && (am.ValueKind == JsonValueKind.True || am.ValueKind == JsonValueKind.False)) poll.AllowMultiselect = am.GetBoolean();
+                        if (root.TryGetProperty("answers", out var answers) && answers.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (JsonElement el in answers.EnumerateArray())
+                            {
+                                var a = new PollAnswer();
+                                if (el.TryGetProperty("id", out var id) && id.TryGetInt32(out int idv)) a.Id = idv;
+                                if (el.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String) a.Text = text.GetString();
+                                if (el.TryGetProperty("votes", out var votes) && votes.TryGetInt32(out int vv)) a.Votes = vv;
+                                if (el.TryGetProperty("me_voted", out var me) && (me.ValueKind == JsonValueKind.True || me.ValueKind == JsonValueKind.False)) a.MeVoted = me.GetBoolean();
+                                poll.Answers.Add(a);
+                            }
+                        }
+                        return poll;
+                    }
+                }
+                catch { }
+                return null;
+            }
+
+            private static string SerializePollClosed(PollClosedNotice notice)
+            {
+                if (notice == null)
+                    return null;
+                return JsonSerializer.Serialize(new Dictionary<string, object>
+                {
+                    ["poll_name"] = notice.PollName,
+                    ["winning_answer"] = notice.WinningAnswer,
+                    ["winning_percentage"] = notice.WinningPercentage
+                });
+            }
+
+            private static void DeserializePollClosed(string value, out string pollName, out string winner, out int pct)
+            {
+                pollName = null;
+                winner = null;
+                pct = 0;
+                if (string.IsNullOrEmpty(value))
+                    return;
+                try
+                {
+                    using (JsonDocument doc = JsonDocument.Parse(value))
+                    {
+                        JsonElement root = doc.RootElement;
+                        if (root.ValueKind != JsonValueKind.Object)
+                            return;
+                        if (root.TryGetProperty("poll_name", out var pn) && pn.ValueKind == JsonValueKind.String) pollName = pn.GetString();
+                        if (root.TryGetProperty("winning_answer", out var wa) && wa.ValueKind == JsonValueKind.String) winner = wa.GetString();
+                        if (root.TryGetProperty("winning_percentage", out var wp) && wp.TryGetInt32(out int p)) pct = p;
+                    }
+                }
+                catch { }
             }
 
             private static string SerializeReactions(ObservableCollection<MessageReaction> reactions)
@@ -2963,7 +3067,7 @@ namespace Skymu.Databases
                         pk_id, remote_id, parent_id, timestamp__ms, 
                         identities, leavereason, chatmsg_status, body_is_rawxml,
                         edited_by, edited_timestamp, sending_status, consumption_status,
-                        reaction_thread
+                        reaction_thread, poll_thread
                     )
                     VALUES (
                         @is_permanent, @chatname, @timestamp, @author, @from_dispname, @from_username,
@@ -2971,7 +3075,7 @@ namespace Skymu.Databases
                         @pk_id, @remote_id, @parent_id, @timestamp__ms, 
                         NULL, NULL, 4, 0,
                         NULL, NULL, 2, 0,
-                        @reaction_thread
+                        @reaction_thread, @poll_thread
                     )
                     ON CONFLICT(pk_id, convo_id) DO UPDATE SET
                         timestamp       = excluded.timestamp,
@@ -2983,7 +3087,8 @@ namespace Skymu.Databases
                         type            = excluded.type,
                         timestamp__ms   = excluded.timestamp__ms,
                         parent_id       = excluded.parent_id,
-                        reaction_thread = excluded.reaction_thread";
+                        reaction_thread = excluded.reaction_thread,
+                        poll_thread     = excluded.poll_thread";
 
                             cmd.Parameters.Add("@is_permanent", SqliteType.Integer);
                             cmd.Parameters.Add("@chatname", SqliteType.Text);
@@ -3001,6 +3106,7 @@ namespace Skymu.Databases
                             cmd.Parameters.Add("@parent_id", SqliteType.Integer);
                             cmd.Parameters.Add("@timestamp__ms", SqliteType.Integer);
                             cmd.Parameters.Add("@reaction_thread", SqliteType.Text);
+                            cmd.Parameters.Add("@poll_thread", SqliteType.Text);
 
                             foreach (ConversationItem item in items)
                             {
@@ -3050,6 +3156,8 @@ namespace Skymu.Databases
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
                                     cmd.Parameters["@reaction_thread"].Value =
                                         (object)SerializeReactions(message.Reactions) ?? DBNull.Value;
+                                    cmd.Parameters["@poll_thread"].Value =
+                                        (object)SerializePoll(message.Poll) ?? DBNull.Value;
                                 }
                                 else if (item is CallStartedNotice callStarted)
                                 {
@@ -3083,6 +3191,7 @@ namespace Skymu.Databases
                                     cmd.Parameters["@parent_id"].Value = DBNull.Value;
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
                                     cmd.Parameters["@reaction_thread"].Value = DBNull.Value;
+                                    cmd.Parameters["@poll_thread"].Value = DBNull.Value;
                                 }
                                 else if (item is CallEndedNotice callEnded)
                                 {
@@ -3117,6 +3226,44 @@ namespace Skymu.Databases
                                     cmd.Parameters["@parent_id"].Value = DBNull.Value;
                                     cmd.Parameters["@timestamp__ms"].Value = tsMs;
                                     cmd.Parameters["@reaction_thread"].Value = DBNull.Value;
+                                    cmd.Parameters["@poll_thread"].Value = DBNull.Value;
+                                }
+                                else if (item is PollClosedNotice pollClosed)
+                                {
+                                    long tsSeconds = new DateTimeOffset(
+                                        pollClosed.Time
+                                    ).ToUnixTimeSeconds();
+                                    long tsMs = new DateTimeOffset(
+                                        pollClosed.Time
+                                    ).ToUnixTimeMilliseconds();
+
+                                    cmd.Parameters["@is_permanent"].Value = 1;
+                                    cmd.Parameters["@chatname"].Value = DBNull.Value;
+                                    cmd.Parameters["@timestamp"].Value = tsSeconds;
+                                    cmd.Parameters["@author"].Value =
+                                        (
+                                            object
+                                        )ConvertIdentifier(pollClosed.Author?.Identifier ?? string.Empty)
+                                        ?? DBNull.Value;
+                                    cmd.Parameters["@from_dispname"].Value =
+                                        (object)pollClosed.Author?.DisplayName ?? DBNull.Value;
+                                    cmd.Parameters["@from_username"].Value =
+                                        (object)pollClosed.Author?.Username ?? DBNull.Value;
+                                    cmd.Parameters["@chatmsg_type"].Value = 18;
+                                    cmd.Parameters["@body_xml"].Value =
+                                        (object)SerializePollClosed(pollClosed) ?? DBNull.Value;
+                                    cmd.Parameters["@dialog_partner"].Value =
+                                        (object)ConvertIdentifier(conversation.Identifier) ?? DBNull.Value;
+                                    cmd.Parameters["@convo_id"].Value = conversation_incremental_id;
+                                    cmd.Parameters["@type"].Value = 46;
+                                    cmd.Parameters["@pk_id"].Value =
+                                        (object)item.Identifier ?? DBNull.Value;
+                                    cmd.Parameters["@remote_id"].Value =
+                                        (object)item.Identifier ?? DBNull.Value;
+                                    cmd.Parameters["@parent_id"].Value = DBNull.Value;
+                                    cmd.Parameters["@timestamp__ms"].Value = tsMs;
+                                    cmd.Parameters["@reaction_thread"].Value = DBNull.Value;
+                                    cmd.Parameters["@poll_thread"].Value = DBNull.Value;
                                 }
                                 else
                                 {
@@ -3193,6 +3340,23 @@ namespace Skymu.Databases
                         @"UPDATE Messages SET reaction_thread = @reaction_thread
                           WHERE pk_id = @pk_id AND convo_id = (SELECT id FROM Conversations WHERE conversation_id = @conversation_id LIMIT 1);";
                     cmd.Parameters.Add("@reaction_thread", SqliteType.Text).Value = (object)SerializeReactions(reactions) ?? DBNull.Value;
+                    cmd.Parameters.Add("@pk_id", SqliteType.Text).Value = (object)messageId ?? DBNull.Value;
+                    cmd.Parameters.Add("@conversation_id", SqliteType.Text).Value = (object)ConvertIdentifier(conversation.Identifier) ?? DBNull.Value;
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+
+            public bool UpdatePoll(string messageId, Conversation conversation, Poll poll)
+            {
+                if (string.IsNullOrEmpty(messageId) || conversation == null)
+                    return false;
+                using (SqliteConnection connection = _db.CreateConnection())
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText =
+                        @"UPDATE Messages SET poll_thread = @poll_thread
+                          WHERE pk_id = @pk_id AND convo_id = (SELECT id FROM Conversations WHERE conversation_id = @conversation_id LIMIT 1);";
+                    cmd.Parameters.Add("@poll_thread", SqliteType.Text).Value = (object)SerializePoll(poll) ?? DBNull.Value;
                     cmd.Parameters.Add("@pk_id", SqliteType.Text).Value = (object)messageId ?? DBNull.Value;
                     cmd.Parameters.Add("@conversation_id", SqliteType.Text).Value = (object)ConvertIdentifier(conversation.Identifier) ?? DBNull.Value;
                     return cmd.ExecuteNonQuery() > 0;

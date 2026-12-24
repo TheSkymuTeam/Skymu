@@ -625,6 +625,7 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
+                        <controls:PollControl Margin="0,4,0,0" Poll="{Binding Poll}" IsVisible="{Binding Poll, Converter={StaticResource NullDependentVisibilityConverter}}" />
                         <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -764,6 +765,7 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
+                        <controls:PollControl Margin="0,4,0,0" Poll="{Binding Poll}" IsVisible="{Binding Poll, Converter={StaticResource NullDependentVisibilityConverter}}" />
                         <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -829,6 +831,24 @@
                     Grid.Column="1"
                     Foreground="{DynamicResource Text.LowContrast}"
                     Text="{Binding Duration, StringFormat='Call ended, duration: {0}'}" />
+                <TextBlock
+                    Grid.Column="2"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Foreground="{DynamicResource Text.LowContrast}"
+                    Text="{Binding Time, StringFormat=h:mm tt}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type yggdrasil:PollClosedNotice}">
+            <Grid Margin="0,9.5,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="114" />
+                    <ColumnDefinition Width="430" />
+                    <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Foreground="{DynamicResource Text.LowContrast}" TextWrapping="Wrap">
+                    <Run Text="{Binding Author.DisplayName}" /><Run Text="&apos;s poll &quot;" /><Run Text="{Binding PollName}" /><Run Text="&quot; has closed. Winner: " /><Run Text="{Binding WinningAnswer}" /><Run Text=" (" /><Run Text="{Binding WinningPercentage}" /><Run Text="%)" />
+                </TextBlock>
                 <TextBlock
                     Grid.Column="2"
                     HorizontalAlignment="Left"

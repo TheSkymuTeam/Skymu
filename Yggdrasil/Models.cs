@@ -643,6 +643,125 @@ namespace Yggdrasil.Models
         public string ConversationId { get; set; } // Identifier of the conversation that the item is in
     }
 
+    public class PollAnswer : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private int _id;
+        private string _text;
+        private int _votes;
+        private bool _meVoted;
+
+        public int Id
+        {
+            get => _id;
+            set
+            {
+                if (_id == value) return;
+                _id = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Id)));
+            }
+        }
+
+        public string Text
+        {
+            get => _text;
+            set
+            {
+                if (_text == value) return;
+                _text = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Text)));
+            }
+        }
+
+        public int Votes
+        {
+            get => _votes;
+            set
+            {
+                if (_votes == value) return;
+                _votes = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Votes)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VoteLabel)));
+            }
+        }
+
+        public bool MeVoted
+        {
+            get => _meVoted;
+            set
+            {
+                if (_meVoted == value) return;
+                _meVoted = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MeVoted)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VoteLabel)));
+            }
+        }
+
+        public string VoteLabel
+        {
+            get
+            {
+                if (MeVoted)
+                    return Votes == 1 ? "1 vote, including me" : Votes + " votes, including me";
+                return Votes == 1 ? "1 vote" : Votes + " votes";
+            }
+        }
+    }
+
+    public class Poll : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private string _question;
+        private bool _isClosed;
+        private bool _allowMultiselect;
+        private ObservableCollection<PollAnswer> _answers = new ObservableCollection<PollAnswer>();
+
+        public string Question
+        {
+            get => _question;
+            set
+            {
+                if (_question == value) return;
+                _question = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Question)));
+            }
+        }
+
+        public bool IsClosed
+        {
+            get => _isClosed;
+            set
+            {
+                if (_isClosed == value) return;
+                _isClosed = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsClosed)));
+            }
+        }
+
+        public bool AllowMultiselect
+        {
+            get => _allowMultiselect;
+            set
+            {
+                if (_allowMultiselect == value) return;
+                _allowMultiselect = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AllowMultiselect)));
+            }
+        }
+
+        public ObservableCollection<PollAnswer> Answers
+        {
+            get => _answers;
+            set
+            {
+                _answers = value ?? new ObservableCollection<PollAnswer>();
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Answers)));
+            }
+        }
+    }
+
     public class MessageReaction : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
@@ -733,6 +852,7 @@ namespace Yggdrasil.Models
         public uint RoleColor { get; set; }
 
         public ObservableCollection<MessageReaction> Reactions { get; set; }
+        public Poll Poll { get; set; }
 
         public string PreviousMessageIdentifier { get; set; } // TODO: TO BE REMOVED!!
         public bool PreviousMessageIsAction { get; set; } // TODO: REMOVE THIS TOO!!!
@@ -746,7 +866,8 @@ namespace Yggdrasil.Models
             Message parent_message = null,
             bool is_forwarded = false,
             uint role_color = 0,
-            ObservableCollection<MessageReaction> reactions = null
+            ObservableCollection<MessageReaction> reactions = null,
+            Poll poll = null
         )
         {
             Identifier = identifier;
@@ -758,6 +879,7 @@ namespace Yggdrasil.Models
             IsForwarded = is_forwarded;
             RoleColor = role_color;
             Reactions = reactions ?? new ObservableCollection<MessageReaction>();
+            Poll = poll;
         }
     }
 
@@ -772,9 +894,10 @@ namespace Yggdrasil.Models
             Message parent_message = null,
             bool is_forwarded = false,
             uint role_color = 0,
-            ObservableCollection<MessageReaction> reactions = null
+            ObservableCollection<MessageReaction> reactions = null,
+            Poll poll = null
         )
-            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded, role_color, reactions) { }
+            : base(identifier, sender, time, text, attachments, parent_message, is_forwarded, role_color, reactions, poll) { }
     }
 
     public class CallStartedNotice : ConversationItem
@@ -807,6 +930,23 @@ namespace Yggdrasil.Models
             Duration = duration;
             Time = time;
             IsVideoCall = is_video_call;
+        }
+    }
+
+    public class PollClosedNotice : ConversationItem
+    {
+        public User Author { get; set; }
+        public string PollName { get; set; }
+        public string WinningAnswer { get; set; }
+        public int WinningPercentage { get; set; }
+
+        public PollClosedNotice(User author, string poll_name, string winning_answer, int winning_percentage, DateTime time)
+        {
+            Author = author;
+            PollName = poll_name;
+            WinningAnswer = winning_answer;
+            WinningPercentage = winning_percentage;
+            Time = time;
         }
     }
 
