@@ -9,6 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+// Ts is basically just a drop in, XAML and code behind replacement for microdick's Properties.Settings thing except it actually writes to a standard XML config file like a normal person ... -omega
+
 using Skymu.Enumerations;
 using System;
 using System.Collections.Generic;
