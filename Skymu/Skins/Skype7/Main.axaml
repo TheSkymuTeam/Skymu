@@ -69,17 +69,6 @@
                                 Background="{DynamicResource Metro.Background.Tinted}"
                                 BorderBrush="{DynamicResource EmojiFlyout.Border}"
                                 BorderThickness="1">
-                                <Border.BoxShadow>
-                                    <BoxShadows>
-                                        <BoxShadow
-                                            Blur="7"
-                                            Color="{DynamicResource Avatar.Shadow}"
-                                            OffsetX="2"
-                                            OffsetY="2"
-                                            Spread="0" />
-                                    </BoxShadows>
-                                </Border.BoxShadow>
-
                                 <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
                             </Border>
                         </Grid>

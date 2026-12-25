@@ -17,31 +17,40 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:forms="clr-namespace:Skymu.Forms"
-    xmlns:gif="using:Avalonia.Labs.Gif"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     d:DesignHeight="504"
     d:DesignWidth="1116"
     mc:Ignorable="d">
 
     <UserControl.Resources>
-        <DrawingImage x:Key="CommunityAdCloseDrawing">
-            <DrawingImage.Drawing>
-                <DrawingGroup>
-                    <GeometryDrawing
-                        Brush="#E6FFFFFF"
-                        Geometry="M 2,0 H 18 A 2,2 0 0 1 20,2 V 18 A 2,2 0 0 1 18,20 H 2 A 2,2 0 0 1 0,18 V 2 A 2,2 0 0 1 2,0 Z" />
-                    <GeometryDrawing Geometry="M 6,6 L 14,14 M 14,6 L 6,14">
-                        <GeometryDrawing.Pen>
-                            <Pen
-                                Brush="#FF465258"
-                                EndLineCap="Round"
-                                StartLineCap="Round"
-                                Thickness="2" />
-                        </GeometryDrawing.Pen>
-                    </GeometryDrawing>
-                </DrawingGroup>
-            </DrawingImage.Drawing>
-        </DrawingImage>
+        <ControlTheme x:Key="CommunityAdCloseButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Metro.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10">
+                            <Path
+                                Width="10"
+                                Height="10"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="M 0,0 L 10,10 M 10,0 L 0,10"
+                                Stroke="{DynamicResource Text.MediumContrast}"
+                                StrokeThickness="1.5" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </ControlTheme>
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -72,26 +81,13 @@
                         IsVisible="False"
                         Stretch="Fill"
                         Tapped="CommunityAdImage_Tapped" />
-                    <gif:GifImage
-                        x:Name="LeaderAdGif"
-                        Cursor="Hand"
-                        IsVisible="False"
-                        Stretch="Fill"
-                        Tapped="CommunityAdImage_Tapped" />
                     <Button
                         x:Name="LeaderAdCloseButton"
-                        Width="20"
-                        Height="20"
                         Margin="0,4,4,0"
-                        Padding="0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="CommunityAdClose_Click"
-                        CornerRadius="2">
-                        <Image Width="20" Height="20" Source="{DynamicResource CommunityAdCloseDrawing}" />
-                    </Button>
+                        Theme="{StaticResource CommunityAdCloseButton}"
+                        Click="CommunityAdClose_Click" />
                 </Grid>
             </Border>
 
@@ -260,7 +256,7 @@
 
         <Border
             Grid.Column="1"
-            BorderBrush="#D0D0D0"
+            BorderBrush="{DynamicResource Metro.Border}"
             BorderThickness="1,0,0,0">
             <Border
                 x:Name="ToasterAdHost"
@@ -280,32 +276,20 @@
                         IsVisible="False"
                         Stretch="Fill"
                         Tapped="CommunityAdImage_Tapped" />
-                    <gif:GifImage
-                        x:Name="ToasterAdGif"
-                        Cursor="Hand"
-                        IsVisible="False"
-                        Stretch="Fill"
-                        Tapped="CommunityAdImage_Tapped" />
                     <Button
                         x:Name="ToasterAdCloseButton"
-                        Width="20"
-                        Height="20"
                         Margin="0,4,4,0"
-                        Padding="0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="CommunityAdClose_Click"
-                        CornerRadius="2">
-                        <Image Width="20" Height="20" Source="{DynamicResource CommunityAdCloseDrawing}" />
-                    </Button>
+                        Theme="{StaticResource CommunityAdCloseButton}"
+                        Click="CommunityAdClose_Click" />
                 </Grid>
             </Border>
         </Border>
 
         <Grid
             x:Name="LightboxAdOverlay"
+            Grid.ColumnSpan="2"
             IsVisible="False"
             Background="#66000000"
             Tapped="LightboxAdOverlay_Tapped">
@@ -327,26 +311,13 @@
                         IsVisible="False"
                         Stretch="Fill"
                         Tapped="CommunityAdImage_Tapped" />
-                    <gif:GifImage
-                        x:Name="LightboxAdGif"
-                        Cursor="Hand"
-                        IsVisible="False"
-                        Stretch="Fill"
-                        Tapped="CommunityAdImage_Tapped" />
                     <Button
                         x:Name="LightboxAdCloseButton"
-                        Width="20"
-                        Height="20"
                         Margin="0,4,4,0"
-                        Padding="0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="CommunityAdClose_Click"
-                        CornerRadius="2">
-                        <Image Width="20" Height="20" Source="{DynamicResource CommunityAdCloseDrawing}" />
-                    </Button>
+                        Theme="{StaticResource CommunityAdCloseButton}"
+                        Click="CommunityAdClose_Click" />
                 </Grid>
             </Border>
         </Grid>

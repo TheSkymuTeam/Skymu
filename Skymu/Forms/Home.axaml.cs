@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Labs.Gif;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Skymu.Preferences;
@@ -46,6 +47,7 @@ namespace Skymu.Forms
         private CancellationTokenSource _adLoadCts;
         private string _currentAdLink;
         private MemoryStream _adImageStream;
+        private GifImage _activeAdGif;
 
         // EVENTS TO HOOK INTO TODO(omega): Hook into these in MainWindow base class
 
@@ -218,6 +220,15 @@ namespace Skymu.Forms
 
         private async Task LoadCommunityAd()
         {
+            if (Settings.EnableAdBlock)
+            {
+                _adLoadCts?.Cancel();
+                _adLoadCts?.Dispose();
+                _adLoadCts = null;
+                ClearCommunityAd();
+                return;
+            }
+
             _adLoadCts?.Cancel();
             _adLoadCts?.Dispose();
             CancellationTokenSource cts = new CancellationTokenSource();
@@ -319,26 +330,24 @@ namespace Skymu.Forms
         private void ShowCommunityAd(string dimension, string format, string link, byte[] bytes)
         {
             ClearCommunityAd();
+            if (Settings.EnableAdBlock)
+                return;
 
             Control host;
             Image image;
-            GifImage gif;
             switch (dimension)
             {
                 case "650x90":
                     host = LeaderAdHost;
                     image = LeaderAdImage;
-                    gif = LeaderAdGif;
                     break;
                 case "300x250":
                     host = ToasterAdHost;
                     image = ToasterAdImage;
-                    gif = ToasterAdGif;
                     break;
                 case "640x420":
                     host = LightboxAdOverlay;
                     image = LightboxAdImage;
-                    gif = LightboxAdGif;
                     break;
                 default:
                     return;
@@ -347,15 +356,22 @@ namespace Skymu.Forms
             _adImageStream = new MemoryStream(bytes, writable: false);
             if (format.Equals("gif", StringComparison.OrdinalIgnoreCase))
             {
-                gif.Source = _adImageStream;
-                gif.IsVisible = true;
+                Panel container = (Panel)image.Parent;
+                GifImage gif = new GifImage
+                {
+                    Source = _adImageStream,
+                    Stretch = Stretch.Fill,
+                    Cursor = new Cursor(StandardCursorType.Hand)
+                };
+                gif.Tapped += CommunityAdImage_Tapped;
+                container.Children.Add(gif);
+                _activeAdGif = gif;
                 image.IsVisible = false;
             }
             else
             {
                 image.Source = new Bitmap(_adImageStream);
                 image.IsVisible = true;
-                gif.IsVisible = false;
             }
 
             _currentAdLink = link;
@@ -364,6 +380,14 @@ namespace Skymu.Forms
 
         private void ClearCommunityAd()
         {
+            if (_activeAdGif != null)
+            {
+                if (_activeAdGif.Parent is Panel container)
+                    container.Children.Remove(_activeAdGif);
+                _activeAdGif.Tapped -= CommunityAdImage_Tapped;
+                _activeAdGif = null;
+            }
+
             LeaderAdHost.IsVisible = false;
             ToasterAdHost.IsVisible = false;
             LightboxAdOverlay.IsVisible = false;
@@ -371,9 +395,6 @@ namespace Skymu.Forms
             LeaderAdImage.Source = null;
             ToasterAdImage.Source = null;
             LightboxAdImage.Source = null;
-            LeaderAdGif.Source = null;
-            ToasterAdGif.Source = null;
-            LightboxAdGif.Source = null;
 
             _adImageStream?.Dispose();
             _adImageStream = null;
