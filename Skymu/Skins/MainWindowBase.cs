@@ -853,7 +853,7 @@ namespace Skymu.Theming
                 _currentUserHandler = (ss, ee) =>
                 {
                     if (ee.PropertyName == nameof(User.ConnectionStatus) && StatusIcon != null)
-                        Dispatcher.UIThread.Invoke(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
+                        Dispatcher.UIThread.Post(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
                 };
                 Universal.CurrentUser.PropertyChanged += _currentUserHandler;
                 if (ExtrasMenu != null && Universal.Plugin is IExtras iep)
