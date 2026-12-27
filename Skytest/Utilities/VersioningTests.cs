@@ -19,32 +19,32 @@ namespace Skytest.Utilities
         [Fact]
         public void ReleaseTag_NormalParsing() 
         {
-            var info = new BuildInfo("11.22.33", "Alpha", "Beta");
+            var info = new BuildInfo("11.22.33", "FancyCodeName");
             Assert.Equal(11, info.Major);
             Assert.Equal(22, info.Update);
             Assert.Equal(33, info.Revision);
             Assert.False(info.IsBeta);
-            Assert.Equal("Alpha Beta", info.GetCodeName());
+            Assert.Equal("FancyCodeName", info.GetCodeName());
             Assert.Equal("11.22.33", info.GetVersionString());
         }
         
         [Fact]
         public void ReleaseTag_PatchedParsing() 
         {
-            var info = new BuildInfo("11.22.33-44", "Alpha", "Beta");
+            var info = new BuildInfo("11.22.33-44", "FancyCodeName");
             Assert.Equal(11, info.Major);
             Assert.Equal(22, info.Update);
             Assert.Equal(33, info.Revision);
             Assert.Equal(44, info.Patch);
             Assert.False(info.IsBeta);
-            Assert.Equal("Alpha Beta", info.GetCodeName());
+            Assert.Equal("FancyCodeName", info.GetCodeName());
             Assert.Equal("11.22.33-44", info.GetVersionString());
         }
 
         [Fact]
         public void BetaTag_NormalParsing() 
         {
-            var info = new BuildInfo("1.2.3b4", "Alpha", "Beta");
+            var info = new BuildInfo("1.2.3b4", "FancyCodeName");
             Assert.True(info.IsBeta);
             Assert.Equal(4, info.BetaNumber);
             Assert.Equal("1.2.3b4", info.GetVersionString());
@@ -53,7 +53,7 @@ namespace Skytest.Utilities
         [Fact]
         public void BetaTag_FirstParsing() // By first parsing, we mean like 1.2.3b0.
         {
-            var info = new BuildInfo("1.2.3b", "Alpha", "Beta");
+            var info = new BuildInfo("1.2.3b", "FancyCodeName");
             Assert.True(info.IsBeta);
             Assert.False(info.IsReleaseCandidate);
             Assert.Equal(0, info.BetaNumber);
@@ -63,7 +63,7 @@ namespace Skytest.Utilities
         [Fact]
         public void RCTag_NormalParsing() 
         {
-            var info = new BuildInfo("1.2.3rc4", "Alpha", "Beta");
+            var info = new BuildInfo("1.2.3rc4", "FancyCodeName");
             Assert.True(info.IsReleaseCandidate);
             Assert.False(info.IsBeta);
             Assert.Equal(4, info.BetaNumber);
@@ -73,7 +73,7 @@ namespace Skytest.Utilities
         [Fact]
         public void RCTag_FirstParsing() // By first parsing, we mean like 1.2.3b0.
         {
-            var info = new BuildInfo("1.2.3rc", "Alpha", "Beta");
+            var info = new BuildInfo("1.2.3rc", "FancyCodeName");
             Assert.True(info.IsReleaseCandidate);
             Assert.False(info.IsBeta);
             Assert.Equal(0, info.BetaNumber);
@@ -83,19 +83,19 @@ namespace Skytest.Utilities
         [Fact]
         public void LegacyReleaseTag_ParsesNumbers()
         {
-            var info = new BuildInfo("v1.2.3", "Alpha", "Beta");
+            var info = new BuildInfo("v1.2.3", "FancyCodeName");
             Assert.Equal(1, info.Major);
             Assert.Equal(2, info.Update);
             Assert.Equal(3, info.Revision);
             Assert.False(info.IsBeta);
-            Assert.Equal("Alpha Beta", info.GetCodeName());
+            Assert.Equal("FancyCodeName", info.GetCodeName());
             Assert.Equal("v1.2.3", info.GetLegacyVersionString());
         }
 
         [Fact]
         public void LegacyBetaTag_ParsesNumber()
         {
-            var info = new BuildInfo("b1.2.3:4", "Alpha", "Beta");
+            var info = new BuildInfo("b1.2.3:4", "FancyCodeName");
             Assert.True(info.IsBeta);
             Assert.Equal(4, info.BetaNumber);
             Assert.Equal("b1.2.3:4", info.GetLegacyVersionString());
@@ -104,7 +104,7 @@ namespace Skytest.Utilities
         [Fact]
         public void LegacyShortTag_DefaultsMissingParts() // Short tags are still supported, but goes into the legacy parser instead.
         {
-            var info = new BuildInfo("2", "Alpha", "Beta");
+            var info = new BuildInfo("2", "FancyCodeName");
             Assert.Equal(2, info.Major);
             Assert.Equal(0, info.Update);
             Assert.Equal(0, info.Revision);
@@ -113,15 +113,15 @@ namespace Skytest.Utilities
         [Fact]
         public void GetLegacyVersionString_CanOmitDecoration()
         {
-            var info = new BuildInfo("v1.2.3", "Alpha", "Beta");
+            var info = new BuildInfo("v1.2.3", "FancyCodeName");
             Assert.Equal("1.2.3", info.GetLegacyVersionString(false));
         }
 
         [Fact]
         public void IsNewerThan_ComparesComponents()
         {
-            var latest = new BuildInfo("v2.0.0", "A", "B");
-            var older = new BuildInfo("v1.9.9", "A", "B");
+            var latest = new BuildInfo("v2.0.0", "FancyCodeName");
+            var older = new BuildInfo("v1.9.9", "FancyCodeName");
             Assert.True(latest.IsNewerThan(older));
             Assert.False(older.IsNewerThan(latest));
             Assert.True(latest.IsNewerThan(null));
@@ -130,8 +130,8 @@ namespace Skytest.Utilities
         [Fact]
         public void IsNewerThan_ReleaseBeatsBetaOfSameVersion()
         {
-            var release = new BuildInfo("v1.0.0", "A", "B");
-            var beta = new BuildInfo("b1.0.0:1", "A", "B");
+            var release = new BuildInfo("v1.0.0", "FancyCodeName");
+            var beta = new BuildInfo("b1.0.0:1", "FancyCodeName");
             Assert.True(release.IsNewerThan(beta));
             Assert.False(beta.IsNewerThan(release));
         }
@@ -139,8 +139,8 @@ namespace Skytest.Utilities
         [Fact]
         public void IsNewerThan_BetaNumberIsConsidered()
         {
-            var newer = new BuildInfo("b1.0.0:2", "A", "B");
-            var older = new BuildInfo("b1.0.0:1", "A", "B");
+            var newer = new BuildInfo("b1.0.0:2", "FancyCodeName");
+            var older = new BuildInfo("b1.0.0:1", "FancyCodeName");
             Assert.True(newer.IsNewerThan(older));
         }
 

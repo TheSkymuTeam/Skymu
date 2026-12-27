@@ -35,8 +35,6 @@ namespace Skymu.Forms
     public partial class Home : UserControl, IDisposable
     {
         private const int MaxTopContacts = 10;
-        private const string CommunityAdsManifestUrl = "https://www.skymu.app/ads/list.json";
-        private const string CommunityAdsImageBaseUrl = "https://www.skymu.app/ads/";
         private static readonly string[] CommunityAdDimensions = { "300x250", "640x420", "650x90" };
 
         private readonly User _user;
@@ -237,7 +235,7 @@ namespace Skymu.Forms
             try
             {
                 string json = await Universal.SkymuHttpClient.GetStringAsync(
-                    $"{CommunityAdsManifestUrl}?v={DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                    $"{Universal.SKYMU_WEBSERVICES_ADS + "/list.json" }?v={DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
                     cts.Token
                 ).ConfigureAwait(false);
 
@@ -313,7 +311,7 @@ namespace Skymu.Forms
 
                 var chosen = eligible[random.Next(eligible.Count)];
                 string slug = Regex.Replace(chosen.Name.ToLowerInvariant(), @"\s+", "-");
-                string url = $"{CommunityAdsImageBaseUrl}{chosenDimension}/{slug}.{chosen.Format}";
+                string url = $"{Universal.SKYMU_WEBSERVICES_ADS}/{chosenDimension}/{slug}.{chosen.Format}";
                 byte[] bytes = await Universal.SkymuHttpClient.GetByteArrayAsync(url, cts.Token).ConfigureAwait(false);
 
                 if (cts.IsCancellationRequested)

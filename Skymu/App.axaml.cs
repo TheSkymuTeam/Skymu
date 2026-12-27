@@ -60,10 +60,9 @@ namespace Skymu
         public static readonly BuildInfo BUILD_INFO = new BuildInfo(
             major: 0,
             update: 5,
-            revision: 4,
+            revision: 5,
             patch: 0,
-            update_name: "Festive",
-            revision_name: "Eggnog",
+            codename: "Arcadia",
             is_beta: false,
             beta_number: 0
             );
@@ -79,6 +78,7 @@ namespace Skymu
         public const string SKYMU_WEBSITE = "https://www.skymu.app";
         public const string SKYMU_WEBSITE_PRIVACY = "https://www.skymu.app/privacy";
         public const string SKYMU_WEBSITE_DONATE = "https://www.skymu.app/donate";
+        public const string SKYMU_WEBSERVICES_ADS = "https://www.skymu.app/ads";
         public const string SKYMU_WEBSERVICES_PACKAGE_REPO = "https://www.skymu.app/packages";
         public const string SKYMU_WEBSERVICES_DIRECTORY = "https://www.skymu.app/directory/";
 

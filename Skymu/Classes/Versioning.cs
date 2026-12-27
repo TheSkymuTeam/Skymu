@@ -45,13 +45,9 @@ namespace Skymu.Versioning {
         /// <br/>(Patch is replaced by beta number on beta releases or release candidates.)</remarks>
         public int Patch { get; private set; }
         /// <summary>
-        /// Basically the Update name.
+        /// Basically the Update name + Revision name, these were merged into one.
         /// </summary>
-        public string UpdateName { get; private set; }
-        /// <summary>
-        /// Basically the Revision name.
-        /// </summary>
-        public string RevisionName { get; private set; }
+        public string Codename { get; private set; }
         /// <summary>
         /// This mean the version isn't ready yet, basically a snapshot, you can release several betas before making the release to try new features even if unfinished.
         /// </summary>
@@ -68,20 +64,18 @@ namespace Skymu.Versioning {
         public int BetaNumber { get; private set; }
 
 
-        public BuildInfo(int major, int update, int revision, int patch, string update_name, string revision_name, bool is_beta = false, bool is_rc = false, int beta_number = 0) {
+        public BuildInfo(int major, int update, int revision, int patch, string codename, bool is_beta = false, bool is_rc = false, int beta_number = 0) {
             Major = major;
             Update = update;
             Revision = revision;
             Patch = patch;
-            UpdateName = update_name;
-            RevisionName = revision_name;
+            Codename = codename;
             IsBeta = is_beta;
             IsReleaseCandidate = is_rc;
             BetaNumber = beta_number;
         }
-        public BuildInfo(string tag, string major_name, string minor_name) {
-            UpdateName = major_name;
-            RevisionName = minor_name;
+        public BuildInfo(string tag, string codename) {
+            Codename = codename;
             if (tag is null || tag == "") { return; }
 
             tag = VersionTools.Normalize(tag);
@@ -89,7 +83,7 @@ namespace Skymu.Versioning {
             try {
                 ParseVersion(tag);
             } catch(Exception ex) {
-                Universal.ShowMessage($"Can't parse the following version info... MAJOR_NAME: {major_name} MINOR_NAME: {minor_name} VERSION: {tag} {Environment.NewLine}ERR: {ex.ToString()}", "Versioning BuildInfo Parser Error", Forms.SkinnedWindow.IconType.Error);
+                Universal.ShowMessage($"Can't parse the following version info... CODENAME: {codename} VERSION: {tag} {Environment.NewLine}ERR: {ex.ToString()}", "Versioning BuildInfo Parser Error", Forms.SkinnedWindow.IconType.Error);
             }
         }
 
@@ -163,7 +157,7 @@ namespace Skymu.Versioning {
         }
 
         public string GetCodeName() {
-            return UpdateName + " " + RevisionName;
+            return Codename;
         }
 
         public bool IsNewerThan(BuildInfo other) {
@@ -196,6 +190,16 @@ namespace Skymu.Versioning {
 
             version = Normalize(version);
             return BuildInfo.BuildTagRegex.IsMatch(version);
+        }
+
+        public static int GetSkinVersion()
+        {
+            if (Int32.TryParse(Universal.Skin.Substring(5), out int version))
+            {
+                return version;
+            }
+
+            return 0;
         }
 
         // Normalize old short versions like v0.3 to 0.3.0, v4 to 4.0.0, etc .
