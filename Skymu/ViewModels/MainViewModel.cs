@@ -1601,20 +1601,24 @@ namespace Skymu.ViewModels
 
                 if (index != -1)
                 {
+                    if (eE.NewItem == null)
+                        return;
+
                     Message edited_msg = eE.NewItem as Message;
                     if (!Settings.MessageLogger)
                     {
                         ActiveConversation.RemoveAt(index);
                     }
 
-                    edited_msg.Text += " ==[edited]==";
+                    if (edited_msg != null)
+                        edited_msg.Text += " ==[edited]==";
 
                     int insertIndex = Math.Min(
                         index + (Settings.MessageLogger ? 1 : 0),
                         ActiveConversation.Count
                     );
 
-                    ActiveConversation.Insert(insertIndex, edited_msg);
+                    ActiveConversation.Insert(insertIndex, eE.NewItem);
                 }
             }
             else if (e is MessageReactionUpdatedBottle eReact)

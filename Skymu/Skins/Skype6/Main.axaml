@@ -619,7 +619,7 @@
                     <Grid
                         Grid.Row="1"
                         Grid.Column="2"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Right"
                         VerticalAlignment="Top">
                         <TextBlock
                             Foreground="{DynamicResource Text.LowContrast}"
@@ -756,7 +756,7 @@
                     <Grid
                         Grid.Row="1"
                         Grid.Column="2"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Right"
                         VerticalAlignment="Top">
                         <TextBlock
                             Foreground="{DynamicResource Text.LowContrast}"
@@ -779,43 +779,23 @@
         </DataTemplate>
         <!--  CallStartedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-            <Grid Margin="0,9.5,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="114" />
-                    <ColumnDefinition Width="430" />
-                    <ColumnDefinition Width="80" />
-                </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
                 <TextBlock
-                    Grid.Column="1"
                     Foreground="{DynamicResource Text.LowContrast}"
                     Text="{Binding StartedBy, StringFormat='Call started by: {0}'}" />
                 <TextBlock
-                    Grid.Column="2"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
+                    Margin="8,0,0,0"
                     Foreground="{DynamicResource Text.LowContrast}"
                     Text="{Binding Time, StringFormat=h:mm tt}" />
-            </Grid>
+            </StackPanel>
         </DataTemplate>
         <!--  CallEndedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-            <Grid Margin="0,9.5,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="114" />
-                    <ColumnDefinition Width="430" />
-                    <ColumnDefinition Width="80" />
-                </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
                 <TextBlock
-                    Grid.Column="1"
                     Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding Duration, StringFormat='Call ended, duration: {0}'}" />
-                <TextBlock
-                    Grid.Column="2"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding Time, StringFormat=h:mm tt}" />
-            </Grid>
+                    Text="{Binding DurationText}" />
+            </StackPanel>
         </DataTemplate>
         <!--  CONVERSATION ITEM TEMPLATE END  -->
     </Window.DataTemplates>

@@ -32,10 +32,10 @@
 		</ProjectReference>
 	</ItemGroup>
 	<ItemGroup>
-	  <None Update="x86\libtox.dll">
+	  <None Update="native\windows-x86\libtox.dll">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="x64\libtox.dll">
+	  <None Update="native\windows-x64\libtox.dll">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

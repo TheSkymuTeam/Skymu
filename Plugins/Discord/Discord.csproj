@@ -37,26 +37,26 @@
 		</ProjectReference>
 	</ItemGroup>
 	<ItemGroup>
-	  <None Update="x64\libcrypto-3-x64.dll">
+	  <None Update="native\windows-x64\libcrypto-3-x64.dll">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="x64\libdave.dll">
+	  <None Update="native\windows-x64\libdave.dll">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="linux-x64\libdave.so">
+	  <None Update="native\linux-x64\libdave.so">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="linux-arm64\libdave.so">
+	  <None Update="native\linux-arm64\libdave.so">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="osx-x64\libdave.dylib">
+	  <None Update="native\osx-x64\libdave.dylib">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="osx-arm64\libdave.dylib">
+	  <None Update="native\osx-arm64\libdave.dylib">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="x86\" />
+	  <Folder Include="native\" />
 	</ItemGroup>
 </Project>

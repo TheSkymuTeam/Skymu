@@ -796,6 +796,8 @@ namespace Yggdrasil.Models
         public TimeSpan Duration { get; set; } // Length of call
         public bool IsVideoCall { get; set; } // Set to true if the call was video
 
+        public string DurationText => $"Call ended, duration: {Duration:hh\\:mm\\:ss}";
+
         public CallEndedNotice(
             User started_by,
             TimeSpan duration,

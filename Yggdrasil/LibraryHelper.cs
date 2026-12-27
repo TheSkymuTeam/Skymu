@@ -66,12 +66,13 @@ namespace Yggdrasil.Tools.Windows
                     throw new PlatformNotSupportedException();
                 }
 
-                arch = (isMac ? "osx-" : "linux-") + arch;
+                arch = "native/" + (isMac ? "osx-" : "linux-") + arch;
                 dll = Path.Combine(arch, Path.Combine(Path.GetDirectoryName(dll) ?? string.Empty,
                     Path.GetFileNameWithoutExtension(dll) + (isMac ? ".dylib" : ".so")));
             }
             else
             {
+                arch = "native/windows-" + arch;
                 dll = Path.Combine(arch, dll);
             }
 
