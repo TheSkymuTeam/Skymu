@@ -15,12 +15,17 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Yggdrasil.Tools.Windows;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace Discord.Dave
 {
     class DaveSession : IDisposable
     {
+        private static readonly object _libraryGate = new object();
+        private static IntPtr _libraryHandle = IntPtr.Zero;
+        private static bool _libraryLoaded;
+
         private IntPtr _session = IntPtr.Zero;
         private IntPtr _encryptor = IntPtr.Zero;
 
@@ -31,9 +36,41 @@ namespace Discord.Dave
         private string _selfUserId;
         private bool _disposed;
 
+        private static void EnsureLibDaveLoaded()
+        {
+            lock (_libraryGate)
+            {
+                if (_libraryLoaded)
+                    return;
+
+                _libraryHandle = LibraryHelper.ImportDllFromArchedFolder(DaveInterop.LibDave);
+
+                Type nativeLibrary = Type.GetType("System.Runtime.InteropServices.NativeLibrary, System.Runtime.InteropServices")
+                    ?? Type.GetType("System.Runtime.InteropServices.NativeLibrary, System.Private.CoreLib")
+                    ?? Type.GetType("System.Runtime.InteropServices.NativeLibrary");
+                MethodInfo setResolver = nativeLibrary?.GetMethod("SetDllImportResolver");
+
+                if (setResolver != null)
+                {
+                    MethodInfo resolverMethod = typeof(DaveSession).GetMethod(nameof(ResolveLibDave), BindingFlags.Static | BindingFlags.NonPublic);
+                    Delegate resolver = Delegate.CreateDelegate(setResolver.GetParameters()[1].ParameterType, resolverMethod);
+                    setResolver.Invoke(null, new object[] { typeof(DaveInterop).Assembly, resolver });
+                }
+
+                _libraryLoaded = true;
+            }
+        }
+
+        private static IntPtr ResolveLibDave(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+        {
+            if (libraryName == DaveInterop.LibDave || libraryName == "libdave" || libraryName == "dave")
+                return _libraryHandle;
+            return IntPtr.Zero;
+        }
+
         public DaveSession()
         {
-            LibraryHelper.ImportDllFromArchedFolder(DaveInterop.LibDave);
+            EnsureLibDaveLoaded();
             _failureCb = OnMlsFailure;
             _session = DaveInterop.daveSessionCreate(
                 IntPtr.Zero,

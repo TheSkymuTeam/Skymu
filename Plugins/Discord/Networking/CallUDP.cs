@@ -15,6 +15,7 @@ using Concentus.Structs;
 using Discord.Dave;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using Yggdrasil.Audio;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Modes;
@@ -45,16 +46,15 @@ namespace Discord.Networking
         private readonly ConcurrentDictionary<uint, IOpusDecoder> _opusDecoders = new ConcurrentDictionary<uint, IOpusDecoder>();
         // A ring buffer that sits between the decoder and the audio device
         // Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
-        private BufferedWaveProvider _waveBuffer;
+        private AudioPlayback _playback;
         // The audio output device, plays back whatever is in the wave buffer
-        private WaveOutEvent _waveOut;
         // omega
         private bool _muted = false;
 
 
         // Properties for outgoing voice packets
         // (When we are talking, essentially)
-        private WaveInEvent _waveIn;
+        private AudioCapture _capture;
         private IOpusEncoder _opusEncoder;
         private ushort _sendSequence = 0;
         private uint _sendTimestamp = 0;
@@ -112,15 +112,8 @@ namespace Discord.Networking
 
         private void InitAudio()
         {
-            var format = new WaveFormat(48000, 16, 2);
-            _waveBuffer = new BufferedWaveProvider(format)
-            {
-                BufferDuration = TimeSpan.FromSeconds(2),
-                DiscardOnBufferOverflow = true
-            };
-            _waveOut = new WaveOutEvent();
-            _waveOut.Init(_waveBuffer);
-            _waveOut.Play();
+            _playback = AudioDevices.CreatePlayback(48000, 2);
+            _playback.Start();
         }
 
         public void SetMuted(bool muted) { _muted = muted; }
@@ -144,28 +137,21 @@ namespace Discord.Networking
 
             if (!useFakeMic)
             {
-                if (WaveInEvent.DeviceCount == 0)
-                {
-                    Debug.WriteLine("[MIC] No microphone devices found, skipping mic init.");
-                    return;
-                }
-
-                _waveIn = new WaveInEvent
-                {
-                    WaveFormat = new WaveFormat(48000, 16, 1),
-                    BufferMilliseconds = 20,
-                    NumberOfBuffers = 4
-                };
-                _waveIn.DataAvailable += OnMicData;
                 try
                 {
-                    _waveIn.StartRecording();
+                    _capture = AudioDevices.CreateCapture(48000, 1);
+                    _capture.DataAvailable += OnMicData;
+                    _capture.Start();
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"[MIC] Failed to start recording: {ex.Message}");
-                    _waveIn.Dispose();
-                    _waveIn = null;
+                    if (_capture != null)
+                    {
+                        _capture.DataAvailable -= OnMicData;
+                        _capture.Dispose();
+                        _capture = null;
+                    }
                 }
             }
             else
@@ -254,18 +240,16 @@ namespace Discord.Networking
             cts?.Cancel();
             cts?.Dispose();
             sendQueue.Writer.TryComplete();
-            if (_waveIn != null)
+            if (_capture != null)
             {
-                _waveIn.DataAvailable -= OnMicData;
-                _waveIn.StopRecording();
-                _waveIn.Dispose();
-                _waveIn = null;
+                _capture.DataAvailable -= OnMicData;
+                _capture.Dispose();
+                _capture = null;
             }
-            if (_waveOut != null)
+            if (_playback != null)
             {
-                _waveOut.Stop();
-                _waveOut.Dispose();
-                _waveOut = null;
+                _playback.Dispose();
+                _playback = null;
             }
             _udpClient?.Dispose();
             _udpClient = null;
@@ -416,7 +400,7 @@ namespace Discord.Networking
             {
                 byte[] pcmBytes = new byte[samplesDecoded * 4];
                 Buffer.BlockCopy(pcm, 0, pcmBytes, 0, pcmBytes.Length);
-                _waveBuffer.AddSamples(pcmBytes, 0, pcmBytes.Length);
+                _playback?.Write(pcmBytes);
             }
         }
 
@@ -507,16 +491,16 @@ namespace Discord.Networking
             return packet;
         }
 
-        private void OnMicData(object sender, WaveInEventArgs e)
+        private void OnMicData(short[] pcm)
         {
             if (_secretKey is null || _secretKey.Length == 0) return;
             if (_daveSession is null) return;
             // To prevent artifacting in calls, it mostly works, but there's more to the issue
             // However, the artifacting could also be because of my DroidCam setup, need to investigate
             // UPDATE: It is not just my DroidCam setup, tested with a friend and it's still choppy / artifacting.
-            if (e.BytesRecorded < 1920) return;
+            if (pcm.Length < 960) return;
 
-            Buffer.BlockCopy(e.Buffer, 0, _pcmBuffer, 0, 960 * sizeof(short));
+            Buffer.BlockCopy(pcm, 0, _pcmBuffer, 0, 960 * sizeof(short));
             int opusLen = _opusEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
             if (opusLen <= 0) return;
 

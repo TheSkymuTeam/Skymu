@@ -9,12 +9,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using NAudio.Wave;
 using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using Yggdrasil.Audio;
 using static ToxCore;
 
 // TODO: Dynamic audio quality
@@ -31,9 +31,8 @@ namespace Tox
         private CancellationTokenSource _cts;
         // A ring buffer that sits between the decoder and the audio device
         // Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
-        private BufferedWaveProvider _waveBuffer;
+        private AudioPlayback _playback;
         // The audio output device, plays back whatever is in the wave buffer
-        private WaveOutEvent _waveOut;
         // omega
         private bool _muted = false;
 
@@ -43,7 +42,7 @@ namespace Tox
 
         // Properties for outgoing voice packets
         // (When we are talking, essentially)
-        private WaveInEvent _waveIn;
+        private AudioCapture _capture;
 
         // Update the send queue to store the required arguments for toxav_audio_send_frame
         private readonly Channel<(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)> _sendQueue =
@@ -64,43 +63,29 @@ namespace Tox
 
         private void InitAudio()
         {
-            var format = new WaveFormat(48000, 16, 2);
-            _waveBuffer = new BufferedWaveProvider(format)
-            {
-                BufferDuration = TimeSpan.FromSeconds(2),
-                DiscardOnBufferOverflow = true
-            };
-            _waveOut = new WaveOutEvent();
-            _waveOut.Init(_waveBuffer);
-            _waveOut.Play();
+            _playback = AudioDevices.CreatePlayback(48000, 2);
+            _playback.Start();
         }
 
         public void SetMuted(bool muted) { _muted = muted; }
 
         private void InitMicrophone()
         {
-            if (WaveInEvent.DeviceCount == 0)
-            {
-                Debug.WriteLine("Tox: No microphone devices found, skipping mic init.");
-                return;
-            }
-
-            _waveIn = new WaveInEvent
-            {
-                WaveFormat = new WaveFormat(48000, 16, 1),
-                BufferMilliseconds = 20,
-                NumberOfBuffers = 4
-            };
-            _waveIn.DataAvailable += OnMicData;
             try
             {
-                _waveIn.StartRecording();
+                _capture = AudioDevices.CreateCapture(48000, 1);
+                _capture.DataAvailable += OnMicData;
+                _capture.Start();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("Tox: Failed to start recording: " + ex.Message);
-                _waveIn.Dispose();
-                _waveIn = null;
+                if (_capture != null)
+                {
+                    _capture.DataAvailable -= OnMicData;
+                    _capture.Dispose();
+                    _capture = null;
+                }
             }
         }
 
@@ -116,11 +101,18 @@ namespace Tox
             _cts?.Dispose();
             _cts = null;
             // Dispose of the microphone
-            _waveIn?.StopRecording();
-            _waveIn?.Dispose();
+            if (_capture != null)
+            {
+                _capture.DataAvailable -= OnMicData;
+                _capture.Dispose();
+                _capture = null;
+            }
             // Dispose of the incoming audio
-            _waveOut?.Stop();
-            _waveOut?.Dispose();
+            if (_playback != null)
+            {
+                _playback.Dispose();
+                _playback = null;
+            }
         }
 
         private async Task SendLoop(CancellationToken cancellationToken)
@@ -156,17 +148,17 @@ namespace Tox
             byte[] pcmBytes = new byte[byteCount];
             Buffer.BlockCopy(pcm, 0, pcmBytes, 0, byteCount);
 
-            _waveBuffer.AddSamples(pcmBytes, 0, pcmBytes.Length);
+            _playback?.Write(pcmBytes);
         }
 
-        private void OnMicData(object sender, WaveInEventArgs e)
+        private void OnMicData(short[] pcm)
         {
-            if (e.BytesRecorded < 1920) return;
+            if (pcm.Length < 960) return;
 
-            Int16[] pcm = new Int16[960];
-            Buffer.BlockCopy(e.Buffer, 0, pcm, 0, 960 * sizeof(short));
+            Int16[] frame = new Int16[960];
+            Buffer.BlockCopy(pcm, 0, frame, 0, 960 * sizeof(short));
 
-            _sendQueue.Writer.TryWrite((pcm, (UIntPtr)960, 1, 48000));
+            _sendQueue.Writer.TryWrite((frame, (UIntPtr)960, 1, 48000));
         }
     }
 }
