@@ -403,13 +403,7 @@ namespace Skymu.Forms.Pages
                             return null;
 
                         string releaseName = doc.RootElement.GetProperty("name").GetString() ?? string.Empty;
-                        BuildInfo latest_build;
-                        if (releaseName.Length > 2)
-                        {
-                            int idx = releaseName.IndexOf(" ");
-                            latest_build = new BuildInfo(latestTag, releaseName.Substring(0, idx), releaseName.Substring(idx + 1));
-                        }
-                        else latest_build = new BuildInfo(latestTag, "(invalid", "codename)");
+                        BuildInfo latest_build = new BuildInfo(latestTag, ExtractCodeName(releaseName));
 
                         // abort: the latest build is a beta build and we have disabled updating from the beta branch
                         if (latest_build.IsBeta && !Settings.AllowBetaBuildUpdates)
@@ -453,6 +447,24 @@ namespace Skymu.Forms.Pages
                     log = ex.Message,
                 };
             }
+        }
+
+        private static string ExtractCodeName(string releaseName)
+        {
+            char[] quotes = { '"', '\u201C', '\u201D' };
+
+            int start = releaseName.IndexOfAny(quotes);
+            if (start >= 0)
+            {
+                int end = releaseName.IndexOfAny(quotes, start + 1);
+                if (end > start)
+                {
+                    string quoted = releaseName.Substring(start + 1, end - start - 1).Trim();
+                    return quoted.Length > 0 ? quoted : "(invalid codename)";
+                }
+            }
+
+            return releaseName.Length > 2 ? releaseName : "(invalid codename)";
         }
 
         internal static void SkipUpdate(string tag)

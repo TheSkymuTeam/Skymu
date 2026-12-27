@@ -100,7 +100,7 @@ namespace Skymu.Versioning {
         /// Also, the release candidate ID is stored in BetaNumber, after all, a RC is like a beta but finished that need testing.<br/><br/>
         /// EXAMPLE : 0.19.4 -> 1.0.0b -> 1.0.0b1 -> 1.0.0b2 -> 1.0.0rc -> 1.0.0rc1 -> 1.0.0 -> 1.0.1b -> [...]</remarks>
         internal static readonly Regex BuildTagRegex = new Regex(
-            @"^(?<major>\d+)\.(?<update>\d+)\.(?<revision>\d+)(?:-(?<patch>\d+)|b(?<beta>\d*)|rc(?<rc>\d*))?$",
+            @"^(?<major>\d+)\.(?<update>\d+)\.(?<revision>\d+)(?:(?:-|rev)(?<patch>\d+)|b(?<beta>\d*)|rc(?<rc>\d*))?$",
             RegexOptions.Compiled
         );
 
