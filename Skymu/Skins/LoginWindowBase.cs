@@ -48,7 +48,7 @@ namespace Skymu.Theming
             AvaloniaHelpers.SetMainWindow(this);
             UsernameBox.KeyUp += BoxKeyUp;
             PasswordTokenBox.KeyUp += BoxKeyUp;
-            LoginButton.PointerReleased += buttonLaunch;
+            LoginButton.AddHandler(InputElement.PointerReleasedEvent, buttonLaunch, RoutingStrategies.Bubble, handledEventsToo: true);
 
             _viewModel = viewModel;
             _viewModel.AnimationToggleRequested += LoginToggleAnimation;
