@@ -23,6 +23,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using Yggdrasil.Bottles;
+using Yggdrasil.Enumerations;
 
 namespace Discord.Networking
 {
@@ -30,8 +32,26 @@ namespace Discord.Networking
     {
         private CancellationTokenSource _shutdownCts = new CancellationTokenSource();
         private volatile bool _isDisposed;
+        private int _hangupFired;
+        private int _warningFired;
+        private WebSocketCloseStatus _closeStatus;
+        private readonly Core _core;
 
         private CancellationToken ShutdownToken => _isDisposed ? new CancellationToken(true) : _shutdownCts.Token;
+
+        private void FireHangup()
+        {
+            if (Interlocked.Exchange(ref _hangupFired, 1) == 0)
+                OnHangUp?.Invoke();
+        }
+
+        private void WarnLoggedElsewhere()
+        {
+            if (Interlocked.Exchange(ref _warningFired, 1) != 0) return;
+            _core?.ShowDialog(new DialogBottle(
+                DialogType.Warning,
+                "You have been logged in on another device. The call has been disconnected."));
+        }
 
         // Discord's WebSocket / Gateway URL
         private string gatewayUrl;
@@ -95,8 +115,9 @@ namespace Discord.Networking
         private int _pendingEpochProtoVersion = 1;
         private byte[] _pendingExternalSender = null;
 
-        public CallSocket(string endpoint, string token, string session, string userId, string channelId, bool start_muted, CancellationToken cancellationToken = default)
+        public CallSocket(Core core, string endpoint, string token, string session, string userId, string channelId, bool start_muted, CancellationToken cancellationToken = default)
         {
+            _core = core;
             if (cancellationToken.CanBeCanceled)
             {
                 var initial = _shutdownCts;
@@ -168,7 +189,22 @@ namespace Discord.Networking
             try
             {
                 await SendPayload().ConfigureAwait(false);
-                _ = Task.Run(() => ReceiveLoop(token));
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await ReceiveLoop(token).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        if (!_isDisposed)
+                        {
+                            if ((int)_closeStatus == 4006 || (int)_closeStatus == 4014)
+                                WarnLoggedElsewhere();
+                            FireHangup();
+                        }
+                    }
+                });
             }
             catch
             {
@@ -185,6 +221,22 @@ namespace Discord.Networking
         {
             _isMuted = muted;
             _callUDP?.SetMuted(muted);
+            _ = SendSpeakingState();
+        }
+
+        private async Task SendSpeakingState()
+        {
+            if (_secretKey is null || _secretKey.Length == 0) return;
+            await SendPayload(JsonSerializer.Serialize(new
+            {
+                op = 5,
+                d = new
+                {
+                    speaking = _isMuted ? 0 : 1,
+                    delay = 0,
+                    ssrc = _ssrc
+                }
+            })).ConfigureAwait(false);
         }
 
         internal async Task SendPayload(string payload = null)
@@ -249,6 +301,7 @@ namespace Discord.Networking
                         if (result.MessageType == WebSocketMessageType.Close)
                         {
                             Debug.WriteLine($"Server closed connection: {result.CloseStatus}");
+                            _closeStatus = result.CloseStatus ?? WebSocketCloseStatus.NormalClosure;
                             return;
                         }
 
@@ -470,17 +523,7 @@ namespace Discord.Networking
                         if (_pendingEpoch == 1) { await SendKeyPackage(_pendingEpochProtoVersion); }
 
                         // Speaking payload, so we can send/receive data through the voice gateway
-                        var speakingPayload = JsonSerializer.Serialize(new
-                        {
-                            op = 5,
-                            d = new
-                            {
-                                speaking = 2,
-                                delay = 0,
-                                ssrc = _ssrc
-                            }
-                        });
-                        await SendPayload(speakingPayload);
+                        await SendSpeakingState();
                         break;
                     case 5:
                         // op_code: 5 is sent to us when a user speaks from Discord
@@ -532,7 +575,10 @@ namespace Discord.Networking
                         break;
                     case 13:
                         Debug.WriteLine($"[WS-VOICE] opcode 13, a user has left the voice channel: {data}");
-                        OnHangUp?.Invoke();
+                        string leftUserId = json["d"]?["user_id"]?.GetValue<string>();
+                        if (!string.IsNullOrEmpty(leftUserId) && leftUserId == _selfUserId)
+                            WarnLoggedElsewhere();
+                        FireHangup();
                         break;
                     case 14:
                         Debug.WriteLine($"[WS-VOICE] opcode 14, session update: {data}");

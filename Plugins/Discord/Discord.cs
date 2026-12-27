@@ -49,6 +49,10 @@ namespace Discord
         // Plugin details
         public bool SupportsVideoCalls => false; // not yet
         public event EventHandler<DialogBottle> DialogTube;
+        public void ShowDialog(DialogBottle bottle)
+        {
+            DialogTube?.Invoke(this, bottle);
+        }
         public event EventHandler<MessageBottle> MessageTube;
         public event EventHandler<ListBottle> ListTube;
         public string Name { get { return "Discord"; } }
@@ -2143,7 +2147,7 @@ namespace Discord
 
         public async Task<ActiveCall> AnswerCall(Conversation conversation)
         {
-            return await InitiateCall(true, conversation);
+            return await InitiateCall(true, conversation, false, false);
         }
 
         public async Task<ActiveCall> InitiateCall(bool is_answering_call, Conversation conversation, bool is_video_call = false, bool start_muted = true)
@@ -2176,11 +2180,15 @@ namespace Discord
                 bool initialMuted;
                 lock (_callSocketGate)
                     initialMuted = _desiredCallMuted;
-                var socket = new CallSocket(e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, initialMuted, callCts.Token);
+                var socket = new CallSocket(this, e.VoiceEndpoint, e.VoiceToken, e.SessionId, e.UserId, conversation.Identifier, initialMuted, callCts.Token);
                 lock (vsTaskGate)
                     ownedSocket = socket;
                 socket.OnCallEstablished += () => call_picked_up.TrySetResult(e);
-                socket.OnHangUp += () => CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Ended));
+                socket.OnHangUp += () =>
+                {
+                    ClearCallSocket(socket);
+                    CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Ended));
+                };
                 socket.OnCallFailed += reason => CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Failed, reason));
                 if (!TrySetCallSocket(socket, callCts.Token))
                 {
@@ -2204,7 +2212,7 @@ namespace Discord
                 if (Interlocked.Exchange(ref handled, 1) != 0)
                     return;
                 lock (vsTaskGate)
-                    vsTask = Task.Run(() => HandleVoiceServerUpdate(e));
+                    vsTask = Task.Run(async () => await HandleVoiceServerUpdate(e).ConfigureAwait(false));
             };
 
             string server_id = (string)null;
@@ -2236,22 +2244,9 @@ namespace Discord
                 }
 
                 Debug.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
-                if (!string.IsNullOrEmpty(server_id))
-                {
-                    keepSocket = true;
-                    return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
-                }
-
-                if (await Task.WhenAny(call_picked_up.Task, Task.Delay(10000)) != call_picked_up.Task)
-                {
-                    Debug.WriteLine("[CALL-INIT] The remote user did not pick up in time. Cancelling call.");
-                    return null;
-                }
-
-                var voiceEvent = await call_picked_up.Task;
                 keepSocket = true;
                 Debug.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
-                return new ActiveCall(voiceEvent.SessionId, conversation, is_video_call, new User[0]);
+                return new ActiveCall("discord-call", conversation, is_video_call, new User[0]);
             }
             finally
             {
@@ -2312,6 +2307,8 @@ namespace Discord
         {
             try
             {
+                var socket = ClearCallSocket();
+                if (socket == null) return true;
                 await WebSocketManager.SendPayload(JsonSerializer.Serialize(new
                 {
                     op = 4,
@@ -2323,7 +2320,7 @@ namespace Discord
                         self_deaf = false
                     }
                 }));
-                ClearCallSocket()?.WSDispose();
+                socket.WSDispose();
             }
             catch (Exception ex) { Debug.WriteLine("[CALL-END] Exception while ending call: " + ex.Message); }
             return true;

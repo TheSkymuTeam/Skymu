@@ -112,7 +112,7 @@ namespace Skymu.Forms
             _is_answer = is_answering_call;
             if (_is_answer)
                 CallStatus.Text = Universal.Lang["sF_OPTIONS_SOUNDS_CONNECTING"];
-            isMuted = true;
+            isMuted = !_is_answer;
 
             string prefix = "Universal/"; // TODO make less repetitive
             rectangle = ImageHelper.Load(prefix + "call_rectangle.png");
@@ -143,6 +143,7 @@ namespace Skymu.Forms
             }
             else _floorRow.Height = new GridLength(0);
 
+            MuteButton.Source = isMuted ? muted : unmuted;
             SetButtonSource(SidebarButton, location.SidebarToggle);
             SetButtonSource(ChatButton, location.ChatToggle);
             SetButtonSource(FullscreenButton, isFullscreen);
@@ -199,7 +200,7 @@ namespace Skymu.Forms
                 call = await Universal.CallPlugin.StartCall(
                     _conversation,
                     is_video,
-                    true
+                    isMuted
                 );
             }
             catch { }
@@ -396,6 +397,7 @@ namespace Skymu.Forms
         {
             if (e != null && e.InitialPressMouseButton != MouseButton.Left)
                 return;
+            if (_hangUpRequested) return;
             _hangUpRequested = true;
             StopRinging();
             Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;

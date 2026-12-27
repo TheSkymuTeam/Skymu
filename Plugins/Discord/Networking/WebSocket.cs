@@ -37,6 +37,8 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using Yggdrasil.Bottles;
+using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
 namespace Discord.Networking
@@ -323,6 +325,20 @@ namespace Discord.Networking
                         if (result.MessageType == WebSocketMessageType.Close)
                         {
                             Debug.WriteLine($"Server closed connection: {result.CloseStatus}");
+                            int closeCode = (int)(result.CloseStatus ?? WebSocketCloseStatus.NormalClosure);
+                            if (closeCode == 4006)
+                            {
+                                _core?.ShowDialog(new DialogBottle(
+                                    DialogType.Warning,
+                                    "You have been logged in on another device."));
+                                WebSocketManager.Disconnect();
+                                return;
+                            }
+                            if (closeCode == 4004 || closeCode == 4014)
+                            {
+                                WebSocketManager.Disconnect();
+                                return;
+                            }
                             await ReconnectWithDelay(1).ConfigureAwait(false);
                             return;
                         }
