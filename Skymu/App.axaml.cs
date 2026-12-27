@@ -62,7 +62,7 @@ namespace Skymu
             update: 5,
             revision: 5,
             patch: 0,
-            codename: "Arcadia",
+            codename: "Wyrmwood",
             is_beta: false,
             beta_number: 0
             );
