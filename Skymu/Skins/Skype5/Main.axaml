@@ -625,7 +625,11 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
-                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                        <ItemsControl
+                            Margin="0,4,0,0"
+                            IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            ItemTemplate="{StaticResource ReactionPillTemplate}"
+                            ItemsSource="{Binding Reactions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -764,7 +768,11 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
-                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                        <ItemsControl
+                            Margin="0,4,0,0"
+                            IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            ItemTemplate="{StaticResource ReactionPillTemplate}"
+                            ItemsSource="{Binding Reactions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -799,10 +807,11 @@
         </DataTemplate>
         <!--  CallStartedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                <TextBlock
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding StartedBy, StringFormat='Call started by: {0}'}" />
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
+                <TextBlock Foreground="{DynamicResource Text.LowContrast}" Text="{Binding StartedBy, StringFormat='Call started by: {0}'}" />
                 <TextBlock
                     Margin="8,0,0,0"
                     Foreground="{DynamicResource Text.LowContrast}"
@@ -811,10 +820,11 @@
         </DataTemplate>
         <!--  CallEndedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                <TextBlock
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding DurationText}" />
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
+                <TextBlock Foreground="{DynamicResource Text.LowContrast}" Text="{Binding DurationText}" />
             </StackPanel>
         </DataTemplate>
         <!--  CONVERSATION ITEM TEMPLATE END  -->
@@ -1122,7 +1132,7 @@
                                         <TextBox
                                             x:Name="SearchBox"
                                             Grid.Row="0"
-                                            Padding="29,0,0,0"
+                                            Padding="34,0,0,0"
                                             HorizontalAlignment="Stretch"
                                             VerticalContentAlignment="Center"
                                             Background="Transparent"
@@ -1856,7 +1866,7 @@
                                             <controls:SliceControl
                                                 x:Name="VideoCallButton"
                                                 Width="NaN"
-                                                Margin="0,0,10,0"
+                                                Margin="0,0,8,0"
                                                 Command="{Binding DataContext.VideoCallCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 DefaultIndex="0"
                                                 ElementCount="5"
@@ -1896,7 +1906,7 @@
                                             <controls:SliceControl
                                                 x:Name="CallDropdown"
                                                 Width="24"
-                                                Margin="0,0,10,0"
+                                                Margin="0,0,8,0"
                                                 DefaultIndex="0"
                                                 ElementCount="5"
                                                 HoverIndex="1"
@@ -1919,7 +1929,7 @@
                                             <controls:SliceControl
                                                 x:Name="WifiButton"
                                                 Width="44"
-                                                Margin="10,0,0,0"
+                                                Margin="8,0,0,0"
                                                 Command="{Binding DataContext.RunSpeedTestCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 DefaultIndex="0"
                                                 ElementCount="5"
@@ -1952,11 +1962,10 @@
                                             <ItemsControl.ItemsPanel>
                                                 <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </ItemsControl.ItemsPanel>
-
                                         </ItemsControl>
                                         <Grid
                                             Grid.Row="4"
-                                            Margin="0,0,0,5"
+                                            Margin="0,0,0,4"
                                             VerticalAlignment="Bottom">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
