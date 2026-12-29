@@ -9,31 +9,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Collections.Generic;
-using System.Linq;
 using QRCoder;
 using Skymu.Credentials;
+using Skymu.Crossplatform;
 using Skymu.Databases;
+using Skymu.Forms;
+using Skymu.Forms.Pages;
 using Skymu.Helpers;
 using Skymu.Plugins;
 using Skymu.Preferences;
-using Skymu.Forms;
-using Skymu.Forms.Pages;
-using System.Threading;
 using Skymu.Sounds;
-using Avalonia.Media.Imaging;
-using Avalonia.Controls;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Threading.Tasks;
-using Yggdrasil;
-using Yggdrasil.Models;
-using Yggdrasil.Enumerations;
 using System.IO;
-using Avalonia.Threading;
-using Skymu.Crossplatform;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Tmds.DBus.Protocol;
+using Yggdrasil;
+using Yggdrasil.Enumerations;
+using Yggdrasil.Models;
 
 namespace Skymu.ViewModels
 {
@@ -295,6 +296,19 @@ namespace Skymu.ViewModels
             SoundManager.Play("LOGIN");
             new Updater();
 
+            // TODO this really should be moved to the Discord plugin itself as soon as Yggdrasil gains the ability to persist preferences.
+            // For now we keep it here to avoid having the plugin write its own configuration file which can only end badly.
+
+            // warn the user once if they're using the Discord plugin because Discord can flag Skymu users without notice. Anything is possible.
+            if (!Settings.DiscordWarningShown && Universal.Plugin.InternalName == "discord")
+            {
+                Universal.ShowMessage("Skymu is not an official Discord client. While great care is taken to ensure that it does not flag your " +
+                        "account, and it is very unlikely that anything bad will ever happen, " +
+                        "it may do so in very rare cases. Using any other unofficial or modified Discord client carries the same risk. We are not " +
+                        "responsible for any actions taken by Discord.", "You have been warned");
+                Settings.DiscordWarningShown = true;
+            }
+
             // warn the user once if they're running an old version of Windows (TODO WARNINGS FOR MAC/LINUX)
             if (!Settings.OldPlatformWarningShown && OperatingSystem.IsWindows())
             {
@@ -302,7 +316,8 @@ namespace Skymu.ViewModels
 
                 if (Universal.Platform.NTVersion == 5.1)
                 {
-                    message = Settings.BrandingName + " does not officially support Windows XP. However, if you're on Projek01 or another Windows 10 mod which misreports the NT version as Windows XP, you should be fine.";
+                    message = Settings.BrandingName + " does not officially support Windows XP. However, if you're on Projek01 or " +
+                        "another Windows 10 mod which misreports the NT version as Windows XP, you should be fine.";
                 }
                 else if (Universal.Platform.NTVersion < 6.1)
                 {

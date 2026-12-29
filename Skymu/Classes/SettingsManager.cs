@@ -363,6 +363,12 @@ namespace Skymu.Preferences
             set => WRITE("CustomPluginPath", value, nameof(CustomPluginPath), "Skymu/Plugins");
         }
 
+        public static bool DiscordWarningShown
+        {
+            get => SELECT("DiscordWarningShown", false, "Skymu/Plugins");
+            set => WRITE("DiscordWarningShown", value, nameof(DiscordWarningShown), "Skymu/Plugins");
+        }
+
         #endregion
 
         #region Skymu/Updater
