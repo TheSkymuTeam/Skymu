@@ -42,7 +42,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
-using System.Threading.Tasks;
+using System.Threading.Tasks;BUMP
 using Yggdrasil;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
@@ -61,7 +61,7 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 5,
-            patch: 0,
+            patch: 1,
             codename: "Wyrmwood",
             is_beta: false,
             beta_number: 0
