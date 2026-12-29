@@ -41,7 +41,7 @@ namespace Skymu.Plugins
                     string dll = Directory.GetFiles(smp, "smp.*.dll").FirstOrDefault();
                     if (string.IsNullOrEmpty(dll))
                     {
-                        Debug.WriteLine($"[PluginManager] No plugin dll found in folder: {smp}");
+                        Trace.WriteLine($"[PluginManager] No plugin dll found in folder: {smp}");
                         continue;
                     }
                     // Universal.MessageBox(dll); // DEBUG if you want to check plugin loading
@@ -65,11 +65,11 @@ namespace Skymu.Plugins
                 catch (ReflectionTypeLoadException ex)
                 {
                     foreach (var loaderEx in ex.LoaderExceptions)
-                        Debug.WriteLine(loaderEx);
+                        Trace.WriteLine(loaderEx);
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine(ex);
+                    Trace.WriteLine(ex);
                 }
             }
 

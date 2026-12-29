@@ -206,7 +206,7 @@ namespace Matrix
 
                 try
                 {
-                    Debug.WriteLine("[Beeper] Request 1: POST https://api.beeper.com/user/login");
+                    Trace.WriteLine("[Beeper] Request 1: POST https://api.beeper.com/user/login");
                     string res1Body;
                     using (var req1 = new HttpRequestMessage(HttpMethod.Post, "https://api.beeper.com/user/login"))
                     {
@@ -215,7 +215,7 @@ namespace Matrix
                         using (var res1 = await _httpClient.SendAsync(req1))
                         {
                             res1Body = await res1.Content.ReadAsStringAsync();
-                            Debug.WriteLine($"[Beeper] Request 1 -> {(int)res1.StatusCode}: {res1Body}");
+                            Trace.WriteLine($"[Beeper] Request 1 -> {(int)res1.StatusCode}: {res1Body}");
                             if (!res1.IsSuccessStatusCode)
                             {
                                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Beeper login failed: {res1Body}"));
@@ -227,7 +227,7 @@ namespace Matrix
                     var res1Data = JsonSerializer.Deserialize<JsonElement>(res1Body);
                     _beeperRequestToken = res1Data.GetProperty("request").GetString();
 
-                    Debug.WriteLine($"[Beeper] Request 2: POST https://api.beeper.com/user/login/email (email: {username})");
+                    Trace.WriteLine($"[Beeper] Request 2: POST https://api.beeper.com/user/login/email (email: {username})");
                     string req2Payload = JsonSerializer.Serialize(new { request = _beeperRequestToken, email = username });
                     using (var req2 = new HttpRequestMessage(HttpMethod.Post, "https://api.beeper.com/user/login/email"))
                     {
@@ -236,7 +236,7 @@ namespace Matrix
                         using (var res2 = await _httpClient.SendAsync(req2))
                         {
                             string res2Body = await res2.Content.ReadAsStringAsync();
-                            Debug.WriteLine($"[Beeper] Request 2 -> {(int)res2.StatusCode}: {res2Body}");
+                            Trace.WriteLine($"[Beeper] Request 2 -> {(int)res2.StatusCode}: {res2Body}");
                             if (!res2.IsSuccessStatusCode)
                             {
                                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Failed to send login email: {res2Body}"));
@@ -246,12 +246,12 @@ namespace Matrix
                     }
 
                     _pendingBeeperUser = new User(username, username, username);
-                    Debug.WriteLine("[Beeper] OTP email sent successfully.");
+                    Trace.WriteLine("[Beeper] OTP email sent successfully.");
                     return LoginResult.TwoFARequired;
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[Beeper] Exception: {ex.Message}\n{ex.StackTrace}");
+                    Trace.WriteLine($"[Beeper] Exception: {ex.Message}\n{ex.StackTrace}");
                     DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Beeper login error: {ex.Message}"));
                     return LoginResult.Failure;
                 }
@@ -264,7 +264,7 @@ namespace Matrix
         {
             try
             {
-                Debug.WriteLine($"[Beeper] Request 3: POST https://api.beeper.com/user/login/response (code: {code})");
+                Trace.WriteLine($"[Beeper] Request 3: POST https://api.beeper.com/user/login/response (code: {code})");
                 string req3Payload = JsonSerializer.Serialize(new { request = _beeperRequestToken, response = code });
 
                 string res3Body;
@@ -275,7 +275,7 @@ namespace Matrix
                     using (var res3 = await _httpClient.SendAsync(req3))
                     {
                         res3Body = await res3.Content.ReadAsStringAsync();
-                        Debug.WriteLine($"[Beeper] Request 3 -> {(int)res3.StatusCode}: {res3Body}");
+                        Trace.WriteLine($"[Beeper] Request 3 -> {(int)res3.StatusCode}: {res3Body}");
                         if (!res3.IsSuccessStatusCode)
                         {
                             DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Invalid code: {res3Body}"));
@@ -292,15 +292,15 @@ namespace Matrix
                     userInfo.TryGetProperty("hungryUrl", out var hungryUrl))
                 {
                     _homeserver = hungryUrl.GetString();
-                    Debug.WriteLine($"[Beeper] Homeserver from whoami: {_homeserver}");
+                    Trace.WriteLine($"[Beeper] Homeserver from whoami: {_homeserver}");
                 }
                 else
                 {
                     _homeserver = "https://matrix.beeper.com";
-                    Debug.WriteLine($"[Beeper] Homeserver not found in whoami, using fallback: {_homeserver}");
+                    Trace.WriteLine($"[Beeper] Homeserver not found in whoami, using fallback: {_homeserver}");
                 }
 
-                Debug.WriteLine($"[Beeper] Request 4: POST {_homeserver}/_matrix/client/v3/login");
+                Trace.WriteLine($"[Beeper] Request 4: POST {_homeserver}/_matrix/client/v3/login");
                 string req4Payload = JsonSerializer.Serialize(new
                 {
                     type = "org.matrix.login.jwt",
@@ -314,7 +314,7 @@ namespace Matrix
                     new StringContent(req4Payload, Encoding.UTF8, "application/json")))
                 {
                     res4Body = await res4.Content.ReadAsStringAsync();
-                    Debug.WriteLine($"[Beeper] Request 4 -> {(int)res4.StatusCode}: {res4Body}");
+                    Trace.WriteLine($"[Beeper] Request 4 -> {(int)res4.StatusCode}: {res4Body}");
                     if (!res4.IsSuccessStatusCode)
                     {
                         DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Matrix login failed: {res4Body}"));
@@ -341,14 +341,14 @@ namespace Matrix
                 }
 
                 _user = new User(displayName, userId, userId);
-                Debug.WriteLine($"[Beeper] Logged in as {userId} ({displayName}) on {_homeserver}");
+                Trace.WriteLine($"[Beeper] Logged in as {userId} ({displayName}) on {_homeserver}");
                 _credData = new SavedCredential(_user, _accessToken, AuthenticationMethod.Token, InternalName);
                 _pendingBeeperUser = null;
                 return await StartClient();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[Beeper] Exception: {ex.Message}\n{ex.StackTrace}");
+                Trace.WriteLine($"[Beeper] Exception: {ex.Message}\n{ex.StackTrace}");
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, $"Beeper login error: {ex.Message}"));
                 return LoginResult.Failure;
             }
@@ -540,7 +540,7 @@ namespace Matrix
                     presence = new { types = new string[0] }
                 }));
 
-                Debug.WriteLine("[Matrix] Starting initial sync...");
+                Trace.WriteLine("[Matrix] Starting initial sync...");
 
                 string responseBody;
                 using (var response = await _httpClient.GetAsync(
@@ -564,7 +564,7 @@ namespace Matrix
                         return (new List<DirectMessage>(), new List<Conversation>());
                     _nextBatch = syncData.GetProperty("next_batch").GetString();
                 }
-                Debug.WriteLine($"[Matrix] Initial sync complete. next_batch={_nextBatch}");
+                Trace.WriteLine($"[Matrix] Initial sync complete. next_batch={_nextBatch}");
 
                 if (syncData.TryGetProperty("rooms", out var rooms) &&
                     rooms.TryGetProperty("join", out var joinedRooms))
@@ -640,7 +640,7 @@ namespace Matrix
                     }
                 }
 
-                Debug.WriteLine($"[Matrix] Populated {conversationList.Count} recents, {contactList.Count} contacts.");
+                Trace.WriteLine($"[Matrix] Populated {conversationList.Count} recents, {contactList.Count} contacts.");
 
                 lock (_syncGate)
                 {
@@ -846,7 +846,7 @@ namespace Matrix
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to send typing indicator: {ex.Message}");
+                Trace.WriteLine($"Failed to send typing indicator: {ex.Message}");
                 return false;
             }
         }
@@ -1217,7 +1217,7 @@ namespace Matrix
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Sync error: {ex.Message}");
+                    Trace.WriteLine($"Sync error: {ex.Message}");
                     await Task.Delay(5000, cancellationToken);
                 }
             }
@@ -1289,7 +1289,7 @@ namespace Matrix
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Error processing timeline event: {ex.Message}");
+                Trace.WriteLine($"Error processing timeline event: {ex.Message}");
             }
         }
 
@@ -1328,7 +1328,7 @@ namespace Matrix
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Error processing ephemeral event: {ex.Message}");
+                Trace.WriteLine($"Error processing ephemeral event: {ex.Message}");
             }
         }
 

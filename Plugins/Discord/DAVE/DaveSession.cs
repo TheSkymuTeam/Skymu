@@ -127,7 +127,7 @@ namespace Discord.Dave
 
             if (result == IntPtr.Zero)
             {
-                Debug.WriteLine("[DAVE] ProcessWelcome returned null, failed to join group.");
+                Trace.WriteLine("[DAVE] ProcessWelcome returned null, failed to join group.");
                 return false;
             }
 
@@ -151,7 +151,7 @@ namespace Discord.Dave
 
             if (result == IntPtr.Zero)
             {
-                Debug.WriteLine("[DAVE] ProcessCommit returned null.");
+                Trace.WriteLine("[DAVE] ProcessCommit returned null.");
                 return false;
             }
 
@@ -163,7 +163,7 @@ namespace Discord.Dave
                 UpdateDecryptorsFromCommitResult(result);
                 InitSelfEncryptor();
             }
-            else { Debug.WriteLine($"[DAVE] Commit skipped: failed={failed}, ignored={ignored}"); }
+            else { Trace.WriteLine($"[DAVE] Commit skipped: failed={failed}, ignored={ignored}"); }
 
             DaveInterop.daveCommitResultDestroy(result);
             return !failed && !ignored;
@@ -174,13 +174,13 @@ namespace Discord.Dave
             IntPtr ratchet = DaveInterop.daveSessionGetKeyRatchet(_session, _selfUserId);
             if (ratchet == IntPtr.Zero)
             {
-                Debug.WriteLine("[DAVE] No key ratchet for self, cannot encrypt outbound audio.");
+                Trace.WriteLine("[DAVE] No key ratchet for self, cannot encrypt outbound audio.");
                 return;
             }
             if (_encryptor == IntPtr.Zero)
                 _encryptor = DaveInterop.daveEncryptorCreate();
             DaveInterop.daveEncryptorSetKeyRatchet(_encryptor, ratchet);
-            Debug.WriteLine("[DAVE] Self encryptor ready.");
+            Trace.WriteLine("[DAVE] Self encryptor ready.");
         }
 
         private void TryCreateDecryptorForUser(string userId)
@@ -188,7 +188,7 @@ namespace Discord.Dave
             IntPtr ratchet = DaveInterop.daveSessionGetKeyRatchet(_session, userId);
             if (ratchet == IntPtr.Zero)
             {
-                Debug.WriteLine($"[DAVE] No key ratchet for userId {userId} (fallback).");
+                Trace.WriteLine($"[DAVE] No key ratchet for userId {userId} (fallback).");
                 return;
             }
             // Gives the decryptor for this userId if we already have one, otherwise create a new one and store it.
@@ -242,7 +242,7 @@ namespace Discord.Dave
             if (code != DAVEDecryptorResultCode.Success)
             {
                 if (code != DAVEDecryptorResultCode.MissingKeyRatchet)
-                    Debug.WriteLine($"[DAVE] Decrypt failed for ssrc={ssrc} userId={userId}: {code}");
+                    Trace.WriteLine($"[DAVE] Decrypt failed for ssrc={ssrc} userId={userId}: {code}");
                 return null;
             }
 
@@ -270,7 +270,7 @@ namespace Discord.Dave
 
             if (code != DAVEEncryptorResultCode.Success)
             {
-                Debug.WriteLine($"[DAVE] Encrypt failed: {code}");
+                Trace.WriteLine($"[DAVE] Encrypt failed: {code}");
                 return null;
             }
 
@@ -311,7 +311,7 @@ namespace Discord.Dave
                 IntPtr ratchet = DaveInterop.daveSessionGetKeyRatchet(_session, userId);
                 if (ratchet == IntPtr.Zero)
                 {
-                    Debug.WriteLine($"[DAVE] No key ratchet for userId {userId}.");
+                    Trace.WriteLine($"[DAVE] No key ratchet for userId {userId}.");
                     continue;
                 }
                 IntPtr decryptor = _decryptors.GetOrAdd(userId, _ => { return DaveInterop.daveDecryptorCreate(); });
@@ -330,7 +330,7 @@ namespace Discord.Dave
         }
 
         private static void OnMlsFailure(string source, string reason, IntPtr _)
-            => Debug.WriteLine($"[DAVE] MLS failure, source={source}, reason={reason}");
+            => Trace.WriteLine($"[DAVE] MLS failure, source={source}, reason={reason}");
 
         private static IntPtr MarshalStringArray(string[] strings, out IntPtr[] ptrs)
         {
@@ -369,7 +369,7 @@ namespace Discord.Dave
                 _encryptor = IntPtr.Zero;
             }
 
-            Debug.WriteLine("[DAVE] Session disposed.");
+            Trace.WriteLine("[DAVE] Session disposed.");
         }
     }
 }

@@ -596,6 +596,7 @@ namespace Skymu.Theming
 
         protected void InitializeMainWindow(SkymuSession session)
         {
+            Trace.WriteLine("[MAIN-INIT] Starting process...");
             noCloseEvent = false;
 
             if (Universal.Skin == "Skype7" || Universal.Skin == "Skype6")
@@ -612,6 +613,8 @@ namespace Skymu.Theming
             };
 
             vmodel.ApplySession(session);
+
+            Trace.WriteLine("[MAIN-INIT] ViewModel initialized.");
 
             Activated += Window_Activated;
             Deactivated += Window_Deactivated;
@@ -759,6 +762,9 @@ namespace Skymu.Theming
             };
             EmojiFlyout.Closed += (s, e) => SetEmojiPickerAnimation(false);
 
+            Trace.WriteLine("[MAIN-INIT] Event subscriptions complete");
+
+
             MessageTextBox.AddHandler(KeyDownEvent, MessageTextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
             AddHandler(KeyDownEvent, Window_PreviewKeyDown, RoutingStrategies.Tunnel);
 
@@ -789,6 +795,8 @@ namespace Skymu.Theming
 
             if (!Universal.Plugin.SupportsServers)
             {
+                Trace.WriteLine("[MAIN-INIT] Plugin does not support servers. Disabling server functionality.");
+
                 btnServers.IsVisible = false;
                 ServersColumn.Width = new GridLength(0);
                 OnServersUnsupported();
@@ -808,6 +816,7 @@ namespace Skymu.Theming
             Opened += (s, e) =>
             {
                 InitializeMenuBar();
+                Trace.WriteLine("[MAIN-INIT] Menu bar loaded.");
 
                 if (Settings.SaveWindowPosition && Settings.Width >= 0.0)
                 {
@@ -827,6 +836,8 @@ namespace Skymu.Theming
         {
             try
             {
+                Trace.WriteLine("[MAIN-INIT] Session UI finalization started...");
+
                 ShowOwnName(Universal.CurrentUser.DisplayName);
                 if (StatusIcon != null)
                     StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(
@@ -839,10 +850,11 @@ namespace Skymu.Theming
                 try
                 {
                     await GenerateHome();
+                    Trace.WriteLine("[MAIN-INIT] Skype Home generated.");
                 }
                 catch (Exception homeEx)
                 {
-                    Debug.WriteLine("[Skymu] GenerateHome failed: " + homeEx);
+                    Trace.WriteLine("[MAIN-INIT] GenerateHome failed: " + homeEx);
                 }
                 SetWindow(WindowType.Home);
                 // this is the TM (trademark) symbol, not the (C) (copyright) symbol
@@ -865,6 +877,7 @@ namespace Skymu.Theming
             }
             catch (Exception ex)
             {
+                Trace.WriteLine("[MAIN-INIT] Error in session UI finalization!");
                 Dispatcher.UIThread.Post(() =>
                 {
                     Universal.RequestLoginSpinnerOff?.Invoke();
@@ -926,7 +939,7 @@ namespace Skymu.Theming
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu] Server item selection failed: " + ex);
+                Trace.WriteLine("[MAIN] Server item selection failed: " + ex);
                 Dispatcher.UIThread.Post(() => Universal.ExceptionHandler(ex));
             }
         }
@@ -1066,7 +1079,6 @@ namespace Skymu.Theming
             int contacts = vmodel.ContactList?.Count ?? 0;
             int recents = vmodel.ConversationList?.Count ?? 0;
             var line = $"[Skymu.Sidebar] After InitSidebar: contacts={contacts} conversations={recents}";
-            Debug.WriteLine(line);
             Trace.WriteLine(line);
 
             SliceControl pick = btnRecents;
@@ -1082,7 +1094,6 @@ namespace Skymu.Theming
 
             line =
                 $"[Skymu.Sidebar] Tab={pick?.Name} ItemsSourceCount={(ConversationList.ItemsSource as System.Collections.ICollection)?.Count ?? ConversationList.ItemCount} Visible={ConversationList.IsVisible} ItemTemplate={ConversationList.ItemTemplate?.GetType().Name ?? "implicit"}";
-            Debug.WriteLine(line);
             Trace.WriteLine(line);
         }
 
@@ -1375,7 +1386,6 @@ namespace Skymu.Theming
                         : RankSearchResults(contacts, ConversationSearchName, _searchQuery);
                     {
                         var msg = $"[Skymu.Sidebar] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
-                        Debug.WriteLine(msg);
                         Trace.WriteLine(msg);
                     }
                     break;
@@ -2133,7 +2143,7 @@ namespace Skymu.Theming
                 if (!(item is MenuItem mitem) || ((MenuItem)sender).Header != mitem.Header)
                 {
                     if (item is MenuItem mitemm)
-                        Debug.WriteLine(mitemm?.Header);
+                        Trace.WriteLine(mitemm?.Header);
                     i++;
                     continue;
                 }
@@ -2845,7 +2855,7 @@ namespace Skymu.Theming
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[EMOJI] Failed to load emoji: {emojiFilename} - {ex.Message}");
+                    Trace.WriteLine($"[EMOJI] Failed to load emoji: {emojiFilename} - {ex.Message}");
                 }
             }
         }

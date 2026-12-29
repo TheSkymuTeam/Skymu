@@ -156,7 +156,7 @@ namespace Skymu.Controls
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("[MainMenuBar] Status icons failed: " + ex.Message);
+                System.Diagnostics.Trace.WriteLine("[MainMenuBar] Status icons failed: " + ex.Message);
             }
         }
 

@@ -121,7 +121,7 @@ namespace Skymu.Theming
 
                 if (_themeList.TryGetValue(FallbackTheme, out string fallbackPath))
                 {
-                    Debug.WriteLine(
+                    Trace.WriteLine(
                         $"[THEME-MANAGER] Falling back to '{FallbackTheme}'");
 
                     LoadFromPath(fallbackPath);
@@ -131,7 +131,7 @@ namespace Skymu.Theming
 
                 foreach (var kv in _themeList)
                 {
-                    Debug.WriteLine(
+                    Trace.WriteLine(
                         $"[THEME-MANAGER] '{FallbackTheme}' not found, loading first available: '{kv.Key}'");
 
                     LoadFromPath(kv.Value);
@@ -234,11 +234,11 @@ namespace Skymu.Theming
             _currentTheme = newTheme;
             _currentStyles = newStyles;
 
-            Debug.WriteLine($"[THEME-MANAGER] Loaded: {absolutePath}");
-            Debug.WriteLine($"[THEME-MANAGER] Theme: {(information.Item2 ? "Dark" : "Light")}");
-            Debug.WriteLine($"[THEME-MANAGER] Root type: {loadedTheme.GetType().Name}");
-            Debug.WriteLine($"[THEME-MANAGER] MergedDictionaries count: {appResources.MergedDictionaries.Count}");
-            Debug.WriteLine($"[THEME-MANAGER] Application styles count: {appStyles.Count}");
+            Trace.WriteLine($"[THEME-MANAGER] Loaded: {absolutePath}");
+            Trace.WriteLine($"[THEME-MANAGER] Theme: {(information.Item2 ? "Dark" : "Light")}");
+            Trace.WriteLine($"[THEME-MANAGER] Root type: {loadedTheme.GetType().Name}");
+            Trace.WriteLine($"[THEME-MANAGER] MergedDictionaries count: {appResources.MergedDictionaries.Count}");
+            Trace.WriteLine($"[THEME-MANAGER] Application styles count: {appStyles.Count}");
         }
 
         private static bool IsSkTheme(string path)
@@ -286,7 +286,7 @@ namespace Skymu.Theming
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(
+                Trace.WriteLine(
                     $"[THEME-MANAGER] Failed to read {path}: {ex.Message}");
 
                 throw;
@@ -319,7 +319,7 @@ namespace Skymu.Theming
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(
+                Trace.WriteLine(
                     $"[THEME-MANAGER] Failed to read {path}: {ex.Message}");
 
                 throw;

@@ -252,7 +252,7 @@ namespace Discord.Networking
                 client_state = new { guild_versions = new { } }
             });
 
-            // Debug.WriteLine($"The generated payload is: {identifyPayloadJson}");
+            // Trace.WriteLine($"The generated payload is: {identifyPayloadJson}");
 
             _heartbeatBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(heartbeatPayloadJson));
             _identifyBuffer = new ArraySegment<byte>(Encoding.UTF8.GetBytes(identifyPayloadJson));
@@ -325,7 +325,7 @@ namespace Discord.Networking
                         var result = await WSClient.ReceiveAsync(new ArraySegment<byte>(_receiveBuffer), cancellationToken);
                         if (result.MessageType == WebSocketMessageType.Close)
                         {
-                            Debug.WriteLine($"Server closed connection: {result.CloseStatus}");
+                            Trace.WriteLine($"Server closed connection: {result.CloseStatus}");
                             int closeCode = (int)(result.CloseStatus ?? WebSocketCloseStatus.NormalClosure);
                             if (closeCode == 4006)
                             {
@@ -364,13 +364,13 @@ namespace Discord.Networking
                 }
                 catch (WebSocketException ex)
                 {
-                    Debug.WriteLine($"WebSocket error: {ex.Message}");
+                    Trace.WriteLine($"WebSocket error: {ex.Message}");
                     if (!cancellationToken.IsCancellationRequested)
                         await ReconnectWithDelay().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"WebSocket error: {ex.Message}");
+                    Trace.WriteLine($"WebSocket error: {ex.Message}");
                     if (!cancellationToken.IsCancellationRequested)
                         await ReconnectWithDelay().ConfigureAwait(false);
                 }
@@ -428,7 +428,7 @@ namespace Discord.Networking
         {
             try
             {
-                //Debug.WriteLine("[WS-RESPONSE] " + data);
+                //Trace.WriteLine("[WS-RESPONSE] " + data);
                 var json = JsonNode.Parse(data);
                 int opCode = json["op"]?.GetValue<int>() ?? -1;
 
@@ -441,7 +441,7 @@ namespace Discord.Networking
                         {
                             case "READY":
                                 // Only uncomment this if you need to debug the READY event from Discord.
-                                // Debug.WriteLine(json["d"]?.ToJsonString());
+                                // Trace.WriteLine(json["d"]?.ToJsonString());
                                 StatusManager.HandleUserStatus(json["d"]);
 
                                 var readyData = json["d"];
@@ -452,7 +452,7 @@ namespace Discord.Networking
                                 Ready?.Invoke(this, EventArgs.Empty);
                                 break;
                             case "READY_SUPPLEMENTAL":
-                                Debug.WriteLine($"[WebSocket] READY_SUPPLEMENTAL received: {json["d"]?.ToJsonString()}");
+                                Trace.WriteLine($"[WebSocket] READY_SUPPLEMENTAL received: {json["d"]?.ToJsonString()}");
                                 break;
                             case "MESSAGE_CREATE":
                                 TrackMessageTask(HandleMessageCreate(json["d"]?.DeepClone(), ShutdownToken));
@@ -476,7 +476,7 @@ namespace Discord.Networking
                                 HandleTypingEvent(json["d"]);
                                 break;
                             case "USER_SETTINGS_UPDATE":
-                                Debug.WriteLine($"[WebSocket] USER_SETTINGS_UPDATE received: {json["d"]?.ToJsonString()}");
+                                Trace.WriteLine($"[WebSocket] USER_SETTINGS_UPDATE received: {json["d"]?.ToJsonString()}");
                                 break;
                             case "PRESENCE_UPDATE":
                                 StatusManager.HandleUserStatus(json["d"]);
@@ -504,7 +504,7 @@ namespace Discord.Networking
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Error processing message: {ex.Message}");
+                Trace.WriteLine($"Error processing message: {ex.Message}");
             }
         }
 
@@ -664,7 +664,7 @@ namespace Discord.Networking
                         while (_messageQueue.Reader.TryRead(out var msg))
                         {
                             try { MessageReceived?.Invoke(this, msg); }
-                            catch (Exception ex) { Debug.WriteLine(ex.Message); }
+                            catch (Exception ex) { Trace.WriteLine(ex.Message); }
                         }
                     }
                 }

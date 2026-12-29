@@ -208,7 +208,7 @@ namespace Skymu.Forms
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("[Profile] Failed to populate rich profile: " + ex.Message);
+                System.Diagnostics.Trace.WriteLine("[Profile] Failed to populate rich profile: " + ex.Message);
                 return;
             }
 

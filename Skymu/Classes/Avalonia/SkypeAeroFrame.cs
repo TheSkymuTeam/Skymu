@@ -140,7 +140,7 @@ namespace Skymu.AvaloniaTools
         {
             if (!OperatingSystem.IsWindows() || !Universal.Platform.DwmIsCompositionEnabled)
             {
-                Debug.WriteLine("[Skymu] SkypeAero: DWM composition unavailable, leaving native frame/icon untouched.");
+                Trace.WriteLine("[AERO-FRAME] SkypeAero: DWM composition unavailable, leaving native frame/icon untouched.");
                 return;
             }
             try
@@ -162,7 +162,7 @@ namespace Skymu.AvaloniaTools
                 _window.Opened += OnAeroOpened;
                 _window.Closed += OnAeroClosed;
             }
-            catch (Exception ex) { Debug.WriteLine($"[Skymu] SkypeAero: setup failed ({ex.Message})."); }
+            catch (Exception ex) { Trace.WriteLine($"[AERO-FRAME] SkypeAero: setup failed ({ex.Message})."); }
         }
 
         private static (uint style, uint exStyle) WindowStylesCallback(uint style, uint exStyle) =>
@@ -238,7 +238,7 @@ namespace Skymu.AvaloniaTools
         private void OnAeroOpened(object sender, EventArgs e)
         {
             _aeroHwnd = _window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
-            Debug.WriteLine($"[Skymu] SkypeAero: hwnd=0x{_aeroHwnd.ToInt64():X}");
+            Trace.WriteLine($"[AERO-FRAME] SkypeAero: hwnd=0x{_aeroHwnd.ToInt64():X}");
             if (_aeroHwnd == IntPtr.Zero) return;
 
             HideNativeCaptionButtons(_aeroHwnd);
@@ -246,7 +246,7 @@ namespace Skymu.AvaloniaTools
 
             _aeroOverlay = CreateWindowExW(0x80000 | 0x20 | 0x80 | 0x08000000, "Static", null, 0x80000000,
                 0, 0, 1, 1, _aeroHwnd, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-            Debug.WriteLine($"[Skymu] SkypeAero: overlay=0x{_aeroOverlay.ToInt64():X}");
+            Trace.WriteLine($"[AERO-FRAME] SkypeAero: overlay=0x{_aeroOverlay.ToInt64():X}");
             if (_aeroOverlay != IntPtr.Zero)
             {
                 HideNativeCaptionButtons(_aeroOverlay);

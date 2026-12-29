@@ -114,6 +114,7 @@ namespace Skymu
         private static Mutex mutex;
         private static CancellationTokenSource _pipeCts;
         private static bool _cleanedUp;
+        private static string _logFilePath;
         internal static bool ConfigResetOnStartup = false;
         /// <summary>Suppress restart prompts while themes / migrator touch settings at startup.</summary>
         internal static bool SuppressSettingsRestartPrompt = true;
@@ -210,6 +211,8 @@ namespace Skymu
 
         static Universal()
         {
+            InitLogging();
+
             if (!Settings.AllowMultipleInstances)
             {
                 try
@@ -222,7 +225,7 @@ namespace Skymu
                         out var created
                     );
 
-                    Debug.WriteLine($"[Universal] Mutex creation: {created}");
+                    Trace.WriteLine($"[Universal] Mutex creation: {created}");
 
                     if (!created)
                     {
@@ -340,6 +343,7 @@ namespace Skymu
             GroupAvatar = GenerateAvatarImage("group");
             AnonymousAvatar = GenerateAvatarImage("anonymous");
             UnknownAvatar = GenerateAvatarImage("unknown");
+            Trace.WriteLine("[UNIVERSAL] Starting login window using skin " + Skin);
 
             ApplyControlTheme(Settings.ControlTheme);
             var desktop = ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
@@ -348,6 +352,7 @@ namespace Skymu
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 desktop.Exit += (s, e) =>
                 {
+                    Trace.WriteLine("[UNIVERSAL] Exiting application...");
                     Cleanup();
                     if (SignedIn)
                         SoundManager.PlaySynchronous("LOGOUT");
@@ -408,6 +413,8 @@ namespace Skymu
                     false
                 );
             // TODO: Dynamically switch language without restart
+            Trace.WriteLine("[UNIVERSAL] Starting login window using skin " + Skin);
+            Universal.ExceptionHandler(new Exception("Test!"));
             switch (Skin)
             {
                 case "Skype7":
@@ -465,7 +472,7 @@ namespace Skymu
                                 else if (msg.StartsWith("URI:"))
                                 {
                                     msg = msg.Substring(msg.IndexOf(":") + 1);
-                                    Debug.WriteLine($"[Universal] Got skymu URI: {msg}");
+                                    Trace.WriteLine($"[Universal] Got skymu URI: {msg}");
                                     URIHandler(msg);
                                 }
                             }
@@ -555,7 +562,6 @@ namespace Skymu
             DispatcherUnhandledExceptionEventArgs ev
         )
         {
-            Debug.WriteLine("[Skymu] Unhandled UI exception: " + ev.Exception);
             ExceptionHandler(ev.Exception);
             ev.Handled = true;
         }
@@ -581,6 +587,7 @@ namespace Skymu
 
         public static void Hide(WindowClosingEventArgs ev = null)
         {
+            Trace.WriteLine("[UNIVERSAL] Hiding application windows...");
             try
             {
                 if (ev != null)
@@ -600,6 +607,8 @@ namespace Skymu
 
         public static void Close(bool donotask = true)
         {
+            Trace.WriteLine("[UNIVERSAL] Closing application...");
+
             if (Settings.QuitWithoutAsking)
                 Terminate();
             try
@@ -645,6 +654,7 @@ namespace Skymu
 
         public static void ExceptionHandler(Exception ex)
         {
+            Trace.WriteLine("[UNIVERSAL] Exception caught: " + ex);
             string brand = Settings.BrandingName;
             Forms.Pages.ErrorWindow page = new Forms.Pages.ErrorWindow(ex.ToString());
             SkinnedWindow frame = new SkinnedWindow(page)
@@ -662,9 +672,75 @@ namespace Skymu
             {
                 frame.ButtonRightText = "Close";
             }
+            // Copy stack trace to clipboard
+            frame.ButtonLeftEnabled = true;
             frame.ButtonLeftAction = () => page.CopyToClipboard();
             frame.ButtonLeftText = "Copy to clipboard";
+            // Show logs
+            frame.ButtonEdgeLeftEnabled = true;
+            frame.ButtonEdgeLeftAction = () => ShowLog();
+            frame.ButtonEdgeLeftText = "Show program log";
             AvaloniaHelpers.PresentSkinnedWindow(frame);
+        }
+
+
+
+        private static void InitLogging()
+        {
+            // why should the user opt out?
+            // if (!Environment.GetCommandLineArgs().Contains("/log")) return;
+
+            try
+            {
+                string dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    NAME, "logs");
+                Directory.CreateDirectory(dir);
+
+                string file = Path.Combine(dir,
+                    $"skymu-{DateTime.Now:yyyyMMdd-HHmmss}-{Process.GetCurrentProcess().Id}.log");
+
+                _logFilePath = file;
+                Trace.Listeners.Add(new TextWriterTraceListener(file));
+                Trace.AutoFlush = true; 
+            }
+            catch { } // logging must never stop startup
+        }
+
+        public static void ShowLog()
+        {
+            if (_logFilePath == null)
+            {
+                ShowMessage($"Logging is disabled or there was an error creating the log file.");
+                return;
+            }
+
+            try
+            {
+                Trace.Flush();
+
+                string text;
+                using (var stream = new FileStream(_logFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var reader = new StreamReader(stream))
+                    text = reader.ReadToEnd();
+
+                var page = new LogWindow(text);
+                var frame = new SkinnedWindow(page)
+                {
+                    HeaderIcon = SkinnedWindow.IconType.Crash,
+                    HeaderText = "Program log",
+                    Title = Settings.BrandingName + " Log"
+                };
+                frame.ButtonRightAction = () => frame.Close();
+                frame.ButtonRightText = Lang["sZAPBUTTON_CLOSE"];
+                frame.ButtonLeftAction = () => page.CopyToClipboard();
+                frame.ButtonLeftText = "Copy to clipboard";
+                AvaloniaHelpers.PresentSkinnedWindow(frame);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Could not open the log: {ex.Message}");
+            }
         }
 
         public static void ShowMessage(

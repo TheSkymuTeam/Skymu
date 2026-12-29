@@ -128,7 +128,7 @@ namespace Skymu.Forms.Pages
                 findTask.Dispose();
                 throw;
             }
-            Debug.WriteLine(result.Length);
+            Trace.WriteLine(result.Length);
             findTask.Dispose();
             StopSearch();
             if (result.Length == 0)

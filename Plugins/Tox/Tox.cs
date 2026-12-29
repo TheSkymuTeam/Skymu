@@ -138,7 +138,7 @@ namespace Tox
                 avTimer?.Change(Timeout.Infinite, Timeout.Infinite);
             }
 
-            Debug.WriteLine("Tox: Flushing");
+            Trace.WriteLine("Tox: Flushing");
             if (cts != null)
                 try { cts.Cancel(); } catch { }
             waiter?.TrySetResult(false);
@@ -182,7 +182,7 @@ namespace Tox
                     gcHandle.Free();
                 user_data = IntPtr.Zero;
             }
-            Debug.WriteLine("Tox: Flushed Tox");
+            Trace.WriteLine("Tox: Flushed Tox");
             try
             {
                 profilelock.Unlock(0, 0);
@@ -214,7 +214,7 @@ namespace Tox
             }
             typingUsersPerChannel.Clear();
             uiContext = null;
-            Debug.WriteLine("Tox: Entire dispose process has finished");
+            Trace.WriteLine("Tox: Entire dispose process has finished");
         }
 
         #endregion
@@ -225,7 +225,7 @@ namespace Tox
         // UiContextPost
         internal void UCP(SendOrPostCallback d) => uiContext?.Post(d, null);
         // ERRor
-        internal void ERR(string err) { Debug.WriteLine("[TOX] ERROR: " + err); DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, err, err)); }
+        internal void ERR(string err) { Trace.WriteLine("[TOX] ERROR: " + err); DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, err, err)); }
         // onCALLincoming
         internal void CALL(CallBottle cea) => IncomingCallTube?.Invoke(this, cea);
         // CallStateChanged
@@ -350,7 +350,7 @@ namespace Tox
                 return LoginResult.Failure;
             }
 
-            Debug.WriteLine($"Tox: Running on {ToxOO.Version.str}");
+            Trace.WriteLine($"Tox: Running on {ToxOO.Version.str}");
             if (!ToxOO.Version.Compatible(0, 2, 22))
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Warning, "Your c-toxcore version is NOT compatible with Skymu. An unexpected crash may happen. We do not offer assistance with this."));
             var opt = new Options
@@ -506,11 +506,11 @@ namespace Tox
                 {
                     tox.Bootstrap(node.ip, node.port, node.public_key);
                     BootstrapSuccess = true;
-                    Debug.WriteLine($"Tox: Bootstrapped with node {node.ip}:{node.port}");
+                    Trace.WriteLine($"Tox: Bootstrapped with node {node.ip}:{node.port}");
                 }
                 catch (Exception e)
                 {
-                    Debug.WriteLine($"Tox: Failed to bootstrap with node {node.ip}:{node.port}: {e.Message}");
+                    Trace.WriteLine($"Tox: Failed to bootstrap with node {node.ip}:{node.port}: {e.Message}");
                 }
             }
             if (!BootstrapSuccess)
@@ -519,7 +519,7 @@ namespace Tox
                 IDispose(false);
                 return LoginResult.Failure;
             }
-            Debug.WriteLine("Tox: Bootstrapped with all specified nodes");
+            Trace.WriteLine("Tox: Bootstrapped with all specified nodes");
 
             var public_key = tox.publicKey;
             var pubkey = BATS(public_key);
@@ -536,7 +536,7 @@ namespace Tox
             _currentUser = new User(uname, profile, pubkey, status, PresenceStatus.Offline, File.Exists(avatarPath) ? File.ReadAllBytes(avatarPath) : null);
 
             var tid = tox.address;
-            Debug.WriteLine("Tox: Tox ID: " + tid);
+            Trace.WriteLine("Tox: Tox ID: " + tid);
             if (newprofile)
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Warning, "No existing profile found, starting with a new one. Your Tox ID: " + tid));
             // The username that appears on the statistics. It should be the Tox ID.
@@ -756,7 +756,7 @@ namespace Tox
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Tox: Exception sending a message: {ex.Message}");
+                Trace.WriteLine($"Tox: Exception sending a message: {ex.Message}");
                 return Task.FromResult(false);
             }
         }
@@ -832,7 +832,7 @@ namespace Tox
 
         public Task<bool> SetTyping(string identifier, bool typing)
         {
-            Debug.WriteLine($"Tox: Typing in {identifier}, {typing}");
+            Trace.WriteLine($"Tox: Typing in {identifier}, {typing}");
             if (UInt32.TryParse(identifier, out UInt32 fid))
                 tox.GetFriend(fid).typing = typing;
             return Task.FromResult(true);
@@ -870,7 +870,7 @@ namespace Tox
                 var idt = FromHex(group.Identifier, (int)ToxOO.Size.groupId*2);
 
                 tox_group_join(tox.ptr, idt, _currentUser.DisplayName, (UIntPtr)_currentUser.DisplayName.Length, null, (UIntPtr)0, out var err);
-                Debug.WriteLine($"Tox group join: {PTSA(tox_err_group_join_to_string(err))}");
+                Trace.WriteLine($"Tox group join: {PTSA(tox_err_group_join_to_string(err))}");
                 var g = new Group(group.Identifier, group.Identifier, 0, new User[0]);
                 // yes, this will die without error handling
                 conferences[tox_group_by_id(tox.ptr, idt, out _)] = g;

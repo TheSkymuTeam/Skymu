@@ -849,7 +849,7 @@ namespace Skymu.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
+                    Trace.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
                 }
                 return;
             }
@@ -867,7 +867,7 @@ namespace Skymu.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
+                Trace.WriteLine("[Skymu.Contacts] Could not cache contact: " + ex.Message);
             }
         }
 
@@ -914,7 +914,7 @@ namespace Skymu.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
+                    Trace.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
                 }
 
                 EnsureAvatarHydrated(updated);
@@ -942,7 +942,7 @@ namespace Skymu.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
+                Trace.WriteLine("[Skymu.Conversations] Could not cache conversation: " + ex.Message);
             }
             CompactRecentsRefreshRequested?.Invoke(this, EventArgs.Empty);
         }

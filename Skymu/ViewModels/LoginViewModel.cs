@@ -90,6 +90,7 @@ namespace Skymu.ViewModels
         }
         private static void ShowSwsConnectDialog()
         {
+            Trace.WriteLine("[LOGIN] Showing Skymu Web Services opt-out dialog...");
             Dialog dlg = null;
             dlg = new Dialog(
                 type: SkinnedWindow.IconType.Question,
@@ -124,6 +125,7 @@ namespace Skymu.ViewModels
 
         private static void ShowPublishDataDialog()
         {
+            Trace.WriteLine("[LOGIN] Showing public user directory opt-in dialog...");
             Dialog dlg = null;
             dlg = new Dialog(
                 type: SkinnedWindow.IconType.Question,
@@ -154,6 +156,7 @@ namespace Skymu.ViewModels
         }
         public void LoadPlugins()
         {
+            Trace.WriteLine("[LOGIN] Loading plugins...");
             PluginManager.DisposeAll();
 
             string runpath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Environment.GetCommandLineArgs()[0])), "Plugins");
@@ -269,6 +272,7 @@ namespace Skymu.ViewModels
                 }
                 pluginIndex++;
             }
+            Trace.WriteLine($"[LOGIN] Loaded {PluginItems.Count} plugin listings.");
         }
         public void HandleProtocolSelected(PluginListing listing)
         {
@@ -290,6 +294,7 @@ namespace Skymu.ViewModels
 
         public void RunPostLogin(IMainWindowHolder mainWindow)
         {
+            Trace.WriteLine($"[LOGIN] Sign in complete. Running post-login tasks...");
             Tray.SetStatus(Universal.CurrentUser.ConnectionStatus);
             Universal.SignedIn = true;
             mainWindow.Show();
@@ -302,10 +307,10 @@ namespace Skymu.ViewModels
             // warn the user once if they're using the Discord plugin because Discord can flag Skymu users without notice. Anything is possible.
             if (!Settings.DiscordWarningShown && Universal.Plugin.InternalName == "discord")
             {
-                Universal.ShowMessage("Skymu is not an official Discord client. While great care is taken to ensure that it does not flag your " +
+                Universal.ShowMessage($"{Universal.NAME} is not an official Discord client. While great care is taken to ensure that it does not flag your " +
                         "account, and it is very unlikely that anything bad will ever happen, " +
                         "it may do so in very rare cases. Using any other unofficial or modified Discord client carries the same risk. We are not " +
-                        "responsible for any actions taken by Discord.", "You have been warned");
+                        "responsible for any actions taken by Discord.", "You have been warned!");
                 Settings.DiscordWarningShown = true;
             }
 
@@ -439,7 +444,7 @@ namespace Skymu.ViewModels
 
         public async Task TryAutoLogin()
         {
-
+            Trace.WriteLine("[LOGIN] Starting auto-login process...");
             if (PendingAutoLogin == null)
             {
                 AnimationToggleRequested?.Invoke(false);
@@ -643,7 +648,7 @@ namespace Skymu.ViewModels
 
         private async Task InitiateMain()
         {
-            Debug.WriteLine($"[SKYMU] Login success. Initiating main window...");
+            Trace.WriteLine($"[LOGIN] Login success. Initiating main window...");
             if (Settings.SaveCredentials)
             {
                 SavedCredential cred = await Task.Run(async () =>

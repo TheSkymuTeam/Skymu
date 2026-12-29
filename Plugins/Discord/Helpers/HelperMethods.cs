@@ -54,7 +54,7 @@ namespace Discord.Helpers
                     data = ms.ToArray();
                 }
             }
-            catch { Debug.WriteLine("Unable to fetch avatar from URL - FetchAvatarAsync(). The URL in question is: " + url); }
+            catch { Trace.WriteLine("Unable to fetch avatar from URL - FetchAvatarAsync(). The URL in question is: " + url); }
             return data;
         }
 

@@ -66,7 +66,7 @@ namespace Discord.Protobuf
             HttpMethod Patch = new HttpMethod("PATCH");
             string protoResponse = await api.Send(PROTO_ENDPOINT, Patch, DscToken, body, null, null, null).ConfigureAwait(false);
 
-            Debug.WriteLine(protoResponse);
+            Trace.WriteLine(protoResponse);
             return !protoResponse.Contains("message");
         }
     }

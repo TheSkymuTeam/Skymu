@@ -145,7 +145,7 @@ namespace Discord.Networking
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[MIC] Failed to start recording: {ex.Message}");
+                    Trace.WriteLine($"[MIC] Failed to start recording: {ex.Message}");
                     if (_capture != null)
                     {
                         _capture.DataAvailable -= OnMicData;
@@ -277,7 +277,7 @@ namespace Discord.Networking
                         }
                         catch (Exception ex)
                         {
-                            Debug.WriteLine($"[UDP] Send error: {ex.Message}");
+                            Trace.WriteLine($"[UDP] Send error: {ex.Message}");
                         }
                     }
                 }
@@ -304,7 +304,7 @@ namespace Discord.Networking
                 }
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { Debug.WriteLine($"[UDP] Receive error: {ex.Message}"); }
+            catch (Exception ex) { Trace.WriteLine($"[UDP] Receive error: {ex.Message}"); }
         }
 
         private void HandleVoicePacket(byte[] data)
@@ -333,7 +333,7 @@ namespace Discord.Networking
             // We can't decrypt without the secret key from op_code: 4
             if (_secretKey is null || _secretKey.Length == 0)
             {
-                Debug.WriteLine("[UDP] No secret key yet, cannot decrypt.");
+                Trace.WriteLine("[UDP] No secret key yet, cannot decrypt.");
                 return;
             }
 
@@ -356,7 +356,7 @@ namespace Discord.Networking
             // Without a session the transport plaintext is already raw Opus
             if (_daveSession is null)
             {
-                Debug.WriteLine($"[UDP] No DAVE session yet, treating as raw Opus.");
+                Trace.WriteLine($"[UDP] No DAVE session yet, treating as raw Opus.");
                 return;
             }
 
@@ -387,13 +387,13 @@ namespace Discord.Networking
             byte[] opus = _daveSession.DecryptAudioFrame(ssrc, davePayload);
             if (opus is null)
             {
-                Debug.WriteLine($"[UDP] DAVE decryption failed for ssrc={ssrc}. Timestamp: {DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
+                Trace.WriteLine($"[UDP] DAVE decryption failed for ssrc={ssrc}. Timestamp: {DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
                 samplesDecoded = decoder.Decode(ReadOnlySpan<byte>.Empty, pcm.AsSpan(), 960);
             }
             else
             {
                 samplesDecoded = decoder.Decode(opus.AsSpan(), pcm.AsSpan(), 960);
-                //Debug.WriteLine($"[UDP] Decoded {samplesDecoded} samples from ssrc={ssrc}");
+                //Trace.WriteLine($"[UDP] Decoded {samplesDecoded} samples from ssrc={ssrc}");
             }
 
             if (samplesDecoded > 0)

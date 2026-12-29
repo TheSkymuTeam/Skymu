@@ -1365,7 +1365,7 @@ namespace Skymu.Databases
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("Avatar cache backfill failed: " + ex.Message);
+                    Trace.WriteLine("Avatar cache backfill failed: " + ex.Message);
                 }
             }
 

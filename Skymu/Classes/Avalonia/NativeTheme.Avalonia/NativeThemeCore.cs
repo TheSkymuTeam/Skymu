@@ -254,7 +254,7 @@ namespace NativeTheme.Avalonia
             string menuFontWeight = metrics.MenuFontBold ? "Bold" : "Normal";
             MenuMetrics mm = metrics.Menu;
             NativeMenuConverters.Current = mm;
-            System.Diagnostics.Debug.WriteLine(mm.Report);
+            System.Diagnostics.Trace.WriteLine(mm.Report);
             double menuBarH = mm.BarHeight;
             double gutterW = mm.GutterWidth;   // icon/check column width in popup menus
             string popupPad = Th(mm.PopupPadding);

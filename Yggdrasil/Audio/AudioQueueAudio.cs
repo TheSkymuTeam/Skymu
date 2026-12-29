@@ -97,7 +97,7 @@ namespace Yggdrasil.Audio
                 IntPtr.Zero, IntPtr.Zero, 0, out _queue);
             if (err != 0)
             {
-                Debug.WriteLine($"[MIC] AudioQueueNewInput failed: {err}");
+                Trace.WriteLine($"[MIC] AudioQueueNewInput failed: {err}");
                 _selfHandle.Free();
                 return;
             }
@@ -114,7 +114,7 @@ namespace Yggdrasil.Audio
 
             if (err != 0)
             {
-                Debug.WriteLine($"[MIC] AudioQueue buffer setup failed: {err}");
+                Trace.WriteLine($"[MIC] AudioQueue buffer setup failed: {err}");
                 Stop();
                 return;
             }
@@ -122,7 +122,7 @@ namespace Yggdrasil.Audio
             err = AudioQueueStart(_queue, IntPtr.Zero);
             if (err != 0)
             {
-                Debug.WriteLine($"[MIC] AudioQueueStart failed: {err}");
+                Trace.WriteLine($"[MIC] AudioQueueStart failed: {err}");
                 Stop();
                 return;
             }
@@ -256,7 +256,7 @@ namespace Yggdrasil.Audio
                 IntPtr.Zero, IntPtr.Zero, 0, out _queue);
             if (err != 0)
             {
-                Debug.WriteLine($"[SPK] AudioQueueNewOutput failed: {err}");
+                Trace.WriteLine($"[SPK] AudioQueueNewOutput failed: {err}");
                 _selfHandle.Free();
                 return;
             }
@@ -277,7 +277,7 @@ namespace Yggdrasil.Audio
 
             if (err != 0)
             {
-                Debug.WriteLine($"[SPK] AudioQueue buffer setup failed: {err}");
+                Trace.WriteLine($"[SPK] AudioQueue buffer setup failed: {err}");
                 Stop();
                 return;
             }
@@ -285,7 +285,7 @@ namespace Yggdrasil.Audio
             err = AudioQueueStart(_queue, IntPtr.Zero);
             if (err != 0)
             {
-                Debug.WriteLine($"[SPK] AudioQueueStart failed: {err}");
+                Trace.WriteLine($"[SPK] AudioQueueStart failed: {err}");
                 Stop();
                 return;
             }

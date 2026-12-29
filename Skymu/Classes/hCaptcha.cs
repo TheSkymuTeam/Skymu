@@ -240,7 +240,7 @@ namespace Skymu.Captcha
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[hCaptcha] Native WebView unavailable: " + ex.Message);
+                Trace.WriteLine("[hCaptcha] Native WebView unavailable: " + ex.Message);
             }
 
             _tokenBox = new TextBox
@@ -360,7 +360,7 @@ namespace Skymu.Captcha
                     _ = HandleClientAsync(client);
                 }
             }
-            catch (Exception ex) { Debug.WriteLine("[hCaptcha] Callback listener failed: " + ex.Message); }
+            catch (Exception ex) { Trace.WriteLine("[hCaptcha] Callback listener failed: " + ex.Message); }
         }
 
         private async Task HandleClientAsync(TcpClient client)
@@ -403,7 +403,7 @@ namespace Skymu.Captcha
                 }
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { Debug.WriteLine("[hCaptcha] Callback request failed: " + ex.Message); }
+            catch (Exception ex) { Trace.WriteLine("[hCaptcha] Callback request failed: " + ex.Message); }
         }
 
         public void Dispose()

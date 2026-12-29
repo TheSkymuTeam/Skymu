@@ -41,7 +41,7 @@ namespace Skymu.Helpers
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Cached avatar hydration failed for {kind} {owner.Identifier}: {ex.Message}");
+                Trace.WriteLine($"Cached avatar hydration failed for {kind} {owner.Identifier}: {ex.Message}");
                 return false;
             }
         }
@@ -127,7 +127,7 @@ namespace Skymu.Helpers
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Avatar hydration failed for {kind} {identity}: {ex.Message}");
+                Trace.WriteLine($"Avatar hydration failed for {kind} {identity}: {ex.Message}");
             }
         }
 

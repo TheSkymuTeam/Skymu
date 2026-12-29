@@ -48,7 +48,7 @@ namespace Yggdrasil.Tools.Windows
                 arch = arm32;
             else
             {
-                Debug.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: your runtime architecture is not supported by Yggdrasil.");
+                Trace.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: your runtime architecture is not supported by Yggdrasil.");
                 throw new PlatformNotSupportedException();
             }
 
@@ -56,13 +56,13 @@ namespace Yggdrasil.Tools.Windows
             {
                 if (!isLinux && !isMac)
                 {
-                    Debug.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: your operating system is not supported by Yggdrasil.");
+                    Trace.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: your operating system is not supported by Yggdrasil.");
                     throw new PlatformNotSupportedException();
                 }
 
                 if (arch != x64 && arch != arm64)
                 {
-                    Debug.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: native binaries for architecture ({arch}) are not distributed.");
+                    Trace.WriteLine($"[YGGDRASIL-TOOLS] Could not load DLL: native binaries for architecture ({arch}) are not distributed.");
                     throw new PlatformNotSupportedException();
                 }
 
@@ -77,13 +77,13 @@ namespace Yggdrasil.Tools.Windows
             }
 
             string path = Path.Combine(Path.GetDirectoryName(Assembly.GetCallingAssembly().Location), dll);
-            Debug.WriteLine($"[YGGDRASIL-TOOLS] Loading native DLL ({dll}) from path ({path})");
+            Trace.WriteLine($"[YGGDRASIL-TOOLS] Loading native DLL ({dll}) from path ({path})");
 
             IntPtr handle = LoadNativeLibrary(path, isWindows, isMac);
 
             if (handle == IntPtr.Zero)
             {
-                Debug.WriteLine($"[YGGDRASIL-TOOLS] DLL not found. This probably means that binaries for your platform ({arch}) are not distributed with this plugin.");
+                Trace.WriteLine($"[YGGDRASIL-TOOLS] DLL not found. This probably means that binaries for your platform ({arch}) are not distributed with this plugin.");
                 throw new DllNotFoundException(path);
             }
 

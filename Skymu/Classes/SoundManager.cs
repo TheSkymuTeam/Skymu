@@ -56,14 +56,14 @@ namespace Skymu.Sounds
                     device = alc.OpenDevice("");
                     if (device == null)
                     {
-                        Debug.WriteLine("SoundManager: no OpenAL device available.");
+                        Trace.WriteLine("SoundManager: no OpenAL device available.");
                         return;
                     }
 
                     context = alc.CreateContext(device, null);
                     if (context == null || !alc.MakeContextCurrent(context))
                     {
-                        Debug.WriteLine("SoundManager: could not create an OpenAL context.");
+                        Trace.WriteLine("SoundManager: could not create an OpenAL context.");
                         Shutdown();
                         return;
                     }
@@ -73,7 +73,7 @@ namespace Skymu.Sounds
                 catch (Exception ex)
                 {
                     // Missing the native library, no audio hardware was detected, etc, just for these don't take the app down.
-                    Debug.WriteLine("SoundManager: OpenAL init failed: " + ex);
+                    Trace.WriteLine("SoundManager: OpenAL init failed: " + ex);
                     Shutdown();
                     return;
                 }

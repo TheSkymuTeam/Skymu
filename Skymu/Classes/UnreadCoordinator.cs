@@ -103,7 +103,7 @@ namespace Skymu.Infrastructure
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu.Unread] Could not restore cached counts: " + ex.Message);
+                Trace.WriteLine("[Skymu.Unread] Could not restore cached counts: " + ex.Message);
                 return;
             }
 
@@ -235,7 +235,7 @@ namespace Skymu.Infrastructure
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu.Unread] Could not persist count: " + ex.Message);
+                Trace.WriteLine("[Skymu.Unread] Could not persist count: " + ex.Message);
             }
         }
 
@@ -251,7 +251,7 @@ namespace Skymu.Infrastructure
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Skymu.Unread] MarkAsRead failed: " + ex.Message);
+                Trace.WriteLine("[Skymu.Unread] MarkAsRead failed: " + ex.Message);
             }
         }
 

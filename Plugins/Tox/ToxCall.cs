@@ -79,7 +79,7 @@ namespace Tox
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("Tox: Failed to start recording: " + ex.Message);
+                Trace.WriteLine("Tox: Failed to start recording: " + ex.Message);
                 if (_capture != null)
                 {
                     _capture.DataAvailable -= OnMicData;
@@ -129,12 +129,12 @@ namespace Tox
                         {
                             if (!toxav_audio_send_frame(av, fid, packet.pcm, packet.sample_count, packet.channels, packet.sampling_rate, out var err))
                             {
-                                Debug.WriteLine($"Tox: Error when sending audio, {err}");
+                                Trace.WriteLine($"Tox: Error when sending audio, {err}");
                             }
                         }
                         catch (Exception ex)
                         {
-                            Debug.WriteLine($"Tox: Error when sending audio, {ex.Message}");
+                            Trace.WriteLine($"Tox: Error when sending audio, {ex.Message}");
                         }
                     }
                 }

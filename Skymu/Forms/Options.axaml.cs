@@ -196,7 +196,7 @@ namespace Skymu.Forms
             if (!tabDispenser.TryGetValue(sc, out var pfact))
             {
                 pfact = () => new OptionPages.Placeholder();
-                Debug.WriteLine(
+                Trace.WriteLine(
                     "Tried to access an unknown tab: " + sc.Name + ". Displaying fallback page."
                 );
             }

@@ -340,7 +340,7 @@ namespace Discord.Networking
 
         public string DecryptRSA(string base64Input)
         {
-            Debug.WriteLine(base64Input);
+            Trace.WriteLine(base64Input);
             byte[] encBytes = Convert.FromBase64String(base64Input);
             byte[] plainBytes = DecryptOaepSha256(encBytes);
             return Encoding.UTF8.GetString(plainBytes);
@@ -475,7 +475,7 @@ namespace Discord.Networking
                     closed = true;
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { Debug.WriteLine($"AuthSocket receive error: {ex.Message}"); }
+            catch (Exception ex) { Trace.WriteLine($"AuthSocket receive error: {ex.Message}"); }
             finally
             {
                 EventHandler<string> qrHandler = null;
@@ -504,11 +504,11 @@ namespace Discord.Networking
                 return;
 
             string encodedKey = GenerateEncodedKey();
-            Debug.WriteLine($"Sending public key: {encodedKey}");
+            Trace.WriteLine($"Sending public key: {encodedKey}");
 
             var payload = new { op = "init", encoded_public_key = encodedKey };
             string json = JsonSerializer.Serialize(payload);
-            Debug.WriteLine($"Full init payload: {json}");
+            Trace.WriteLine($"Full init payload: {json}");
 
             byte[] bytes = Encoding.UTF8.GetBytes(json);
             try
@@ -521,7 +521,7 @@ namespace Discord.Networking
                 );
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { Debug.WriteLine("Auth payload failed: " + ex.Message); }
+            catch (Exception ex) { Trace.WriteLine("Auth payload failed: " + ex.Message); }
         }
 
         private async void HandleNonceProof(string data)
@@ -545,7 +545,7 @@ namespace Discord.Networking
                     token
                 );
             }
-            catch (Exception ex) { Debug.WriteLine("Nonce proof failed: " + ex); }
+            catch (Exception ex) { Trace.WriteLine("Nonce proof failed: " + ex); }
         }
 
         private void HandleQRCode(string data)
@@ -595,7 +595,7 @@ namespace Discord.Networking
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                Debug.WriteLine("QR login failed: " + ex);
+                Trace.WriteLine("QR login failed: " + ex);
                 TokenRecieved?.Invoke(this, null);
             }
         }

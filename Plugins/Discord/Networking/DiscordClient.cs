@@ -122,7 +122,7 @@ namespace Discord.Networking
         private async Task<string> SendOnce(string endpoint, HttpMethod httpMethod, string token = null, object data = null, byte[] fileData = null, string fileName = null, Dictionary<string, string> headers = null, CancellationToken ctoken = default)
         {
             string url = "https://discord.com/api/v" + Core.API_VERSION + "/" + endpoint.TrimStart('/');
-            // Debug.WriteLine(url);
+            // Trace.WriteLine(url);
             using (var request = new HttpRequestMessage(httpMethod, url))
             {
 

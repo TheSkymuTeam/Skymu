@@ -1,0 +1,46 @@
+﻿<!--
+    ============================================================
+    Copyright © The Skymu Team and other contributors.
+    For any inquiries or concerns, email contact@skymu.app.
+    ============================================================
+    Modification or redistribution of this code is governed
+    by the terms set out in the GNU GPL 2.0 or later.
+    ============================================================
+    License: https://www.skymu.app/licenses/gpl-2.0
+    SPDX-License-Identifier: GPL-2.0-or-later
+    ============================================================
+-->
+<UserControl
+    x:Class="Skymu.Forms.Pages.LogWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    Width="400"
+    Height="400">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock
+            Grid.Row="0"
+            Foreground="{DynamicResource Text.HighContrast}"
+            Text="This is the current program log for this process."
+            TextWrapping="Wrap" />
+        <Border
+            Grid.Row="1"
+            Margin="0,20"
+            Background="{DynamicResource Text.VeryHighContrast}">
+            <ScrollViewer
+                x:Name="LogScroller"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <SelectableTextBlock
+                    x:Name="LogBox"
+                    Padding="5"
+                    Foreground="{DynamicResource Text.LowContrast}"
+                    TextWrapping="Wrap" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

@@ -221,7 +221,7 @@ namespace Discord
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("2FA completion failed: " + ex.Message);
+                    Trace.WriteLine("2FA completion failed: " + ex.Message);
                     tcs.TrySetResult(LoginResult.Failure);
                 }
             }
@@ -651,7 +651,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Discord] PopulateProfileData failed: " + ex.Message);
+                Trace.WriteLine("[Discord] PopulateProfileData failed: " + ex.Message);
             }
         }
 
@@ -935,7 +935,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Discord] Could not read guild folder order: " + ex.Message);
+                Trace.WriteLine("[Discord] Could not read guild folder order: " + ex.Message);
                 return servers;
             }
         }
@@ -1104,7 +1104,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Discord] Could not count unread messages: " + ex.Message);
+                Trace.WriteLine("[Discord] Could not count unread messages: " + ex.Message);
                 return 1;
             }
         }
@@ -1157,7 +1157,7 @@ namespace Discord
 
                 if (string.IsNullOrEmpty(response) || response.StartsWith("[API/", StringComparison.Ordinal))
                 {
-                    Debug.WriteLine("[Discord] Could not mark channel as read: " + response);
+                    Trace.WriteLine("[Discord] Could not mark channel as read: " + response);
                     return false;
                 }
 
@@ -1166,7 +1166,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Discord] MarkAsRead failed: " + ex.Message);
+                Trace.WriteLine("[Discord] MarkAsRead failed: " + ex.Message);
                 return false;
             }
         }
@@ -1214,7 +1214,7 @@ namespace Discord
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine("[Discord] Skipped one message preview: " + ex.Message);
+                        Trace.WriteLine("[Discord] Skipped one message preview: " + ex.Message);
                     }
                 }
             }
@@ -1232,7 +1232,7 @@ namespace Discord
 
                 if (string.IsNullOrEmpty(resp) || resp.StartsWith("[API/", StringComparison.Ordinal))
                 {
-                    Debug.WriteLine("[Discord] preload-messages was not sent");
+                    Trace.WriteLine("[Discord] preload-messages was not sent");
                     return null;
                 }
 
@@ -1243,7 +1243,7 @@ namespace Discord
                 }
                 catch
                 {
-                    Debug.WriteLine("[Discord] preload-messages returned a body that was not JSON");
+                    Trace.WriteLine("[Discord] preload-messages returned a body that was not JSON");
                     return null;
                 }
 
@@ -1266,7 +1266,7 @@ namespace Discord
                     continue;
                 }
 
-                Debug.WriteLine("[Discord] preload-messages was declined. Remaining previews were left blank.");
+                Trace.WriteLine("[Discord] preload-messages was declined. Remaining previews were left blank.");
                 return null;
             }
 
@@ -1417,7 +1417,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("[Discord] Could not refresh one message preview: " + ex.Message);
+                Trace.WriteLine("[Discord] Could not refresh one message preview: " + ex.Message);
             }
         }
 
@@ -1719,7 +1719,7 @@ namespace Discord
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"Failed to edit message with SED: {ex.Message}");
+                        Trace.WriteLine($"Failed to edit message with SED: {ex.Message}");
                     }
                 }
             }
@@ -1755,7 +1755,7 @@ namespace Discord
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to delete message [TEST]: {ex.Message}");
+                    Trace.WriteLine($"Failed to delete message [TEST]: {ex.Message}");
                 }
             }
 
@@ -2057,7 +2057,7 @@ namespace Discord
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Message event handling error: {ex.Message}");
+                Trace.WriteLine($"Message event handling error: {ex.Message}");
             }
         }
 
@@ -2149,7 +2149,7 @@ namespace Discord
                     await socket.ConnectAsync();
                 }
                 catch (OperationCanceledException) { }
-                catch (Exception ex) { Debug.WriteLine("[CALL-INIT] Failed to connect call socket: " + ex.Message); }
+                catch (Exception ex) { Trace.WriteLine("[CALL-INIT] Failed to connect call socket: " + ex.Message); }
 
                 if (callCts.IsCancellationRequested || _disposed)
                     ClearCallSocket(socket)?.WSDispose();
@@ -2184,16 +2184,16 @@ namespace Discord
             {
                 WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
                 await WebSocketManager.SendPayload(voicePayloadJson);
-                Debug.WriteLine("[CALL-INIT] Voice payload sent.");
+                Trace.WriteLine("[CALL-INIT] Voice payload sent.");
                 if (await Task.WhenAny(call_established.Task, Task.Delay(5000)) != call_established.Task)
                 {
-                    Debug.WriteLine("[CALL-INIT] Discord failed to respond with CALL_UPDATE in the 5 second time limit. Cancelling call.");
+                    Trace.WriteLine("[CALL-INIT] Discord failed to respond with CALL_UPDATE in the 5 second time limit. Cancelling call.");
                     return null;
                 }
 
-                Debug.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
+                Trace.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
                 keepSocket = true;
-                Debug.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
+                Trace.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
                 return new ActiveCall("discord-call", conversation, is_video_call, new User[0]);
             }
             finally
@@ -2270,7 +2270,7 @@ namespace Discord
                 }));
                 socket.WSDispose();
             }
-            catch (Exception ex) { Debug.WriteLine("[CALL-END] Exception while ending call: " + ex.Message); }
+            catch (Exception ex) { Trace.WriteLine("[CALL-END] Exception while ending call: " + ex.Message); }
             return true;
         }
         public Task<bool> SetVideoEnabled(ActiveCall call, bool enabled) => Task.FromResult(false);

@@ -73,7 +73,7 @@ namespace Yggdrasil.Audio
                     SND_PCM_FORMAT_S16_LE, SND_PCM_ACCESS_RW_INTERLEAVED, Channels, SampleRate);
                 if (err < 0)
                 {
-                    Debug.WriteLine("[MIC] Could not open ALSA capture device.");
+                    Trace.WriteLine("[MIC] Could not open ALSA capture device.");
                     Thread.Sleep(250);
                     continue;
                 }
@@ -91,7 +91,7 @@ namespace Yggdrasil.Audio
                     }
                     else if (frames < 0)
                     {
-                        Debug.WriteLine($"[MIC] ALSA read error: {frames}");
+                        Trace.WriteLine($"[MIC] ALSA read error: {frames}");
                         break;
                     }
                 }
@@ -196,7 +196,7 @@ namespace Yggdrasil.Audio
             {
                 if (OpenDevice(out _pcm, devices) < 0)
                 {
-                    Debug.WriteLine("[SPK] Could not open ALSA playback device.");
+                    Trace.WriteLine("[SPK] Could not open ALSA playback device.");
                     Thread.Sleep(250);
                     continue;
                 }
@@ -212,7 +212,7 @@ namespace Yggdrasil.Audio
                         snd_pcm_prepare(_pcm);
                     else if (written < 0)
                     {
-                        Debug.WriteLine($"[SPK] ALSA write error: {written}");
+                        Trace.WriteLine($"[SPK] ALSA write error: {written}");
                         break;
                     }
                 }

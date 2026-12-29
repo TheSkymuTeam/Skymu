@@ -68,7 +68,7 @@ namespace Skymu
             string lang = Settings.Language ?? "English";
             if (!Scan())
             {
-                Debug.WriteLine(
+                Trace.WriteLine(
                     "[LanguageManager] No *.lang files in \"Languages\" under: "
                         + AppDomain.CurrentDomain.BaseDirectory);
             }
@@ -87,7 +87,7 @@ namespace Skymu
 
             if (!Load(llist.TryGetValue(lang, out var path) ? path : string.Empty))
             {
-                Debug.WriteLine("[LanguageManager] Could not load language \"" + lang + "\".");
+                Trace.WriteLine("[LanguageManager] Could not load language \"" + lang + "\".");
             }
 
             Settings.Default.PropertyChanged += Settings_PropertyChanged;

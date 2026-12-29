@@ -301,7 +301,7 @@ namespace Discord.Networking
                         var result = await WSClient.ReceiveAsync(new ArraySegment<byte>(_receiveBuffer), cancellationToken);
                         if (result.MessageType == WebSocketMessageType.Close)
                         {
-                            Debug.WriteLine($"Server closed connection: {result.CloseStatus}");
+                            Trace.WriteLine($"Server closed connection: {result.CloseStatus}");
                             _closeStatus = result.CloseStatus ?? WebSocketCloseStatus.NormalClosure;
                             return;
                         }
@@ -331,8 +331,8 @@ namespace Discord.Networking
                 {
                     // Expected during shutdown
                 }
-                catch (WebSocketException ex) { Debug.WriteLine($"WebSocket error: {ex.Message}"); }
-                catch (Exception ex) { Debug.WriteLine($"WebSocket error: {ex.Message}"); }
+                catch (WebSocketException ex) { Trace.WriteLine($"WebSocket error: {ex.Message}"); }
+                catch (Exception ex) { Trace.WriteLine($"WebSocket error: {ex.Message}"); }
             }
         }
 
@@ -362,7 +362,7 @@ namespace Discord.Networking
                 {
                     _ = receiveTask.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
                     if (!token.IsCancellationRequested)
-                        Debug.WriteLine("IP discovery has timed out, something went wrong.");
+                        Trace.WriteLine("IP discovery has timed out, something went wrong.");
                     return null;
                 }
 
@@ -396,7 +396,7 @@ namespace Discord.Networking
                 if (_daveSession is null)
                 {
                     if (opcode == 25) { _pendingExternalSender = payload; }
-                    else { Debug.WriteLine($"[DAVE] Binary op {opcode} received before session was created, ignoring."); }
+                    else { Trace.WriteLine($"[DAVE] Binary op {opcode} received before session was created, ignoring."); }
                     return;
                 }
 
@@ -405,7 +405,7 @@ namespace Discord.Networking
                     case 25:
                         // The voice gateway's external sender credential and public key
                         // Must be stored before the MLS group can be created
-                        Debug.WriteLine("[DAVE] Received external sender package (op 25).");
+                        Trace.WriteLine("[DAVE] Received external sender package (op 25).");
                         _daveSession.SetExternalSender(payload);
                         // Proactively send our key package for new joiners to an existing group
                         byte[] kp25 = _daveSession.GetKeyPackage();
@@ -414,9 +414,9 @@ namespace Discord.Networking
                     case 27:
                         // Add/remove proposals from the voice gateway external sender
                         // We commit them and send back the commit (+ welcome if adding members)
-                        Debug.WriteLine($"[DAVE] MLS proposals, daveSession null={_daveSession is null}, externalSenderSet={_pendingExternalSender is null}");
+                        Trace.WriteLine($"[DAVE] MLS proposals, daveSession null={_daveSession is null}, externalSenderSet={_pendingExternalSender is null}");
                         byte[] commitWelcome = _daveSession.ProcessProposals(payload);
-                        Debug.WriteLine($"[DAVE] ProcessProposals result: commitWelcome null={commitWelcome is null}");
+                        Trace.WriteLine($"[DAVE] ProcessProposals result: commitWelcome null={commitWelcome is null}");
                         if (commitWelcome != null) { await SendBinaryOpcode(28, commitWelcome); }
                         break;
                     case 29:
@@ -425,7 +425,7 @@ namespace Discord.Networking
                         if (payload.Length < 2) break;
                         ushort commitTransitionId = (ushort)((payload[0] << 8) | payload[1]);
                         bool commitOk = _daveSession.ProcessCommit(Slice(payload, 2));
-                        Debug.WriteLine($"[DAVE] Op 29 commit transition, commitOk={commitOk}");
+                        Trace.WriteLine($"[DAVE] Op 29 commit transition, commitOk={commitOk}");
                         if (commitOk)
                             await SendTransitionReady(commitTransitionId);
                         else
@@ -436,20 +436,20 @@ namespace Discord.Networking
                         if (payload.Length < 2) break;
                         ushort welcomeTransitionId = (ushort)((payload[0] << 8) | payload[1]);
                         bool welcomeOk = _daveSession.ProcessWelcome(Slice(payload, 2));
-                        Debug.WriteLine($"[DAVE] Op 30 welcome, welcomeOk={welcomeOk}");
+                        Trace.WriteLine($"[DAVE] Op 30 welcome, welcomeOk={welcomeOk}");
                         if (welcomeOk)
                             await SendTransitionReady(welcomeTransitionId);
                         else
                             await SendInvalidCommitWelcome(welcomeTransitionId);
                         break;
                     default:
-                        Debug.WriteLine($"[WS-VOICE-BINARY] Unknown binary opcode: {opcode}");
+                        Trace.WriteLine($"[WS-VOICE-BINARY] Unknown binary opcode: {opcode}");
                         break;
                 }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[WS-VOICE-BINARY] Exception in HandleBinaryMessage: {ex}");
+                Trace.WriteLine($"[WS-VOICE-BINARY] Exception in HandleBinaryMessage: {ex}");
             }
         }
 
@@ -476,7 +476,7 @@ namespace Discord.Networking
                         _discovery = await PerformIpDiscovery(voiceIp, voicePort, _ssrc);
                         if (_discovery is null)
                         {
-                            Debug.WriteLine("IP discovery failed, you might want to check that out!");
+                            Trace.WriteLine("IP discovery failed, you might want to check that out!");
                             return;
                         }
 
@@ -511,7 +511,7 @@ namespace Discord.Networking
                         _callUDP?.UpdateSecretKey(_secretKey);
                         // Create the DAVE session now that we know the protocol version
                         _daveSession = new DaveSession();
-                        Debug.WriteLine($"[DAVE] Init: channelId={_channelId}, selfUserId={_selfUserId}");
+                        Trace.WriteLine($"[DAVE] Init: channelId={_channelId}, selfUserId={_selfUserId}");
                         _daveSession.Init((ushort)daveProtoVersion, _channelId, _selfUserId);
                         _callUDP?.UpdateDaveSession(_daveSession);
 
@@ -531,7 +531,7 @@ namespace Discord.Networking
                         string speakingUserId = json["d"]?["user_id"]?.GetValue<string>();
                         int speakingSsrc = json["d"]?["ssrc"]?.GetValue<int>() ?? 0;
 
-                        Debug.WriteLine($"[DAVE] RegisterSsrc: ssrc={speakingSsrc}, userId={speakingUserId}");
+                        Trace.WriteLine($"[DAVE] RegisterSsrc: ssrc={speakingSsrc}, userId={speakingUserId}");
 
                         if (!string.IsNullOrEmpty(speakingUserId) && speakingSsrc != 0)
                         {
@@ -546,12 +546,12 @@ namespace Discord.Networking
                         heartbeatInterval = json["d"]?["heartbeat_interval"] != null
                             ? (int)json["d"]["heartbeat_interval"]
                             : 0;
-                        Debug.WriteLine($"The interval Discord sent is: {heartbeatInterval}");
+                        Trace.WriteLine($"The interval Discord sent is: {heartbeatInterval}");
                         StartHeartbeat();
                         break;
                     case 11:
                         OnCallEstablished?.Invoke();
-                        Debug.WriteLine($"[WS-VOICE] opcode 11, a user has joined the voice channel: {data}");
+                        Trace.WriteLine($"[WS-VOICE] opcode 11, a user has joined the voice channel: {data}");
                         var userIds = json["d"]?["user_ids"]?.AsArray();
                         if (userIds != null)
                         {
@@ -560,7 +560,7 @@ namespace Discord.Networking
                                 string joinedUserId = uid?.GetValue<string>();
                                 if (!string.IsNullOrEmpty(joinedUserId))
                                 {
-                                    Debug.WriteLine($"[DAVE] Op11 RegisterSsrc pending for userId={joinedUserId}");
+                                    Trace.WriteLine($"[DAVE] Op11 RegisterSsrc pending for userId={joinedUserId}");
                                     _pendingSsrcMap[0] = joinedUserId; // SSRC unknown yet, will be updated on op 5
                                     _daveSession?.RegisterSsrc(0, joinedUserId);
                                 }
@@ -575,14 +575,14 @@ namespace Discord.Networking
                             _daveSession?.RegisterSsrc((uint)op12Ssrc, op12UserId);
                         break;
                     case 13:
-                        Debug.WriteLine($"[WS-VOICE] opcode 13, a user has left the voice channel: {data}");
+                        Trace.WriteLine($"[WS-VOICE] opcode 13, a user has left the voice channel: {data}");
                         string leftUserId = json["d"]?["user_id"]?.GetValue<string>();
                         if (!string.IsNullOrEmpty(leftUserId) && leftUserId == _selfUserId)
                             WarnLoggedElsewhere();
                         FireHangup();
                         break;
                     case 14:
-                        Debug.WriteLine($"[WS-VOICE] opcode 14, session update: {data}");
+                        Trace.WriteLine($"[WS-VOICE] opcode 14, session update: {data}");
                         break;
                     case 15:
                         // Ignore it, it's just Discord telling us what quality the video feed we are sending should be in.
@@ -638,7 +638,7 @@ namespace Discord.Networking
 
                         int epoch = json["d"]?["epoch"]?.GetValue<int>() ?? 0;
                         int epochProtoVersion = json["d"]?["protocol_version"]?.GetValue<int>() ?? 1;
-                        Debug.WriteLine($"[DAVE] Op 24 received, epoch={epoch}, daveSession null={_daveSession is null}");
+                        Trace.WriteLine($"[DAVE] Op 24 received, epoch={epoch}, daveSession null={_daveSession is null}");
                         _pendingEpoch = epoch;
                         _pendingEpochProtoVersion = epochProtoVersion;
 
@@ -646,19 +646,19 @@ namespace Discord.Networking
                             await SendKeyPackage(epochProtoVersion);
                         break;
                     case 18:
-                        Debug.WriteLine($"[WS-VOICE] opcode 18, client flags from the user: {data}");
+                        Trace.WriteLine($"[WS-VOICE] opcode 18, client flags from the user: {data}");
                         break;
                     case 20:
-                        Debug.WriteLine($"[WS-VOICE] opcode 20, platform user is connected on: {data}");
+                        Trace.WriteLine($"[WS-VOICE] opcode 20, platform user is connected on: {data}");
                         break;
                     default:
-                        Debug.WriteLine($"[WS-VOICE] Unknown op code: {opCode}, data: {data}");
+                        Trace.WriteLine($"[WS-VOICE] Unknown op code: {opCode}, data: {data}");
                         break;
                 }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Error processing message: {ex.Message}");
+                Trace.WriteLine($"Error processing message: {ex.Message}");
             }
         }
 

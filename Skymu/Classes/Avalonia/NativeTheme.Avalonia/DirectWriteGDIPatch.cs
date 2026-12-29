@@ -256,7 +256,7 @@ namespace NativeTheme.Avalonia
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("GdiMetrics.GetAdvance failed: " + ex.Message);
+                Trace.WriteLine("GdiMetrics.GetAdvance failed: " + ex.Message);
                 return -1;
             }
         }
@@ -396,7 +396,7 @@ namespace NativeTheme.Avalonia
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("GdiAdvancePatch.Apply failed: " + ex.Message);
+                Trace.WriteLine("GdiAdvancePatch.Apply failed: " + ex.Message);
             }
         }
     }
