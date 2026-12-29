@@ -44,6 +44,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil;
+using Yggdrasil.Audio;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
@@ -340,6 +341,7 @@ namespace Skymu
 
         public override void OnFrameworkInitializationCompleted()
         {
+            AudioDevices.Provider = new Skymu.Crossplatform.Audio.SkymuAudioDeviceProvider();
             GroupAvatar = GenerateAvatarImage("group");
             AnonymousAvatar = GenerateAvatarImage("anonymous");
             UnknownAvatar = GenerateAvatarImage("unknown");

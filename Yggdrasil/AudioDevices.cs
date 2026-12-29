@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace Yggdrasil.Audio
 {
+    public interface IAudioDeviceProvider
+    {
+        AudioCapture CreateCapture(int sampleRate = 48000, int channels = 1);
+        AudioPlayback CreatePlayback(int sampleRate = 48000, int channels = 2);
+    }
+
     public abstract class AudioCapture : IDisposable
     {
         public const int FrameSize = 960;
@@ -140,26 +145,18 @@ namespace Yggdrasil.Audio
 
     public static class AudioDevices
     {
+        public static IAudioDeviceProvider Provider { get; set; }
+
         public static AudioCapture CreateCapture(int sampleRate = 48000, int channels = 1)
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                return new WindowsAudioCapture(sampleRate, channels);
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                return new AudioQueueCapture(sampleRate, channels);
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                return new AlsaAudioCapture(sampleRate, channels);
-            throw new PlatformNotSupportedException();
+            if (Provider == null) throw new InvalidOperationException("No audio device provider configured.");
+            return Provider.CreateCapture(sampleRate, channels);
         }
 
         public static AudioPlayback CreatePlayback(int sampleRate = 48000, int channels = 2)
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                return new WindowsAudioPlayback(sampleRate, channels);
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                return new AudioQueuePlayback(sampleRate, channels);
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                return new AlsaAudioPlayback(sampleRate, channels);
-            throw new PlatformNotSupportedException();
+            if (Provider == null) throw new InvalidOperationException("No audio device provider configured.");
+            return Provider.CreatePlayback(sampleRate, channels);
         }
     }
 }
