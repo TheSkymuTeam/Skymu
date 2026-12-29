@@ -25,6 +25,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
+using managed_ws = System.Net.WebSockets.Managed;
 
 namespace Discord.Networking
 {
@@ -76,7 +77,7 @@ namespace Discord.Networking
         private bool _isMuted = false;
 
         // The actual WebSocketClient
-        public ClientWebSocket WSClient { get; private set; }
+        public managed_ws.ClientWebSocket WSClient { get; private set; }
 
         // Reusable buffers for memory efficiency
         private readonly byte[] _receiveBuffer = new byte[8192];
@@ -173,7 +174,7 @@ namespace Discord.Networking
         {
             var token = ShutdownToken;
             token.ThrowIfCancellationRequested();
-            var client = new ClientWebSocket();
+            var client = new managed_ws.ClientWebSocket();
             var uri = new Uri(gatewayUrl);
             try
             {
