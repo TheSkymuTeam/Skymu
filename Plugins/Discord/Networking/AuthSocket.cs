@@ -40,7 +40,6 @@ namespace Discord.Networking
         internal event EventHandler<string> QRCodeGenerated;
         internal event EventHandler PendingMobileVerification;
         internal event EventHandler<string> TokenRecieved;
-        internal Func<CaptchaRequest, Task<string>> CaptchaHandler { get; set; }
         private const string gatewayUrl = "wss://remote-auth-gateway.discord.gg/?v=2";
         private const string authUrl = "https://discord.com/ra/";
 
@@ -577,57 +576,27 @@ namespace Discord.Networking
                 string ticket = json["ticket"]?.GetValue<string>();
                 var ticketPayload = new { ticket };
 
-                Dictionary<string, string> headers = null;
+                string response = await Core.Client.Send(
+    "users/@me/remote-auth/login",
+    HttpMethod.Post,
+    data: ticketPayload,
+    ctoken: receiveToken
+);
 
-                for (int attempt = 0; attempt < 3; attempt++)
+                if (response == DiscordClient.CaptchaCancelled)
                 {
-                    string response = await Core.Client.Send(
-                        "users/@me/remote-auth/login",
-                        HttpMethod.Post,
-                        data: ticketPayload,
-                        headers: headers,
-                        ctoken: receiveToken
-                    );
-
-                    JsonNode node = JsonNode.Parse(response);
-
-                    string captcha = node?["captcha_key"]?[0]?.GetValue<string>();
-                    if (captcha == "captcha-required" || captcha == "invalid-response")
-                    {
-                        if (CaptchaHandler == null) { TokenRecieved?.Invoke(this, null); return; }
-                        ;
-
-                        string token = await CaptchaHandler(new CaptchaRequest
-                        {
-                            SiteKey = node["captcha_sitekey"]?.GetValue<string>(),
-                            RqData = node["captcha_rqdata"]?.GetValue<string>(),
-                            RqToken = node["captcha_rqtoken"]?.GetValue<string>(),
-                            Service = node["captcha_service"]?.GetValue<string>(),
-                            Host = "discord.com"
-                        });
-
-                        if (token == null) { TokenRecieved?.Invoke(this, null); return; }
-                        ; // user cancelled
-
-                        headers = new Dictionary<string, string>
-                        {
-                            ["X-Captcha-Key"] = token,
-                            ["X-Captcha-Rqtoken"] = node["captcha_rqtoken"]?.GetValue<string>() ?? ""
-                        };
-                        continue; // retry with the solved captcha
-                    }
-
-                    string encToken = node?["encrypted_token"]?.GetValue<string>();
-                    if (encToken == null) { return; }
-
-                    TokenRecieved?.Invoke(this, DecryptRSA(encToken));
+                    TokenRecieved?.Invoke(this, null);
                     return;
                 }
+
+                string encToken = JsonNode.Parse(response)?["encrypted_token"]?.GetValue<string>();
+                TokenRecieved?.Invoke(this, encToken == null ? null : DecryptRSA(encToken));
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
                 Debug.WriteLine("QR login failed: " + ex);
+                TokenRecieved?.Invoke(this, null);
             }
         }
 

@@ -158,10 +158,10 @@ namespace Discord
 
         public Core()
         {
-            authSocket.CaptchaHandler = r => CaptchaSolver?.Invoke(r) ?? Task.FromResult<string>(null);
+            Client.CaptchaHandler = r => CaptchaSolver?.Invoke(r) ?? Task.FromResult<string>(null);
         }
 
-        // SHared auth Yggdrasil functions
+        // Shared auth Yggdrasil functions
 
         public async Task<LoginResult> Authenticate(SavedCredential credential)
         {
@@ -255,7 +255,7 @@ namespace Discord
             {
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error,
                     "Could not communicate with Discord's servers. Check your internet connection and proxy settings.\n\n"
-                    + resp?.Replace("[API/RequestError]", string.Empty)));
+                    + resp?.Replace(DiscordClient.RequestError, string.Empty)));
                 return null;
             }
 
@@ -293,35 +293,6 @@ namespace Discord
             string resp = await Client.Send("auth/login", HttpMethod.Post, null, body, null, null,
                 new Dictionary<string, string> { { "X-Fingerprint", fingerprint } }).ConfigureAwait(false);
 
-            JsonNode node = null;
-            try { node = JsonNode.Parse(resp); } catch { }
-
-            if (node?["captcha_key"] != null && CaptchaSolver != null)
-            {
-                string solved = await (CaptchaSolver?.Invoke(new CaptchaRequest
-                {
-                    SiteKey = node["captcha_sitekey"]?.GetValue<string>(),
-                    RqData = node["captcha_rqdata"]?.GetValue<string>(),
-                    RqToken = node["captcha_rqtoken"]?.GetValue<string>(),
-                    Service = node["captcha_service"]?.GetValue<string>(),
-                    Host = "discord.com"
-                }) ?? Task.FromResult<string>(null));
-
-                if (solved == null)
-                {
-                    ClearPending2FA();
-                    return LoginResult.Failure; // cancelled
-                }
-
-                resp = await Client.Send("auth/login", HttpMethod.Post, null, body, null, null,
-                    new Dictionary<string, string>
-                    {
-            { "X-Fingerprint", fingerprint },
-            { "X-Captcha-Key", solved },
-            { "X-Captcha-Rqtoken", node["captcha_rqtoken"]?.GetValue<string>() ?? "" }
-                    }).ConfigureAwait(false);
-            }
-
             return await HandleAuthResponse(resp, fingerprint, "Invalid email or password.").ConfigureAwait(false);
         }
 
@@ -356,7 +327,7 @@ namespace Discord
             {
                 DialogTube?.Invoke(this, new DialogBottle(DialogType.Error,
                     "Could not communicate with Discord's servers. Check your internet connection and proxy settings.\n\n"
-                    + resp?.Replace("[API/RequestError]", string.Empty)));
+                    + resp?.Replace(DiscordClient.RequestError, string.Empty)));
                 return LoginResult.Failure;
             }
 
@@ -476,20 +447,25 @@ namespace Discord
             {
                 if (userCheckTkn.Contains("401: Unauthorized"))
                 {
-                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Your token has been rejected, possibly due to a display name, username, or password change, or simply because it is invalid.\n\nPlease retrieve a new token."));
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Your token has been rejected, possibly due to a " +
+                        "display name, username, or password change, or simply because it is invalid.\n\nPlease retrieve a new token."));
                 }
-                else if (userCheckTkn.Contains("[API/ParseError]"))
+                else if (userCheckTkn.Contains(DiscordClient.ParseError))
                 {
-                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "That doesn't look like a Discord token. This is NOT a bug in the application, you've made a mistake when fetching or pasting your token.\n\n1)" +
-" Make sure you removed the quotation marks around the token.\n2) Make sure you pasted the right type of token in.\n3) Ensure your token doesn't have 'token:' in front of it."));
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "That doesn't look like a Discord token. This is NOT" +
+                        " a bug in the application, you've made a mistake when fetching or pasting your token.\n\n1)" +
+" Make sure you removed the quotation marks around the token.\n2) Make sure you pasted the right type of token in.\n3) Ensure your " +
+"token doesn't have 'token:' in front of it."));
                 }
-                else if (userCheckTkn.Contains("[API/RequestError]"))
+                else if (userCheckTkn.Contains(DiscordClient.RequestError))
                 {
-                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Could not communicate with Discord's servers. Check your internet connection and proxy settings.\n\n" + userCheckTkn.Replace("[API/RequestError]", string.Empty)));
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "Could not communicate with Discord's servers." +
+                        " Check your internet connection and proxy settings.\n\n" + userCheckTkn.Replace(DiscordClient.RequestError, string.Empty)));
                 }
                 else
                 {
-                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "An unknown error occurred during the login process. Please try again.\n\n" + userCheckTkn));
+                    DialogTube?.Invoke(this, new DialogBottle(DialogType.Error, "An unknown error occurred during the login process." +
+                        " Please try again.\n\n" + userCheckTkn));
                 }
                 return LoginResult.Failure;
             }
@@ -1546,37 +1522,9 @@ namespace Discord
                 { "note", note }
             };
 
-            string response = null;
-            Dictionary<string, string> captchaHeaders = null;
-            for (int attempt = 0; attempt < 3; attempt++)
-            {
-                response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload, headers: captchaHeaders).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(response))
-                    break;
-
-                JsonObject errorNode = null;
-                try { errorNode = JsonNode.Parse(response) as JsonObject; } catch { }
-                Func<CaptchaRequest, Task<string>> solver = CaptchaSolver;
-                if (errorNode?["captcha_key"] == null || solver == null)
-                    break;
-
-                string solved = await solver(new CaptchaRequest
-                {
-                    SiteKey = errorNode["captcha_sitekey"]?.GetValue<string>(),
-                    RqData = errorNode["captcha_rqdata"]?.GetValue<string>(),
-                    RqToken = errorNode["captcha_rqtoken"]?.GetValue<string>(),
-                    Service = errorNode["captcha_service"]?.GetValue<string>(),
-                    Host = "discord.com"
-                }).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(solved))
-                    return false;
-
-                captchaHeaders = new Dictionary<string, string>
-                {
-                    ["X-Captcha-Key"] = solved,
-                    ["X-Captcha-Rqtoken"] = errorNode["captcha_rqtoken"]?.GetValue<string>() ?? ""
-                };
-            }
+            string response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload).ConfigureAwait(false);
+            if (response == DiscordClient.CaptchaCancelled)
+                return false;
 
             if (!string.IsNullOrEmpty(response))
             {

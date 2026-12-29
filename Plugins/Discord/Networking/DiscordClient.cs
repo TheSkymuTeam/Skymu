@@ -19,6 +19,10 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Yggdrasil;
+using Yggdrasil.Bottles;
+using Yggdrasil.Models;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -34,6 +38,11 @@ namespace Discord.Networking
         // Configuration (Firefox 115 ESR on Windows 10)
         public string XSuperProperties = null;
         public const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0";
+
+        // Constants (Instead of hardcoding magic strings)
+        public const string CaptchaCancelled = "[API/CaptchaCancelled]";
+        public const string ParseError = "[API/ParseError]";
+        public const string RequestError = "[API/RequestError]";
 
         internal DiscordClient()
         {
@@ -55,7 +64,62 @@ namespace Discord.Networking
             InternalHttpClient.DefaultRequestHeaders.Add("X-Super-Properties", XSuperProperties);
         }
 
-        public async Task<string> Send(string endpoint, HttpMethod httpMethod, string token = null, object data = null, byte[] fileData = null, string fileName = null, Dictionary<string, string> headers = null, CancellationToken ctoken = default)
+        public Func<CaptchaRequest, Task<string>> CaptchaHandler;
+        private readonly SemaphoreSlim _captchaGate = new SemaphoreSlim(1, 1);
+
+        // Why is SendOnce private now? Because Discord can serve a captcha at any time, and we want to be ready to solve it at any time.
+
+        public async Task<string> Send(string endpoint, HttpMethod httpMethod, string token = null, object data = null, byte[] fileData = null, string fileName = null, Dictionary<string, string> headers = null, CancellationToken ctoken = default, bool solveCaptcha = true)
+        {
+            string resp = await SendOnce(endpoint, httpMethod, token, data, fileData, fileName, headers, ctoken).ConfigureAwait(false);
+
+            for (int attempt = 0; attempt < 3 && solveCaptcha && CaptchaHandler != null; attempt++)
+            {
+                JsonObject captcha = ParseCaptcha(resp);
+                if (captcha == null) break;
+
+                await _captchaGate.WaitAsync(ctoken).ConfigureAwait(false); // one popup at a time
+                try
+                {
+                    string solved = await CaptchaHandler(new CaptchaRequest
+                    {
+                        SiteKey = captcha["captcha_sitekey"]?.GetValue<string>(),
+                        RqData = captcha["captcha_rqdata"]?.GetValue<string>(),
+                        RqToken = captcha["captcha_rqtoken"]?.GetValue<string>(),
+                        Service = captcha["captcha_service"]?.GetValue<string>(),
+                        Host = "discord.com"
+                    }).ConfigureAwait(false);
+
+                    ctoken.ThrowIfCancellationRequested(); // user may have switched channels
+                    if (string.IsNullOrEmpty(solved)) return CaptchaCancelled;
+
+                    var retry = headers == null
+                        ? new Dictionary<string, string>()
+                        : new Dictionary<string, string>(headers); // keeps X-Fingerprint etc.
+                    retry["X-Captcha-Key"] = solved;
+                    retry["X-Captcha-Rqtoken"] = captcha["captcha_rqtoken"]?.GetValue<string>() ?? "";
+                    string session = captcha["captcha_session_id"]?.GetValue<string>();
+                    if (session != null) retry["X-Captcha-Session-Id"] = session;
+
+                    resp = await SendOnce(endpoint, httpMethod, token, data, fileData, fileName, retry, ctoken).ConfigureAwait(false);
+                }
+                finally { _captchaGate.Release(); }
+            }
+            return resp;
+        }
+
+        private static JsonObject ParseCaptcha(string resp)
+        {
+            if (resp == null || !resp.StartsWith("{") || !resp.Contains("\"captcha_key\"")) return null;
+            try
+            {
+                var obj = JsonNode.Parse(resp) as JsonObject;
+                return obj?["captcha_key"] != null ? obj : null;
+            }
+            catch (JsonException) { return null; }
+        }
+
+        private async Task<string> SendOnce(string endpoint, HttpMethod httpMethod, string token = null, object data = null, byte[] fileData = null, string fileName = null, Dictionary<string, string> headers = null, CancellationToken ctoken = default)
         {
             string url = "https://discord.com/api/v" + Core.API_VERSION + "/" + endpoint.TrimStart('/');
             // Debug.WriteLine(url);
@@ -70,7 +134,7 @@ namespace Discord.Networking
                     }
                     catch (Exception ex)
                     {
-                        return $"[API/ParseError] An error occurred while sending the request: {ex.Message}\n\n$\"[API] URL used when the error occurred: {{url}}";
+                        return $"{ParseError} An error occurred while sending the request: {ex.Message}\n\n$\"[API] URL used when the error occurred: {{url}}";
                     }
                 }
 
@@ -117,7 +181,7 @@ namespace Discord.Networking
                 }
                 catch (Exception ex)
                 {
-                    return $"[API/RequestError]{ex.InnerException?.Message ?? ex.Message}\nURL: {url}";
+                    return $"{RequestError}{ex.InnerException?.Message ?? ex.Message}\nURL: {url}";
                 }
             }
         }
