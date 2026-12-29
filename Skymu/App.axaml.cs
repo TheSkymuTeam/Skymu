@@ -62,7 +62,7 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 5,
-            patch: 1,
+            patch: 2,
             codename: "Wyrmwood",
             is_beta: false,
             beta_number: 0
@@ -416,7 +416,7 @@ namespace Skymu
                 );
             // TODO: Dynamically switch language without restart
             Trace.WriteLine("[UNIVERSAL] Starting login window using skin " + Skin);
-            Universal.ExceptionHandler(new Exception("Test!"));
+            //Universal.ExceptionHandler(new Exception("Test!")); // goy
             switch (Skin)
             {
                 case "Skype7":
