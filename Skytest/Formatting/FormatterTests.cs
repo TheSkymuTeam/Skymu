@@ -17,7 +17,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
-using Skymu.Classes.Formatter;
+using Skymu.Formatting;
 using Skymu.Controls;
 using Xunit;
 

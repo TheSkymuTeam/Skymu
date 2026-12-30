@@ -26,8 +26,6 @@ using Yggdrasil.Bifrost.WebSockets;
 
 namespace Discord.Networking
 {
-
-
     internal class AuthSocket : IDisposable
     {
         private BifrostWebSocket WSClient = null;

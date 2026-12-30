@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
-using Skymu.Classes.Formatter;
+using Skymu.Formatting;
 using System;
 using System.Globalization;
 using System.Linq;
