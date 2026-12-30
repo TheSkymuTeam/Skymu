@@ -17,11 +17,11 @@ using System.Reflection;
 using System.Linq;
 using Yggdrasil;
 
-namespace Skymu.Managers.Plugins
+namespace Skymu.Plugins
 {
-    internal class PluginManager
+    internal class PluginLoader
     {
-        public static ICore[] Load(string path)
+        public static ICore[] LoadAll(string path)
         {
             var PluginList = new List<ICore>();
 

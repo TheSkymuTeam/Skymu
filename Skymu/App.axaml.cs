@@ -27,10 +27,10 @@ using Skymu.Crossplatform;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.UI;
-using Skymu.Managers.Plugins;
+using Skymu.Plugins;
 using Skymu.Managers.Settings;
 using Skymu.Managers.Language;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using Skymu.Managers.Themes;
 using Skymu.Versioning;
 using Skymu.WebServices;
@@ -296,7 +296,7 @@ namespace Skymu
             catch { }
             try
             {
-                PluginManager.DisposeAll();
+                PluginLoader.DisposeAll();
             }
             catch { }
             try
@@ -343,7 +343,7 @@ namespace Skymu
 
         public override void OnFrameworkInitializationCompleted()
         {
-            AudioDevices.Provider = new Skymu.Crossplatform.Audio.SkymuAudioDeviceProvider();
+            AudioDevices.Provider = new Skymu.Audio.SkymuAudioDeviceProvider();
             GroupAvatar = GenerateAvatarImage("group");
             AnonymousAvatar = GenerateAvatarImage("anonymous");
             UnknownAvatar = GenerateAvatarImage("unknown");
@@ -359,7 +359,7 @@ namespace Skymu
                     Trace.WriteLine("[UNIVERSAL] Exiting application...");
                     Cleanup();
                     if (SignedIn)
-                        SoundManager.PlaySynchronous("LOGOUT");
+                        Sounds.PlaySynchronous("LOGOUT");
                 };
             }
             Dispatcher.UIThread.UnhandledException += App_DispatcherUnhandledException;

@@ -23,7 +23,7 @@ using Skymu.Infrastructure;
 using Skymu.Managers.Credentials;
 using Skymu.Managers.Database;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using Skymu.UI;
 using Skymu.WebServices;
 using System;
@@ -1523,7 +1523,7 @@ namespace Skymu.ViewModels
                 if (SelectedConversation?.Identifier == eR.ConversationId)
                 {
                     AddIncomingConversationItem(eR.Item);
-                    if (eR.Item is Message m && m.Author?.Identifier != Universal.CurrentUser?.Identifier && Universal.ActiveViewModel.IsWindowActive) SoundManager.Play("IM");
+                    if (eR.Item is Message m && m.Author?.Identifier != Universal.CurrentUser?.Identifier && Universal.ActiveViewModel.IsWindowActive) Sounds.Play("IM");
                 }
                 if (eR.Item is Message message)
                 {
@@ -1727,7 +1727,7 @@ namespace Skymu.ViewModels
             bool sent = false;
             try
             {
-                SoundManager.Play("IM_SENT");
+                Sounds.Play("IM_SENT");
                 sent = await Universal.Plugin.SendMessage(
                     SelectedConversation,
                     text,
@@ -1795,7 +1795,7 @@ namespace Skymu.ViewModels
             LoginViewModel.ForceLoginPromptThisTime = true; // we don't want to sign out only for it to throw us back into the account, creating a loop
             if (purge) // if we want to delete the credentials
                 CredentialManager.Purge(Universal.CurrentUser, Universal.Plugin.InternalName);
-            SoundManager.Play("LOGOUT");
+            Sounds.Play("LOGOUT");
             Universal.SignedIn = false;
             Notification.Clear();
             StopBackgroundWork();
@@ -2022,14 +2022,14 @@ namespace Skymu.ViewModels
             }
             else
             {
-                SoundManager.Play("CALL_ERROR1");
+                Sounds.Play("CALL_ERROR1");
                 Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
             }
         }
 
         public void ShowCallPhones()
         {
-            SoundManager.Play("CALL_ERROR1");
+            Sounds.Play("CALL_ERROR1");
             Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
         }
 
@@ -2165,10 +2165,10 @@ namespace Skymu.ViewModels
 
                 if (sent)
                 {
-                    SoundManager.Play("FT_COMPLETE");
+                    Sounds.Play("FT_COMPLETE");
                     await Task.Delay(200);
                 }
-                else SoundManager.Play("FT_FAILED");
+                else Sounds.Play("FT_FAILED");
 
                 RemovePendingPreview(tempId, preview);
 

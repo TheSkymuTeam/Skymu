@@ -21,9 +21,9 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Skymu.Managers.Sounds
+namespace Skymu.Audio.Sounds
 {
-   static class SoundManager
+   static class Sounds
     {
         const int MAX_POOLED_SOURCES = 32;
 

@@ -24,7 +24,7 @@ using Skymu.Avalonia;
 using Skymu.Controls;
 using Skymu.Crossplatform;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using Skymu.Formatting;
 using Skymu.ViewModels;
 using System;
@@ -174,7 +174,7 @@ namespace Skymu.Forms
                 _activeNotification._closeTimer.Start();
             }
 
-            SoundManager.Play("IM");
+            Sounds.Play("IM");
         }
 
         private Notification() { }
@@ -200,7 +200,7 @@ namespace Skymu.Forms
                     Title = title,
                     Body = body
                 });
-                SoundManager.Play("IM");
+                Sounds.Play("IM");
                 return true;
             }
             catch

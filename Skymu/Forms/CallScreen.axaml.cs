@@ -20,7 +20,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Skymu.UI;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using System;
 using Skymu.Controls;
 using System.Threading;
@@ -156,8 +156,8 @@ namespace Skymu.Forms
             var ringCts = Interlocked.Exchange(ref _ringCts, null);
             ringCts?.Cancel();
             ringCts?.Dispose();
-            SoundManager.StopPlayback("CALL_OUT");
-            SoundManager.StopPlayback("CALL_INIT");
+            Sounds.StopPlayback("CALL_OUT");
+            Sounds.StopPlayback("CALL_INIT");
         }
 
         public async Task StartCall(bool is_video)
@@ -182,12 +182,12 @@ namespace Skymu.Forms
             {
                 try
                 {
-                    await SoundManager.PlayAsync("CALL_INIT", token);
+                    await Sounds.PlayAsync("CALL_INIT", token);
                     if (_is_answer)
                         return;
                     while (!token.IsCancellationRequested)
                     {
-                        await SoundManager.PlayAsync(SettingsManager.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
+                        await Sounds.PlayAsync(SettingsManager.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
                     }
                 }
                 catch (OperationCanceledException) { }
@@ -217,7 +217,7 @@ namespace Skymu.Forms
 
             if (call == null)
             {
-                SoundManager.Play("CALL_ERROR1");
+                Sounds.Play("CALL_ERROR1");
                 Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
                 HangUpRequested(this, EventArgs.Empty);
             }
@@ -404,7 +404,7 @@ namespace Skymu.Forms
             _ = Universal.CallPlugin.EndCall(_call);
             _callTimer?.Stop();
             _callTimer = null;
-            SoundManager.Play("HANGUP");
+            Sounds.Play("HANGUP");
 
             if (isFullscreen)
             {

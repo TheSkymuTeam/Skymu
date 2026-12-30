@@ -12,7 +12,7 @@
 using Avalonia.Threading;
 using Skymu.Forms;
 using Skymu.UI;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using Skymu.Managers.Themes;
 using Skymu.WebServices;
 using System;
@@ -177,7 +177,7 @@ namespace Skymu.Skype6
             if (!(Universal.Plugin is IListManagement))
             {
                 AddContactButton.SetState(ButtonVisualState.Default);
-                SoundManager.Play("CALL_ERROR1");
+                Sounds.Play("CALL_ERROR1");
                 Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
                 return;
             }
@@ -204,7 +204,7 @@ namespace Skymu.Skype6
 
         protected override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
         {
-            SoundManager.Play("CALL_ERROR1");
+            Sounds.Play("CALL_ERROR1");
             Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
         }
 

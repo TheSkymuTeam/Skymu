@@ -20,9 +20,9 @@ using Skymu.Managers.Database;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.UI;
-using Skymu.Managers.Plugins;
+using Skymu.Plugins;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -156,11 +156,11 @@ namespace Skymu.ViewModels
         public void LoadPlugins()
         {
             Trace.WriteLine("[LOGIN] Loading plugins...");
-            PluginManager.DisposeAll();
+            PluginLoader.DisposeAll();
 
             string runpath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Environment.GetCommandLineArgs()[0])), "Plugins");
 #if DEBUG
-            Universal.PluginList = PluginManager.Load(string.IsNullOrWhiteSpace(SettingsManager.CustomPluginPath)
+            Universal.PluginList = PluginLoader.LoadAll(string.IsNullOrWhiteSpace(SettingsManager.CustomPluginPath)
                 ? runpath
                 : SettingsManager.CustomPluginPath
             );
@@ -297,7 +297,7 @@ namespace Skymu.ViewModels
             Tray.SetStatus(Universal.CurrentUser.ConnectionStatus);
             Universal.SignedIn = true;
             mainWindow.Show();
-            SoundManager.Play("LOGIN");
+            Sounds.Play("LOGIN");
             new Updater();
 
             // TODO this really should be moved to the Discord plugin itself as soon as Yggdrasil gains the ability to persist preferences.

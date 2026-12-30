@@ -17,7 +17,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Skymu.UI;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using System;
 using Yggdrasil.Bottles;
 using Yggdrasil.Models;
@@ -46,7 +46,7 @@ namespace Skymu.Forms
         },
             };
             _ = animation.RunAsync(this);
-            SoundManager.PlayLoop("CALL_IN");
+            Sounds.PlayLoop("CALL_IN");
             if (_call.Caller.Avatar != null)
                 CallerAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(_call.Caller.Avatar);
             else
@@ -58,7 +58,7 @@ namespace Skymu.Forms
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
-            SoundManager.StopPlayback("CALL_IN");
+            Sounds.StopPlayback("CALL_IN");
             Close();
         }
 
@@ -67,7 +67,7 @@ namespace Skymu.Forms
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             Answered?.Invoke(this, new EventArgs());
-            SoundManager.StopPlayback("CALL_IN");
+            Sounds.StopPlayback("CALL_IN");
             Close();
         }
 
@@ -93,9 +93,9 @@ namespace Skymu.Forms
         {
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
-            SoundManager.StopPlayback("CALL_IN");
+            Sounds.StopPlayback("CALL_IN");
             _ = Universal.CallPlugin.DeclineCall(_call.Caller);
-            SoundManager.Play("HANGUP");
+            Sounds.Play("HANGUP");
             Close();
         }
     }

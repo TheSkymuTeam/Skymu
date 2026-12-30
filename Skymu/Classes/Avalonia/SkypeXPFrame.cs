@@ -22,7 +22,7 @@ using Avalonia.VisualTree;
 using Skymu.Controls;
 using Skymu.UI;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -216,7 +216,7 @@ namespace Skymu.Avalonia
 
         private async Task PlayEasterEgg()
         {
-            await SoundManager.PlayAsync("BUSY");
+            await Sounds.PlayAsync("BUSY");
             // 12% chance to get the other upload, yes it's rigged .
             string url = _random.Next(0, 100) < 12
                 ? Universal.EASTER_CHANTE_SKYPE

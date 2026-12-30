@@ -21,7 +21,7 @@ using Skymu.Avalonia;
 using Skymu.Crossplatform;
 using Skymu.Forms;
 using Skymu.Managers.Settings;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using Skymu.ViewModels;
 using System;
 using Yggdrasil.Enumerations;
@@ -56,7 +56,7 @@ namespace Skymu.Managers.Themes
             _viewModel.MainWindowReady += OnMainWindowReady;
 
             StartSpinnerAnimation();
-            SoundManager.Init();
+            Sounds.Init();
             Tray.Init();
             Tray.SetStatus(PresenceStatus.Offline);
         }

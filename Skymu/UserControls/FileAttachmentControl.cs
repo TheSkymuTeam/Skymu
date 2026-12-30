@@ -16,7 +16,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Skymu.Crossplatform;
-using Skymu.Managers.Sounds;
+using Skymu.Audio.Sounds;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -266,14 +266,14 @@ namespace Skymu.Controls
 
                 attachment.IsDownloaded = true;
                 attachment.FilePath = path;
-                SoundManager.Play("FT_COMPLETE");
+                Sounds.Play("FT_COMPLETE");
                 DownloadCompleted?.Invoke(attachment, path);
                 button.Content = "Open";
             }
             catch (Exception ex)
             {
                 progress.Value = 0;
-                SoundManager.Play("FT_FAILED");
+                Sounds.Play("FT_FAILED");
                 button.Content = "Retry";
                 Universal.ExceptionHandler(ex);
             }
