@@ -626,7 +626,7 @@ namespace Skymu.Settings
 					}
 					catch
 					{
-						return _settingsDocument ?? new JsonObject { ["revision"] = ConfigRevision };
+						return _settingsDocument ?? new JsonObject { ["Revision"] = ConfigRevision };
 					}
 				}
 
@@ -647,13 +647,13 @@ namespace Skymu.Settings
 				if (File.Exists(FilePath))
 				{
 					if (stampReadFailed)
-						return _settingsDocument ?? new JsonObject { ["revision"] = ConfigRevision };
+						return _settingsDocument ?? new JsonObject { ["Revision"] = ConfigRevision };
 
 					bool reset = false;
 					try
 					{
 						var loaded = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-						if (loaded != null && int.TryParse(loaded["revision"]?.ToString(), out var revision))
+						if (loaded != null && int.TryParse(loaded["Revision"]?.ToString(), out var revision))
 						{
 							if (revision == ConfigRevision)
 							{
@@ -670,7 +670,7 @@ namespace Skymu.Settings
 					}
 					catch
 					{
-						return _settingsDocument ?? new JsonObject { ["revision"] = ConfigRevision };
+						return _settingsDocument ?? new JsonObject { ["Revision"] = ConfigRevision };
 					}
 
 					if (reset)
@@ -682,13 +682,13 @@ namespace Skymu.Settings
 						}
 						catch
 						{
-							return _settingsDocument ?? new JsonObject { ["revision"] = ConfigRevision };
+							return _settingsDocument ?? new JsonObject { ["Revision"] = ConfigRevision };
 						}
 					}
 				}
 
 				Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-				var doc = new JsonObject { ["revision"] = ConfigRevision };
+				var doc = new JsonObject { ["Revision"] = ConfigRevision };
 
                 File.WriteAllText(FilePath, SortJson(doc).ToJsonString(JsonOptions)); 
                 _settingsDocument = doc;
