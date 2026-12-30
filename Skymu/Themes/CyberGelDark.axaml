@@ -32,7 +32,10 @@
             <!--  ================= WINDOW CHROME =================  -->
             <!--  window body = black glass with faint cyan scanlines  -->
 
-            <LinearGradientBrush x:Key="Active.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Active.Titlebar"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF2B3656" />
                 <GradientStop Offset="0.48" Color="#FF141A2C" />
                 <GradientStop Offset="0.5" Color="#FF0D111E" />
@@ -54,7 +57,10 @@
             <SolidColorBrush x:Key="Active.Background" Color="#090B12" />
             <SolidColorBrush x:Key="Active.Border" Color="#2E6F86" />
 
-            <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Inactive.Titlebar"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF1B2236" />
                 <GradientStop Offset="0.48" Color="#FF11162A" />
                 <GradientStop Offset="0.5" Color="#FF0B0E19" />
@@ -122,7 +128,10 @@
 
             <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
 
-            <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Unread.Badge.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#FFFF7A94" />
                 <GradientStop Offset="0.5" Color="#FFFF1744" />
                 <GradientStop Offset="1" Color="#FFC00030" />
@@ -132,11 +141,17 @@
 
             <!--  ================= HOME SCREEN =================  -->
 
-            <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Home.Banner.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#151B2B" />
                 <GradientStop Offset="1" Color="#0C0F18" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
+            <LinearGradientBrush
+                x:Key="Home.ContactsArea.Background"
+                StartPoint="0,0"
+                EndPoint="0,37">
                 <GradientStop Offset="0" Color="#1A2236" />
                 <GradientStop Offset="1" Color="#0B0E17" />
             </LinearGradientBrush>
@@ -157,7 +172,10 @@
             <SolidColorBrush x:Key="Settings.ActiveTab" Color="#00A8F0" />
             <SolidColorBrush x:Key="Settings.ActiveTabText" Color="#FFFFFF" />
 
-            <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Strip.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#1A2133" />
                 <GradientStop Offset="1" Color="#0D111B" />
             </LinearGradientBrush>
@@ -171,7 +189,10 @@
 
             <!--  ================= HIGHLIGHTING =================  -->
 
-            <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+            <LinearGradientBrush
+                x:Key="Highlighter"
+                StartPoint="0,0"
+                EndPoint="0,1">
                 <GradientStop Offset="0" Color="#99FF2D55" />
                 <GradientStop Offset="1" Color="#66FF1744" />
             </LinearGradientBrush>
@@ -183,15 +204,24 @@
             -->
 
             <!--  glass edges : lit from above, fading to the bottom  -->
-            <LinearGradientBrush x:Key="Gel.Edge" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Edge"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#9055C8F5" />
                 <GradientStop Offset="1.0" Color="#4A1F7FB0" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Edge.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Edge.Hot"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF8FE8FF" />
                 <GradientStop Offset="1.0" Color="#D000B8FF" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Edge.Red" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Edge.Red"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FFFF9AAE" />
                 <GradientStop Offset="1.0" Color="#D0FF2D55" />
             </LinearGradientBrush>
@@ -203,13 +233,19 @@
             <SolidColorBrush x:Key="Gel.Text.SelectionBackground" Color="#6600D4FF" />
 
             <!--  resting glass : translucent, tinted body with a darker lower lobe  -->
-            <LinearGradientBrush x:Key="Gel.Glass" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Glass"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#B0304468" />
                 <GradientStop Offset="0.5" Color="#B01B2A48" />
                 <GradientStop Offset="0.5" Color="#C00E1830" />
                 <GradientStop Offset="1.0" Color="#B01A2E52" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Glass.Disabled" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Glass.Disabled"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#8016203A" />
                 <GradientStop Offset="1.0" Color="#80101826" />
             </LinearGradientBrush>
@@ -220,43 +256,64 @@
                 deep translucent gel : a thin meniscus highlight on top, dark body,
                 soft cyan caustic along the bottom. Same stops for every orientation.
             -->
-            <LinearGradientBrush x:Key="Gel.Blue" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Blue"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#B060C4FF" />
                 <GradientStop Offset="0.07" Color="#CC1B6FDC" />
                 <GradientStop Offset="0.55" Color="#E60A3A9E" />
                 <GradientStop Offset="1.0" Color="#E600A9E8" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Blue.V" StartPoint="0%,0%" EndPoint="100%,0%">
+            <LinearGradientBrush
+                x:Key="Gel.Blue.V"
+                StartPoint="0%,0%"
+                EndPoint="100%,0%">
                 <GradientStop Offset="0.0" Color="#B060C4FF" />
                 <GradientStop Offset="0.07" Color="#CC1B6FDC" />
                 <GradientStop Offset="0.55" Color="#E60A3A9E" />
                 <GradientStop Offset="1.0" Color="#E600A9E8" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Blue.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Blue.Hot"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#CC7FD2FF" />
                 <GradientStop Offset="0.07" Color="#E02E88F0" />
                 <GradientStop Offset="0.55" Color="#F0125BC8" />
                 <GradientStop Offset="1.0" Color="#F000C2FF" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Blue.Pressed" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Blue.Pressed"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#B0407FB0" />
                 <GradientStop Offset="0.07" Color="#CC0F4C93" />
                 <GradientStop Offset="0.55" Color="#E6062A70" />
                 <GradientStop Offset="1.0" Color="#E60A86B8" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Red" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Red"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#B0FF9AB0" />
                 <GradientStop Offset="0.07" Color="#CCE02D55" />
                 <GradientStop Offset="0.55" Color="#E69A0F33" />
                 <GradientStop Offset="1.0" Color="#E6FF4D6E" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Red.V" StartPoint="0%,0%" EndPoint="100%,0%">
+            <LinearGradientBrush
+                x:Key="Gel.Red.V"
+                StartPoint="0%,0%"
+                EndPoint="100%,0%">
                 <GradientStop Offset="0.0" Color="#B0FF9AB0" />
                 <GradientStop Offset="0.07" Color="#CCE02D55" />
                 <GradientStop Offset="0.55" Color="#E69A0F33" />
                 <GradientStop Offset="1.0" Color="#E6FF4D6E" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Red.Hot" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Red.Hot"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#CCFFB0C0" />
                 <GradientStop Offset="0.07" Color="#E0F0426A" />
                 <GradientStop Offset="0.55" Color="#F0B81845" />
@@ -264,16 +321,25 @@
             </LinearGradientBrush>
 
             <!--  soft specular sheen over the top half, and caustic glow at the bottom  -->
-            <LinearGradientBrush x:Key="Gel.Gloss" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Gloss"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#50FFFFFF" />
                 <GradientStop Offset="1.0" Color="#03FFFFFF" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Glow" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Glow"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#0000C8FF" />
                 <GradientStop Offset="1.0" Color="#4D00C8FF" />
             </LinearGradientBrush>
 
-            <LinearGradientBrush x:Key="Gel.MenuBar.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.MenuBar.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#1C2336" />
                 <GradientStop Offset="1.0" Color="#0C0F19" />
             </LinearGradientBrush>
@@ -282,20 +348,32 @@
             <SolidColorBrush x:Key="Gel.Menu.Border" Color="#2A6F99" />
             <SolidColorBrush x:Key="Gel.Menu.Separator" Color="#26324A" />
 
-            <LinearGradientBrush x:Key="Gel.Groove" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Groove"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#05070C" />
                 <GradientStop Offset="1.0" Color="#1A2132" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Knob" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Knob"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#9ADFFF" />
                 <GradientStop Offset="0.35" Color="#0A5FD0" />
                 <GradientStop Offset="1.0" Color="#00A9E8" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Scroll.Track.V" StartPoint="0%,0%" EndPoint="100%,0%">
+            <LinearGradientBrush
+                x:Key="Gel.Scroll.Track.V"
+                StartPoint="0%,0%"
+                EndPoint="100%,0%">
                 <GradientStop Offset="0.0" Color="#0A0D15" />
                 <GradientStop Offset="1.0" Color="#10141F" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Gel.Scroll.Track.H" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Gel.Scroll.Track.H"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#0A0D15" />
                 <GradientStop Offset="1.0" Color="#10141F" />
             </LinearGradientBrush>

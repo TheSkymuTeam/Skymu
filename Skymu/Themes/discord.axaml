@@ -27,13 +27,19 @@
 
             <!--  ================= WINDOW CHROME =================  -->
 
-            <LinearGradientBrush x:Key="Active.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Active.Titlebar"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0208" Color="#FF4E5D94" />
                 <GradientStop Offset="0.0625" Color="#FF5865A8" />
                 <GradientStop Offset="0.8125" Color="#FF4E5D94" />
                 <GradientStop Offset="1.0" Color="#FF3B4A7A" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Active.Window" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Active.Window"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF36393F" />
                 <GradientStop Offset="1.0" Color="#FF2F3136" />
             </LinearGradientBrush>
@@ -41,13 +47,19 @@
             <SolidColorBrush x:Key="Active.Background" Color="#FF2F3136" />
             <SolidColorBrush x:Key="Active.Border" Color="#4E5D94" />
 
-            <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Inactive.Titlebar"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0208" Color="#FF292B2F" />
                 <GradientStop Offset="0.0625" Color="#FF2F3136" />
                 <GradientStop Offset="0.8125" Color="#FF292B2F" />
                 <GradientStop Offset="1.0" Color="#FF202225" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Inactive.Window" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Inactive.Window"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF2F3136" />
                 <GradientStop Offset="1.0" Color="#FF292B2F" />
             </LinearGradientBrush>
@@ -110,7 +122,10 @@
 
             <SolidColorBrush x:Key="Unread.Badge.Foreground" Color="{StaticResource Unread.Badge.EndColor}" />
 
-            <LinearGradientBrush x:Key="Unread.Badge.Background" StartPoint="0%,0%" EndPoint="100%,100%">
+            <LinearGradientBrush
+                x:Key="Unread.Badge.Background"
+                StartPoint="0%,0%"
+                EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#FFFFC24B" />
                 <GradientStop Offset="1" Color="{StaticResource Unread.Badge.EndColor}" />
             </LinearGradientBrush>
@@ -119,11 +134,17 @@
 
             <!--  ================= HOME SCREEN =================  -->
 
-            <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Home.Banner.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#40444B" />
                 <GradientStop Offset="1" Color="#36393F" />
             </LinearGradientBrush>
-            <LinearGradientBrush x:Key="Home.ContactsArea.Background" StartPoint="0,0" EndPoint="0,37">
+            <LinearGradientBrush
+                x:Key="Home.ContactsArea.Background"
+                StartPoint="0,0"
+                EndPoint="0,37">
                 <GradientStop Offset="0" Color="#3C3F45" />
                 <GradientStop Offset="1" Color="#2F3136" />
             </LinearGradientBrush>
@@ -150,7 +171,10 @@
 
             <!--  ================= WINDOW DECORATION =================  -->
 
-            <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
+            <LinearGradientBrush
+                x:Key="Strip.Background"
+                StartPoint="0%,0%"
+                EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#33343b" />
                 <GradientStop Offset="1" Color="#25292e" />
             </LinearGradientBrush>
@@ -170,7 +194,10 @@
 
             <!--  ================= HIGHLIGHTING =================  -->
 
-            <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
+            <LinearGradientBrush
+                x:Key="Highlighter"
+                StartPoint="0,0"
+                EndPoint="0,1">
                 <GradientStop Offset="0" Color="#FFF3C4" />
                 <GradientStop Offset="1" Color="#FBE08A" />
             </LinearGradientBrush>
