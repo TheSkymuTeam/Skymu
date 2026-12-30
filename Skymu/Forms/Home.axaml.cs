@@ -362,7 +362,7 @@ namespace Skymu.Forms
                     Cursor = new Cursor(StandardCursorType.Hand)
                 };
                 gif.Tapped += CommunityAdImage_Tapped;
-                container.Children.Add(gif);
+                container.Children.Insert(0, gif);
                 _activeAdGif = gif;
                 image.IsVisible = false;
             }

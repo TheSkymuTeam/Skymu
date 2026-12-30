@@ -56,6 +56,9 @@ namespace Skymu.Managers.Themes
             _viewModel.MainWindowReady += OnMainWindowReady;
 
             StartSpinnerAnimation();
+            _viewModel.LoadPlugins();
+            if (_viewModel.PendingAutoLogin != null)
+                LoginToggleAnimation(true);
             Sounds.Init();
             Tray.Init();
             Tray.SetStatus(PresenceStatus.Offline);
@@ -169,7 +172,6 @@ namespace Skymu.Managers.Themes
 
             ProtocolComboBox.ItemTemplate = new FuncDataTemplate<LoginViewModel.PluginListing>((item, _) =>
                 new TextBlock { Text = item?.DisplayName });
-            _viewModel.LoadPlugins();
 
             foreach (var item in _viewModel.PluginItems)
                 ProtocolComboBox.Items.Add(item);

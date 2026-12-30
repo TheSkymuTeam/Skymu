@@ -9,6 +9,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -30,20 +38,12 @@ using Skymu.Avalonia;
 using Skymu.Controls;
 using Skymu.Crossplatform;
 using Skymu.Enumerations;
+using Skymu.Formatting;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
 using Skymu.Managers.Settings;
 using Skymu.UI;
 using Skymu.ViewModels;
-using System;
-using System.Collections.Generic;
-using Skymu.Formatting;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Yggdrasil;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
@@ -53,49 +53,91 @@ namespace Skymu.Managers.Themes
     public abstract partial class MainWindowBase : Window, IMainWindowHolder
     {
         #region Parts
-        protected T Part<T>(string name) where T : class => (T)NameScope.GetNameScope(this)?.Find(name);
+        protected T Part<T>(string name)
+            where T : class => (T)NameScope.GetNameScope(this)?.Find(name);
 
-        protected global::Avalonia.Controls.ContentControl HomeFrame => Part<global::Avalonia.Controls.ContentControl>(nameof(HomeFrame));
-        protected global::Skymu.Controls.SliceControl btnContacts => Part<global::Skymu.Controls.SliceControl>(nameof(btnContacts));
-        protected global::Skymu.Controls.SliceControl btnRecents => Part<global::Skymu.Controls.SliceControl>(nameof(btnRecents));
-        protected global::Skymu.Controls.SliceControl btnServers => Part<global::Skymu.Controls.SliceControl>(nameof(btnServers));
-        protected global::Skymu.Controls.SliceControl CallButton => Part<global::Skymu.Controls.SliceControl>(nameof(CallButton));
-        protected global::Skymu.Controls.SliceControl CallDropdown => Part<global::Skymu.Controls.SliceControl>(nameof(CallDropdown));
-        protected global::Skymu.Controls.SliceControl VideoCallButton => Part<global::Skymu.Controls.SliceControl>(nameof(VideoCallButton));
-        protected global::Skymu.Controls.SliceControl SendMsgButton => Part<global::Skymu.Controls.SliceControl>(nameof(SendMsgButton));
-        protected global::Skymu.Controls.SliceControl WifiButton => Part<global::Skymu.Controls.SliceControl>(nameof(WifiButton));
-        protected global::Skymu.Controls.SliceControl PseudoSearchBox => Part<global::Skymu.Controls.SliceControl>(nameof(PseudoSearchBox));
-        protected global::Skymu.Controls.SliceControl StatusIcon => Part<global::Skymu.Controls.SliceControl>(nameof(StatusIcon));
-        protected global::Avalonia.Controls.Grid ChatArea => Part<global::Avalonia.Controls.Grid>(nameof(ChatArea));
-        protected global::Avalonia.Controls.Grid ContentArea => Part<global::Avalonia.Controls.Grid>(nameof(ContentArea));
-        protected global::Avalonia.Controls.Grid WindowArea => Part<global::Avalonia.Controls.Grid>(nameof(WindowArea));
-        protected global::Avalonia.Controls.Grid FrameArea => Part<global::Avalonia.Controls.Grid>(nameof(FrameArea));
-        protected global::Avalonia.Controls.ContentControl ChatProfileArea => Part<global::Avalonia.Controls.ContentControl>(nameof(ChatProfileArea));
-        protected global::Avalonia.Controls.ContentControl FillMessagePanelHost => Part<global::Avalonia.Controls.ContentControl>(nameof(FillMessagePanelHost));
-        protected global::Avalonia.Controls.ContentControl FillWindowHost => Part<global::Avalonia.Controls.ContentControl>(nameof(FillWindowHost));
-        protected global::Avalonia.Controls.Shapes.Rectangle ChatTopBarSplitter => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ChatTopBarSplitter));
-        protected global::Avalonia.Controls.Shapes.Rectangle ContentBgTop => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgTop));
-        protected global::Avalonia.Controls.Shapes.Rectangle ContentBgBottom => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgBottom));
-        protected global::Avalonia.Controls.Shapes.Rectangle MenuBarDivider => Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(MenuBarDivider));
-        protected global::Avalonia.Controls.ItemsControl ConversationItemsList => Part<global::Avalonia.Controls.ItemsControl>(nameof(ConversationItemsList));
-        protected global::Avalonia.Controls.ListBox ConversationList => Part<global::Avalonia.Controls.ListBox>(nameof(ConversationList));
-        protected global::Avalonia.Controls.TreeView ServersList => Part<global::Avalonia.Controls.TreeView>(nameof(ServersList));
-        protected global::Avalonia.Controls.Primitives.Popup EmojiFlyout => Part<global::Avalonia.Controls.Primitives.Popup>(nameof(EmojiFlyout));
-        protected global::Avalonia.Controls.WrapPanel EmojiWrapPanel => Part<global::Avalonia.Controls.WrapPanel>(nameof(EmojiWrapPanel));
-        protected global::Avalonia.Controls.StackPanel MenuBarArea => Part<global::Avalonia.Controls.StackPanel>(nameof(MenuBarArea));
-        protected global::Avalonia.Controls.StackPanel StatusArea => Part<global::Avalonia.Controls.StackPanel>(nameof(StatusArea));
-        protected global::Avalonia.Controls.StackPanel TypingIndicator => Part<global::Avalonia.Controls.StackPanel>(nameof(TypingIndicator));
-        protected global::Skymu.Controls.MainMenuBar MenuBar => Part<global::Skymu.Controls.MainMenuBar>(nameof(MenuBar));
-        protected global::Avalonia.Controls.MenuItem MenubarStatusHolder => Part<global::Avalonia.Controls.MenuItem>(nameof(MenubarStatusHolder));
-        protected global::Avalonia.Controls.MenuItem ExtrasMenu => Part<global::Avalonia.Controls.MenuItem>(nameof(ExtrasMenu));
-        protected global::Avalonia.Controls.MenuItem GetExtrasMenuItem => Part<global::Avalonia.Controls.MenuItem>(nameof(GetExtrasMenuItem));
-        protected global::Avalonia.Controls.TextBox MessageTextBox => Part<global::Avalonia.Controls.TextBox>(nameof(MessageTextBox));
-        protected global::Avalonia.Controls.Border MessageWindow => Part<global::Avalonia.Controls.Border>(nameof(MessageWindow));
-        protected global::Avalonia.Controls.TextBox SearchBox => Part<global::Avalonia.Controls.TextBox>(nameof(SearchBox));
-        protected global::Avalonia.Controls.Image Spinner => Part<global::Avalonia.Controls.Image>(nameof(Spinner));
-        protected global::Avalonia.Controls.TextBlock TypingIndicatorText => Part<global::Avalonia.Controls.TextBlock>(nameof(TypingIndicatorText));
-        protected global::Avalonia.Controls.Control ProfileGrid => Part<global::Avalonia.Controls.Control>(nameof(ProfileGrid));
-        protected global::Avalonia.Controls.Grid SidebarTabs => Part<global::Avalonia.Controls.Grid>(nameof(SidebarTabs));
+        protected global::Avalonia.Controls.ContentControl HomeFrame =>
+            Part<global::Avalonia.Controls.ContentControl>(nameof(HomeFrame));
+        protected global::Skymu.Controls.SliceControl btnContacts =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(btnContacts));
+        protected global::Skymu.Controls.SliceControl btnRecents =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(btnRecents));
+        protected global::Skymu.Controls.SliceControl btnServers =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(btnServers));
+        protected global::Skymu.Controls.SliceControl CallButton =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(CallButton));
+        protected global::Skymu.Controls.SliceControl CallDropdown =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(CallDropdown));
+        protected global::Skymu.Controls.SliceControl VideoCallButton =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(VideoCallButton));
+        protected global::Skymu.Controls.SliceControl SendMsgButton =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(SendMsgButton));
+        protected global::Skymu.Controls.SliceControl WifiButton =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(WifiButton));
+        protected global::Skymu.Controls.SliceControl PseudoSearchBox =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(PseudoSearchBox));
+        protected global::Skymu.Controls.SliceControl StatusIcon =>
+            Part<global::Skymu.Controls.SliceControl>(nameof(StatusIcon));
+        protected global::Avalonia.Controls.Grid ChatArea =>
+            Part<global::Avalonia.Controls.Grid>(nameof(ChatArea));
+        protected global::Avalonia.Controls.Grid ContentArea =>
+            Part<global::Avalonia.Controls.Grid>(nameof(ContentArea));
+        protected global::Avalonia.Controls.Grid WindowArea =>
+            Part<global::Avalonia.Controls.Grid>(nameof(WindowArea));
+        protected global::Avalonia.Controls.Grid FrameArea =>
+            Part<global::Avalonia.Controls.Grid>(nameof(FrameArea));
+        protected global::Avalonia.Controls.ContentControl ChatProfileArea =>
+            Part<global::Avalonia.Controls.ContentControl>(nameof(ChatProfileArea));
+        protected global::Avalonia.Controls.ContentControl FillMessagePanelHost =>
+            Part<global::Avalonia.Controls.ContentControl>(nameof(FillMessagePanelHost));
+        protected global::Avalonia.Controls.ContentControl FillWindowHost =>
+            Part<global::Avalonia.Controls.ContentControl>(nameof(FillWindowHost));
+        protected global::Avalonia.Controls.Shapes.Rectangle ChatTopBarSplitter =>
+            Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ChatTopBarSplitter));
+        protected global::Avalonia.Controls.Shapes.Rectangle ContentBgTop =>
+            Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgTop));
+        protected global::Avalonia.Controls.Shapes.Rectangle ContentBgBottom =>
+            Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(ContentBgBottom));
+        protected global::Avalonia.Controls.Shapes.Rectangle MenuBarDivider =>
+            Part<global::Avalonia.Controls.Shapes.Rectangle>(nameof(MenuBarDivider));
+        protected global::Avalonia.Controls.ItemsControl ConversationItemsList =>
+            Part<global::Avalonia.Controls.ItemsControl>(nameof(ConversationItemsList));
+        protected global::Avalonia.Controls.ListBox ConversationList =>
+            Part<global::Avalonia.Controls.ListBox>(nameof(ConversationList));
+        protected global::Avalonia.Controls.TreeView ServersList =>
+            Part<global::Avalonia.Controls.TreeView>(nameof(ServersList));
+        protected global::Avalonia.Controls.Primitives.Popup EmojiFlyout =>
+            Part<global::Avalonia.Controls.Primitives.Popup>(nameof(EmojiFlyout));
+        protected global::Avalonia.Controls.WrapPanel EmojiWrapPanel =>
+            Part<global::Avalonia.Controls.WrapPanel>(nameof(EmojiWrapPanel));
+        protected global::Avalonia.Controls.StackPanel MenuBarArea =>
+            Part<global::Avalonia.Controls.StackPanel>(nameof(MenuBarArea));
+        protected global::Avalonia.Controls.StackPanel StatusArea =>
+            Part<global::Avalonia.Controls.StackPanel>(nameof(StatusArea));
+        protected global::Avalonia.Controls.StackPanel TypingIndicator =>
+            Part<global::Avalonia.Controls.StackPanel>(nameof(TypingIndicator));
+        protected global::Skymu.Controls.MainMenuBar MenuBar =>
+            Part<global::Skymu.Controls.MainMenuBar>(nameof(MenuBar));
+        protected global::Avalonia.Controls.MenuItem MenubarStatusHolder =>
+            Part<global::Avalonia.Controls.MenuItem>(nameof(MenubarStatusHolder));
+        protected global::Avalonia.Controls.MenuItem ExtrasMenu =>
+            Part<global::Avalonia.Controls.MenuItem>(nameof(ExtrasMenu));
+        protected global::Avalonia.Controls.MenuItem GetExtrasMenuItem =>
+            Part<global::Avalonia.Controls.MenuItem>(nameof(GetExtrasMenuItem));
+        protected global::Avalonia.Controls.TextBox MessageTextBox =>
+            Part<global::Avalonia.Controls.TextBox>(nameof(MessageTextBox));
+        protected global::Avalonia.Controls.Border MessageWindow =>
+            Part<global::Avalonia.Controls.Border>(nameof(MessageWindow));
+        protected global::Avalonia.Controls.TextBox SearchBox =>
+            Part<global::Avalonia.Controls.TextBox>(nameof(SearchBox));
+        protected global::Avalonia.Controls.Image Spinner =>
+            Part<global::Avalonia.Controls.Image>(nameof(Spinner));
+        protected global::Avalonia.Controls.TextBlock TypingIndicatorText =>
+            Part<global::Avalonia.Controls.TextBlock>(nameof(TypingIndicatorText));
+        protected global::Avalonia.Controls.Control ProfileGrid =>
+            Part<global::Avalonia.Controls.Control>(nameof(ProfileGrid));
+        protected global::Avalonia.Controls.Grid SidebarTabs =>
+            Part<global::Avalonia.Controls.Grid>(nameof(SidebarTabs));
         protected RowDefinition ChatTopBarRow => ChatArea?.RowDefinitions[0];
         protected RowDefinition TopbarWindowRow => ChatArea?.RowDefinitions[1];
         protected RowDefinition ChatTopbarSplitterRow => ChatArea?.RowDefinitions[2];
@@ -132,7 +174,8 @@ namespace Skymu.Managers.Themes
         protected WindowType current_window = WindowType.Chat;
         private string PlaceholderTextMTB = string.Empty;
         private SliceControl _activeSidebarTab;
-        private readonly Dictionary<string, string> _lastConversationByTab = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _lastConversationByTab =
+            new Dictionary<string, string>();
         private string _searchQuery = string.Empty;
 
         protected enum WindowType
@@ -170,19 +213,28 @@ namespace Skymu.Managers.Themes
         protected Metadata SelectedContact;
 
         #endregion
-        
+
         protected abstract void ShowHomeView();
         protected abstract void ShowChatView();
         protected abstract void ShowOwnName(string name);
         protected abstract void ShowLogin();
+
         protected virtual void ShowCreditText(string text) { }
+
         protected virtual Task GenerateHome() => Task.CompletedTask;
+
         protected virtual void OnUserCountUpdated(string text) { }
+
         protected virtual void OnServersUnsupported() { }
+
         protected virtual void OnConversationSelecting() { }
+
         protected virtual void OnTabSelecting(SliceControl tab_to_select) { }
+
         protected virtual void OnTabSelected(SliceControl tab_to_select) { }
+
         protected virtual bool ResizesTabColumns => true;
+
         protected virtual void OnSidebarResized() { }
 
         #region Home and Chat window switching
@@ -269,7 +321,8 @@ namespace Skymu.Managers.Themes
                     ChatTopBarSplitter.IsVisible = true;
                     ChatTopbarSplitterRow.MaxHeight = CTR_ORIGINAL_MAXHEIGHT;
                     TopbarWindowRow.Height = new GridLength(TWR_ORIGINAL_HEIGHT);
-                    TopbarWindowRow.MaxHeight = screen == null ? TWR_ORIGINAL_MAXHEIGHT : ChatArea.Height * 0.7;
+                    TopbarWindowRow.MaxHeight =
+                        screen == null ? TWR_ORIGINAL_MAXHEIGHT : ChatArea.Height * 0.7;
                     if (location != null)
                         SetCallPageLocation(location);
                     break;
@@ -286,15 +339,12 @@ namespace Skymu.Managers.Themes
         }
 
         private bool SidebarTabUnreadEnabled =>
-            Universal.Skin == "Skype4"
-            || Universal.Skin == "Skype5"
-            || Universal.Skin == "Skype6";
+            Universal.Skin == "Skype4" || Universal.Skin == "Skype5" || Universal.Skin == "Skype6";
 
         private bool SidebarTabUnreadSourceEnabled =>
             Universal.Skin == "Skype5" || Universal.Skin == "Skype6";
 
-        private readonly List<Conversation> _trackedUnreadConversations =
-            new List<Conversation>();
+        private readonly List<Conversation> _trackedUnreadConversations = new List<Conversation>();
         private readonly Dictionary<SliceControl, Bitmap> _sidebarTabOriginalSources =
             new Dictionary<SliceControl, Bitmap>();
         private readonly Dictionary<SliceControl, Bitmap> _sidebarTabUnreadSources =
@@ -311,9 +361,8 @@ namespace Skymu.Managers.Themes
 
             SyncTrackedUnreadConversations();
 
-            int conversationCount = vmodel?.ConversationList?.Count(c =>
-                c != null && c.UnreadCount > 0
-            ) ?? 0;
+            int conversationCount =
+                vmodel?.ConversationList?.Count(c => c != null && c.UnreadCount > 0) ?? 0;
             int serverCount = CountUnreadServerChannels();
 
             SetSidebarTabUnread(
@@ -359,17 +408,17 @@ namespace Skymu.Managers.Themes
                     ReferenceEquals(_activeSidebarTab, tab)
                     || tab.GetState() == ButtonVisualState.Pressed
                 );
-            bool unreadTabSource =
-                unread && !selected && SidebarTabUnreadSourceEnabled;
+            bool unreadTabSource = unread && !selected && SidebarTabUnreadSourceEnabled;
 
             if (bubble != null)
             {
                 bubble.IsVisible = unread && !unreadTabSource;
                 if (bubble.Child is TextBlock text)
                     text.Text = count.ToString();
-                bubble.Background = Universal.Skin == "Skype6" && bubble.Name == "btnRecentsUnread"
-                    ? GetBrush("Unread.Badge.Foreground")
-                    : GetBrush("Unread.Badge.Background");
+                bubble.Background =
+                    Universal.Skin == "Skype6" && bubble.Name == "btnRecentsUnread"
+                        ? GetBrush("Unread.Badge.Foreground")
+                        : GetBrush("Unread.Badge.Background");
                 if (bubble.Child is TextBlock bubbleText)
                     bubbleText.Foreground = GetBrush("Text.VeryLowContrast");
             }
@@ -378,11 +427,7 @@ namespace Skymu.Managers.Themes
                 SetSidebarTabSource(tab, unreadTabSource, unreadSourcePath);
         }
 
-        private void SetSidebarTabSource(
-            SliceControl tab,
-            bool unread,
-            string unreadSourcePath
-        )
+        private void SetSidebarTabSource(SliceControl tab, bool unread, string unreadSourcePath)
         {
             if (!_sidebarTabOriginalSources.TryGetValue(tab, out Bitmap original))
             {
@@ -413,7 +458,12 @@ namespace Skymu.Managers.Themes
                 originalTextColor = tab.TextColor;
                 _sidebarTabOriginalTextColors[tab] = originalTextColor;
             }
-            if (!_sidebarTabOriginalTextPressedColors.TryGetValue(tab, out IBrush originalTextPressedColor))
+            if (
+                !_sidebarTabOriginalTextPressedColors.TryGetValue(
+                    tab,
+                    out IBrush originalTextPressedColor
+                )
+            )
             {
                 originalTextPressedColor = tab.TextColorPressed;
                 _sidebarTabOriginalTextPressedColors[tab] = originalTextPressedColor;
@@ -435,9 +485,7 @@ namespace Skymu.Managers.Themes
             _trackedUnreadConversations.Clear();
 
             if (vmodel?.ConversationList != null)
-                _trackedUnreadConversations.AddRange(
-                    vmodel.ConversationList.Where(c => c != null)
-                );
+                _trackedUnreadConversations.AddRange(vmodel.ConversationList.Where(c => c != null));
 
             if (vmodel?.ServerList != null)
             {
@@ -445,9 +493,7 @@ namespace Skymu.Managers.Themes
                 {
                     if (server?.Channels == null)
                         continue;
-                    _trackedUnreadConversations.AddRange(
-                        server.Channels.Where(c => c != null)
-                    );
+                    _trackedUnreadConversations.AddRange(server.Channels.Where(c => c != null));
                 }
             }
 
@@ -455,21 +501,17 @@ namespace Skymu.Managers.Themes
                 conversation.PropertyChanged += OnTrackedUnreadPropertyChanged;
         }
 
-        private void OnTrackedUnreadPropertyChanged(
-            object sender,
-            PropertyChangedEventArgs e
-        )
+        private void OnTrackedUnreadPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(Conversation.UnreadCount) || e.PropertyName == null)
                 UpdateSidebarTabUnread();
         }
 
-
         public void InitializeWindowFrame()
         {
-            if (_currentFrame == WindowChrome.SkypeAero) 
+            if (_currentFrame == WindowChrome.SkypeAero)
                 new SkypeAeroFrame(this).Apply();
-            else if (_currentFrame == WindowChrome.SkypeXP) 
+            else if (_currentFrame == WindowChrome.SkypeXP)
                 new SkypeXPFrame(this, FrameArea, WindowArea).Apply();
         }
 
@@ -484,7 +526,10 @@ namespace Skymu.Managers.Themes
                         return;
 
             if (e.ClickCount == 2)
-                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                WindowState =
+                    WindowState == WindowState.Maximized
+                        ? WindowState.Normal
+                        : WindowState.Maximized;
             else
                 BeginMoveDrag(e);
         }
@@ -493,7 +538,8 @@ namespace Skymu.Managers.Themes
         {
             ContentBgTop.Fill = GetBrush("Background");
             ContentBgBottom.Fill = GetBrush("Background");
-            if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Background");
+            if (_currentFrame != Enumerations.WindowChrome.Native)
+                MenuBar.Background = GetBrush("Background");
             MenuBarDivider.Fill = GetBrush("Card.Border");
             MenuBarArea.Background = GetBrush("Background");
         }
@@ -519,8 +565,10 @@ namespace Skymu.Managers.Themes
 
             ContentBgTop.Fill = GetBrush("Active.Window");
             ContentBgBottom.Fill = GetBrush("Active.Background");
-            if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Active.Menubar");
-            if (_currentFrame != Enumerations.WindowChrome.Native) MenuBarDivider.Fill = GetBrush("Active.Background");
+            if (_currentFrame != Enumerations.WindowChrome.Native)
+                MenuBar.Background = GetBrush("Active.Menubar");
+            if (_currentFrame != Enumerations.WindowChrome.Native)
+                MenuBarDivider.Fill = GetBrush("Active.Background");
         }
 
         private void HandleWindowDeactivated()
@@ -541,9 +589,10 @@ namespace Skymu.Managers.Themes
 
             ContentBgTop.Fill = GetBrush("Inactive.Window");
             ContentBgBottom.Fill = GetBrush("Inactive.Background");
-            if (_currentFrame != Enumerations.WindowChrome.Native) MenuBar.Background = GetBrush("Inactive.Menubar");
-            if (_currentFrame != Enumerations.WindowChrome.Native) MenuBarDivider.Fill = GetBrush("Inactive.Background");
-
+            if (_currentFrame != Enumerations.WindowChrome.Native)
+                MenuBar.Background = GetBrush("Inactive.Menubar");
+            if (_currentFrame != Enumerations.WindowChrome.Native)
+                MenuBarDivider.Fill = GetBrush("Inactive.Background");
         }
 
         #endregion
@@ -551,7 +600,6 @@ namespace Skymu.Managers.Themes
         #region Skymu Home
 
         private Home _home;
-
 
         protected void AttachHome(Home home)
         {
@@ -565,7 +613,8 @@ namespace Skymu.Managers.Themes
 
         private void DetachHome()
         {
-            if (_home == null) return;
+            if (_home == null)
+                return;
 
             _home.ContactClicked -= Home_ContactClicked;
             _home.Dispose();
@@ -575,8 +624,8 @@ namespace Skymu.Managers.Themes
         private void Home_ContactClicked(object sender, DirectMessage dm)
         {
             SelectedContact = dm;
-            ConversationList.SelectedItem = ConversationList.Items
-                .OfType<DirectMessage>()
+            ConversationList.SelectedItem = ConversationList
+                .Items.OfType<DirectMessage>()
                 .FirstOrDefault(c => c.Identifier == dm.Identifier);
             HandleConversationSelection(dm);
         }
@@ -587,10 +636,9 @@ namespace Skymu.Managers.Themes
 
         protected virtual void InitializeMenuBar()
         {
-            if (_currentFrame == Enumerations.WindowChrome.Native) MenuBarDivider.IsVisible = false;
+            if (_currentFrame == Enumerations.WindowChrome.Native)
+                MenuBarDivider.IsVisible = false;
         }
-
-
 
         protected void InitializeMainWindow(SkymuSession session)
         {
@@ -636,10 +684,10 @@ namespace Skymu.Managers.Themes
 
             vmodel.CompactRecentsRefreshRequested += (s, e) =>
             {
-                if (ConversationList.IsVisible == true
-                && ConversationList.ItemTemplate
-                    is CompactRecentsTemplateSelector
-            )
+                if (
+                    ConversationList.IsVisible == true
+                    && ConversationList.ItemTemplate is CompactRecentsTemplateSelector
+                )
                 {
                     ConfigureCompactRecentsList();
                 }
@@ -649,7 +697,8 @@ namespace Skymu.Managers.Themes
             vmodel.ConversationChanged += async (s, e) =>
             {
                 UpdateSidebarTabUnread();
-                if (!(s is Conversation sc)) return;
+                if (!(s is Conversation sc))
+                    return;
                 RememberConversation(sc);
                 DirectMessage sdm = null;
                 if (sc is DirectMessage)
@@ -657,7 +706,11 @@ namespace Skymu.Managers.Themes
                 bool found = false;
                 foreach (var item in ConversationList.Items)
                     if (item is Conversation c && c.Identifier == sc.Identifier)
-                    { ConversationList.SelectedItem = item as Conversation; found = true; break; }
+                    {
+                        ConversationList.SelectedItem = item as Conversation;
+                        found = true;
+                        break;
+                    }
                 if (!found && !string.IsNullOrEmpty(_searchQuery))
                 {
                     SearchBox.Text = string.Empty;
@@ -666,7 +719,11 @@ namespace Skymu.Managers.Themes
                     await ApplySearchFilter();
                     foreach (var item in ConversationList.Items)
                         if (item is Conversation c && c.Identifier == sc.Identifier)
-                        { ConversationList.SelectedItem = item as Conversation; found = true; break; }
+                        {
+                            ConversationList.SelectedItem = item as Conversation;
+                            found = true;
+                            break;
+                        }
                 }
                 if (!found)
                 {
@@ -676,7 +733,10 @@ namespace Skymu.Managers.Themes
                         await SelectTab(btnContacts);
                     foreach (var item in ConversationList.Items)
                         if (item is Conversation c && c.Identifier == sc.Identifier)
-                        { ConversationList.SelectedItem = item as Conversation; break; }
+                        {
+                            ConversationList.SelectedItem = item as Conversation;
+                            break;
+                        }
                 }
                 if (sc is Group group)
                     _ = AvatarHydrator.HydrateGroup(vmodel.Database, group);
@@ -706,7 +766,9 @@ namespace Skymu.Managers.Themes
                         vmodel.EnsureAvatarHydrated(server);
                     else if (item.DataContext is ServerChannel channel)
                     {
-                        Server parent = vmodel.ServerList?.FirstOrDefault(s => s.Identifier == channel.ParentServerID);
+                        Server parent = vmodel.ServerList?.FirstOrDefault(s =>
+                            s.Identifier == channel.ParentServerID
+                        );
                         if (parent != null)
                             vmodel.EnsureAvatarHydrated(parent);
                     }
@@ -724,9 +786,7 @@ namespace Skymu.Managers.Themes
                     Dispatcher.UIThread.Invoke(() => TypingIndicatorText.Text = vmodel.TypingText);
                 else if (e.PropertyName == nameof(MainViewModel.IsTypingVisible))
                     Dispatcher.UIThread.Invoke(() =>
-                        TypingIndicator.IsVisible = vmodel.IsTypingVisible
-                            ? true
-                            : false
+                        TypingIndicator.IsVisible = vmodel.IsTypingVisible ? true : false
                     );
                 else if (e.PropertyName == nameof(MainViewModel.ReplyTarget))
                     Dispatcher.UIThread.Post(() =>
@@ -742,7 +802,8 @@ namespace Skymu.Managers.Themes
                             RemovePlaceholder(MessageTextBox);
                             MessageTextBox.Text = vmodel.EditTarget.Text ?? string.Empty;
                             MessageTextBox.CaretIndex = MessageTextBox.Text.Length;
-                            MessageTextBox.Focus();                        }
+                            MessageTextBox.Focus();
+                        }
                     });
                 else if (e.PropertyName == nameof(MainViewModel.SelectedConversation))
                 {
@@ -750,8 +811,20 @@ namespace Skymu.Managers.Themes
                 }
             };
 
-           // if (IsSkinned)
-                InitializeWindowFrame();
+            // if (IsSkinned)
+            InitializeWindowFrame();
+
+            if (SettingsManager.SaveWindowPosition && SettingsManager.Width >= 0.0)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Position = new PixelPoint((int)SettingsManager.X, (int)SettingsManager.Y);
+                Width = SettingsManager.Width;
+                Height = SettingsManager.Height;
+                SidebarColumn.Width = new GridLength(SettingsManager.ConvListWidth);
+
+                if (SettingsManager.Maximized)
+                    WindowState = WindowState.Maximized;
+            }
 
             EmojiFlyout.Opened += (s, e) =>
             {
@@ -762,24 +835,29 @@ namespace Skymu.Managers.Themes
 
             Trace.WriteLine("[MAIN-INIT] Event subscriptions complete");
 
-
-            MessageTextBox.AddHandler(KeyDownEvent, MessageTextBox_PreviewKeyDown, RoutingStrategies.Tunnel);
+            MessageTextBox.AddHandler(
+                KeyDownEvent,
+                MessageTextBox_PreviewKeyDown,
+                RoutingStrategies.Tunnel
+            );
             AddHandler(KeyDownEvent, Window_PreviewKeyDown, RoutingStrategies.Tunnel);
 
             InitializeMentionMenu();
 
             this.PointerReleased += MouseRelease;
             ServersList.AddHandler(
-    PointerReleasedEvent,
-    (object s, PointerReleasedEventArgs e) =>
-    {
-        if (e.InitialPressMouseButton != MouseButton.Left) return;
-        TreeViewItem item = FindServerTreeViewItem(e.Source);
-        if (item == null) return;
-        _ = HandleServerItemSelectionPublic(item.DataContext);
-    },
-    RoutingStrategies.Bubble
-);
+                PointerReleasedEvent,
+                (object s, PointerReleasedEventArgs e) =>
+                {
+                    if (e.InitialPressMouseButton != MouseButton.Left)
+                        return;
+                    TreeViewItem item = FindServerTreeViewItem(e.Source);
+                    if (item == null)
+                        return;
+                    _ = HandleServerItemSelectionPublic(item.DataContext);
+                },
+                RoutingStrategies.Bubble
+            );
             this.SizeChanged += Main_SizeChanged;
             buttonToColumn = new Dictionary<SliceControl, ColumnDefinition>
             {
@@ -793,7 +871,9 @@ namespace Skymu.Managers.Themes
 
             if (!Universal.Plugin.SupportsServers)
             {
-                Trace.WriteLine("[MAIN-INIT] Plugin does not support servers. Disabling server functionality.");
+                Trace.WriteLine(
+                    "[MAIN-INIT] Plugin does not support servers. Disabling server functionality."
+                );
 
                 btnServers.IsVisible = false;
                 ServersColumn.Width = new GridLength(0);
@@ -815,15 +895,6 @@ namespace Skymu.Managers.Themes
             {
                 InitializeMenuBar();
                 Trace.WriteLine("[MAIN-INIT] Menu bar loaded.");
-
-                if (SettingsManager.SaveWindowPosition && SettingsManager.Width >= 0.0)
-                {
-                    this.Position = new PixelPoint((int)SettingsManager.X, (int)SettingsManager.Y);
-                    this.Width = SettingsManager.Width;
-                    this.Height = SettingsManager.Height;
-                    this.WindowState = SettingsManager.Maximized ? WindowState.Maximized : this.WindowState;
-                    SidebarColumn.Width = new GridLength(SettingsManager.ConvListWidth);
-                }
                 OnSidebarResized();
             };
 
@@ -856,14 +927,19 @@ namespace Skymu.Managers.Themes
                 }
                 SetWindow(WindowType.Home);
                 // this is the TM (trademark) symbol, not the (C) (copyright) symbol
-                WindowTitle = SettingsManager.BrandingName + "™ - " + Universal.CurrentUser.Username;
+                WindowTitle =
+                    SettingsManager.BrandingName + "™ - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
                 if (SettingsManager.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);
                 _currentUserHandler = (ss, ee) =>
                 {
                     if (ee.PropertyName == nameof(User.ConnectionStatus) && StatusIcon != null)
-                        Dispatcher.UIThread.Post(() => StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(Universal.CurrentUser.ConnectionStatus));
+                        Dispatcher.UIThread.Post(() =>
+                            StatusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(
+                                Universal.CurrentUser.ConnectionStatus
+                            )
+                        );
                 };
                 Universal.CurrentUser.PropertyChanged += _currentUserHandler;
                 if (ExtrasMenu != null && Universal.Plugin is IExtras iep)
@@ -886,7 +962,8 @@ namespace Skymu.Managers.Themes
 
         private void StartSpinnerAnimation()
         {
-            if (Spinner == null) return;
+            if (Spinner == null)
+                return;
             var transform = new RotateTransform();
             Spinner.RenderTransform = transform;
             Spinner.RenderTransformOrigin = RelativePoint.Center;
@@ -895,14 +972,21 @@ namespace Skymu.Managers.Themes
                 Duration = TimeSpan.FromSeconds(2.133333),
                 IterationCount = IterationCount.Infinite,
                 Children =
-        {
-            new KeyFrame { Cue = new Cue(0.0), Setters = { new Setter(RotateTransform.AngleProperty, 0.0) } },
-            new KeyFrame { Cue = new Cue(1.0), Setters = { new Setter(RotateTransform.AngleProperty, 360.0) } },
-        },
+                {
+                    new KeyFrame
+                    {
+                        Cue = new Cue(0.0),
+                        Setters = { new Setter(RotateTransform.AngleProperty, 0.0) },
+                    },
+                    new KeyFrame
+                    {
+                        Cue = new Cue(1.0),
+                        Setters = { new Setter(RotateTransform.AngleProperty, 360.0) },
+                    },
+                },
             };
             _ = animation.RunAsync(Spinner);
         }
-
 
         private static TreeViewItem FindServerTreeViewItem(object source)
         {
@@ -949,9 +1033,11 @@ namespace Skymu.Managers.Themes
 
         protected void OpenImage_Click(object sender, PointerReleasedEventArgs e)
         {
-            if (e.InitialPressMouseButton != MouseButton.Left) return;
+            if (e.InitialPressMouseButton != MouseButton.Left)
+                return;
             var context = (sender as Image)?.DataContext;
-            var message = context as Message ?? (context as Skymu.Skype7.MessageGroup)?.FirstMessage;
+            var message =
+                context as Message ?? (context as Skymu.Skype7.MessageGroup)?.FirstMessage;
             if (message != null)
                 Universal.ActiveViewModel.OpenImageCommand.Execute(message.Attachments);
         }
@@ -998,7 +1084,9 @@ namespace Skymu.Managers.Themes
             if (Dispatcher.UIThread.CheckAccess())
                 await NavigateFromNotification(conversationId, messageId);
             else
-                await Dispatcher.UIThread.InvokeAsync(() => NavigateFromNotification(conversationId, messageId));
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                    NavigateFromNotification(conversationId, messageId)
+                );
         }
 
         private async Task NavigateFromNotification(string conversationId, string messageId)
@@ -1042,7 +1130,9 @@ namespace Skymu.Managers.Themes
 
         private Conversation FindConversationForNotification(string conversationId)
         {
-            Conversation conversation = vmodel.ConversationList?.FirstOrDefault(c => c.Identifier == conversationId);
+            Conversation conversation = vmodel.ConversationList?.FirstOrDefault(c =>
+                c.Identifier == conversationId
+            );
             if (conversation != null)
                 return conversation;
 
@@ -1050,8 +1140,8 @@ namespace Skymu.Managers.Themes
             if (conversation != null)
                 return conversation;
 
-            return vmodel.ServerList?
-                .SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
+            return vmodel
+                .ServerList?.SelectMany(s => s.Channels ?? Enumerable.Empty<ServerChannel>())
                 .FirstOrDefault(c => c.Identifier == conversationId);
         }
 
@@ -1063,7 +1153,8 @@ namespace Skymu.Managers.Themes
             object match = (ConversationItemsList.ItemsSource as System.Collections.IEnumerable)
                 ?.Cast<object>()
                 .FirstOrDefault(item =>
-                    item is ConversationItem conversationItem && conversationItem.Identifier == messageId
+                    item is ConversationItem conversationItem
+                        && conversationItem.Identifier == messageId
                     || item is Skymu.Skype7.MessageGroup group
                         && group.Messages.Any(m => m.Identifier == messageId)
                 );
@@ -1076,7 +1167,8 @@ namespace Skymu.Managers.Themes
         {
             int contacts = vmodel.ContactList?.Count ?? 0;
             int recents = vmodel.ConversationList?.Count ?? 0;
-            var line = $"[Skymu.Sidebar] After InitSidebar: contacts={contacts} conversations={recents}";
+            var line =
+                $"[Skymu.Sidebar] After InitSidebar: contacts={contacts} conversations={recents}";
             Trace.WriteLine(line);
 
             SliceControl pick = btnRecents;
@@ -1098,7 +1190,8 @@ namespace Skymu.Managers.Themes
         private void SubscribeSidebarCollectionChanges()
         {
             vmodel.ContactList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnContacts);
-            vmodel.ConversationList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnRecents);
+            vmodel.ConversationList.CollectionChanged += (s, e) =>
+                RefreshFilteredSidebar(btnRecents);
             vmodel.ServerList.CollectionChanged += (s, e) => RefreshFilteredSidebar(btnServers);
         }
 
@@ -1159,9 +1252,10 @@ namespace Skymu.Managers.Themes
                 if (serverRank == int.MaxValue && rankedChannels.Count == 0)
                     continue;
 
-                var visibleChannels = serverRank == int.MaxValue
-                    ? rankedChannels
-                    : channels.OrderBy(c => SearchRank(c.DisplayName, _searchQuery)).ToList();
+                var visibleChannels =
+                    serverRank == int.MaxValue
+                        ? rankedChannels
+                        : channels.OrderBy(c => SearchRank(c.DisplayName, _searchQuery)).ToList();
                 int bestRank = Math.Min(
                     serverRank,
                     visibleChannels.Count == 0
@@ -1183,9 +1277,8 @@ namespace Skymu.Managers.Themes
             var selector = new CompactRecentsTemplateSelector
             {
                 DateHeaderTemplate = (IDataTemplate)this.FindResource("DateHeaderTemplate"),
-                CompactDirectMessageTemplate = (IDataTemplate)this.FindResource(
-                    "CompactDirectMessageTemplate"
-                ),
+                CompactDirectMessageTemplate = (IDataTemplate)
+                    this.FindResource("CompactDirectMessageTemplate"),
                 CompactGroupTemplate = (IDataTemplate)this.FindResource("CompactGroupTemplate"),
             };
             ConversationList.ItemTemplate = selector;
@@ -1197,11 +1290,7 @@ namespace Skymu.Managers.Themes
             }
 
             ConversationList.ItemsSource = vmodel.GroupByDate(
-                RankSearchResults(
-                    vmodel.ConversationList,
-                    ConversationSearchName,
-                    _searchQuery
-                ),
+                RankSearchResults(vmodel.ConversationList, ConversationSearchName, _searchQuery),
                 true
             );
         }
@@ -1276,13 +1365,15 @@ namespace Skymu.Managers.Themes
 
             if (tab?.Name == "btnServers")
             {
-                return vmodel.ServerList?
-                    .SelectMany(server => server.Channels ?? Enumerable.Empty<ServerChannel>())
+                return vmodel
+                    .ServerList?.SelectMany(server =>
+                        server.Channels ?? Enumerable.Empty<ServerChannel>()
+                    )
                     .FirstOrDefault(channel => channel.Identifier == identifier);
             }
 
-            return ConversationList.Items
-                .OfType<Conversation>()
+            return ConversationList
+                .Items.OfType<Conversation>()
                 .FirstOrDefault(conversation => conversation.Identifier == identifier);
         }
 
@@ -1297,8 +1388,8 @@ namespace Skymu.Managers.Themes
             if (tab?.Name == "btnServers")
                 ServersList.SelectedItem = conversation;
             else
-                ConversationList.SelectedItem = ConversationList.Items
-                    .OfType<Conversation>()
+                ConversationList.SelectedItem = ConversationList
+                    .Items.OfType<Conversation>()
                     .FirstOrDefault(item => item.Identifier == conversation.Identifier);
 
             if (conversation is Group group)
@@ -1364,9 +1455,9 @@ namespace Skymu.Managers.Themes
                 tab.SetState(ButtonVisualState.Default);
                 if (ResizesTabColumns && Universal.Plugin.SupportsServers)
                     buttonToColumn[tab].Width =
-                    SettingsManager.DynamicSidebarTabs && Universal.Plugin.SupportsServers
-                        ? small
-                        : dynamic;
+                        SettingsManager.DynamicSidebarTabs && Universal.Plugin.SupportsServers
+                            ? small
+                            : dynamic;
             }
 
             //SetWindow(WindowType.Home); Okay - this was here before, but why? Isn't this inaccurate?
@@ -1379,11 +1470,14 @@ namespace Skymu.Managers.Themes
                 case "btnContacts":
                     ConversationList.ClearValue(ListBox.ItemTemplateProperty);
                     var contacts = vmodel.ContactList;
-                    ConversationList.ItemsSource = string.IsNullOrEmpty(_searchQuery) || contacts == null
-                        ? (IEnumerable<DirectMessage>)contacts
-                        : RankSearchResults(contacts, ConversationSearchName, _searchQuery);
+                    ConversationList.ItemsSource =
+                        string.IsNullOrEmpty(_searchQuery) || contacts == null
+                            ? (IEnumerable<DirectMessage>)contacts
+                            : RankSearchResults(contacts, ConversationSearchName, _searchQuery);
+
                     {
-                        var msg = $"[Skymu.Sidebar] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
+                        var msg =
+                            $"[Skymu.Sidebar] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
                         Trace.WriteLine(msg);
                     }
                     break;
@@ -1393,10 +1487,7 @@ namespace Skymu.Managers.Themes
             }
             OnTabSelected(tab_to_select);
             UpdateSidebarTabUnread();
-            if (
-                tab_to_select.Name != "btnServers"
-                && SelectedContact is Metadata SelectedMetadata
-            )
+            if (tab_to_select.Name != "btnServers" && SelectedContact is Metadata SelectedMetadata)
             {
                 foreach (object item in ConversationList.Items)
                 {
@@ -1565,9 +1656,7 @@ namespace Skymu.Managers.Themes
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
 
-            TreeViewItem item =
-                FindServerTreeViewItem(e.Source)
-                ?? sender as TreeViewItem;
+            TreeViewItem item = FindServerTreeViewItem(e.Source) ?? sender as TreeViewItem;
             if (item == null)
                 return;
 
@@ -1594,8 +1683,13 @@ namespace Skymu.Managers.Themes
             // show context menu
             else if (e.InitialPressMouseButton == MouseButton.Right)
             {
-                if (sender is not Control c) return;
-                if (!c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+                if (sender is not Control c)
+                    return;
+                if (
+                    !c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res)
+                    || res is not ContextMenu menu
+                )
+                    return;
 
                 ListBox list = c as ListBox ?? sender as ListBox;
                 object previouslyActive = vmodel.SelectedConversation;
@@ -1619,7 +1713,10 @@ namespace Skymu.Managers.Themes
                 return;
             if (sender is not Control c)
                 return;
-            if (!c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu)
+            if (
+                !c.TryFindResource("ConversationMenu", ActualThemeVariant, out var res)
+                || res is not ContextMenu menu
+            )
                 return;
 
             Conversation conversation = null;
@@ -1658,7 +1755,10 @@ namespace Skymu.Managers.Themes
                 global::Avalonia.Visual current = source;
                 while (current != null)
                 {
-                    if (current is Control control && control.DataContext is Conversation conversation)
+                    if (
+                        current is Control control
+                        && control.DataContext is Conversation conversation
+                    )
                         return conversation;
                     current = current.GetVisualParent();
                 }
@@ -1667,7 +1767,10 @@ namespace Skymu.Managers.Themes
             if (sender is ListBox list && list.SelectedItem is Conversation selected)
                 return selected;
 
-            if (sender is ContentControl content && content.Content is Conversation contentConversation)
+            if (
+                sender is ContentControl content
+                && content.Content is Conversation contentConversation
+            )
                 return contentConversation;
 
             return null;
@@ -1675,8 +1778,13 @@ namespace Skymu.Managers.Themes
 
         protected void StatusArea_Click(object sender, PointerReleasedEventArgs e)
         {
-            if (sender is not Control c) return;
-            if (!c.TryFindResource("StatusMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+            if (sender is not Control c)
+                return;
+            if (
+                !c.TryFindResource("StatusMenu", ActualThemeVariant, out var res)
+                || res is not ContextMenu menu
+            )
+                return;
 
             menu.DataContext = vmodel;
             menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
@@ -1687,14 +1795,23 @@ namespace Skymu.Managers.Themes
         {
             if (e.InitialPressMouseButton != MouseButton.Right)
                 return;
-            if (sender is not Control c) return;
-            if (!c.TryFindResource("MessageMenu", ActualThemeVariant, out var res) || res is not ContextMenu menu) return;
+            if (sender is not Control c)
+                return;
+            if (
+                !c.TryFindResource("MessageMenu", ActualThemeVariant, out var res)
+                || res is not ContextMenu menu
+            )
+                return;
 
-            // find the message under the pointer 
+            // find the message under the pointer
             Message msg = null;
             for (var el = e.Source as StyledElement; el != null; el = el.Parent)
             {
-                if (el.DataContext is Message m) { msg = m; break; }
+                if (el.DataContext is Message m)
+                {
+                    msg = m;
+                    break;
+                }
             }
             if (msg == null)
                 return; // date header, empty space, etc.
@@ -1816,7 +1933,6 @@ namespace Skymu.Managers.Themes
             HandleConversationItems();
         }
 
-
         protected void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (SearchBox == null)
@@ -1853,7 +1969,10 @@ namespace Skymu.Managers.Themes
         protected virtual void MessageTextBox_Focused(object sender, GotFocusEventArgs e)
         {
             RemovePlaceholder(MessageTextBox);
-            Dispatcher.UIThread.Post(() => RemovePlaceholder(MessageTextBox), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(
+                () => RemovePlaceholder(MessageTextBox),
+                DispatcherPriority.Background
+            );
         }
 
         protected virtual void MessageTextBox_Unfocused(object sender, RoutedEventArgs e)
@@ -1870,7 +1989,9 @@ namespace Skymu.Managers.Themes
             if (HandleMentionKeys(e))
                 return;
 
-            bool pasteModifier = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+            bool pasteModifier =
+                e.KeyModifiers.HasFlag(KeyModifiers.Control)
+                || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
             if (e.Key == Key.V && pasteModifier)
             {
                 e.Handled = true;
@@ -1878,7 +1999,10 @@ namespace Skymu.Managers.Themes
                 return;
             }
 
-            if (e.Key == Key.Escape && (vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true))
+            if (
+                e.Key == Key.Escape
+                && (vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true)
+            )
             {
                 e.Handled = true;
                 vmodel.CancelReply();
@@ -1896,7 +2020,10 @@ namespace Skymu.Managers.Themes
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Escape || !(vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true))
+            if (
+                e.Key != Key.Escape
+                || !(vmodel?.HasReplyTarget == true || vmodel?.HasEditTarget == true)
+            )
                 return;
 
             e.Handled = true;
@@ -2081,7 +2208,8 @@ namespace Skymu.Managers.Themes
                 Universal.ActiveViewModel.InformDND();
 
             PresenceStatus status = Universal.ActiveViewModel.GetConnectionStatusFromName(name);
-            if (status == PresenceStatus.Unknown) return;
+            if (status == PresenceStatus.Unknown)
+                return;
 
             statusIcon.DefaultIndex = MainViewModel.GetIntFromStatus(status);
             Tray.SetStatus(status);
@@ -2105,14 +2233,17 @@ namespace Skymu.Managers.Themes
 
         private void SavePositioning(Window window, ColumnDefinition sidebar)
         {
-            if (!SettingsManager.SaveWindowPosition) return;
+            if (!SettingsManager.SaveWindowPosition)
+                return;
 
             SettingsManager.ConvListWidth = sidebar.ActualWidth;
 
-            if (window.WindowState == WindowState.Minimized) return;
+            if (window.WindowState == WindowState.Minimized)
+                return;
             SettingsManager.Maximized = window.WindowState == WindowState.Maximized;
 
-            if (window.WindowState != WindowState.Normal) return;
+            if (window.WindowState != WindowState.Normal)
+                return;
             SettingsManager.X = window.Position.X;
             SettingsManager.Y = window.Position.Y;
             SettingsManager.Height = window.Height;
@@ -2131,16 +2262,18 @@ namespace Skymu.Managers.Themes
                     subtext = Universal.Lang["sACCOUNT_PANEL_ONE_SUBSCRIPTION"];
                     break;
             }
-            return SettingsManager.CredsText + " - " + subtext.Replace("%d", SettingsManager.CredsSubCount.ToString());
+            return SettingsManager.CredsText
+                + " - "
+                + subtext.Replace("%d", SettingsManager.CredsSubCount.ToString());
         }
 
         private readonly PresenceStatus[] _indexToStatus = new PresenceStatus[]
-{
+        {
             PresenceStatus.Online,
             PresenceStatus.Away,
             PresenceStatus.DoNotDisturb,
-            PresenceStatus.Invisible
-};
+            PresenceStatus.Invisible,
+        };
 
         private async Task SetStatusFromMenuItems(object sender, ItemCollection items)
         {
@@ -2169,16 +2302,14 @@ namespace Skymu.Managers.Themes
             if (parent == null)
                 return null;
 
-            TreeViewItem container =
-                parent.ContainerFromItem(item) as TreeViewItem;
+            TreeViewItem container = parent.ContainerFromItem(item) as TreeViewItem;
 
             if (container != null)
                 return container;
 
             foreach (object child in parent.Items)
             {
-                TreeViewItem parentContainer =
-                    parent.ContainerFromItem(child) as TreeViewItem;
+                TreeViewItem parentContainer = parent.ContainerFromItem(child) as TreeViewItem;
 
                 TreeViewItem result = GetContainerFromItem(parentContainer, item);
                 if (result != null)
@@ -2199,10 +2330,7 @@ namespace Skymu.Managers.Themes
             }
             foreach (var extra in ep.ExtraConfigurations)
             {
-                var item = new MenuItem()
-                {
-                    Header = extra.title
-                };
+                var item = new MenuItem() { Header = extra.title };
                 ToolTip.SetTip(item, extra.description);
                 item.Click += (_, __) => extra.onRun();
                 items.Add(item);
@@ -2210,7 +2338,6 @@ namespace Skymu.Managers.Themes
             items.Add(new Separator());
             items.Add(GetExtrasMenuItem);
             return items;
-
         }
 
         #endregion
@@ -2243,9 +2370,7 @@ namespace Skymu.Managers.Themes
                     if (edited)
                         editTarget.Text = message_body;
                 }
-                catch
-                {
-                }
+                catch { }
                 finally
                 {
                     vmodel.EditTarget = null;
@@ -2271,7 +2396,6 @@ namespace Skymu.Managers.Themes
                 {
                     SetPlaceholder(MessageTextBox, PlaceholderTextMTB);
                 }
-                
             }
         }
 
@@ -2279,7 +2403,8 @@ namespace Skymu.Managers.Themes
 
         private Popup _mentionPopup;
         private MentionMenu _mentionMenu;
-        private readonly List<(string token, User user)> _recordedMentions = new List<(string token, User user)>();
+        private readonly List<(string token, User user)> _recordedMentions =
+            new List<(string token, User user)>();
         private int _mentionAtIndex = -1;
         private string _mentionQuery = string.Empty;
         private bool _mentionMenuOpen;
@@ -2322,7 +2447,12 @@ namespace Skymu.Managers.Themes
             string text = MessageTextBox.Text ?? string.Empty;
             int caret = MessageTextBox.CaretIndex;
 
-            bool hasActiveMention = MentionHelper.TryGetActiveMention(text, caret, out int atIndex, out string query);
+            bool hasActiveMention = MentionHelper.TryGetActiveMention(
+                text,
+                caret,
+                out int atIndex,
+                out string query
+            );
             bool supported = MentionHelper.ConversationSupportsMentions(conversation);
 
             if (!hasActiveMention || !supported)
@@ -2353,7 +2483,10 @@ namespace Skymu.Managers.Themes
 
         private void HookMentionPresenter()
         {
-            var presenter = MessageTextBox?.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+            var presenter = MessageTextBox
+                ?.GetVisualDescendants()
+                .OfType<TextPresenter>()
+                .FirstOrDefault();
             if (presenter == null)
                 return;
             presenter.CaretBoundsChanged += (s, e) => UpdateMentionMenu();
@@ -2363,7 +2496,10 @@ namespace Skymu.Managers.Themes
         {
             try
             {
-                var presenter = MessageTextBox.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+                var presenter = MessageTextBox
+                    .GetVisualDescendants()
+                    .OfType<TextPresenter>()
+                    .FirstOrDefault();
                 Point caretPoint = new Point(0, MessageTextBox.Bounds.Height);
                 double caretHeight = 0;
 
@@ -2382,9 +2518,7 @@ namespace Skymu.Managers.Themes
                 _mentionPopup.HorizontalOffset = 0;
                 _mentionPopup.VerticalOffset = -4;
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         private void CloseMentionMenu()
@@ -2450,7 +2584,9 @@ namespace Skymu.Managers.Themes
             MessageTextBox.Text = newText;
             MessageTextBox.CaretIndex = newCaret;
 
-            _recordedMentions.RemoveAll(m => string.Equals(m.token, token, StringComparison.Ordinal));
+            _recordedMentions.RemoveAll(m =>
+                string.Equals(m.token, token, StringComparison.Ordinal)
+            );
             _recordedMentions.Add((token, user));
 
             CloseMentionMenu();
@@ -2520,7 +2656,8 @@ namespace Skymu.Managers.Themes
                     message_body,
                     vmodel?.SelectedConversation,
                     configurations,
-                    _recordedMentions);
+                    _recordedMentions
+                );
             }
             catch
             {
@@ -2542,10 +2679,16 @@ namespace Skymu.Managers.Themes
 
         protected virtual CallScreen.LocationChangeEventArgs GetInitialCallLocation()
         {
-            return new CallScreen.LocationChangeEventArgs(SettingsManager.HideLeftHandSide != true, false);
+            return new CallScreen.LocationChangeEventArgs(
+                SettingsManager.HideLeftHandSide != true,
+                false
+            );
         }
 
-        protected internal async void InitiateCall(Conversation conversation, bool is_answering_call = false)
+        protected internal async void InitiateCall(
+            Conversation conversation,
+            bool is_answering_call = false
+        )
         {
             if (!vmodel.CheckCallEligibility(conversation))
                 return;
@@ -2593,7 +2736,10 @@ namespace Skymu.Managers.Themes
             SetCallPageLocation(null);
         }
 
-        private void SetCallPageLocation(CallScreen.LocationChangeEventArgs location, bool storeChatStatus = true)
+        private void SetCallPageLocation(
+            CallScreen.LocationChangeEventArgs location,
+            bool storeChatStatus = true
+        )
         {
             if (frame != null)
             {
@@ -2738,7 +2884,7 @@ namespace Skymu.Managers.Themes
             {
                 SetPlaceholder(MessageTextBox, PlaceholderTextMTB, true);
             }
-            
+
             Spinner.IsVisible = true;
 
             await vmodel.SetConversation();
@@ -2752,35 +2898,42 @@ namespace Skymu.Managers.Themes
             UpdateMessageSendButtonState();
         }
 
-        protected virtual System.Collections.IEnumerable ResolveConversationItems() => vmodel.DisplayConversation;
+        protected virtual System.Collections.IEnumerable ResolveConversationItems() =>
+            vmodel.DisplayConversation;
 
         private void ScrollConversationToEnd()
         {
             var conversation = vmodel.SelectedConversation;
             _userScrolledUp = false;
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (vmodel.SelectedConversation != conversation)
-                    return;
-                _userScrolledUp = false;
-                if (_conversationScrollViewer == null)
-                    HandleConversationItems();
-
-                object lastItem = GetLastConversationItem();
-                if (lastItem != null)
-                    ConversationItemsList.ScrollIntoView(lastItem);
-                _conversationScrollViewer?.ScrollToEnd();
-                Dispatcher.UIThread.Post(() =>
+            Dispatcher.UIThread.Post(
+                () =>
                 {
                     if (vmodel.SelectedConversation != conversation)
                         return;
                     _userScrolledUp = false;
-                    object newestItem = GetLastConversationItem();
-                    if (newestItem != null)
-                        ConversationItemsList.ScrollIntoView(newestItem);
+                    if (_conversationScrollViewer == null)
+                        HandleConversationItems();
+
+                    object lastItem = GetLastConversationItem();
+                    if (lastItem != null)
+                        ConversationItemsList.ScrollIntoView(lastItem);
                     _conversationScrollViewer?.ScrollToEnd();
-                }, DispatcherPriority.Loaded);
-            }, DispatcherPriority.Loaded);
+                    Dispatcher.UIThread.Post(
+                        () =>
+                        {
+                            if (vmodel.SelectedConversation != conversation)
+                                return;
+                            _userScrolledUp = false;
+                            object newestItem = GetLastConversationItem();
+                            if (newestItem != null)
+                                ConversationItemsList.ScrollIntoView(newestItem);
+                            _conversationScrollViewer?.ScrollToEnd();
+                        },
+                        DispatcherPriority.Loaded
+                    );
+                },
+                DispatcherPriority.Loaded
+            );
         }
 
         private object GetLastConversationItem()
@@ -2799,8 +2952,10 @@ namespace Skymu.Managers.Themes
                 _conversationScrollViewer.ScrollChanged -= ConversationScrollChanged;
 
             ConversationItemsList.ApplyTemplate();
-            _conversationScrollViewer =
-                ConversationItemsList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+            _conversationScrollViewer = ConversationItemsList
+                .GetVisualDescendants()
+                .OfType<ScrollViewer>()
+                .FirstOrDefault();
 
             if (_conversationScrollViewer == null)
             {
@@ -2823,7 +2978,9 @@ namespace Skymu.Managers.Themes
 
             _userScrolledUp =
                 _conversationScrollViewer.Offset.Y
-                < _conversationScrollViewer.Extent.Height - _conversationScrollViewer.Viewport.Height - 10;
+                < _conversationScrollViewer.Extent.Height
+                    - _conversationScrollViewer.Viewport.Height
+                    - 10;
         }
 
         #endregion
@@ -2862,7 +3019,9 @@ namespace Skymu.Managers.Themes
                 }
                 catch (Exception ex)
                 {
-                    Trace.WriteLine($"[EMOJI] Failed to load emoji: {emojiFilename} - {ex.Message}");
+                    Trace.WriteLine(
+                        $"[EMOJI] Failed to load emoji: {emojiFilename} - {ex.Message}"
+                    );
                 }
             }
         }
@@ -2883,7 +3042,8 @@ namespace Skymu.Managers.Themes
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             var border = sender as Border;
-            if (!(border?.Child is SliceControl sliceControlInside)) return;
+            if (!(border?.Child is SliceControl sliceControlInside))
+                return;
 
             EmojiFlyout.IsOpen = false;
             RemovePlaceholder(MessageTextBox);
@@ -2892,7 +3052,8 @@ namespace Skymu.Managers.Themes
             var emojiKey = EmojiDictionary
                 .Map.FirstOrDefault(kvp => kvp.Value == emojiFilename)
                 .Key;
-            if (string.IsNullOrEmpty(emojiKey)) return;
+            if (string.IsNullOrEmpty(emojiKey))
+                return;
 
             int start = Math.Min(MessageTextBox.SelectionStart, MessageTextBox.SelectionEnd);
             int length = Math.Abs(MessageTextBox.SelectionEnd - MessageTextBox.SelectionStart);
@@ -2902,7 +3063,6 @@ namespace Skymu.Managers.Themes
             MessageTextBox.Text = text.Remove(start, length).Insert(start, insert);
             MessageTextBox.CaretIndex = start + insert.Length;
             MessageTextBox.Focus();
-            
         }
 
         #endregion
@@ -2926,7 +3086,6 @@ namespace Skymu.Managers.Themes
 
         #endregion
 
-       
 
         private void RefreshExtras()
         {
