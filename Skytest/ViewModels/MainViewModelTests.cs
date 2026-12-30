@@ -17,6 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Skymu;
 using Skymu.ViewModels;
+using Skymu.UI;
 using Xunit;
 using Yggdrasil;
 using Yggdrasil.Enumerations;
@@ -26,7 +27,7 @@ namespace Skytest.ViewModels
 {
     public class MainViewModelTests
     {
-        private static MainViewModel NewViewModel()
+        internal static MainViewModel NewViewModel()
         {
             StubApp.Ensure();
             return new MainViewModel();

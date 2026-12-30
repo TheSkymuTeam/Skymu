@@ -14,6 +14,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Skymu;
+using Skymu.Formatting;
 using Skymu.UI;
 using Skymu.ViewModels;
 using Xunit;

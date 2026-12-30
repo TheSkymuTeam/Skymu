@@ -16,8 +16,10 @@ using System.Linq;
 using Skymu;
 using Xunit;
 using Yggdrasil.Bottles;
+using Skymu.UI;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
+using Skytest.ViewModels;
 
 namespace Skytest.YggdrasilTests
 {
@@ -274,7 +276,9 @@ namespace Skytest.YggdrasilTests
                 new DirectMessage(Make.User("alicia", display: "Alicia"), 0, "dm-alicia", today)
             };
 
-            var grouped = CompactRecentsHelper.GroupByDate(conversations, true);
+            // making a new instance of the VM just for unit tests is better than making this
+            // method and all it depends on static LOL
+            var grouped = MainViewModelTests.NewViewModel().GroupByDate(conversations, true);
 
             Assert.Equal(5, grouped.Count);
             Assert.IsType<DateHeaderItem>(grouped[0]);

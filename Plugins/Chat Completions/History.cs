@@ -14,7 +14,6 @@ using System.Collections.Generic;
 
 namespace ChatCompletions
 {
-    // one turn in conversation
     internal sealed class ChatTurn
     {
         public string Role { get; }   
@@ -27,9 +26,6 @@ namespace ChatCompletions
         }
     }
 
-    // Keeps a real back-and-forth history per conversation, so each
-    // new request resends the full transcript as context (a good proper chat
-    // behaviour instead of the single-turn (stateless) requests).
     internal sealed class History
     {
         private const int MaxTurnsPerConversation = 40;

@@ -22,7 +22,8 @@ namespace Discord.Dave
         public delegate void DAVEMLSFailureCallback(
             [MarshalAs(UnmanagedType.LPStr)] string source,
             [MarshalAs(UnmanagedType.LPStr)] string reason,
-            IntPtr userData);
+            IntPtr userData
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveFree(IntPtr ptr);
@@ -32,7 +33,8 @@ namespace Discord.Dave
             IntPtr context,
             [MarshalAs(UnmanagedType.LPStr)] string authSessionId,
             DAVEMLSFailureCallback callback,
-            IntPtr userData);
+            IntPtr userData
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveSessionDestroy(IntPtr session);
@@ -42,7 +44,8 @@ namespace Discord.Dave
             IntPtr session,
             ushort version,
             ulong groupId,
-            [MarshalAs(UnmanagedType.LPStr)] string selfUserId);
+            [MarshalAs(UnmanagedType.LPStr)] string selfUserId
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveSessionReset(IntPtr session);
@@ -54,7 +57,8 @@ namespace Discord.Dave
         public static extern void daveSessionSetExternalSender(
             IntPtr session,
             [In] byte[] externalSender,
-            UIntPtr length);
+            UIntPtr length
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveSessionProcessProposals(
@@ -64,13 +68,15 @@ namespace Discord.Dave
             IntPtr recognizedUserIds,
             UIntPtr recognizedUserIdsLength,
             out IntPtr commitWelcomeBytes,
-            out UIntPtr commitWelcomeBytesLength);
+            out UIntPtr commitWelcomeBytesLength
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr daveSessionProcessCommit(
             IntPtr session,
             [In] byte[] commit,
-            UIntPtr length);
+            UIntPtr length
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr daveSessionProcessWelcome(
@@ -78,18 +84,21 @@ namespace Discord.Dave
             [In] byte[] welcome,
             UIntPtr length,
             IntPtr recognizedUserIds,
-            UIntPtr recognizedUserIdsLength);
+            UIntPtr recognizedUserIdsLength
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveSessionGetMarshalledKeyPackage(
             IntPtr session,
             out IntPtr keyPackage,
-            out UIntPtr length);
+            out UIntPtr length
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr daveSessionGetKeyRatchet(
             IntPtr session,
-            [MarshalAs(UnmanagedType.LPStr)] string userId);
+            [MarshalAs(UnmanagedType.LPStr)] string userId
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
@@ -103,7 +112,8 @@ namespace Discord.Dave
         public static extern void daveCommitResultGetRosterMemberIds(
             IntPtr commitResult,
             out IntPtr rosterIds,
-            out UIntPtr rosterIdsLength);
+            out UIntPtr rosterIdsLength
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveCommitResultDestroy(IntPtr commitResult);
@@ -112,7 +122,8 @@ namespace Discord.Dave
         public static extern void daveWelcomeResultGetRosterMemberIds(
             IntPtr welcomeResult,
             out IntPtr rosterIds,
-            out UIntPtr rosterIdsLength);
+            out UIntPtr rosterIdsLength
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern void daveWelcomeResultDestroy(IntPtr welcomeResult);
@@ -124,7 +135,10 @@ namespace Discord.Dave
         public static extern void daveDecryptorDestroy(IntPtr decryptor);
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
-        public static extern void daveDecryptorTransitionToKeyRatchet(IntPtr decryptor, IntPtr keyRatchet);
+        public static extern void daveDecryptorTransitionToKeyRatchet(
+            IntPtr decryptor,
+            IntPtr keyRatchet
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern DAVEDecryptorResultCode daveDecryptorDecrypt(
@@ -134,13 +148,15 @@ namespace Discord.Dave
             UIntPtr encryptedFrameLength,
             [Out] byte[] frame,
             UIntPtr frameCapacity,
-            out UIntPtr bytesWritten);
+            out UIntPtr bytesWritten
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern UIntPtr daveDecryptorGetMaxPlaintextByteSize(
             IntPtr decryptor,
             DAVEMediaType mediaType,
-            UIntPtr encryptedFrameSize);
+            UIntPtr encryptedFrameSize
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr daveEncryptorCreate();
@@ -155,7 +171,8 @@ namespace Discord.Dave
         public static extern UIntPtr daveEncryptorGetMaxCiphertextByteSize(
             IntPtr encryptor,
             DAVEMediaType mediaType,
-            UIntPtr frameSize);
+            UIntPtr frameSize
+        );
 
         [DllImport(LibDave, CallingConvention = CallingConvention.Cdecl)]
         public static extern DAVEEncryptorResultCode daveEncryptorEncrypt(
@@ -166,13 +183,14 @@ namespace Discord.Dave
             UIntPtr frameLength,
             [Out] byte[] encryptedFrame,
             UIntPtr encryptedFrameCapacity,
-            out UIntPtr bytesWritten);
+            out UIntPtr bytesWritten
+        );
     }
 
     internal enum DAVEMediaType : int
     {
         Audio = 0,
-        Video = 1
+        Video = 1,
     }
 
     internal enum DAVEEncryptorResultCode : int
@@ -181,7 +199,7 @@ namespace Discord.Dave
         EncryptionFailure = 1,
         MissingKeyRatchet = 2,
         MissingCryptor = 3,
-        TooManyAttempts = 4
+        TooManyAttempts = 4,
     }
 
     internal enum DAVEDecryptorResultCode : int
@@ -190,6 +208,6 @@ namespace Discord.Dave
         DecryptionFailure = 1,
         MissingKeyRatchet = 2,
         InvalidNonce = 3,
-        MissingCryptor = 4
+        MissingCryptor = 4,
     }
 }

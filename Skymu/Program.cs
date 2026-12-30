@@ -1,10 +1,10 @@
 ﻿using System;
 using Avalonia;
 using Avalonia.Win32;
+using NativeTheme.Avalonia;
 using Skymu.Avalonia;
 using Skymu.Crossplatform;
 using Skymu.Managers.Settings;
-using NativeTheme.Avalonia;
 
 namespace Skymu
 {
@@ -19,39 +19,25 @@ namespace Skymu
 
         public static AppBuilder BuildAvaloniaApp()
         {
-             var win32Options = new Win32PlatformOptions
+            var win32Options = new Win32PlatformOptions
+            {
+                RenderingMode = new[] { Win32RenderingMode.Wgl, Win32RenderingMode.Software },
+                CompositionMode = new[]
                 {
-                    RenderingMode = new[]
-                    {
-                        Win32RenderingMode.Wgl,
-                        Win32RenderingMode.Software,
-
-                    },
-                    CompositionMode = new[]
-                    {
-                        Win32CompositionMode.DirectComposition,
-                        Win32CompositionMode.RedirectionSurface,
-
-                    },
-                };
+                    Win32CompositionMode.DirectComposition,
+                    Win32CompositionMode.RedirectionSurface,
+                },
+            };
 
             if (!SettingsManager.UseHardwareAcceleration)
             {
-                win32Options.RenderingMode = new[]
-                {
-                    Win32RenderingMode.Software
-                };
+                win32Options.RenderingMode = new[] { Win32RenderingMode.Software };
             }
 
             var app = AppBuilder
                 .Configure<Universal>()
                 .UsePlatformDetect()
-                .With(
-                    new SkiaOptions
-                    {
-                        MaxGpuResourceSizeBytes = 256L * 1024 * 1024
-                    }
-                )
+                .With(new SkiaOptions { MaxGpuResourceSizeBytes = 256L * 1024 * 1024 })
                 .With(win32Options)
                 .AfterSetup(_ =>
                 {

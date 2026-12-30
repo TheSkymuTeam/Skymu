@@ -21,17 +21,17 @@ namespace Skytest.ViewModels
 {
     public class LoginViewModelTests : IDisposable
     {
-        private readonly bool originalSwsOptOutShown = Skymu.Managers.SettingsManager.SWSOptOutShown;
+        private readonly bool originalSwsOptOutShown = SettingsManager.SWSOptOutShown;
 
         public LoginViewModelTests()
         {
             StubApp.Ensure();
-            Skymu.Managers.SettingsManager.SWSOptOutShown = true;
+            SettingsManager.SWSOptOutShown = true;
         }
 
         public void Dispose()
         {
-            Skymu.Managers.SettingsManager.SWSOptOutShown = originalSwsOptOutShown;
+            SettingsManager.SWSOptOutShown = originalSwsOptOutShown;
             StubApp.Ensure();
         }
 

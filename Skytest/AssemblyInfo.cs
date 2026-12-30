@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using Avalonia;
-using Skymu;
+using Skymu.Managers.Language;
 using Skytest;
 using System.Reflection;
 using System.Runtime.CompilerServices;

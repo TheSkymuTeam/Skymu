@@ -93,9 +93,6 @@ namespace ChatCompletions
             }
         }
 
-        // Sends a chat Completion request with stream:true and invokes
-        // onDelta for each piece of text content as it arrives. Returns the
-        // full concatenated response text once the stream comppletes .
         public async Task<string> SendStreamingAsync(
             string model,
             IReadOnlyList<ChatTurn> history,
@@ -173,8 +170,6 @@ namespace ChatCompletions
             }
         }
 
-        // Sends a Non-streaming chat Completion request and returns the full
-        // response text. Used for the login key-validation probe .
         public async Task<string> SendNonStreamingAsync(
             string model,
             IReadOnlyList<ChatTurn> history,
@@ -240,7 +235,6 @@ namespace ChatCompletions
             }
         }
 
-        // pull choices[0].delta.content out of a SSE data payload
         private static string TryExtractDeltaContent(string jsonPayload)
         {
             try
@@ -307,8 +301,7 @@ namespace ChatCompletions
             }
             catch (JsonException)
             {
-                // body wasn't the expected {"error": } JSON shappe,, message
-                // above already contains the raw body for diagnosis
+                // WTF WEIRD EXCEPTION SHAPE LA
             }
             throw new CCException(message, code);
         }

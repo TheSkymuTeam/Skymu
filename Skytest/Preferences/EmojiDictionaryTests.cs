@@ -12,6 +12,8 @@
 using System.Linq;
 using Skymu.UI;
 using Xunit;
+using Skymu.Formatting;
+
 
 namespace Skytest.Preferences
 {

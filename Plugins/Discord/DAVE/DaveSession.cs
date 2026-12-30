@@ -13,10 +13,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Yggdrasil.Tools.Windows;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Yggdrasil.Tools.Windows;
 
 namespace Discord.Dave
 {
@@ -29,8 +29,10 @@ namespace Discord.Dave
         private IntPtr _session = IntPtr.Zero;
         private IntPtr _encryptor = IntPtr.Zero;
 
-        private readonly ConcurrentDictionary<string, IntPtr> _decryptors = new ConcurrentDictionary<string, IntPtr>();
-        private readonly ConcurrentDictionary<uint, string> _ssrcToUserId = new ConcurrentDictionary<uint, string>();
+        private readonly ConcurrentDictionary<string, IntPtr> _decryptors =
+            new ConcurrentDictionary<string, IntPtr>();
+        private readonly ConcurrentDictionary<uint, string> _ssrcToUserId =
+            new ConcurrentDictionary<uint, string>();
         private readonly DaveInterop.DAVEMLSFailureCallback _failureCb;
         private byte[] _lastExternalSender;
         private string _selfUserId;
@@ -45,25 +47,47 @@ namespace Discord.Dave
 
                 _libraryHandle = LibraryHelper.ImportDllFromArchedFolder(DaveInterop.LibDave);
 
-                Type nativeLibrary = Type.GetType("System.Runtime.InteropServices.NativeLibrary, System.Runtime.InteropServices")
-                    ?? Type.GetType("System.Runtime.InteropServices.NativeLibrary, System.Private.CoreLib")
+                Type nativeLibrary =
+                    Type.GetType(
+                        "System.Runtime.InteropServices.NativeLibrary, System.Runtime.InteropServices"
+                    )
+                    ?? Type.GetType(
+                        "System.Runtime.InteropServices.NativeLibrary, System.Private.CoreLib"
+                    )
                     ?? Type.GetType("System.Runtime.InteropServices.NativeLibrary");
                 MethodInfo setResolver = nativeLibrary?.GetMethod("SetDllImportResolver");
 
                 if (setResolver != null)
                 {
-                    MethodInfo resolverMethod = typeof(DaveSession).GetMethod(nameof(ResolveLibDave), BindingFlags.Static | BindingFlags.NonPublic);
-                    Delegate resolver = Delegate.CreateDelegate(setResolver.GetParameters()[1].ParameterType, resolverMethod);
-                    setResolver.Invoke(null, new object[] { typeof(DaveInterop).Assembly, resolver });
+                    MethodInfo resolverMethod = typeof(DaveSession).GetMethod(
+                        nameof(ResolveLibDave),
+                        BindingFlags.Static | BindingFlags.NonPublic
+                    );
+                    Delegate resolver = Delegate.CreateDelegate(
+                        setResolver.GetParameters()[1].ParameterType,
+                        resolverMethod
+                    );
+                    setResolver.Invoke(
+                        null,
+                        new object[] { typeof(DaveInterop).Assembly, resolver }
+                    );
                 }
 
                 _libraryLoaded = true;
             }
         }
 
-        private static IntPtr ResolveLibDave(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+        private static IntPtr ResolveLibDave(
+            string libraryName,
+            Assembly assembly,
+            DllImportSearchPath? searchPath
+        )
         {
-            if (libraryName == DaveInterop.LibDave || libraryName == "libdave" || libraryName == "dave")
+            if (
+                libraryName == DaveInterop.LibDave
+                || libraryName == "libdave"
+                || libraryName == "dave"
+            )
                 return _libraryHandle;
             return IntPtr.Zero;
         }
@@ -72,11 +96,7 @@ namespace Discord.Dave
         {
             EnsureLibDaveLoaded();
             _failureCb = OnMlsFailure;
-            _session = DaveInterop.daveSessionCreate(
-                IntPtr.Zero,
-                null,
-                _failureCb,
-                IntPtr.Zero);
+            _session = DaveInterop.daveSessionCreate(IntPtr.Zero, null, _failureCb, IntPtr.Zero);
 
             if (_session == IntPtr.Zero)
                 throw new InvalidOperationException("[DAVE] daveSessionCreate returned null.");
@@ -103,13 +123,20 @@ namespace Discord.Dave
             {
                 DaveInterop.daveSessionProcessProposals(
                     _session,
-                    payload, (UIntPtr)payload.Length,
-                    idsArr, (UIntPtr)ids.Length,
-                    out IntPtr outPtr, out UIntPtr outLen);
+                    payload,
+                    (UIntPtr)payload.Length,
+                    idsArr,
+                    (UIntPtr)ids.Length,
+                    out IntPtr outPtr,
+                    out UIntPtr outLen
+                );
                 byte[] result = ReadAndFreeNativeBytes(outPtr, outLen);
                 return result;
             }
-            finally { FreeStringArray(idsArr, ptrs); }
+            finally
+            {
+                FreeStringArray(idsArr, ptrs);
+            }
         }
 
         public bool ProcessWelcome(byte[] welcomePayload)
@@ -120,10 +147,17 @@ namespace Discord.Dave
             try
             {
                 result = DaveInterop.daveSessionProcessWelcome(
-                    _session, welcomePayload, (UIntPtr)welcomePayload.Length,
-                    idsArr, (UIntPtr)ids.Length);
+                    _session,
+                    welcomePayload,
+                    (UIntPtr)welcomePayload.Length,
+                    idsArr,
+                    (UIntPtr)ids.Length
+                );
             }
-            finally { FreeStringArray(idsArr, ptrs); }
+            finally
+            {
+                FreeStringArray(idsArr, ptrs);
+            }
 
             if (result == IntPtr.Zero)
             {
@@ -147,7 +181,10 @@ namespace Discord.Dave
         public bool ProcessCommit(byte[] commitPayload)
         {
             IntPtr result = DaveInterop.daveSessionProcessCommit(
-                _session, commitPayload, (UIntPtr)commitPayload.Length);
+                _session,
+                commitPayload,
+                (UIntPtr)commitPayload.Length
+            );
 
             if (result == IntPtr.Zero)
             {
@@ -163,7 +200,10 @@ namespace Discord.Dave
                 UpdateDecryptorsFromCommitResult(result);
                 InitSelfEncryptor();
             }
-            else { Trace.WriteLine($"[DAVE] Commit skipped: failed={failed}, ignored={ignored}"); }
+            else
+            {
+                Trace.WriteLine($"[DAVE] Commit skipped: failed={failed}, ignored={ignored}");
+            }
 
             DaveInterop.daveCommitResultDestroy(result);
             return !failed && !ignored;
@@ -192,7 +232,13 @@ namespace Discord.Dave
                 return;
             }
             // Gives the decryptor for this userId if we already have one, otherwise create a new one and store it.
-            IntPtr decryptor = _decryptors.GetOrAdd(userId, _ => { return DaveInterop.daveDecryptorCreate(); });
+            IntPtr decryptor = _decryptors.GetOrAdd(
+                userId,
+                _ =>
+                {
+                    return DaveInterop.daveDecryptorCreate();
+                }
+            );
 
             DaveInterop.daveDecryptorTransitionToKeyRatchet(decryptor, ratchet);
         }
@@ -205,44 +251,72 @@ namespace Discord.Dave
             if (_lastExternalSender != null)
             {
                 DaveInterop.daveSessionSetExternalSender(
-                    _session, _lastExternalSender, (UIntPtr)_lastExternalSender.Length);
+                    _session,
+                    _lastExternalSender,
+                    (UIntPtr)_lastExternalSender.Length
+                );
             }
 
-            DaveInterop.daveSessionGetMarshalledKeyPackage(_session, out IntPtr ptr, out UIntPtr len);
+            DaveInterop.daveSessionGetMarshalledKeyPackage(
+                _session,
+                out IntPtr ptr,
+                out UIntPtr len
+            );
             byte[] kp = ReadAndFreeNativeBytes(ptr, len);
             return kp;
         }
 
         public byte[] GetKeyPackage()
         {
-            DaveInterop.daveSessionGetMarshalledKeyPackage(_session, out IntPtr ptr, out UIntPtr len);
+            DaveInterop.daveSessionGetMarshalledKeyPackage(
+                _session,
+                out IntPtr ptr,
+                out UIntPtr len
+            );
             byte[] kp = ReadAndFreeNativeBytes(ptr, len);
             return kp;
         }
 
-        public void RegisterSsrc(uint ssrc, string userId) { _ssrcToUserId[ssrc] = userId; }
+        public void RegisterSsrc(uint ssrc, string userId)
+        {
+            _ssrcToUserId[ssrc] = userId;
+        }
 
         public byte[] DecryptAudioFrame(uint ssrc, byte[] encryptedFrame)
         {
-            if (!_ssrcToUserId.TryGetValue(ssrc, out string userId)) { return null; }
-            if (!_decryptors.TryGetValue(userId, out IntPtr decryptor) || decryptor == IntPtr.Zero) { return null; }
+            if (!_ssrcToUserId.TryGetValue(ssrc, out string userId))
+            {
+                return null;
+            }
+            if (!_decryptors.TryGetValue(userId, out IntPtr decryptor) || decryptor == IntPtr.Zero)
+            {
+                return null;
+            }
 
             UIntPtr maxOut = DaveInterop.daveDecryptorGetMaxPlaintextByteSize(
-                decryptor, DAVEMediaType.Audio, (UIntPtr)encryptedFrame.Length);
+                decryptor,
+                DAVEMediaType.Audio,
+                (UIntPtr)encryptedFrame.Length
+            );
 
             byte[] outBuf = new byte[(int)(ulong)maxOut];
 
             DAVEDecryptorResultCode code = DaveInterop.daveDecryptorDecrypt(
                 decryptor,
                 DAVEMediaType.Audio,
-                encryptedFrame, (UIntPtr)encryptedFrame.Length,
-                outBuf, maxOut,
-                out UIntPtr written);
+                encryptedFrame,
+                (UIntPtr)encryptedFrame.Length,
+                outBuf,
+                maxOut,
+                out UIntPtr written
+            );
 
             if (code != DAVEDecryptorResultCode.Success)
             {
                 if (code != DAVEDecryptorResultCode.MissingKeyRatchet)
-                    Trace.WriteLine($"[DAVE] Decrypt failed for ssrc={ssrc} userId={userId}: {code}");
+                    Trace.WriteLine(
+                        $"[DAVE] Decrypt failed for ssrc={ssrc} userId={userId}: {code}"
+                    );
                 return null;
             }
 
@@ -253,10 +327,14 @@ namespace Discord.Dave
 
         public byte[] EncryptAudioFrame(uint ssrc, byte[] opusFrame)
         {
-            if (_encryptor == IntPtr.Zero) return null;
+            if (_encryptor == IntPtr.Zero)
+                return null;
 
             UIntPtr maxOut = DaveInterop.daveEncryptorGetMaxCiphertextByteSize(
-                _encryptor, DAVEMediaType.Audio, (UIntPtr)opusFrame.Length);
+                _encryptor,
+                DAVEMediaType.Audio,
+                (UIntPtr)opusFrame.Length
+            );
 
             byte[] outBuf = new byte[(int)(ulong)maxOut];
 
@@ -264,9 +342,12 @@ namespace Discord.Dave
                 _encryptor,
                 DAVEMediaType.Audio,
                 ssrc,
-                opusFrame, (UIntPtr)opusFrame.Length,
-                outBuf, maxOut,
-                out UIntPtr written);
+                opusFrame,
+                (UIntPtr)opusFrame.Length,
+                outBuf,
+                maxOut,
+                out UIntPtr written
+            );
 
             if (code != DAVEEncryptorResultCode.Success)
             {
@@ -281,19 +362,28 @@ namespace Discord.Dave
 
         private void UpdateDecryptorsFromCommitResult(IntPtr commitResult)
         {
-            DaveInterop.daveCommitResultGetRosterMemberIds(commitResult, out IntPtr ptr, out UIntPtr len);
+            DaveInterop.daveCommitResultGetRosterMemberIds(
+                commitResult,
+                out IntPtr ptr,
+                out UIntPtr len
+            );
             UpdateDecryptorsFromRosterPtr(ptr, len);
         }
 
         private void UpdateDecryptorsFromWelcomeResult(IntPtr welcomeResult)
         {
-            DaveInterop.daveWelcomeResultGetRosterMemberIds(welcomeResult, out IntPtr ptr, out UIntPtr len);
+            DaveInterop.daveWelcomeResultGetRosterMemberIds(
+                welcomeResult,
+                out IntPtr ptr,
+                out UIntPtr len
+            );
             UpdateDecryptorsFromRosterPtr(ptr, len);
         }
 
         private void UpdateDecryptorsFromRosterPtr(IntPtr rosterPtr, UIntPtr rosterLen)
         {
-            if (rosterPtr == IntPtr.Zero || (ulong)rosterLen == 0) return;
+            if (rosterPtr == IntPtr.Zero || (ulong)rosterLen == 0)
+                return;
 
             int count = (int)(ulong)rosterLen;
             var userIds = new List<string>();
@@ -306,7 +396,8 @@ namespace Discord.Dave
             }
             foreach (string userId in userIds)
             {
-                if (userId == _selfUserId) continue;
+                if (userId == _selfUserId)
+                    continue;
 
                 IntPtr ratchet = DaveInterop.daveSessionGetKeyRatchet(_session, userId);
                 if (ratchet == IntPtr.Zero)
@@ -314,7 +405,13 @@ namespace Discord.Dave
                     Trace.WriteLine($"[DAVE] No key ratchet for userId {userId}.");
                     continue;
                 }
-                IntPtr decryptor = _decryptors.GetOrAdd(userId, _ => { return DaveInterop.daveDecryptorCreate(); });
+                IntPtr decryptor = _decryptors.GetOrAdd(
+                    userId,
+                    _ =>
+                    {
+                        return DaveInterop.daveDecryptorCreate();
+                    }
+                );
 
                 DaveInterop.daveDecryptorTransitionToKeyRatchet(decryptor, ratchet);
             }
@@ -322,15 +419,16 @@ namespace Discord.Dave
 
         private static byte[] ReadAndFreeNativeBytes(IntPtr ptr, UIntPtr length)
         {
-            if (ptr == IntPtr.Zero || (ulong)length == 0) return null;
+            if (ptr == IntPtr.Zero || (ulong)length == 0)
+                return null;
             byte[] result = new byte[(int)(ulong)length];
             Marshal.Copy(ptr, result, 0, result.Length);
             DaveInterop.daveFree(ptr);
             return result;
         }
 
-        private static void OnMlsFailure(string source, string reason, IntPtr _)
-            => Trace.WriteLine($"[DAVE] MLS failure, source={source}, reason={reason}");
+        private static void OnMlsFailure(string source, string reason, IntPtr _) =>
+            Trace.WriteLine($"[DAVE] MLS failure, source={source}, reason={reason}");
 
         private static IntPtr MarshalStringArray(string[] strings, out IntPtr[] ptrs)
         {
@@ -344,13 +442,15 @@ namespace Discord.Dave
 
         private static void FreeStringArray(IntPtr array, IntPtr[] ptrs)
         {
-            foreach (var p in ptrs) Marshal.FreeHGlobal(p);
+            foreach (var p in ptrs)
+                Marshal.FreeHGlobal(p);
             Marshal.FreeHGlobal(array);
         }
 
         public void Dispose()
         {
-            if (_disposed) return;
+            if (_disposed)
+                return;
             _disposed = true;
 
             foreach (var kv in _decryptors)

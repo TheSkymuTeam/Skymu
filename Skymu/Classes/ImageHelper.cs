@@ -9,14 +9,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Avalonia;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 
 namespace Skymu
 {
@@ -34,7 +34,10 @@ namespace Skymu
         }
 
         private static readonly object _cacheGate = new object();
-        private static readonly Dictionary<string, CacheEntry> _cache = new Dictionary<string, CacheEntry>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, CacheEntry> _cache = new Dictionary<
+            string,
+            CacheEntry
+        >(StringComparer.Ordinal);
         private static readonly LinkedList<string> _cacheOrder = new LinkedList<string>();
         private static long _cacheBytes;
 
@@ -46,12 +49,14 @@ namespace Skymu
         }
 
         private static readonly object _avatarCacheGate = new object();
-        private static readonly Dictionary<int, AvatarCacheEntry> _avatarCache = new Dictionary<int, AvatarCacheEntry>();
+        private static readonly Dictionary<int, AvatarCacheEntry> _avatarCache =
+            new Dictionary<int, AvatarCacheEntry>();
         private static readonly LinkedList<int> _avatarCacheOrder = new LinkedList<int>();
 
         public static Bitmap Load(string path)
         {
-            if (path.StartsWith("/")) path = path.Substring(1);
+            if (path.StartsWith("/"))
+                path = path.Substring(1);
             return LoadFromPackUri($"avares://Skymu/Skins/{Universal.Skin}/Assets/{path}");
         }
 
@@ -102,7 +107,12 @@ namespace Skymu
             lock (_cacheGate)
             {
                 var node = _cacheOrder.AddLast(uri);
-                _cache[uri] = new CacheEntry { Bitmap = img, Bytes = bytes, Node = node };
+                _cache[uri] = new CacheEntry
+                {
+                    Bitmap = img,
+                    Bytes = bytes,
+                    Node = node,
+                };
                 _cacheBytes += bytes;
 
                 while (_cacheBytes > MaxCacheBytes && _cacheOrder.Count > 0)
@@ -127,7 +137,8 @@ namespace Skymu
 
         public static Bitmap GenerateFromArray(byte[] data, int decodeWidth)
         {
-            if (data is null || data.Length == 0) return Universal.AnonymousAvatar;
+            if (data is null || data.Length == 0)
+                return Universal.AnonymousAvatar;
             using (var stream = new MemoryStream(data))
             {
                 if (decodeWidth > 0)
@@ -138,7 +149,8 @@ namespace Skymu
 
         public static Bitmap GenerateAvatarImageFromArray(byte[] data)
         {
-            if (data is null || data.Length == 0) return Universal.AnonymousAvatar;
+            if (data is null || data.Length == 0)
+                return Universal.AnonymousAvatar;
 
             int key = ComputeAvatarKey(data);
             lock (_avatarCacheGate)
@@ -183,7 +195,12 @@ namespace Skymu
                 }
 
                 var node = _avatarCacheOrder.AddLast(key);
-                _avatarCache[key] = new AvatarCacheEntry { Bitmap = img, Bytes = bytes, Node = node };
+                _avatarCache[key] = new AvatarCacheEntry
+                {
+                    Bitmap = img,
+                    Bytes = bytes,
+                    Node = node,
+                };
                 while (_avatarCache.Count > MaxAvatarCacheEntries && _avatarCacheOrder.Count > 0)
                 {
                     int oldest = _avatarCacheOrder.First.Value;
@@ -217,13 +234,16 @@ namespace Skymu
                 source.PixelSize,
                 source.Dpi,
                 source.Format,
-                source.AlphaFormat);
+                source.AlphaFormat
+            );
 
             int stride = source.PixelSize.Width * 4;
             byte[] pixels = new byte[source.PixelSize.Height * stride];
 
             var handle = System.Runtime.InteropServices.GCHandle.Alloc(
-                pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+                pixels,
+                System.Runtime.InteropServices.GCHandleType.Pinned
+            );
 
             try
             {
@@ -231,7 +251,8 @@ namespace Skymu
                     new PixelRect(source.PixelSize),
                     handle.AddrOfPinnedObject(),
                     pixels.Length,
-                    stride);
+                    stride
+                );
             }
             finally
             {
@@ -253,12 +274,14 @@ namespace Skymu
                         pixels,
                         y * stride,
                         fb.Address + y * fb.RowBytes,
-                        stride);
+                        stride
+                    );
                 }
             }
 
             return wb;
         }
+
         public static string ResolveExtension(byte[] bytes, string existingName)
         {
             string ext = Path.GetExtension(existingName)?.ToLowerInvariant();
@@ -286,12 +309,7 @@ namespace Skymu
                     return existingName + ".jpg"; // save as JPEG
                 if (bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46)
                     return existingName + ".gif"; // save as GIF
-                if (
-                    bytes[0] == 0x52
-                    && bytes[1] == 0x49
-                    && bytes[2] == 0x46
-                    && bytes[3] == 0x46
-                )
+                if (bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46)
                     return existingName + ".webp"; // save as WebP
             }
 

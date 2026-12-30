@@ -25,7 +25,7 @@ namespace ChatCompletions
     /// <summary>
     /// Skymu plugin for Chat Completions, which is a protocol 
     /// that supports turn-by-turn chatting streamed over HTTP.
-    /// Note that this is not an AI plugin, even though it can
+    /// Note that this is not an AI-made plugin, even though it can
     /// be used with a myriad of AI services that happen to
     /// support the Chat Completions protocol.
     /// </summary>
@@ -186,7 +186,7 @@ namespace ChatCompletions
 
         #region Lists
 
-        // Contacts and conversations should be identical here.
+        // contacts and conversations are identical, its a list of models afterall
         public Task<List<DirectMessage>> FetchContacts()
         {
             return Task.FromResult(BuildModelDirectMessages());
@@ -220,10 +220,7 @@ namespace ChatCompletions
             int messageCount,
             string identifier)
         {
-            // The full transcript already lives in-memory in ConversationHistory
-            // (it has to, in order to be resent as context on every request).
-            // Surface that same transcript back to Skymu as ConversationItems
-            // so reopening a conversation shows prior turns in this session.
+            // echo transscript form history due to skymu design. TODO look into?
             var modelId = conversation.Identifier;
             var history = _history.GetHistory(modelId);
             var modelUser = _modelUsers.TryGetValue(modelId, out var u) ? u : new User(modelId, modelId, modelId);
