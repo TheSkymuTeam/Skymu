@@ -210,12 +210,31 @@ namespace Skymu.Database
 
         private void EnsureSchema(string folderPath)
         {
+            var messages = new List<string>();
+
+            // legacy database path
+            if (File.Exists(Path.Combine(folderPath, "main.db")))
+            {
+                try
+                {
+                    SqliteConnection.ClearAllPools();
+                    Directory.Delete(folderPath, recursive: true);
+                    Directory.CreateDirectory(folderPath);
+                    messages.Add(
+                        $"{Universal.NAME} found a legacy Skype-style database for this account. All of its saved data has been " +
+                        $"permanently deleted, and a new, empty database has been created.");
+                }
+                catch (Exception ex)
+                {
+                    Trace.WriteLine($"[DATABASE] Failed to purge legacy folder {folderPath}: {ex.Message}");
+                }
+            }
+
             long version = ReadSchemaVersion();
             string backupRoot = Path.Combine(folderPath, "skymu_db_backup");
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            var messages = new List<string>();
 
-            if (version != 0 && version != SchemaVersion) // incompatible version database path
+            if (version != 0 && version != SchemaVersion) // older database path
             {
                 string backupDir = Path.Combine(backupRoot, $"v{version}-{stamp}");
                 SqliteConnection.ClearAllPools();
@@ -227,33 +246,6 @@ namespace Skymu.Database
                     $"(v{version}, while this version uses v{SchemaVersion}). A new, empty database has been created for you.\n\n" +
                     $"Your old database is backed up at\n{backupDir}");
                 version = 0; 
-            }
-
-            if (File.Exists(Path.Combine(folderPath, "main.db"))) // legacy Skype database path
-            {
-                string backupDir = Path.Combine(backupRoot, $"legacy-{stamp}");
-                try
-                {
-                    MoveDatabase(folderPath, "main.db", backupDir);
-                    messages.Add(
-                        $"{Universal.NAME} found a legacy Skype-style database for this account. A new, empty Skymu database has been created for you. " +
-                        $"Your old database is backed up at\n{backupDir}");
-                    string configPath = Path.Combine(folderPath, "config.xml"); // get rid of this abomination
-                    try
-                    {
-                        if (File.Exists(configPath) &&
-                            System.Xml.Linq.XDocument.Load(configPath).Root?.Name.LocalName == "SkymuDatabase")
-                            File.Delete(configPath);
-                    }
-                    catch (Exception ex)
-                    {
-                        Trace.WriteLine($"[DATABASE] Failed to remove legacy config.xml: {ex.Message}");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Trace.WriteLine($"[DATABASE] Failed to back up legacy database: {ex.Message}");
-                }
             }
 
             using (SqliteConnection connection = CreateConnection())
@@ -989,6 +981,8 @@ namespace Skymu.Database
 
             private readonly DatabaseManager _db;
 
+            private string MediaFolder => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_db.DbPath)), "pictures");
+
             public MessagesTable(DatabaseManager db)
             {
                 _db = db;
@@ -1032,7 +1026,8 @@ namespace Skymu.Database
                     rows.Reverse();
 
                     var cache = new Dictionary<string, User>(StringComparer.Ordinal);
-                    return rows.Select(row => Build(connection, conversation.Identifier, row, cache, withParent: true))
+                    ILookup<long, ReactionData> reactions = ReadReactions(connection, rows);
+                    return rows.Select(row => Build(connection, conversation.Identifier, row, cache, reactions, withParent: true))
                         .Where(item => item != null)
                         .ToList();
                 }
@@ -1043,6 +1038,7 @@ namespace Skymu.Database
                 string conversationId,
                 Row row,
                 Dictionary<string, User> cache,
+                ILookup<long, ReactionData> reactions,
                 bool withParent
             )
             {
@@ -1070,7 +1066,17 @@ namespace Skymu.Database
                             row.Kind == MessageKind.Action
                                 ? new ActionMessage(row.Id, author, time, row.Body, null, null)
                                 : new Message(row.Id, author, time, row.Body, null, null);
-                        message.Reactions = ReadReactions(connection, row.Seq);
+                        message.Reactions = new ObservableCollection<MessageReaction>(
+                            reactions[row.Seq].Select(r => new MessageReaction
+                            {
+                                Emoji = r.Emoji,
+                                EmojiId = r.EmojiId,
+                                EmojiName = r.EmojiName,
+                                IsCustom = r.IsCustom,
+                                Count = r.Count,
+                                Me = r.Me,
+                            })
+                        );
 
                         Attachment[] attachments = ReadAttachments(connection, row.Seq, row.Id);
                         if (attachments.Length > 0)
@@ -1088,7 +1094,7 @@ namespace Skymu.Database
                                 .FirstOrDefault();
                             if (parent != null)
                                 message.ParentMessage =
-                                    Build(connection, conversationId, parent, cache, withParent: false) as Message;
+                                    Build(connection, conversationId, parent, cache, reactions, withParent: false) as Message;
                         }
                         return message;
 
@@ -1097,7 +1103,7 @@ namespace Skymu.Database
                 }
             }
 
-            private static Attachment[] ReadAttachments(SqliteConnection connection, long seq, string messageId)
+            private Attachment[] ReadAttachments(SqliteConnection connection, long seq, string messageId)
             {
                 return Query(
                         connection,
@@ -1107,7 +1113,8 @@ namespace Skymu.Database
                             var kind = (AttachmentKind)Number(r, 0);
                             string name = Text(r, 1);
                             string url = Text(r, 2);
-                            string path = Text(r, 4);
+                            string stored = Text(r, 4);
+                            string path = string.IsNullOrEmpty(stored) ? null : Path.Combine(MediaFolder, stored);
                             bool onDisk = !string.IsNullOrEmpty(path) && File.Exists(path);
 
                             Attachment attachment;
@@ -1138,26 +1145,49 @@ namespace Skymu.Database
                     .ToArray();
             }
 
-            private static ObservableCollection<MessageReaction> ReadReactions(SqliteConnection connection, long seq)
+            private sealed class ReactionData
             {
-                return new ObservableCollection<MessageReaction>(
-                    Query(
+                public long Seq;
+                public string Emoji;
+                public string EmojiId;
+                public string EmojiName;
+                public bool IsCustom;
+                public int Count;
+                public bool Me;
+            }
+
+            private static ILookup<long, ReactionData> ReadReactions(SqliteConnection connection, List<Row> rows)
+            {
+                string seqs = "[" + string.Join(",", rows.Select(row => row.Seq)) + "]";
+
+                return Query(
                         connection,
-                        @"SELECT emoji, emoji_id, emoji_name, is_custom, count, me
-						  FROM reactions WHERE message_seq = @seq ORDER BY position;",
-                        r =>
-                            new MessageReaction
-                            {
-                                Emoji = Text(r, 0),
-                                EmojiId = Text(r, 1),
-                                EmojiName = Text(r, 2),
-                                IsCustom = Number(r, 3) != 0,
-                                Count = (int)Number(r, 4),
-                                Me = Number(r, 5) != 0,
-                            },
-                        ("@seq", seq)
+                        @"SELECT message_seq, emoji, emoji_id, emoji_name, is_custom, count, me
+                          FROM reactions
+                          WHERE message_seq IN (
+                              SELECT value FROM json_each(@seqs)
+                              UNION
+                              SELECT parent.seq
+                              FROM messages child
+                              JOIN messages parent
+                                ON parent.conversation_id = child.conversation_id
+                               AND parent.message_id = child.reply_to_id
+                              WHERE child.seq IN (SELECT value FROM json_each(@seqs))
+                          )
+                          ORDER BY message_seq, position;",
+                        r => new ReactionData
+                        {
+                            Seq = Number(r, 0),
+                            Emoji = Text(r, 1),
+                            EmojiId = Text(r, 2),
+                            EmojiName = Text(r, 3),
+                            IsCustom = Number(r, 4) != 0,
+                            Count = (int)Number(r, 5),
+                            Me = Number(r, 6) != 0,
+                        },
+                        ("@seqs", seqs)
                     )
-                );
+                    .ToLookup(r => r.Seq);
             }
 
             private static void ReplaceReactions(
@@ -1189,6 +1219,20 @@ namespace Skymu.Database
                     );
             }
 
+            private string ToStoredPath(string path)
+            {
+                string fullPath = Path.GetFullPath(path);
+                return string.Equals(Path.GetDirectoryName(fullPath), MediaFolder, StringComparison.OrdinalIgnoreCase)
+                    ? Path.GetFileName(fullPath)
+                    : fullPath;
+            }
+
+            private static string ContentHash(byte[] data)
+            {
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    return BitConverter.ToString(sha.ComputeHash(data), 0, 16).Replace("-", "");
+            }
+
             private void WriteAttachments(SqliteConnection connection, SqliteTransaction transaction, long seq, Message message)
             {
                 if (message.Attachments == null)
@@ -1207,17 +1251,16 @@ namespace Skymu.Database
 
                     string name = SanitizeFileName(attachment.Name, isImage ? "image" : "file");
                     long size = attachment.Size;
-                    string path = null;
+                    string storedName = null;
                     attachment.MessageIdentifier = message.Identifier;
 
                     if (hasBytes)
                     {
                         if (isImage)
                             name = ImageHelper.ResolveExtension(attachment.File, name);
-                        string mediaDir = Path.Combine(Path.GetDirectoryName(_db.DbPath), "Media");
-                        Directory.CreateDirectory(mediaDir);
-                        // seq, not the message ID: protocol IDs need not be valid in file names
-                        path = Path.Combine(mediaDir, $"{seq}_{position}_{name}");
+                        Directory.CreateDirectory(MediaFolder);
+                        storedName = ContentHash(attachment.File) + Path.GetExtension(name);
+                        string path = Path.Combine(MediaFolder, storedName);
                         File.WriteAllBytes(path, attachment.File);
                         size = attachment.File.Length;
                         attachment.FilePath = path;
@@ -1242,7 +1285,7 @@ namespace Skymu.Database
                         ("@name", name),
                         ("@url", string.IsNullOrWhiteSpace(attachment.Url) ? null : attachment.Url),
                         ("@size", size),
-                        ("@path", path)
+                        ("@path", storedName)
                     );
                 }
 
@@ -1268,7 +1311,7 @@ namespace Skymu.Database
 							  WHERE kind = @kind AND url IS @url AND name = @name
 							    AND (@message_id IS NULL
 							         OR message_seq IN (SELECT seq FROM messages WHERE message_id = @message_id));",
-                            ("@path", path),
+                            ("@path", ToStoredPath(path)),
                             ("@kind", (int)AttachmentKind.File),
                             ("@url", attachment.Url),
                             ("@name", SanitizeFileName(attachment.Name, "file")),
