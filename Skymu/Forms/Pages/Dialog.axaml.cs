@@ -13,12 +13,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Linq;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.ComponentModel;
 using Skymu.Controls;
 using System.Threading.Tasks;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 
 namespace Skymu.Forms.Pages
 {
@@ -135,7 +135,7 @@ namespace Skymu.Forms.Pages
                         caption = Universal.Lang["sPREM_VIDEO_WEB_WINDOW_CAPTION"];
                         break;
                 }
-                title = Settings.BrandingName + " - " + caption;
+                title = SettingsManager.BrandingName + " - " + caption;
             }
 
             window.Title = title;
@@ -146,7 +146,7 @@ namespace Skymu.Forms.Pages
             window.ButtonLeftAction = blAction;
             if (onClosing != null)
                 window.Closing += (s, e) => onClosing(this, e);
-            window.HeaderImage.DefaultIndex = Settings.NikoIcons ? (int)SkinnedWindow.IconType.Niko : (int)type;
+            window.HeaderImage.DefaultIndex = SettingsManager.NikoIcons ? (int)SkinnedWindow.IconType.Niko : (int)type;
             if (blText != null)
                 window.ButtonLeft.Content = blText;
             if (bmText != null)

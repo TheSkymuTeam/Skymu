@@ -17,7 +17,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enums="clr-namespace:Skymu.Enumerations"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -32,19 +32,19 @@
                 Padding="6,0"
                 Content="Use the unreleased 'room-style' call UI from the mid-2012 Skype 5.5 mockups"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[RoomCallUI], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[RoomCallUI], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Use the call reconnecting sound instead of the outgoing call sound when placing a call"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[CallOutToReconnectSound], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[CallOutToReconnectSound], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Scroll to bottom of chat when starting or picking up a call, even if the window is not active"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[ScrollToBottomOnCall], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[ScrollToBottomOnCall], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <Rectangle
                 Height="1"
@@ -59,7 +59,7 @@
                 <ComboBox
                     x:Name="ComboSoundPack"
                     Width="250"
-                    SelectedValue="{Binding Path=[SoundPack], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[SoundPack], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
 
                     <ComboBoxItem

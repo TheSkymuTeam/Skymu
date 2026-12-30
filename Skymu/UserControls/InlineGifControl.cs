@@ -22,7 +22,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Skymu.Caching;
-using Skymu.Helpers;
+using Skymu.UI;
 
 namespace Skymu.Controls
 {
@@ -62,14 +62,14 @@ namespace Skymu.Controls
             {
                 Width = 18,
                 Height = 18,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
                 DefaultIndex = 0,
                 ElementCount = 72,
                 AnimationFps = 60,
                 IsAnimation = true,
                 SliceMode = 0,
-                StackDirection = Avalonia.Layout.Orientation.Vertical,
+                StackDirection = global::Avalonia.Layout.Orientation.Vertical,
                 HoverIndex = -1,
                 PressedIndex = -1,
             };
@@ -86,8 +86,8 @@ namespace Skymu.Controls
                 Foreground = Application.Current?.FindResource("Text.Hyperlink") as IBrush ?? Brushes.Blue,
                 TextDecorations = TextDecorations.Underline,
                 TextWrapping = TextWrapping.Wrap,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
                 Margin = new Thickness(4),
                 IsVisible = false,
             };

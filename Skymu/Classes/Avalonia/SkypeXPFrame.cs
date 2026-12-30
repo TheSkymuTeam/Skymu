@@ -20,14 +20,14 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Skymu.Controls;
-using Skymu.Helpers;
-using Skymu.Preferences;
-using Skymu.Sounds;
+using Skymu.UI;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Skymu.AvaloniaTools
+namespace Skymu.Avalonia
 {
     // basically just le epic aeros but xp mode and fully drawn by avalonia (no pinvoke/dwm)
     internal class SkypeXPFrame
@@ -288,7 +288,7 @@ namespace Skymu.AvaloniaTools
             foreach (var b in new[] { _close, _minimize, _maximize, _split })
                 b.DefaultIndex = active ? 0 : 3;
 
-            if (Settings.FallbackFillColors)
+            if (SettingsManager.FallbackFillColors)
             {
                 _titleBar.Background = GetBrush("Background");
                 _frame.Background = GetBrush("Background");

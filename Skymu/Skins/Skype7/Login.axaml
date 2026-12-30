@@ -17,8 +17,8 @@
     xmlns:controls="clr-namespace:Skymu.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     Title="{Binding [sMAINMENU_SKYPE]}"
     Width="720"
     Height="492"
@@ -499,12 +499,12 @@
                     FontSize="13"
                     FontWeight="SemiBold"
                     Foreground="{DynamicResource Metro.Text.Highlight}"
-                    IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
                 <!--  still here for the code behind  -->
                 <CheckBox
                     x:Name="StartOnWinStart"
-                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     IsVisible="False" />
             </Grid>
         </Grid>

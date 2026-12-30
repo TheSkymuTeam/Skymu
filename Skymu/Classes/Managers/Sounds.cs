@@ -13,7 +13,7 @@
 
 using NAudio.Wave;
 using Silk.NET.OpenAL;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,7 +21,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Skymu.Sounds
+namespace Skymu.Managers.Sounds
 {
    static class SoundManager
     {
@@ -79,7 +79,7 @@ namespace Skymu.Sounds
                 }
             }
 
-            Settings.Default.PropertyChanged += (s, e) =>
+            SettingsManager.Proxy.PropertyChanged += (s, e) =>
             {
                 if (e.PropertyName == "SoundPack")
                 {
@@ -191,7 +191,7 @@ namespace Skymu.Sounds
         static void Load(string filename, string path = "", string fallback = Universal.NAME)
         {
             if (path == "")
-                path = Settings.SoundPack.ToString();
+                path = SettingsManager.SoundPack.ToString();
 
             try
             {

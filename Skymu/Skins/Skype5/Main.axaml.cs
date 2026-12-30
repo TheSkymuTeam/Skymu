@@ -11,8 +11,8 @@
 
 using Avalonia.Threading;
 using Skymu.Forms;
-using Skymu.Helpers;
-using Skymu.Theming;
+using Skymu.UI;
+using Skymu.Managers.Themes;
 using Skymu.WebServices;
 using System;
 using System.Linq;

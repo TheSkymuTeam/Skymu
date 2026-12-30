@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using Skymu.Classes.Formatter;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -49,7 +50,7 @@ namespace Skytest.Text
                 new[] { implType },
                 null
             )!;
-            Type patchType = typeof(Skymu.Formatting.InlineGifUrlResolver).Assembly.GetType(
+            Type patchType = typeof(InlineGifUrlResolver).Assembly.GetType(
                 "Skymu.AvaloniaTools.GdiAdvancePatch",
                 true
             )!;

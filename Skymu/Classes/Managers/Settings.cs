@@ -22,9 +22,9 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
-namespace Skymu.Preferences
+namespace Skymu.Managers.Settings
 {
-    public static class Settings
+    public static class SettingsManager
     {
         private const int ConfigRevision = 4;
 
@@ -751,7 +751,7 @@ namespace Skymu.Preferences
         {
             string serialized = value is bool b ? (b ? "1" : "0") : value.ToString();
             if (Set(key, serialized, path_xml))
-            Default.Notify(propName);
+            Proxy.Notify(propName);
         }
 
         private static void WRITE<T>(string key, T value, string path_xml)
@@ -857,12 +857,12 @@ namespace Skymu.Preferences
                     }
                     return;
                 }
-                Default.Notify(propName);
+                Proxy.Notify(propName);
             }
             catch { }
         }
 
-        public static readonly SettingsProxy Default = new SettingsProxy();
+        public static readonly SettingsProxy Proxy = new SettingsProxy();
 
         public class SettingsProxy : INotifyPropertyChanged
         {
@@ -877,7 +877,7 @@ namespace Skymu.Preferences
             static SettingsProxy()
             {
                 foreach (
-                    var p in typeof(Settings).GetProperties(
+                    var p in typeof(SettingsManager).GetProperties(
                         BindingFlags.Public | BindingFlags.Static
                     )
                 )

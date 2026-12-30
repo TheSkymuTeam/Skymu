@@ -17,19 +17,18 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Crossplatform;
 using Skymu.Forms;
-using Skymu.Forms.Pages;
-using Skymu.Preferences;
-using Skymu.Sounds;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
 using Skymu.ViewModels;
 using System;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
 
-namespace Skymu.Theming
+namespace Skymu.Managers.Themes
 {
     public abstract class LoginWindowBase : Window
     {
@@ -165,7 +164,7 @@ namespace Skymu.Theming
 
         protected async void Login_Loaded(object sender, RoutedEventArgs e)
         {
-            if (Settings.StartMinimized)
+            if (SettingsManager.StartMinimized)
                 WindowState = WindowState.Minimized;
 
             ProtocolComboBox.ItemTemplate = new FuncDataTemplate<LoginViewModel.PluginListing>((item, _) =>

@@ -9,8 +9,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Helpers;
-using Skymu.Preferences;
+using Skymu.UI;
+using Skymu.Managers.Settings;
 using System;
 using Avalonia.Media.Imaging;
 using Yggdrasil.Models;

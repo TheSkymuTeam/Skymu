@@ -15,7 +15,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -62,7 +62,7 @@ namespace Skymu.Crossplatform
 
             Apply();
 
-            TrayIcon.SetIcons(Avalonia.Application.Current, new TrayIcons { _tray });
+            TrayIcon.SetIcons(global::Avalonia.Application.Current, new TrayIcons { _tray });
         }
 
         public static void DisposeIcon()
@@ -124,7 +124,7 @@ namespace Skymu.Crossplatform
                 return;
 
             _tray.Icon = new WindowIcon(GetStatusSprite(_status));
-            _tray.ToolTipText = $"{Settings.BrandingName} ({_statusText})";
+            _tray.ToolTipText = $"{SettingsManager.BrandingName} ({_statusText})";
 
             if (_menu == null)
             {
@@ -187,7 +187,7 @@ namespace Skymu.Crossplatform
 
         private static void ShowFriends()
         {
-            var lifetime = Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+            var lifetime = global::Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
             if (lifetime == null)
                 return;
 

@@ -21,16 +21,17 @@ using Avalonia.Threading;
 using Classic.Avalonia.Theme;
 using NativeTheme.Avalonia;
 using Yggdrasil.Bifrost.Http;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Caching;
 using Skymu.Crossplatform;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
-using Skymu.Plugins;
-using Skymu.Preferences;
-using Skymu.Sounds;
-using Skymu.Theming;
+using Skymu.UI;
+using Skymu.Managers.Plugins;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Language;
+using Skymu.Managers.Sounds;
+using Skymu.Managers.Themes;
 using Skymu.Versioning;
 using Skymu.WebServices;
 using System;
@@ -104,7 +105,7 @@ namespace Skymu
         public static ICall CallPlugin;
         public static ICore[] PluginList;
         public static bool SignedIn = false;
-        public static string Skin = Settings.Skin;
+        public static string Skin = SettingsManager.Skin;
         public static Platform Platform = Runtime.GetPlatformInfo();
         public static string PlatformStr = Runtime.GetPlatformInfo().OSDisplayName;
         public static string NetVersion = RuntimeInformation.FrameworkDescription;
@@ -215,7 +216,7 @@ namespace Skymu
         {
             InitLogging();
 
-            if (!Settings.AllowMultipleInstances)
+            if (!SettingsManager.AllowMultipleInstances)
             {
                 try
                 {
@@ -308,7 +309,7 @@ namespace Skymu
                 ImageHelper.Clear();
                 AnimatedGifCache.ClearDefault();
                 NativeTheme.Avalonia.NativeThemeCore.Invalidate();
-                Settings.Save();
+                SettingsManager.Save();
             }
             catch { }
 
@@ -331,13 +332,13 @@ namespace Skymu
 
         private void ApplyNativeNotificationDefault()
         {
-            if (Settings.ShouldDefaultToNativeNotifications)
+            if (SettingsManager.ShouldDefaultToNativeNotifications)
                 return;
 
             OS os = Universal.Platform?.OS ?? OS.Unknown;
             bool nativeDefault = os == OS.MacOS || os == OS.Linux;
-            Settings.UseNativeNotifications = nativeDefault;
-            Settings.ShouldDefaultToNativeNotifications = true;
+            SettingsManager.UseNativeNotifications = nativeDefault;
+            SettingsManager.ShouldDefaultToNativeNotifications = true;
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -348,7 +349,7 @@ namespace Skymu
             UnknownAvatar = GenerateAvatarImage("unknown");
             Trace.WriteLine("[UNIVERSAL] Starting login window using skin " + Skin);
 
-            ApplyControlTheme(Settings.ControlTheme);
+            ApplyControlTheme(SettingsManager.ControlTheme);
             var desktop = ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
             if (desktop != null)
             {
@@ -363,25 +364,25 @@ namespace Skymu
             }
             Dispatcher.UIThread.UnhandledException += App_DispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
-            if (!Themer.Scan())
+            if (!ThemeManager.Scan())
                 Universal.ExceptionHandler(
                     new Exception("Could not find any compatible themes in directory /Themes.")
                 );
-            Themer.LoadFromSettings();
+            ThemeManager.LoadFromSettings();
             ApplyNativeNotificationDefault();
-            if (Settings.WindowChrome == Enumerations.WindowChrome.Unselected)
+            if (SettingsManager.WindowChrome == Enumerations.WindowChrome.Unselected)
             {
-                if (Platform.DwmIsCompositionEnabled) Settings.WindowChrome = Enumerations.WindowChrome.SkypeAero; // We are able to draw the Skype Aero frame.
-                else if (OperatingSystem.IsWindows() && Platform.NTVersion < 6) Settings.WindowChrome = Enumerations.WindowChrome.SkypeXP; 
-                else Settings.WindowChrome = Enumerations.WindowChrome.Native;
+                if (Platform.DwmIsCompositionEnabled) SettingsManager.WindowChrome = Enumerations.WindowChrome.SkypeAero; // We are able to draw the Skype Aero frame.
+                else if (OperatingSystem.IsWindows() && Platform.NTVersion < 6) SettingsManager.WindowChrome = Enumerations.WindowChrome.SkypeXP; 
+                else SettingsManager.WindowChrome = Enumerations.WindowChrome.Native;
             }
             SkymuHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"{NAME}Client-" + Universal.BUILD_INFO.GetVersionString().Replace(":", "--"));
-            Settings.Default.PropertyChanged += (sender, args) =>
+            SettingsManager.Proxy.PropertyChanged += (sender, args) =>
             {
                 switch (args.PropertyName)
                 {
                     case "ControlTheme":
-                        ApplyControlTheme(Settings.ControlTheme);
+                        ApplyControlTheme(SettingsManager.ControlTheme);
                         break;
                     case "WindowFrame":
                     case "Theme":
@@ -391,8 +392,8 @@ namespace Skymu
                             break;
                         Dialog dialog = new Dialog(
                                    type: SkinnedWindow.IconType.Question,
-                                   content: "You need to restart " + Settings.BrandingName + " to fully apply this change. Would you like to save your settings and restart?",
-                                   header: "Restart " + Settings.BrandingName + "?",
+                                   content: "You need to restart " + SettingsManager.BrandingName + " to fully apply this change. Would you like to save your settings and restart?",
+                                   header: "Restart " + SettingsManager.BrandingName + "?",
                                    brText: Lang["sF_CONFIRM_NO_BTN"],
                                    blEnabled: true,
                                    blText: Lang["sF_CONFIRM_YES"]
@@ -403,16 +404,16 @@ namespace Skymu
                         };
                         dialog.window.ButtonLeftAction = () =>
                         {
-                            Settings.Save();
+                            SettingsManager.Save();
                             Universal.Restart();
                         };
                         dialog.Show();
                         break;
                 }
             };
-            if (!Settings.UseSystemCulture)
+            if (!SettingsManager.UseSystemCulture)
                 CultureInfo.CurrentCulture = new CultureInfo(
-                    GetCultureCode(Settings.Language),
+                    GetCultureCode(SettingsManager.Language),
                     false
                 );
             // TODO: Dynamically switch language without restart
@@ -612,11 +613,11 @@ namespace Skymu
         {
             Trace.WriteLine("[UNIVERSAL] Closing application...");
 
-            if (Settings.QuitWithoutAsking)
+            if (SettingsManager.QuitWithoutAsking)
                 Terminate();
             try
             {
-                string brand = Settings.BrandingName;
+                string brand = SettingsManager.BrandingName;
                 Dialog dialog = new Dialog(
                     SkinnedWindow.IconType.Question,
                     Lang["sQUIT_PROMPT"],
@@ -638,7 +639,7 @@ namespace Skymu
                 dialog.window.ButtonLeftAction = () =>
                 {
                     if (dialog.IsCheckBoxTicked())
-                        Settings.QuitWithoutAsking = true;
+                        SettingsManager.QuitWithoutAsking = true;
                     Terminate();
                 };
                 dialog.Show();
@@ -658,7 +659,7 @@ namespace Skymu
         public static void ExceptionHandler(Exception ex)
         {
             Trace.WriteLine("[UNIVERSAL] Exception caught: " + ex);
-            string brand = Settings.BrandingName;
+            string brand = SettingsManager.BrandingName;
             Forms.Pages.ErrorWindow page = new Forms.Pages.ErrorWindow(ex.ToString());
             SkinnedWindow frame = new SkinnedWindow(page)
             {
@@ -732,7 +733,7 @@ namespace Skymu
                 {
                     HeaderIcon = SkinnedWindow.IconType.Crash,
                     HeaderText = "Program log",
-                    Title = Settings.BrandingName + " Log"
+                    Title = SettingsManager.BrandingName + " Log"
                 };
                 frame.ButtonRightAction = () => frame.Close();
                 frame.ButtonRightText = Lang["sZAPBUTTON_CLOSE"];
@@ -767,7 +768,7 @@ namespace Skymu
         {
             new Dialog(
                 SkinnedWindow.IconType.Information,
-                feature + " hasn't been added to " + Settings.BrandingName + " yet.",
+                feature + " hasn't been added to " + SettingsManager.BrandingName + " yet.",
                 "Feature not implemented",
                 null,
                 null,
@@ -824,7 +825,7 @@ namespace Skymu
             {
                 bool notWebpage = false;
                 if (!url.StartsWith("http://") && !url.StartsWith("https://") && !url.StartsWith("ftp://") && !url.StartsWith("sftp://") && !url.StartsWith("gopher://")) notWebpage = true;
-                if (!notWebpage && !Settings.ShowInlineLinkWarning)
+                if (!notWebpage && !SettingsManager.ShowInlineLinkWarning)
                 {
                     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
                     return;
@@ -848,11 +849,11 @@ namespace Skymu
                             {
                                 if (((Dialog)s).IsCheckBoxTicked())
                                 {
-                                    Settings.ShowInlineLinkWarning = false;
+                                    SettingsManager.ShowInlineLinkWarning = false;
                                 }
                                 else
                                 {
-                                    Settings.ShowInlineLinkWarning = true;
+                                    SettingsManager.ShowInlineLinkWarning = true;
                                 }
                             }
 

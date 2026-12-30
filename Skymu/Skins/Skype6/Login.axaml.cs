@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using Skymu.ViewModels;
-using Skymu.Theming;
+using Skymu.Managers.Themes;
 
 namespace Skymu.Skype6
 {

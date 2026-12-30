@@ -14,15 +14,15 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using QRCoder;
-using Skymu.Credentials;
+using Skymu.Managers.Credentials;
 using Skymu.Crossplatform;
-using Skymu.Databases;
+using Skymu.Managers.Database;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
-using Skymu.Plugins;
-using Skymu.Preferences;
-using Skymu.Sounds;
+using Skymu.UI;
+using Skymu.Managers.Plugins;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -100,20 +100,20 @@ namespace Skymu.ViewModels
                 title: $"{Universal.NAME} web service manager",
                 brAction: () => // no
                 {
-                    Settings.SWSOptOutShown = true;
-                    Settings.Anonymize = true;
-                    Settings.DisableSWS = true;
-                    Settings.Save();
+                    SettingsManager.SWSOptOutShown = true;
+                    SettingsManager.Anonymize = true;
+                    SettingsManager.DisableSWS = true;
+                    SettingsManager.Save();
                     dlg.Close();
                 },
                 brText: Universal.Lang["sSKYACCESS_DLG_BTN_NO"],
                 blEnabled: true,
                 blAction: () => // yes
                 {
-                    Settings.SWSOptOutShown = true;
-                    Settings.DisableSWS = false;
-                    Settings.Anonymize = true; // safe default until they answer the next dialog
-                    Settings.Save();
+                    SettingsManager.SWSOptOutShown = true;
+                    SettingsManager.DisableSWS = false;
+                    SettingsManager.Anonymize = true; // safe default until they answer the next dialog
+                    SettingsManager.Save();
                     dlg.Close();
                     ShowPublishDataDialog();
                 },
@@ -135,18 +135,18 @@ namespace Skymu.ViewModels
                 title: $"{Universal.NAME} web service manager",
                 brAction: () => // no
                 {
-                    Settings.UserDataPublishOptInShown = true;
-                    Settings.Anonymize = true;
-                    Settings.Save();
+                    SettingsManager.UserDataPublishOptInShown = true;
+                    SettingsManager.Anonymize = true;
+                    SettingsManager.Save();
                     dlg.Close();
                 },
                 brText: Universal.Lang["sSKYACCESS_DLG_BTN_NO"],
                 blEnabled: true,
                 blAction: () => // yes
                 {
-                    Settings.UserDataPublishOptInShown = true;
-                    Settings.Anonymize = false;
-                    Settings.Save();
+                    SettingsManager.UserDataPublishOptInShown = true;
+                    SettingsManager.Anonymize = false;
+                    SettingsManager.Save();
                     dlg.Close();
                 },
                 blText: Universal.Lang["sSKYACCESS_DLG_BTN_YES"]
@@ -160,9 +160,9 @@ namespace Skymu.ViewModels
 
             string runpath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Environment.GetCommandLineArgs()[0])), "Plugins");
 #if DEBUG
-            Universal.PluginList = PluginManager.Load(string.IsNullOrWhiteSpace(Settings.CustomPluginPath)
+            Universal.PluginList = PluginManager.Load(string.IsNullOrWhiteSpace(SettingsManager.CustomPluginPath)
                 ? runpath
-                : Settings.CustomPluginPath
+                : SettingsManager.CustomPluginPath
             );
 #else
             Universal.PluginList = PluginManager.Load(runpath);
@@ -178,7 +178,7 @@ namespace Skymu.ViewModels
             SavedCredential autoTarget = ForcedLogin;
             ForcedLogin = null;
             _forcedLoginPending = autoTarget != null;
-            if (autoTarget == null && Settings.AutoLogin && allowAutoLogin && !ForceLoginPromptThisTime)
+            if (autoTarget == null && SettingsManager.AutoLogin && allowAutoLogin && !ForceLoginPromptThisTime)
             {
                 autoTarget = savedCredentials.FirstOrDefault(c =>
                     c.AutoLogin && Universal.PluginList.Any(p => p.InternalName == c.Plugin));
@@ -304,28 +304,28 @@ namespace Skymu.ViewModels
             // For now we keep it here to avoid having the plugin write its own configuration file which can only end badly.
 
             // warn the user once if they're using the Discord plugin because Discord can flag Skymu users without notice. Anything is possible.
-            if (!Settings.DiscordWarningShown && Universal.Plugin.InternalName == "discord")
+            if (!SettingsManager.DiscordWarningShown && Universal.Plugin.InternalName == "discord")
             {
                 Universal.ShowMessage($"{Universal.NAME} is not an official Discord client. While great care is taken to ensure that it does not flag your " +
                         "account, and it is very unlikely that anything bad will ever happen, " +
                         "it may do so in very rare cases. Using any other unofficial or modified Discord client carries the same risk. We are not " +
                         "responsible for any actions taken by Discord.", "You have been warned!");
-                Settings.DiscordWarningShown = true;
+                SettingsManager.DiscordWarningShown = true;
             }
 
             // warn the user once if they're running an old version of Windows (TODO WARNINGS FOR MAC/LINUX)
-            if (!Settings.OldPlatformWarningShown && OperatingSystem.IsWindows())
+            if (!SettingsManager.OldPlatformWarningShown && OperatingSystem.IsWindows())
             {
                 string message = null;
 
                 if (Universal.Platform.NTVersion == 5.1)
                 {
-                    message = Settings.BrandingName + " does not officially support Windows XP. However, if you're on Projek01 or " +
+                    message = SettingsManager.BrandingName + " does not officially support Windows XP. However, if you're on Projek01 or " +
                         "another Windows 10 mod which misreports the NT version as Windows XP, you should be fine.";
                 }
                 else if (Universal.Platform.NTVersion < 6.1)
                 {
-                    message = Settings.BrandingName + " does not officially support Windows Vista or below. You may encounter bugs.";
+                    message = SettingsManager.BrandingName + " does not officially support Windows Vista or below. You may encounter bugs.";
                 }
 
                 // Windows is well known for its backwards compatibility, this should never be an issue.
@@ -335,7 +335,7 @@ namespace Skymu.ViewModels
                     Universal.ShowMessage(message, "Compatibility warning");
             }
 
-            if (!Settings.OldNetWarningShown && OperatingSystem.IsWindows()) // other platforms bundle the .NET runtime
+            if (!SettingsManager.OldNetWarningShown && OperatingSystem.IsWindows()) // other platforms bundle the .NET runtime
             {
                 string newNetLink = string.Empty;
                 int netVersion = Universal.Platform.NetVersion;
@@ -354,23 +354,23 @@ namespace Skymu.ViewModels
                     Dialog dlg = null;
                     dlg = new Dialog(
                         SkinnedWindow.IconType.Question,
-                        Settings.BrandingName + $" has detected that you have an older version of .NET installed ({netVersion}) than the latest supported for your platform. " +
+                        SettingsManager.BrandingName + $" has detected that you have an older version of .NET installed ({netVersion}) than the latest supported for your platform. " +
                         $"It is recommended that you download the latest .NET Desktop Runtime for performance improvements, optimizations, " +
                         $"and critical security fixes.",
                         "Update your .NET runtime?",
                         null,
                         new Action(() =>
                         {
-                            Settings.OldNetWarningShown = true;
-                            Settings.Save();
+                            SettingsManager.OldNetWarningShown = true;
+                            SettingsManager.Save();
                             dlg.Close();
                         }),
                         Universal.Lang["sSKYACCESS_DLG_BTN_NO"],
                         true,
                         new Action(() =>
                         {
-                            Settings.OldNetWarningShown = true;
-                            Settings.Save();
+                            SettingsManager.OldNetWarningShown = true;
+                            SettingsManager.Save();
                             Process.Start(new ProcessStartInfo
                             {
                                 FileName = newNetLink,
@@ -565,7 +565,7 @@ namespace Skymu.ViewModels
                         SkinnedWindow.IconType.ContactRequest,
                         null,
                         "Scan code to authenticate",
-                        Settings.BrandingName + " - Login",
+                        SettingsManager.BrandingName + " - Login",
                         null,
                         "Cancel",
                         false, null, null, false,
@@ -592,7 +592,7 @@ namespace Skymu.ViewModels
                 SkinnedWindow.IconType.ContactRequest,
                 Universal.Plugin.Name + " has requested that you provide a 2FA code to log in. Please enter it below.",
                 "Two-factor authentication required",
-                Settings.BrandingName + " - Login",
+                SettingsManager.BrandingName + " - Login",
                 null,
                 Universal.Lang["sZAPBUTTON_SIGNIN"],
                 false, null, null, true
@@ -648,7 +648,7 @@ namespace Skymu.ViewModels
         private async Task InitiateMain()
         {
             Trace.WriteLine($"[LOGIN] Login success. Initiating main window...");
-            if (Settings.SaveCredentials)
+            if (SettingsManager.SaveCredentials)
             {
                 SavedCredential cred = await Task.Run(async () =>
                     await Universal.Plugin.StoreCredential().ConfigureAwait(false));

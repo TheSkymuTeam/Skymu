@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -58,7 +58,7 @@ namespace Skymu.Forms.Pages
                 Height = 549, // Yup, MinHeight is smaller somehow.
                 CanResize = true,
                 SizeToContent = SizeToContent.Manual,
-                Title = Settings.BrandingName + "™ - " + Universal.Lang["sADDADDAFRIEND_SCR1_CAPTION"],
+                Title = SettingsManager.BrandingName + "™ - " + Universal.Lang["sADDADDAFRIEND_SCR1_CAPTION"],
                 HeaderIcon = SkinnedWindow.IconType.ContactAdd,
                 HeaderText = Universal.Lang["sADDADDAFRIEND_SCR1_HEADER"],
                 ButtonLeftText = Universal.Lang["sZAPBUTTON_ADDCONTACT"],

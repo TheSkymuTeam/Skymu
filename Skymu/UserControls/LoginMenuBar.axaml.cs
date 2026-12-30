@@ -28,14 +28,14 @@ namespace Skymu.Controls
 
         // Hand the menu to the hosting window; only the window-level menu is exported to the macOS menu bar.
         // Parent's OnAttachedToVisualTree runs before the child NativeMenuBar's, so the bar sees the menu.
-        protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        protected override void OnAttachedToVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
             if (TopLevel.GetTopLevel(this) is { } tl && _menu != null)
                 NativeMenu.SetMenu(tl, _menu);
         }
 
-        protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        protected override void OnDetachedFromVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
         {
             if (TopLevel.GetTopLevel(this) is { } tl && ReferenceEquals(NativeMenu.GetMenu(tl), _menu))
                 NativeMenu.SetMenu(tl, null);

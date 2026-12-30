@@ -26,20 +26,18 @@ using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Controls;
 using Skymu.Crossplatform;
-using Skymu.Emoji;
 using Skymu.Enumerations;
-using Skymu.Formatting;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
-using Skymu.Infrastructure;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
+using Skymu.UI;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;
+using Skymu.Formatting;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -50,7 +48,7 @@ using Yggdrasil;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Theming
+namespace Skymu.Managers.Themes
 {
     public abstract partial class MainWindowBase : Window, IMainWindowHolder
     {
@@ -118,7 +116,7 @@ namespace Skymu.Theming
         private bool _emojiPickerInitialized;
 
         // Other file-level variables
-        private Enumerations.WindowChrome _currentFrame = Settings.WindowChrome;
+        private Enumerations.WindowChrome _currentFrame = SettingsManager.WindowChrome;
         private Thickness OriginalWindowAreaMargin;
         private bool noCloseEvent;
         private ScrollViewer _conversationScrollViewer;
@@ -508,7 +506,7 @@ namespace Skymu.Theming
                 vmodel.OnWindowActivated();
             }
 
-            if (Settings.FallbackFillColors)
+            if (SettingsManager.FallbackFillColors)
             {
                 FillSolid();
                 return;
@@ -530,7 +528,7 @@ namespace Skymu.Theming
             if (vmodel != null)
                 vmodel.IsWindowActive = false;
 
-            if (Settings.FallbackFillColors)
+            if (SettingsManager.FallbackFillColors)
             {
                 FillSolid();
                 return;
@@ -809,7 +807,7 @@ namespace Skymu.Theming
             SetWindow(WindowType.Home);
             UpdateMessageSendButtonState();
 
-            Settings.Default.PropertyChanged += RefreshCreds;
+            SettingsManager.Proxy.PropertyChanged += RefreshCreds;
             Universal.Lang.PropertyChanged += RefreshCreds;
             RefreshCreds();
 
@@ -818,13 +816,13 @@ namespace Skymu.Theming
                 InitializeMenuBar();
                 Trace.WriteLine("[MAIN-INIT] Menu bar loaded.");
 
-                if (Settings.SaveWindowPosition && Settings.Width >= 0.0)
+                if (SettingsManager.SaveWindowPosition && SettingsManager.Width >= 0.0)
                 {
-                    this.Position = new PixelPoint((int)Settings.X, (int)Settings.Y);
-                    this.Width = Settings.Width;
-                    this.Height = Settings.Height;
-                    this.WindowState = Settings.Maximized ? WindowState.Maximized : this.WindowState;
-                    SidebarColumn.Width = new GridLength(Settings.ConvListWidth);
+                    this.Position = new PixelPoint((int)SettingsManager.X, (int)SettingsManager.Y);
+                    this.Width = SettingsManager.Width;
+                    this.Height = SettingsManager.Height;
+                    this.WindowState = SettingsManager.Maximized ? WindowState.Maximized : this.WindowState;
+                    SidebarColumn.Width = new GridLength(SettingsManager.ConvListWidth);
                 }
                 OnSidebarResized();
             };
@@ -858,9 +856,9 @@ namespace Skymu.Theming
                 }
                 SetWindow(WindowType.Home);
                 // this is the TM (trademark) symbol, not the (C) (copyright) symbol
-                WindowTitle = Settings.BrandingName + "™ - " + Universal.CurrentUser.Username;
+                WindowTitle = SettingsManager.BrandingName + "™ - " + Universal.CurrentUser.Username;
                 Title = WindowTitle;
-                if (Settings.CheckSpeedOnStartup)
+                if (SettingsManager.CheckSpeedOnStartup)
                     vmodel.RunSpeedTestCommand.Execute(null);
                 _currentUserHandler = (ss, ee) =>
                 {
@@ -1170,7 +1168,7 @@ namespace Skymu.Theming
                         ? int.MaxValue
                         : visibleChannels.Min(c => SearchRank(c.DisplayName, _searchQuery))
                 );
-                server.GroupedChannels = ServerChannelHelper.GroupByCategory(
+                server.GroupedChannels = vmodel.GroupByCategory(
                     visibleChannels,
                     server.CategoryMap
                 );
@@ -1194,11 +1192,11 @@ namespace Skymu.Theming
 
             if (string.IsNullOrEmpty(_searchQuery))
             {
-                ConversationList.ItemsSource = CompactRecentsHelper.GroupByDate(vmodel.ConversationList);
+                ConversationList.ItemsSource = vmodel.GroupByDate(vmodel.ConversationList);
                 return;
             }
 
-            ConversationList.ItemsSource = CompactRecentsHelper.GroupByDate(
+            ConversationList.ItemsSource = vmodel.GroupByDate(
                 RankSearchResults(
                     vmodel.ConversationList,
                     ConversationSearchName,
@@ -1366,7 +1364,7 @@ namespace Skymu.Theming
                 tab.SetState(ButtonVisualState.Default);
                 if (ResizesTabColumns && Universal.Plugin.SupportsServers)
                     buttonToColumn[tab].Width =
-                    Settings.DynamicSidebarTabs && Universal.Plugin.SupportsServers
+                    SettingsManager.DynamicSidebarTabs && Universal.Plugin.SupportsServers
                         ? small
                         : dynamic;
             }
@@ -1655,9 +1653,9 @@ namespace Skymu.Theming
 
         private static Conversation FindConversation(Control sender, PointerReleasedEventArgs e)
         {
-            if (e.Source is Avalonia.Visual source)
+            if (e.Source is global::Avalonia.Visual source)
             {
-                Avalonia.Visual current = source;
+                global::Avalonia.Visual current = source;
                 while (current != null)
                 {
                     if (current is Control control && control.DataContext is Conversation conversation)
@@ -1757,7 +1755,7 @@ namespace Skymu.Theming
 
         protected override void OnClosed(EventArgs e)
         {
-            Settings.Default.PropertyChanged -= RefreshCreds;
+            SettingsManager.Proxy.PropertyChanged -= RefreshCreds;
             Universal.Lang.PropertyChanged -= RefreshCreds;
             if (_currentUserHandler != null && Universal.CurrentUser != null)
                 Universal.CurrentUser.PropertyChanged -= _currentUserHandler;
@@ -2102,20 +2100,20 @@ namespace Skymu.Theming
 
         private void SavePositioning(Window window, ColumnDefinition sidebar)
         {
-            if (!Settings.SaveWindowPosition) return;
+            if (!SettingsManager.SaveWindowPosition) return;
 
-            Settings.ConvListWidth = sidebar.ActualWidth;
-            Settings.X = window.Position.X;
-            Settings.Y = window.Position.Y;
-            Settings.Height = window.Height;
-            Settings.Width = window.Width;
-            Settings.Maximized = window.WindowState == WindowState.Maximized;
+            SettingsManager.ConvListWidth = sidebar.ActualWidth;
+            SettingsManager.X = window.Position.X;
+            SettingsManager.Y = window.Position.Y;
+            SettingsManager.Height = window.Height;
+            SettingsManager.Width = window.Width;
+            SettingsManager.Maximized = window.WindowState == WindowState.Maximized;
         }
 
         private string GetCreditText()
         {
             string subtext = Universal.Lang["sACCOUNT_PANEL_NR_OF_SUBSCRIPTIONS"];
-            switch (Settings.CredsSubCount)
+            switch (SettingsManager.CredsSubCount)
             {
                 case 0:
                     subtext = Universal.Lang["sACCOUNT_PANEL_NO_SUBSCRIPTION"];
@@ -2124,7 +2122,7 @@ namespace Skymu.Theming
                     subtext = Universal.Lang["sACCOUNT_PANEL_ONE_SUBSCRIPTION"];
                     break;
             }
-            return Settings.CredsText + " - " + subtext.Replace("%d", Settings.CredsSubCount.ToString());
+            return SettingsManager.CredsText + " - " + subtext.Replace("%d", SettingsManager.CredsSubCount.ToString());
         }
 
         private readonly PresenceStatus[] _indexToStatus = new PresenceStatus[]
@@ -2531,11 +2529,11 @@ namespace Skymu.Theming
         private CallScreen screen;
         private CallScreen.LocationChangeEventArgs location;
         protected CallScreen.LocationChangeEventArgs initial_location =
-            new CallScreen.LocationChangeEventArgs(Settings.HideLeftHandSide != true, false);
+            new CallScreen.LocationChangeEventArgs(SettingsManager.HideLeftHandSide != true, false);
 
         protected virtual CallScreen.LocationChangeEventArgs GetInitialCallLocation()
         {
-            return new CallScreen.LocationChangeEventArgs(Settings.HideLeftHandSide != true, false);
+            return new CallScreen.LocationChangeEventArgs(SettingsManager.HideLeftHandSide != true, false);
         }
 
         protected internal async void InitiateCall(Conversation conversation, bool is_answering_call = false)
@@ -2572,7 +2570,7 @@ namespace Skymu.Theming
 
             await screen.StartCall(false);
 
-            if (Settings.ScrollToBottomOnCall)
+            if (SettingsManager.ScrollToBottomOnCall)
                 ScrollConversationToEnd();
         }
 
@@ -2598,8 +2596,8 @@ namespace Skymu.Theming
 
             if (location == null)
             {
-                Settings.HideLeftHandSide = this.location.SidebarToggle ? false : true;
-                Settings.Save();
+                SettingsManager.HideLeftHandSide = this.location.SidebarToggle ? false : true;
+                SettingsManager.Save();
                 SetCallPageLocation(new CallScreen.LocationChangeEventArgs(true, true), false); // quickly reset stuff
                 if (FillWindowHost.Content == frame)
                     FillWindowHost.Content = null;
@@ -2919,6 +2917,8 @@ namespace Skymu.Theming
 
         #endregion
 
+       
+
         private void RefreshExtras()
         {
             ExtrasMenu.ItemsSource = null;
@@ -2929,30 +2929,6 @@ namespace Skymu.Theming
         private void RefreshCreds(object sender = null, PropertyChangedEventArgs e = null)
         {
             ShowCreditText(GetCreditText());
-        }
-    }
-
-    public class CompactRecentsTemplateSelector : IDataTemplate
-    {
-        public IDataTemplate DateHeaderTemplate { get; set; }
-        public IDataTemplate CompactDirectMessageTemplate { get; set; }
-        public IDataTemplate CompactGroupTemplate { get; set; }
-
-        public bool Match(object data) =>
-            data is DateHeaderItem || data is DirectMessage || data is Group;
-
-        public Control Build(object data)
-        {
-            IDataTemplate template = null;
-
-            if (data is DateHeaderItem)
-                template = DateHeaderTemplate;
-            else if (data is DirectMessage)
-                template = CompactDirectMessageTemplate;
-            else if (data is Group)
-                template = CompactGroupTemplate;
-
-            return template?.Build(data);
         }
     }
 }

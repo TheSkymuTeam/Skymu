@@ -21,10 +21,11 @@
     xmlns:global="clr-namespace:Skymu"
     xmlns:local="clr-namespace:Skymu.Skype7"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     xmlns:uc="clr-namespace:Skymu.UserControls"
+    xmlns:ui="clr-namespace:Skymu.UI"
     xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
@@ -243,7 +244,7 @@
         <!--  Server template  -->
         <!--  CONTACT ITEM TEMPLATE END  -->
         <!--  COMPACT RECENTS TEMPLATES START  -->
-        <DataTemplate x:Key="DateHeaderTemplate" DataType="global:DateHeaderItem">
+        <DataTemplate x:Key="DateHeaderTemplate" DataType="ui:DateHeaderItem">
             <Grid Height="40">
                 <TextBlock
                     Margin="16,0,0,0"
@@ -862,7 +863,7 @@
                     Template="{StaticResource FlatExpandToggleTemplate}" />
             </Grid>
         </TreeDataTemplate>
-        <DataTemplate DataType="{x:Type global:CategoryHeaderItem}">
+        <DataTemplate DataType="{x:Type ui:CategoryHeaderItem}">
             <TextBlock
                 Height="28"
                 Margin="16,0,12,0"
@@ -1092,13 +1093,17 @@
                                                 Tag="transcript"
                                                 Text="{Binding Text, Mode=OneWay}"
                                                 TextWrapping="Wrap" />
-                                            <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,2,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                                            <ItemsControl
+                                                Margin="0,2,0,0"
+                                                IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                                                ItemTemplate="{StaticResource ReactionPillTemplate}"
+                                                ItemsSource="{Binding Reactions}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -1225,13 +1230,17 @@
                                     MaxImageHeight="220"
                                     MaxImageWidth="280"
                                     OpenImage="OpenImage_Click" />
-                                <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                                <ItemsControl
+                                    Margin="0,4,0,0"
+                                    IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                                    ItemTemplate="{StaticResource ReactionPillTemplate}"
+                                    ItemsSource="{Binding Reactions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
                         <Path
@@ -1275,7 +1284,10 @@
 
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:CallStartedNotice">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
                 <TextBlock
                     FontFamily="Tahoma"
                     FontSize="11"
@@ -1290,7 +1302,10 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:CallEndedNotice">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
                 <TextBlock
                     FontFamily="Tahoma"
                     FontSize="11"
@@ -2352,7 +2367,7 @@
                                                     <StackPanel Orientation="Horizontal" />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
-<ItemsControl.ItemTemplate>
+                                            <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border
                                                         Height="18"

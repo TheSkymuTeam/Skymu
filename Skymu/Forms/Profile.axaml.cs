@@ -14,8 +14,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Skymu.AvaloniaTools;
-using Skymu.Theming;
+using Skymu.Avalonia;
+using Skymu.Managers.Themes;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -224,7 +224,7 @@ namespace Skymu.Forms
                 return;
 
             infoPanel.Children.Clear();
-            avatarImage.Source = Skymu.Helpers.ImageHelper.GenerateFromArray(conversation.Avatar);
+            avatarImage.Source = ImageHelper.GenerateFromArray(conversation.Avatar);
 
             if (conversation is DirectMessage dm)
             {
@@ -352,7 +352,7 @@ namespace Skymu.Forms
             var value = new TextBlock
             {
                 Text = content,
-                TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                TextWrapping = global::Avalonia.Media.TextWrapping.Wrap
             };
             value.Classes.Add("paramContent");
             Grid.SetColumn(value, 1);

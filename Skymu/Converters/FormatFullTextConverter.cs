@@ -9,12 +9,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Formatting;
 using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Styling;
+using Skymu.Formatting;
 
 
 namespace Skymu.Converters

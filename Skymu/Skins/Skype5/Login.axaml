@@ -19,8 +19,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     Title="{Binding [sMAINMENU_SKYPE]}"
     Width="526"
     Height="429"
@@ -173,13 +173,13 @@
                                 Margin="0,0,0,5"
                                 Padding="5,0,0,0"
                                 Content="{Binding [sF_USERENTRY_CB_STOREPASSWORD]}"
-                                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
                             <CheckBox
                                 x:Name="StartOnWinStart"
                                 Height="16"
                                 Padding="5,0,0,0"
                                 Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
-                                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
                         </StackPanel>
                     </Border>
                 </Grid>

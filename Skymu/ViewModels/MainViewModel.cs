@@ -13,20 +13,18 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Controls;
 using Skymu.Crossplatform;
-using Skymu.Credentials;
-using Skymu.Databases;
-using Skymu.Emoji;
 using Skymu.Enumerations;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
 using Skymu.Infrastructure;
-using Skymu.Preferences;
-using Skymu.Sounds;
+using Skymu.Managers.Credentials;
+using Skymu.Managers.Database;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
+using Skymu.UI;
 using Skymu.WebServices;
 using System;
 using System.Collections.Generic;
@@ -38,7 +36,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -898,7 +895,7 @@ namespace Skymu.ViewModels
 
                     parent.Channels ??= new List<ServerChannel>();
                     parent.Channels.Add(channel);
-                    parent.GroupedChannels = ServerChannelHelper.GroupByCategory(
+                    parent.GroupedChannels = GroupByCategory(
                         parent.Channels,
                         parent.CategoryMap
                     );
@@ -1225,7 +1222,7 @@ namespace Skymu.ViewModels
 
             List<ConversationItem> cached = _database?.Messages.Read(
                 SelectedConversation,
-                Settings.MessagesToFetch
+                SettingsManager.MessagesToFetch
             );
             List<ConversationItem> items;
 
@@ -1243,7 +1240,7 @@ namespace Skymu.ViewModels
                 items = await Universal.Plugin.FetchMessages(
                     SelectedConversation,
                     Fetch.Newest,
-                    Settings.MessagesToFetch,
+                    SettingsManager.MessagesToFetch,
                     null
                 );
                 _database?.Messages.Write(items, SelectedConversation);
@@ -1491,7 +1488,7 @@ namespace Skymu.ViewModels
             List<ConversationItem> items = await Universal.Plugin.FetchMessages(
                 conversation,
                 Fetch.NewestAfterIdentifier,
-                Settings.MessagesToFetch,
+                SettingsManager.MessagesToFetch,
                 afterId
             );
 
@@ -1537,14 +1534,14 @@ namespace Skymu.ViewModels
                         message.Identifier
                     );
                     if (message.Author?.Identifier == Universal.CurrentUser?.Identifier) return;
-                    if ((Settings.NotificationTrigger & NotificationTriggerType.ALL) != 0)
+                    if ((SettingsManager.NotificationTrigger & NotificationTriggerType.ALL) != 0)
                     {
                         new Notification(eR);
                         return;
                     }
                     if (eR.SentInServerChannel)
                     {
-                        if ((Settings.NotificationTrigger & NotificationTriggerType.PING) == 0)
+                        if ((SettingsManager.NotificationTrigger & NotificationTriggerType.PING) == 0)
                             return;
 
                         // for server channels (guild channels), only notify if:
@@ -1563,7 +1560,7 @@ namespace Skymu.ViewModels
                         return;
                     }
 
-                    if ((Settings.NotificationTrigger & NotificationTriggerType.DM) != 0)
+                    if ((SettingsManager.NotificationTrigger & NotificationTriggerType.DM) != 0)
                     {
                         if (!IsConversationOpen(eR.ConversationId))
                             new Notification(eR);
@@ -1580,7 +1577,7 @@ namespace Skymu.ViewModels
                 {
                     int index = ActiveConversation.IndexOf(deleted_msg);
                     ActiveConversation.RemoveAt(index);
-                    if (Settings.MessageLogger)
+                    if (SettingsManager.MessageLogger)
                     {
                         deleted_msg.Text += " ==[deleted]==";
                         ActiveConversation.Insert(index, deleted_msg);
@@ -1605,7 +1602,7 @@ namespace Skymu.ViewModels
                         return;
 
                     Message edited_msg = eE.NewItem as Message;
-                    if (!Settings.MessageLogger)
+                    if (!SettingsManager.MessageLogger)
                     {
                         ActiveConversation.RemoveAt(index);
                     }
@@ -1614,7 +1611,7 @@ namespace Skymu.ViewModels
                         edited_msg.Text += " ==[edited]==";
 
                     int insertIndex = Math.Min(
-                        index + (Settings.MessageLogger ? 1 : 0),
+                        index + (SettingsManager.MessageLogger ? 1 : 0),
                         ActiveConversation.Count
                     );
 
@@ -1767,8 +1764,7 @@ namespace Skymu.ViewModels
 
         public IList<object> GetConversationList() // this is not async because the conversation list is never lazy-loaded
         {
-            return CompactRecentsHelper
-                .GroupByDate(ConversationList)
+            return GroupByDate(ConversationList)
                 .Cast<object>()
                 .ToList();
         }
@@ -1781,7 +1777,7 @@ namespace Skymu.ViewModels
             {
                 _database.Conversations.Write(server.Channels);
                 _unread.OnSessionLoaded(server.Channels);
-                server.GroupedChannels = ServerChannelHelper.GroupByCategory(
+                server.GroupedChannels = GroupByCategory(
                     server.Channels,
                     server.CategoryMap
                 );
@@ -1812,7 +1808,7 @@ namespace Skymu.ViewModels
 
         private async Task SkymuApiStatusHandler()
         {
-            if (Settings.DisableSWS || _disposed)
+            if (SettingsManager.DisableSWS || _disposed)
                 return;
             await DirectoryAPI.GenerateUID();
             if (_disposed)
@@ -1877,6 +1873,147 @@ namespace Skymu.ViewModels
 
         #endregion
 
+        #region From HeadHelper.cs
+
+        public ObservableCollection<object> GroupByDate(
+            IEnumerable<Conversation> conversations,
+            bool preserveOrder = false
+        )
+        {
+            var result = new ObservableCollection<object>();
+
+            if (conversations == null)
+                return result;
+
+            var list = conversations.ToList();
+
+            if (list.Count == 0)
+                return result;
+
+            var sorted = preserveOrder
+                ? list
+                : list.OrderByDescending(c => c.LastMessageTime).ToList();
+
+            var groups = sorted
+                .GroupBy(c => GetDateKey(c.LastMessageTime))
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var reference = list.Max(c => c.LastMessageTime);
+
+            var sortedKeys = groups
+                .Keys.OrderByDescending(k => ParseDateKey(k, reference))
+                .ToList();
+
+            foreach (var key in sortedKeys)
+            {
+                var sample = groups[key][0].LastMessageTime;
+                var full = sample.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture);
+                var relative =
+                    key == Universal.Lang["sTODAY"] || key == Universal.Lang["sYESTERDAY"];
+
+                result.Add(
+                    new DateHeaderItem
+                    {
+                        DateText = key,
+                        BoldText = relative ? key : full,
+                        NormalText = relative ? " " + full : string.Empty,
+                    }
+                );
+
+                foreach (var convo in groups[key])
+                    result.Add(convo);
+            }
+
+            return result;
+        }
+
+        private string GetDateKey(DateTime dt)
+        {
+            var today = DateTime.Today;
+
+            var dateOnly = dt.Date;
+
+            if (dateOnly == today)
+                return Universal.Lang["sTODAY"];
+
+            if (dateOnly == today.AddDays(-1))
+                return Universal.Lang["sYESTERDAY"];
+
+            return dt.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture);
+        }
+
+        private DateTime ParseDateKey(string key, DateTime reference)
+        {
+            var today = DateTime.Today;
+
+            if (key == Universal.Lang["sTODAY"])
+                return today;
+
+            if (key == Universal.Lang["sYESTERDAY"])
+                return today.AddDays(-1);
+
+            if (
+                DateTime.TryParseExact(
+                    key,
+                    "dddd, MMMM d, yyyy",
+                    CultureInfo.CurrentCulture,
+                    DateTimeStyles.None,
+                    out DateTime parsed
+                )
+            )
+                return parsed;
+
+            return reference;
+        }
+
+        public ObservableCollection<object> GroupByCategory(
+    List<ServerChannel> channels,
+    Dictionary<string, string> categoryMap
+)
+        {
+            var result = new ObservableCollection<object>();
+
+            if (channels == null || channels.Count == 0)
+                return result;
+
+            var uncategorized = channels
+                .Where(c => string.IsNullOrEmpty(c.CategoryID))
+                .OrderBy(c => c.Position);
+
+            foreach (var channel in uncategorized)
+                result.Add(channel);
+
+            var categorized = channels
+                .Where(c => !string.IsNullOrEmpty(c.CategoryID))
+                .GroupBy(c => c.CategoryID)
+                .Select(g => new
+                {
+                    CategoryId = g.Key,
+
+                    Channels = g.OrderBy(c => c.Position).ToList(),
+
+                    Position = g.Min(c => c.Position),
+                })
+                .OrderBy(g => g.Position);
+
+            foreach (var group in categorized)
+            {
+                string categoryName =
+                    categoryMap != null && categoryMap.TryGetValue(group.CategoryId, out var name)
+                        ? name
+                        : "Unknown Category";
+
+                result.Add(new CategoryHeaderItem { CategoryName = categoryName });
+
+                foreach (var channel in group.Channels)
+                    result.Add(channel);
+            }
+
+            return result;
+        }
+
+        #endregion
+
         public void ShowAddContactWindow()
         {
             if (Universal.Plugin is IListManagement)
@@ -1898,7 +2035,7 @@ namespace Skymu.ViewModels
 
         public void InformDND()
         {
-            if (Settings.InformDND != true)
+            if (SettingsManager.InformDND != true)
                 Dispatcher.UIThread.Post(() =>
                     new Dialog(
                         SkinnedWindow.IconType.Information,
@@ -1911,8 +2048,8 @@ namespace Skymu.ViewModels
                         {
                             if (((Dialog)s).IsCheckBoxTicked())
                             {
-                                Settings.InformDND = true;
-                                Settings.Save();
+                                SettingsManager.InformDND = true;
+                                SettingsManager.Save();
                             }
                         }
                     ).Show()
@@ -2227,7 +2364,7 @@ namespace Skymu.ViewModels
 
         public IEnumerable<(string key, string filename)> GetUniqueEmojiList()
         {
-            return EmojiDictionary
+            return Formatting.EmojiDictionary
                 .Map.GroupBy(kvp => kvp.Value)
                 .Select(g => g.First())
                 .Select(kvp => (kvp.Key, kvp.Value));

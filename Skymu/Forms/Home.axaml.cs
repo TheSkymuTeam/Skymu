@@ -16,7 +16,7 @@ using Avalonia.Labs.Gif;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using Skymu;
 using System;
 using System.Collections.Generic;
@@ -140,7 +140,7 @@ namespace Skymu.Forms
         private void RefreshMyAvatar()
         {
             if (_user != null)
-                MyAvatar.Source = Helpers.ImageHelper.GenerateAvatarImageFromArray(_user.Avatar);
+                MyAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(_user.Avatar);
         }
 
         #region Public API
@@ -151,7 +151,7 @@ namespace Skymu.Forms
             if (_user != null && username == _user.Username)
             {
                 if (moodText != null) MoodBox.Text = moodText;
-                if (avatar != null) MyAvatar.Source = Helpers.ImageHelper.GenerateAvatarImageFromArray(avatar);
+                if (avatar != null) MyAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(avatar);
             }
             UpdateAvatar(username, avatar);
         }
@@ -160,11 +160,11 @@ namespace Skymu.Forms
         {
             if (avatar == null) return;
             if (_user != null && username == _user.Username)
-                MyAvatar.Source = Helpers.ImageHelper.GenerateAvatarImageFromArray(avatar);
+                MyAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(avatar);
 
             foreach (TopContactItem item in _topContacts)
                 if (item.Source.Partner.Username == username)
-                    item.Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(avatar);
+                    item.Avatar = ImageHelper.GenerateAvatarImageFromArray(avatar);
         }
 
         #endregion
@@ -218,7 +218,7 @@ namespace Skymu.Forms
 
         private async Task LoadCommunityAd()
         {
-            if (Settings.EnableAdBlock)
+            if (SettingsManager.EnableAdBlock)
             {
                 _adLoadCts?.Cancel();
                 _adLoadCts?.Dispose();
@@ -328,7 +328,7 @@ namespace Skymu.Forms
         private void ShowCommunityAd(string dimension, string format, string link, byte[] bytes)
         {
             ClearCommunityAd();
-            if (Settings.EnableAdBlock)
+            if (SettingsManager.EnableAdBlock)
                 return;
 
             Control host;
@@ -400,7 +400,7 @@ namespace Skymu.Forms
         }
 
         private void RefreshText(object sender, PropertyChangedEventArgs e) =>
-            LearnHeader.Text = $"Learn how to use {Settings.BrandingName}";
+            LearnHeader.Text = $"Learn how to use {SettingsManager.BrandingName}";
 
     }
 
@@ -429,7 +429,7 @@ namespace Skymu.Forms
         public TopContactItem(DirectMessage dm)
         {
             Source = dm;
-            Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(dm?.Partner?.Avatar);
+            Avatar = ImageHelper.GenerateAvatarImageFromArray(dm?.Partner?.Avatar);
 
             if (dm.Partner != null)
             {
@@ -454,7 +454,7 @@ namespace Skymu.Forms
         }
 
         private void RefreshAvatar() =>
-            Avatar = Helpers.ImageHelper.GenerateAvatarImageFromArray(Source?.Partner?.Avatar);
+            Avatar = ImageHelper.GenerateAvatarImageFromArray(Source?.Partner?.Avatar);
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

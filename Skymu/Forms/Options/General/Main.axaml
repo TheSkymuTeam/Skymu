@@ -18,8 +18,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     d:Background="{DynamicResource Card.Background}"
@@ -62,7 +62,7 @@
                     Padding="6,0"
                     Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
-                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             </StackPanel>
 
             <Separator Margin="2,2,5,2" Foreground="{DynamicResource Separator}" />
@@ -76,7 +76,7 @@
                 <ComboBox
                     Width="250"
                     ItemsSource="{Binding Languages}"
-                    SelectedValue="{Binding Path=[Language], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[Language], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Key}"
                     SelectionChanged="OnLanguageSelectionChanged">
                     <ComboBox.ItemTemplate>

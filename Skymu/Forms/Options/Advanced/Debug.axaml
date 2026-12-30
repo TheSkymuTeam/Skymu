@@ -18,8 +18,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -39,7 +39,7 @@
             <CheckBox
                 Margin="0,5"
                 Content="Separate credentials between debug and release build"
-                IsChecked="{Binding Path=[SeparateCredentialsForDebug], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[SeparateCredentialsForDebug], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <Grid Margin="0,5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -54,7 +54,7 @@
                     x:Name="PluginPathBox"
                     Grid.Column="1"
                     Margin="5,0,0,0"
-                    Text="{Binding Path=[CustomPluginPath], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    Text="{Binding Path=[CustomPluginPath], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
                 <Button
                     Grid.Column="2"
                     Margin="5,0,0,0"

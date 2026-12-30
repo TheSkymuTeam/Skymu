@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Formatting;
+using Skymu.UI;
 using System;
 using System.Globalization;
 using Avalonia;
@@ -18,6 +18,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Skymu.Formatting;
 using Yggdrasil.Models;
 
 namespace Skymu.Converters

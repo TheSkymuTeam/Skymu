@@ -39,7 +39,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -47,9 +47,9 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 
-namespace Skymu.Theming
+namespace Skymu.Managers.Themes
 {
-    public static class Themer
+    public static class ThemeManager
     {
         private static ResourceDictionary _currentTheme;
         private static Styles _currentStyles;
@@ -92,9 +92,9 @@ namespace Skymu.Theming
                     _themeList[information.Item1] = file;
             }
 
-            Settings.Default.PropertyChanged += (s, e) =>
+            SettingsManager.Proxy.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName == nameof(Settings.Theme))
+                if (e.PropertyName == nameof(SettingsManager.Theme))
                     LoadFromSettings();
             };
 
@@ -110,7 +110,7 @@ namespace Skymu.Theming
 
             try
             {
-                string themeName = Settings.Theme;
+                string themeName = SettingsManager.Theme;
 
                 if (!string.IsNullOrEmpty(themeName) &&
                     _themeList.TryGetValue(themeName, out string path))
@@ -125,7 +125,7 @@ namespace Skymu.Theming
                         $"[THEME-MANAGER] Falling back to '{FallbackTheme}'");
 
                     LoadFromPath(fallbackPath);
-                    Settings.Theme = FallbackTheme;
+                    SettingsManager.Theme = FallbackTheme;
                     return;
                 }
 
@@ -135,7 +135,7 @@ namespace Skymu.Theming
                         $"[THEME-MANAGER] '{FallbackTheme}' not found, loading first available: '{kv.Key}'");
 
                     LoadFromPath(kv.Value);
-                    Settings.Theme = kv.Key;
+                    SettingsManager.Theme = kv.Key;
                     return;
                 }
 

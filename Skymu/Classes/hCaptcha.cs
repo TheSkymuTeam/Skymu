@@ -15,9 +15,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Forms;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.IO;
 using System.Net;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 
 namespace Skymu.Captcha
 {
-    public class hCaptcha
+    public class HCaptcha
     {
         internal const string TokenPrefix = "captcha_complete:";
         internal const string ErrorPrefix = "captcha_error:";
@@ -168,7 +168,7 @@ namespace Skymu.Captcha
                 ButtonEdgeLeftText = "Open in browser",
                 HeaderIcon = SkinnedWindow.IconType.Picture,
                 HeaderText = "Human verification is required",
-                Title = Settings.BrandingName + " - CAPTCHA",
+                Title = SettingsManager.BrandingName + " - CAPTCHA",
                 ButtonRightText = "Cancel",
                 Width = 460,
                 Height = 470,
@@ -319,9 +319,9 @@ namespace Skymu.Captcha
             string token = _tokenBox.Text?.Trim();
             if (string.IsNullOrEmpty(token))
                 return;
-            if (token.StartsWith(hCaptcha.TokenPrefix, StringComparison.Ordinal))
-                token = token.Substring(hCaptcha.TokenPrefix.Length);
-            MessageReceived?.Invoke(hCaptcha.TokenPrefix + token);
+            if (token.StartsWith(HCaptcha.TokenPrefix, StringComparison.Ordinal))
+                token = token.Substring(HCaptcha.TokenPrefix.Length);
+            MessageReceived?.Invoke(HCaptcha.TokenPrefix + token);
         }
     }
 
@@ -394,8 +394,8 @@ namespace Skymu.Captcha
                         if (string.Equals(state, _state, StringComparison.Ordinal) && !string.IsNullOrEmpty(message))
                         {
                             MessageReceived?.Invoke(message);
-                            if (message.StartsWith(hCaptcha.TokenPrefix, StringComparison.Ordinal))
-                                _token.TrySetResult(message.Substring(hCaptcha.TokenPrefix.Length));
+                            if (message.StartsWith(HCaptcha.TokenPrefix, StringComparison.Ordinal))
+                                _token.TrySetResult(message.Substring(HCaptcha.TokenPrefix.Length));
                         }
                     }
                     byte[] response = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");

@@ -17,7 +17,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace Skymu.AvaloniaTools
+namespace Skymu.Avalonia
 {
     internal class SkypeAeroFrame // oh my aeros, turn a normal frame into sigma frutiger smexy mode
     {
@@ -146,7 +146,7 @@ namespace Skymu.AvaloniaTools
             try
             {
                 var uri = new Uri($"avares://Skymu/Skins/{Universal.Skin}/Assets/Universal/brand_logo-window-frame.png");
-                using (var s = Avalonia.Platform.AssetLoader.Open(uri)) _frameLogo = new System.Drawing.Bitmap(s);
+                using (var s = global::Avalonia.Platform.AssetLoader.Open(uri)) _frameLogo = new System.Drawing.Bitmap(s);
 
                 _btnSplit    = LoadAeroButtonSheet("split");
                 _btnMinimize = LoadAeroButtonSheet("minimize");
@@ -182,7 +182,7 @@ namespace Skymu.AvaloniaTools
         private static System.Drawing.Bitmap LoadAeroButtonSheet(string name)
         {
             var uri = new Uri($"avares://Skymu/Skins/{Universal.Skin}/Assets/Universal/frame_aero_{name}.png");
-            using (var s = Avalonia.Platform.AssetLoader.Open(uri))
+            using (var s = global::Avalonia.Platform.AssetLoader.Open(uri))
                 return new System.Drawing.Bitmap(s);
         }
 

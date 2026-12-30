@@ -17,7 +17,7 @@ using System.Reflection;
 using System.Linq;
 using Yggdrasil;
 
-namespace Skymu.Plugins
+namespace Skymu.Managers.Plugins
 {
     internal class PluginManager
     {
@@ -56,7 +56,7 @@ namespace Skymu.Plugins
                             instance.MessageTube += Universal.PluginNotificationHandler;
                             if (instance is ICaptcha captcha)
                                 captcha.CaptchaSolver = r =>
-                                    Skymu.Captcha.hCaptcha.SolveAsync(r.SiteKey, r.RqData, r.Host);
+                                    Skymu.Captcha.HCaptcha.SolveAsync(r.SiteKey, r.RqData, r.Host);
                             PluginList.Add(instance);
                             pluginCount++;
                         }

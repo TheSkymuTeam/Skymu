@@ -11,14 +11,14 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 
-namespace Skymu
+namespace Skymu.Managers.Language
 {
     public class LanguageManager : INotifyPropertyChanged
     {
@@ -31,7 +31,7 @@ namespace Skymu
         {
             get
             {
-                string lang = Settings.Language ?? "English";
+                string lang = SettingsManager.Language ?? "English";
 
                 foreach (var item in llist)
                 {
@@ -44,7 +44,7 @@ namespace Skymu
             set
             {
                 if (!string.IsNullOrEmpty(value.Key))
-                    Settings.Language = value.Key;
+                    SettingsManager.Language = value.Key;
             }
         }
         private string currentPath;
@@ -55,7 +55,7 @@ namespace Skymu
                 if (!ldict.TryGetValue(key, out var value))
                     return key;
 
-                return value.Replace("Skype", Settings.BrandingName).Replace("skype:", $"{Universal.NAME.ToLowerInvariant()}:");
+                return value.Replace("Skype", SettingsManager.BrandingName).Replace("skype:", $"{Universal.NAME.ToLowerInvariant()}:");
             }
         }
 
@@ -65,7 +65,7 @@ namespace Skymu
         {
              if (!DebugConfig.LocalizeDesigner && Design.IsDesignMode) return; // no localization in designer unless overridden
 
-            string lang = Settings.Language ?? "English";
+            string lang = SettingsManager.Language ?? "English";
             if (!Scan())
             {
                 Trace.WriteLine(
@@ -90,12 +90,12 @@ namespace Skymu
                 Trace.WriteLine("[LanguageManager] Could not load language \"" + lang + "\".");
             }
 
-            Settings.Default.PropertyChanged += Settings_PropertyChanged;
+            SettingsManager.Proxy.PropertyChanged += Settings_PropertyChanged;
         }
 
         private void Settings_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(Settings.Language))
+            if (e.PropertyName == nameof(SettingsManager.Language))
             {
                 LoadFromSettings();
             }
@@ -103,7 +103,7 @@ namespace Skymu
 
         private void LoadFromSettings()
         {
-            string lang = Settings.Language ?? "English";
+            string lang = SettingsManager.Language ?? "English";
 
             if (llist.TryGetValue(lang, out var path))
             {

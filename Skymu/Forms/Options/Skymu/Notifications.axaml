@@ -17,7 +17,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enums="clr-namespace:Skymu.Enumerations"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -32,13 +32,13 @@
                 Padding="6,0"
                 Content="Enable notifications"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[EnableNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[EnableNotifications], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Use native notifications instead of Skymu's custom notifications when available"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[UseNativeNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[UseNativeNotifications], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <TextBlock
                     Padding="0,0,10,0"
@@ -46,7 +46,7 @@
                     Text="Display a notification for" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[NotificationTrigger], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[NotificationTrigger], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem
                         Padding="6,0"
@@ -71,19 +71,19 @@
                 Padding="6,0"
                 Content="Allow implicit nick mentions to trigger a notification (supported protocols only)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AllowImplicitMentions], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AllowImplicitMentions], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Show server nicknames instead of real display names in server messages"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[ShowServerNicknames], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[ShowServerNicknames], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Force active notifications to be blue instead of the accurate orange"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[BlueNotifications], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[BlueNotifications], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
         </StackPanel>
     </ScrollViewer>

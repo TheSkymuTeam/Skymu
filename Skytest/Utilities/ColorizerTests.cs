@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using System.Linq;
-using Skymu.Theming;
+using Skymu.Managers.Themes;
 using Xunit;
 
 namespace Skytest.Utilities
@@ -22,9 +22,9 @@ namespace Skytest.Utilities
         {
             Sta.Run(() =>
             {
-                Assert.True(Themer.Scan());
-                Assert.NotEmpty(Themer.Themes);
-                Assert.Contains(Themer.Themes, entry => entry.Key == "Default");
+                Assert.True(ThemeManager.Scan());
+                Assert.NotEmpty(ThemeManager.Themes);
+                Assert.Contains(ThemeManager.Themes, entry => entry.Key == "Default");
             });
         }
 
@@ -33,8 +33,8 @@ namespace Skytest.Utilities
         {
             Sta.Run(() =>
             {
-                Themer.Scan();
-                Assert.Contains(Themer.Themes, entry => entry.Key.Equals("default", System.StringComparison.OrdinalIgnoreCase));
+                ThemeManager.Scan();
+                Assert.Contains(ThemeManager.Themes, entry => entry.Key.Equals("default", System.StringComparison.OrdinalIgnoreCase));
             });
         }
 
@@ -43,10 +43,10 @@ namespace Skytest.Utilities
         {
             Sta.Run(() =>
             {
-                Themer.Scan();
-                var first = Themer.Themes;
+                ThemeManager.Scan();
+                var first = ThemeManager.Themes;
                 first.Clear();
-                Assert.NotEmpty(Themer.Themes);
+                Assert.NotEmpty(ThemeManager.Themes);
             });
         }
 
@@ -55,8 +55,8 @@ namespace Skytest.Utilities
         {
             Sta.Run(() =>
             {
-                Themer.Scan();
-                var ex = Record.Exception(() => Themer.Load("Default"));
+                ThemeManager.Scan();
+                var ex = Record.Exception(() => ThemeManager.Load("Default"));
                 Assert.Null(ex);
             });
         }

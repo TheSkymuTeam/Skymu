@@ -16,7 +16,7 @@ using System.Text;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Helpers
+namespace Skymu.UI
 {
     public static class MentionHelper
     {

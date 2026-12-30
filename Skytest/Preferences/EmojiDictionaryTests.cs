@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using System.Linq;
-using Skymu.Emoji;
+using Skymu.UI;
 using Xunit;
 
 namespace Skytest.Preferences

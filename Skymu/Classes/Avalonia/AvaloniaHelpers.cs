@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace Skymu.AvaloniaTools
+namespace Skymu.Avalonia
 {
     internal static class AvaloniaHelpers
     {

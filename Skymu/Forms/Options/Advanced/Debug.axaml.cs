@@ -12,7 +12,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.IO;
 
@@ -44,8 +44,8 @@ namespace Skymu.Forms.OptionPages.Advanced
                 
             if (folders.Count > 0)
             {
-                Settings.CustomPluginPath = folders[0].Path.LocalPath;
-                PluginPathBox.Text = Settings.CustomPluginPath;
+                SettingsManager.CustomPluginPath = folders[0].Path.LocalPath;
+                PluginPathBox.Text = SettingsManager.CustomPluginPath;
             }
         }
     }

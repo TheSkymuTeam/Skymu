@@ -12,7 +12,7 @@
 // User directory API meant to work with the HTTP PHP server at skymu.app/directory/server.php (I think thats the path???). NOT THE OLD WEBSOCKET SERVER!! DO NOT HOOK THE WEBSOCKET SERVER UP TO THIS!
 
 using Yggdrasil.Bifrost.Http;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Net.Http;
 using System.Net.WebSockets;
@@ -72,9 +72,9 @@ namespace Skymu.WebServices
             string anon_random = $"{Universal.NAME.ToLowerInvariant()}-user-" + GenerateRandomNumberString(10);
             var payload = new
             {
-                display_name = Settings.Anonymize ? "Anonymous" : dn,
-                username = Settings.Anonymize ? anon_random : user,
-                identifier = Settings.Anonymize ? anon_random : id,
+                display_name = SettingsManager.Anonymize ? "Anonymous" : dn,
+                username = SettingsManager.Anonymize ? anon_random : user,
+                identifier = SettingsManager.Anonymize ? anon_random : id,
                 plugin = Universal.Plugin?.Name,
                 skymu_build_codename = Universal.BUILD_INFO.GetCodeName(),
                 skymu_build_version = Universal.BUILD_INFO.GetVersionString(),

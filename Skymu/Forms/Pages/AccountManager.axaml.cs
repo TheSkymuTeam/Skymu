@@ -16,10 +16,10 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Skymu.AvaloniaTools;
-using Skymu.Credentials;
+using Skymu.Avalonia;
+using Skymu.Managers.Credentials;
 using Skymu.Forms;
-using Skymu.Helpers;
+using Skymu.UI;
 using Skymu.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -28,6 +28,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Yggdrasil.Models;
+using Skymu.Managers.Settings;
 
 namespace Skymu.Forms.Pages
 {
@@ -38,7 +39,7 @@ namespace Skymu.Forms.Pages
         {
             AccountManager mgr = new AccountManager();
             mgr.win = new SkinnedWindow(mgr);
-            mgr.win.Title = Preferences.Settings.BrandingName + "™ - Accounts";
+            mgr.win.Title = SettingsManager.BrandingName + "™ - Accounts";
             mgr.win.HeaderText = "Manage saved accounts";
             mgr.win.HeaderIcon = SkinnedWindow.IconType.ContactRequest;
 

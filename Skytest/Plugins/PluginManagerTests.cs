@@ -23,7 +23,7 @@ namespace Skytest.Plugins
     public class PluginManagerTests
     {
         private static readonly Type Manager = typeof(Universal).Assembly.GetType(
-            "Skymu.Plugins.PluginManager",
+            "Skymu.Managers.Plugins.PluginManager",
             throwOnError: true
         );
 

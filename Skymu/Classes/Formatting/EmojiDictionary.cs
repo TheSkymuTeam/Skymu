@@ -9,11 +9,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-// TODO update these mappings, theyre not the best and theyre from like January of 2026
+// TODO update these mappings, theyre not the best and theyre from like January '26
 
 using System.Collections.Generic;
 
-namespace Skymu.Emoji
+namespace Skymu.Formatting
 {
     public static class EmojiDictionary
     {

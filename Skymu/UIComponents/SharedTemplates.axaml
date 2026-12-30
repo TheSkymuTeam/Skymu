@@ -4,7 +4,7 @@
     xmlns:controls="clr-namespace:Skymu.Controls"
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:global="clr-namespace:Skymu"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
 

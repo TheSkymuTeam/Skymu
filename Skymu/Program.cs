@@ -1,9 +1,9 @@
 ﻿using System;
 using Avalonia;
 using Avalonia.Win32;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Crossplatform;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using NativeTheme.Avalonia;
 
 namespace Skymu
@@ -35,7 +35,7 @@ namespace Skymu
                     },
                 };
 
-            if (!Settings.UseHardwareAcceleration)
+            if (!SettingsManager.UseHardwareAcceleration)
             {
                 win32Options.RenderingMode = new[]
                 {

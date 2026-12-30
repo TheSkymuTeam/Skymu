@@ -13,7 +13,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 
 namespace Skymu.Forms
@@ -85,8 +85,8 @@ namespace Skymu.Forms
 
         public IconType HeaderIcon
         {
-            get => Settings.NikoIcons ? IconType.Niko : (IconType)HeaderImage.DefaultIndex;
-            set => HeaderImage.DefaultIndex = Settings.NikoIcons ? (int)IconType.Niko : (int)value;
+            get => SettingsManager.NikoIcons ? IconType.Niko : (IconType)HeaderImage.DefaultIndex;
+            set => HeaderImage.DefaultIndex = SettingsManager.NikoIcons ? (int)IconType.Niko : (int)value;
         }
 
         public string ButtonEdgeLeftText

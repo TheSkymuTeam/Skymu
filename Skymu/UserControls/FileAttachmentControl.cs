@@ -16,7 +16,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Skymu.Crossplatform;
-using Skymu.Sounds;
+using Skymu.Managers.Sounds;
 using System;
 using System.Diagnostics;
 using System.IO;

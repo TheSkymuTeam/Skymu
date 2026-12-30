@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using Avalonia.Controls;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using Skymu.Versioning;
 using System;
 using System.Collections.Generic;
@@ -22,14 +22,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using static System.String;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 
 namespace Skymu.Forms.Pages
 {
     public partial class Updater : UserControl
     {
         private CancellationTokenSource _cts;
-        private readonly string brand = Settings.BrandingName;
+        private readonly string brand = SettingsManager.BrandingName;
         private updateInfo? update_info;
         private SkinnedWindow window;
 
@@ -50,14 +50,14 @@ namespace Skymu.Forms.Pages
 
         public async void UpdateHandler(bool manual, SkinnedWindow exwin = null)
         {
-            if (!Settings.CheckUpdates) return;
+            if (!SettingsManager.CheckUpdates) return;
 
             update_info = await GetUpdateInfo();
 
             string versionString = update_info?.info?.GetVersionString();
 
-            bool skipped = !IsNullOrEmpty(Settings.SkippedVersion)
-                && versionString == Settings.SkippedVersion;
+            bool skipped = !IsNullOrEmpty(SettingsManager.SkippedVersion)
+                && versionString == SettingsManager.SkippedVersion;
 
             if (update_info != null && (manual || (!skipped)))
             {
@@ -406,7 +406,7 @@ namespace Skymu.Forms.Pages
                         BuildInfo latest_build = new BuildInfo(latestTag, ExtractCodeName(releaseName));
 
                         // abort: the latest build is a beta build and we have disabled updating from the beta branch
-                        if (latest_build.IsBeta && !Settings.AllowBetaBuildUpdates)
+                        if (latest_build.IsBeta && !SettingsManager.AllowBetaBuildUpdates)
                             return null;
 
                         // abort: the build we are updating to is not newer than the build installed
@@ -469,8 +469,8 @@ namespace Skymu.Forms.Pages
 
         internal static void SkipUpdate(string tag)
         {
-            Settings.SkippedVersion = tag;
-            Settings.Save();
+            SettingsManager.SkippedVersion = tag;
+            SettingsManager.Save();
         }
     }
 }

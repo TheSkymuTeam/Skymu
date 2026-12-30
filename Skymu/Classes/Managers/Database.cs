@@ -29,8 +29,8 @@
 using Microsoft.Data.Sqlite;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
-using Skymu.Preferences;
+using Skymu.UI;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -41,7 +41,7 @@ using System.Text.Json;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Databases
+namespace Skymu.Managers.Database
 {
     public enum AvatarKind
     {

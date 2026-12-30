@@ -11,9 +11,9 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 using Skymu.Forms;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -46,7 +46,7 @@ namespace Skymu.Forms.Pages
             {
                 HeaderIcon = SkinnedWindow.IconType.ContactSearch,
                 HeaderText = "List of online Skymu users",
-                Title = Settings.BrandingName + " - User List",
+                Title = SettingsManager.BrandingName + " - User List",
                 MaxWidth = 600
             };
 
@@ -82,7 +82,7 @@ namespace Skymu.Forms.Pages
 
             try
             {
-                if (Settings.DisableSWS)
+                if (SettingsManager.DisableSWS)
                     throw new InvalidOperationException($"{Universal.NAME} Web Services are disabled. To enable them, go to Settings and check the 'Enable {Universal.NAME} Web Services' option.");
 
                 using Stream stream = await Universal.SkymuHttpClient.GetStreamAsync(Universal.SKYMU_WEBSERVICES_DIRECTORY + "list");

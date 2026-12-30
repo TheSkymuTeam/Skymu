@@ -10,84 +10,84 @@
 /*==========================================================*/
 
 using System;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using Xunit;
 
 namespace Skytest.Preferences
 {
     public class SettingsTests : IDisposable
     {
-        private readonly bool originalCheckUpdates = Settings.CheckUpdates;
-        private readonly bool originalInboxNoticeShown = Settings.InboxNoticeShown;
-        private readonly int originalEmojiFps = Settings.EmojiFps;
-        private readonly string originalLanguage = Settings.Language;
-        private readonly string originalTheme = Settings.Theme;
+        private readonly bool originalCheckUpdates = Skymu.Managers.SettingsManager.CheckUpdates;
+        private readonly bool originalInboxNoticeShown = Skymu.Managers.SettingsManager.InboxNoticeShown;
+        private readonly int originalEmojiFps = Skymu.Managers.SettingsManager.EmojiFps;
+        private readonly string originalLanguage = Skymu.Managers.SettingsManager.Language;
+        private readonly string originalTheme = Skymu.Managers.SettingsManager.Theme;
 
         public void Dispose()
         {
-            Settings.CheckUpdates = originalCheckUpdates;
-            Settings.InboxNoticeShown = originalInboxNoticeShown;
-            Settings.EmojiFps = originalEmojiFps;
-            Settings.Language = originalLanguage;
-            Settings.Theme = originalTheme;
+            Skymu.Managers.SettingsManager.CheckUpdates = originalCheckUpdates;
+            Skymu.Managers.SettingsManager.InboxNoticeShown = originalInboxNoticeShown;
+            Skymu.Managers.SettingsManager.EmojiFps = originalEmojiFps;
+            Skymu.Managers.SettingsManager.Language = originalLanguage;
+            Skymu.Managers.SettingsManager.Theme = originalTheme;
         }
 
         [Fact]
         public void Boolean_RoundTrips()
         {
-            Settings.CheckUpdates = false;
-            Assert.False(Settings.CheckUpdates);
-            Settings.CheckUpdates = true;
-            Assert.True(Settings.CheckUpdates);
+            Skymu.Managers.SettingsManager.CheckUpdates = false;
+            Assert.False(Skymu.Managers.SettingsManager.CheckUpdates);
+            Skymu.Managers.SettingsManager.CheckUpdates = true;
+            Assert.True(Skymu.Managers.SettingsManager.CheckUpdates);
         }
 
         [Fact]
         public void Integer_RoundTrips()
         {
-            Settings.EmojiFps = 12;
-            Assert.Equal(12, Settings.EmojiFps);
+            Skymu.Managers.SettingsManager.EmojiFps = 12;
+            Assert.Equal(12, Skymu.Managers.SettingsManager.EmojiFps);
         }
 
         [Fact]
         public void String_RoundTrips()
         {
-            Settings.Language = "TestLanguage";
-            Assert.Equal("TestLanguage", Settings.Language);
+            Skymu.Managers.SettingsManager.Language = "TestLanguage";
+            Assert.Equal("TestLanguage", Skymu.Managers.SettingsManager.Language);
         }
 
         [Fact]
         public void Default_Indexer_ReadsAndWritesSettings()
         {
-            Settings.Default["InboxNoticeShown"] = true;
-            Assert.Equal(true, Settings.Default["InboxNoticeShown"]);
-            Assert.True(Settings.InboxNoticeShown);
+            Skymu.Managers.SettingsManager.Default["InboxNoticeShown"] = true;
+            Assert.Equal(true, Skymu.Managers.SettingsManager.Default["InboxNoticeShown"]);
+            Assert.True(Skymu.Managers.SettingsManager.InboxNoticeShown);
         }
 
         [Fact]
         public void Default_Indexer_UnknownKey_ReturnsNull()
         {
-            Assert.Null(Settings.Default["DefinitelyNotASetting"]);
+            Assert.Null(Skymu.Managers.SettingsManager.Default["DefinitelyNotASetting"]);
         }
 
         [Fact]
         public void Default_Setter_ConvertsStringToBoolean()
         {
-            Settings.Default["CheckUpdates"] = "False";
-            Assert.False(Settings.CheckUpdates);
+            Skymu.Managers.SettingsManager.Default["CheckUpdates"] = "False";
+            Assert.False(Skymu.Managers.SettingsManager.CheckUpdates);
         }
 
         [Fact]
         public void Save_DoesNotThrow()
         {
-            var ex = Record.Exception(() => Settings.Save());
+            var ex = Record.Exception(() => Skymu.Managers.SettingsManager.Save());
             Assert.Null(ex);
         }
 
         [Fact]
         public void Theme_RoundTrips()
         {
-            Settings.Theme = "Purple";
-            Assert.Equal("Purple", Settings.Theme);
+            Skymu.Managers.SettingsManager.Theme = "Purple";
+            Assert.Equal("Purple", Skymu.Managers.SettingsManager.Theme);
         }
     }
 }

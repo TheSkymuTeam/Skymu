@@ -14,7 +14,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Skymu.Helpers;
+using Skymu.UI;
 using System;
 using System.Collections.Generic;
 using Yggdrasil.Enumerations;
@@ -62,18 +62,18 @@ namespace Skymu.Controls
 
         public MessageImages()
         {
-            Orientation = Avalonia.Layout.Orientation.Horizontal;
+            Orientation = global::Avalonia.Layout.Orientation.Horizontal;
             Rebuild();
         }
 
-        protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        protected override void OnAttachedToVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
             if (Children.Count == 0 && Attachments != null)
                 Rebuild();
         }
 
-        protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+        protected override void OnDetachedFromVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
         {
             ClearImages();
             base.OnDetachedFromVisualTree(e);
@@ -145,8 +145,8 @@ namespace Skymu.Controls
             {
                 MaxWidth = MaxImageWidth,
                 MaxHeight = MaxImageHeight,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+                HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,
                 Cursor = new Cursor(StandardCursorType.Hand),
                 Stretch = Stretch.Uniform,
                 Source = source,

@@ -12,9 +12,9 @@
 using Avalonia.Animation;
 using Avalonia.Threading;
 using Skymu.Forms;
-using Skymu.Helpers;
-using Skymu.Sounds;
-using Skymu.Theming;
+using Skymu.UI;
+using Skymu.Managers.Sounds;
+using Skymu.Managers.Themes;
 using Skymu.WebServices;
 using System;
 using System.Collections.Generic;
@@ -615,7 +615,7 @@ namespace Skymu.Skype7
                 {
                     Property = Layoutable.HeightProperty,
                     Duration = TimeSpan.FromMilliseconds(60),
-                    Easing = new Avalonia.Animation.Easings.LinearEasing()
+                    Easing = new global::Avalonia.Animation.Easings.LinearEasing()
                 }
             };
             ParticipantStrip.Height = open ? 41 : 0;
@@ -745,7 +745,7 @@ namespace Skymu.Skype7
             target.Opacity = to;
         }
 
-        private static Avalonia.Controls.Shapes.Path PillOf(object sender)
+        private static global::Avalonia.Controls.Shapes.Path PillOf(object sender)
         {
             if (sender is not Control control)
                 return null;
@@ -754,7 +754,7 @@ namespace Skymu.Skype7
                 return null;
             foreach (var child in grid.Children)
             {
-                if (child is Avalonia.Controls.Shapes.Path path)
+                if (child is global::Avalonia.Controls.Shapes.Path path)
                     return path;
             }
             return null;

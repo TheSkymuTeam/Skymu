@@ -15,7 +15,7 @@ using System;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Skymu.Crossplatform;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
@@ -39,8 +39,8 @@ namespace Skymu.Forms.OptionPages.Skymu
                     new EraItem("Skype7", "Skype 7", "Skymu Team"),
                 };
 
-                EraList.SelectedValue = Settings.Skin;
-                ColorList.SelectedValue = Settings.Theme;
+                EraList.SelectedValue = SettingsManager.Skin;
+                ColorList.SelectedValue = SettingsManager.Theme;
             }
             finally
             {
@@ -70,16 +70,16 @@ namespace Skymu.Forms.OptionPages.Skymu
         {
             if (_syncing)
                 return;
-            if (EraList.SelectedItem is EraItem item && item.Id != Settings.Skin)
-                Settings.Skin = item.Id;
+            if (EraList.SelectedItem is EraItem item && item.Id != SettingsManager.Skin)
+                SettingsManager.Skin = item.Id;
         }
 
         private void ColorList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_syncing)
                 return;
-            if (ColorList.SelectedValue is string key && key != Settings.Theme)
-                Settings.Theme = key;
+            if (ColorList.SelectedValue is string key && key != SettingsManager.Theme)
+                SettingsManager.Theme = key;
         }
 
         public sealed class EraItem

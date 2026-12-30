@@ -30,7 +30,7 @@ namespace Skymu.Controls
             _listBox = this.FindControl<ListBox>("ItemsListBox");
             if (_listBox != null)
             {
-                _listBox.AddHandler(InputElement.TappedEvent, OnItemTapped, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
+                _listBox.AddHandler(InputElement.TappedEvent, OnItemTapped, global::Avalonia.Interactivity.RoutingStrategies.Bubble, true);
             }
         }
 

@@ -14,18 +14,18 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using DesktopNotifications;
-using Skymu.Converters;
-using Skymu.Formatting;
-using Skymu.Helpers;
-using Skymu.Preferences;
+using Skymu.Avalonia;
 using Skymu.Controls;
-using Skymu.Sounds;
-using Avalonia.Layout;
+using Skymu.Crossplatform;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
+using Skymu.Formatting;
 using Skymu.ViewModels;
 using System;
 using System.Diagnostics;
@@ -33,8 +33,6 @@ using System.Linq;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
-using Skymu.AvaloniaTools;
-using Skymu.Crossplatform;
 
 namespace Skymu.Forms
 {
@@ -49,7 +47,7 @@ namespace Skymu.Forms
 
         public Notification(MessageRecievedBottle e, int durationSeconds = 5)
         {
-            if (!Settings.EnableNotifications || Universal.CurrentUser is null)
+            if (!SettingsManager.EnableNotifications || Universal.CurrentUser is null)
                 return;
 
             // jim: self explanatory, if its on dnd PLEASE do not send notifications.
@@ -59,7 +57,7 @@ namespace Skymu.Forms
                 return;
             }
 
-            if (Settings.UseNativeNotifications && NativeNotifications.Supported && TryShowNativeNotification(e))
+            if (SettingsManager.UseNativeNotifications && NativeNotifications.Supported && TryShowNativeNotification(e))
                 return;
 
             if (_activeNotification != null && !_activeNotification.IsLoaded)
@@ -72,7 +70,7 @@ namespace Skymu.Forms
                 _activeNotification = new Notification();
                 _activeNotification.InitializeComponent();
 
-                if (Settings.BlueNotifications)
+                if (SettingsManager.BlueNotifications)
                 {
                     if (blue_background == null)
                     {
@@ -269,7 +267,7 @@ namespace Skymu.Forms
 
             SliceControl statusIcon = new SliceControl
             {
-                Source = Helpers.ImageHelper.Load("Universal/icon_skype-status.png"),
+                Source = ImageHelper.Load("Universal/icon_skype-status.png"),
                 ElementCount = 22,
                 StackDirection = Orientation.Horizontal,
                 DefaultIndex = isGroupChat
@@ -343,7 +341,7 @@ namespace Skymu.Forms
             if (messageGrid.Tag is not NotificationMessageTarget target) return;
 
             e.Handled = true;
-            if (AvaloniaHelpers.GetMainWindow() is Skymu.Theming.MainWindowBase mainWindow)
+            if (AvaloniaHelpers.GetMainWindow() is Skymu.Managers.Themes.MainWindowBase mainWindow)
                 _ = mainWindow.ActivateFromNotification(target.ConversationId, target.MessageId);
             Close();
         }

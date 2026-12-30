@@ -3,7 +3,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Skymu.Emoji;
+using Skymu.Formatting;
 using Skymu.Formatting;
 using System;
 using System.Globalization;

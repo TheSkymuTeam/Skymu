@@ -19,9 +19,10 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
+    xmlns:ui="clr-namespace:Skymu.UI"
     xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
@@ -118,7 +119,7 @@
 
 
             <!--  COMPACT RECENTS TEMPLATES START  -->
-            <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
+            <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type ui:DateHeaderItem}">
                 <Border
                     Height="20"
                     Margin="0"
@@ -254,7 +255,7 @@
         </ResourceDictionary>
     </Window.Resources>
     <Window.DataTemplates>
-        <DataTemplate DataType="{x:Type global:DateHeaderItem}">
+        <DataTemplate DataType="{x:Type ui:DateHeaderItem}">
             <Grid
                 MaxWidth="626"
                 Margin="0,6,65,2"
@@ -451,7 +452,7 @@
             </Grid>
         </DataTemplate>
         <!--  Server template  -->
-        <DataTemplate DataType="{x:Type global:CategoryHeaderItem}">
+        <DataTemplate DataType="{x:Type ui:CategoryHeaderItem}">
             <Border
                 Height="20"
                 Margin="0"
@@ -606,7 +607,7 @@
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
                                     <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                         <Binding Path="ParentMessage.Author" />
-                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                     </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
@@ -702,7 +703,7 @@
                             <MultiBinding Converter="{StaticResource ForwardedMessageStatusConverter}">
                                 <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                     <Binding Path="Author" />
-                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                 </MultiBinding>
                                 <Binding Path="IsForwarded" />
                             </MultiBinding>
@@ -741,7 +742,7 @@
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
                                     <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                         <Binding Path="ParentMessage.Author" />
-                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                     </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
@@ -2066,7 +2067,7 @@
                                                                     <MultiBinding StringFormat="Replying to {0}">
                                                                         <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                                                             <Binding Path="DataContext.ReplyTarget.Author" RelativeSource="{RelativeSource AncestorType=Window}" />
-                                                                            <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                                                            <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                                                         </MultiBinding>
                                                                     </MultiBinding>
                                                                 </TextBlock.Text>

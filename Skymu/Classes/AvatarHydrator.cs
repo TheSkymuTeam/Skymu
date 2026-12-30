@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Databases;
+using Skymu.Managers.Database;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Yggdrasil.Models;
 
-namespace Skymu.Helpers
+namespace Skymu.UI
 {
     public static class AvatarHydrator
     {

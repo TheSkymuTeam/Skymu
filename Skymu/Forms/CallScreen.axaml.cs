@@ -18,9 +18,9 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Skymu.Helpers;
-using Skymu.Preferences;
-using Skymu.Sounds;
+using Skymu.UI;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Sounds;
 using System;
 using Skymu.Controls;
 using System.Threading;
@@ -107,7 +107,7 @@ namespace Skymu.Forms
                     PartnerAvatar.Source = Universal.AnonymousAvatar;
             }
 
-            if (!Settings.Watermark) Logo.IsVisible = false;
+            if (!SettingsManager.Watermark) Logo.IsVisible = false;
 
             _is_answer = is_answering_call;
             if (_is_answer)
@@ -136,7 +136,7 @@ namespace Skymu.Forms
             Resized(null, null);
             location = initial_location;
 
-            if (Settings.RoomCallUI)
+            if (SettingsManager.RoomCallUI)
             {
                 bottom_gradient.Opacity = 0.6;
                 _floorRow.Height = new GridLength(110);
@@ -187,7 +187,7 @@ namespace Skymu.Forms
                         return;
                     while (!token.IsCancellationRequested)
                     {
-                        await SoundManager.PlayAsync(Settings.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
+                        await SoundManager.PlayAsync(SettingsManager.CallOutToReconnectSound ? "CALL_RECONNECT_FRONT" : "CALL_OUT", token);
                     }
                 }
                 catch (OperationCanceledException) { }

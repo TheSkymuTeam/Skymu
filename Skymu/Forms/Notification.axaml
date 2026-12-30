@@ -17,7 +17,7 @@
     xmlns:controls="clr-namespace:Skymu.Controls"
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:global="clr-namespace:Skymu"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     Title="Notification"
     Width="240"
     Background="Transparent"

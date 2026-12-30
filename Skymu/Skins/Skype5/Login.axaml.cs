@@ -11,7 +11,7 @@
 
 using Skymu.ViewModels;
 using Avalonia;
-using Skymu.Theming;
+using Skymu.Managers.Themes;
 
 namespace Skymu.Skype5
 {

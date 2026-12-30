@@ -16,8 +16,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -167,7 +167,7 @@
                     Text="User interface" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[Skin], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[Skin], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem
                         Padding="6,0"
@@ -225,8 +225,8 @@
                     Text="Color theme" />
                 <ComboBox
                     Width="250"
-                    ItemsSource="{x:Static theming:Themer.Themes}"
-                    SelectedValue="{Binding Path=[Theme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    ItemsSource="{x:Static theming:ThemeManager.Themes}"
+                    SelectedValue="{Binding Path=[Theme], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Key}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
@@ -246,7 +246,7 @@
                         Height="182"
                         Background="{DynamicResource Card.Background}"
                         ItemTemplate="{StaticResource ColorRowTemplate}"
-                        ItemsSource="{x:Static theming:Themer.Themes}"
+                        ItemsSource="{x:Static theming:ThemeManager.Themes}"
                         SelectedValueBinding="{Binding Key}"
                         SelectionChanged="ColorList_SelectionChanged" />
                 </Border>

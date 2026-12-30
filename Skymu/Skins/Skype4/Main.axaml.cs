@@ -11,8 +11,8 @@
 
 using Avalonia.Threading;
 using Skymu.Forms;
-using Skymu.Preferences;
-using Skymu.Theming;
+using Skymu.Managers.Settings;
+using Skymu.Managers.Themes;
 using System;
 using Avalonia;
 using Avalonia.Interactivity;
@@ -71,7 +71,7 @@ namespace Skymu.Skype4
                 case "btnRecents":
                     SplashHeader.Text = "Conversations";
                     SplashDescription.Text = "Choose a conversation to pick up again.";
-                    if (Settings.InboxNoticeShown != true)
+                    if (SettingsManager.InboxNoticeShown != true)
                         ConversationsHint.IsVisible = true;
                     break;
             }
@@ -120,8 +120,8 @@ namespace Skymu.Skype4
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             ConversationsHint.IsVisible = false;
-            Settings.InboxNoticeShown = true;
-            Settings.Save();
+            SettingsManager.InboxNoticeShown = true;
+            SettingsManager.Save();
         }
 
         private void Directory_Click(object sender, PointerReleasedEventArgs e)

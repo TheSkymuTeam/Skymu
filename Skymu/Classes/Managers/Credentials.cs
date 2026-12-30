@@ -14,12 +14,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System.Xml.Linq;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Credentials
+namespace Skymu.Managers.Credentials
 {
     internal static class CredentialManager
     {
@@ -29,7 +29,7 @@ namespace Skymu.Credentials
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             Universal.NAME,
 #if DEBUG
-            Settings.SeparateCredentialsForDebug ? "credentials_debug.xml" : "credentials.xml"
+            SettingsManager.SeparateCredentialsForDebug ? "credentials_debug.xml" : "credentials.xml"
 #else
             "credentials.xml"
 #endif

@@ -17,7 +17,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -211,20 +211,20 @@ namespace Skymu.Forms
 
         private void SaveButtonClick(object sender, RoutedEventArgs e)
         {
-            Settings.Save();
+            SettingsManager.Save();
             this.Close();
         }
 
         private void RestartButtonClick(object sender, RoutedEventArgs e)
         {
-            Settings.Save();
+            SettingsManager.Save();
             Universal.Restart();
         }
 
         private void ResetButtonClick(object sender, RoutedEventArgs e)
         {
-            Settings.Reset();
-            Settings.Save();
+            SettingsManager.Reset();
+            SettingsManager.Save();
         }
     }
 }

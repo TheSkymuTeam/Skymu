@@ -23,9 +23,7 @@ using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Skymu.Controls;
-using Skymu.Emoji;
-using Skymu.Helpers;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -56,7 +54,7 @@ namespace Skymu.Formatting
             UseSafetyPrompt = useSafetyPrompt;
             IsInternal = isInternal;
             Foreground = Application.Current?.FindResource("Text.Hyperlink") as IBrush ?? Brushes.Blue;
-            TextDecorations = Avalonia.Media.TextDecorations.Underline;
+            TextDecorations = global::Avalonia.Media.TextDecorations.Underline;
         }
 
         public void Invoke()
@@ -483,7 +481,7 @@ namespace Skymu.Formatting
 
                 case ThematicBreakBlock _:
                     {
-                        var line = new Avalonia.Controls.Shapes.Rectangle
+                        var line = new global::Avalonia.Controls.Shapes.Rectangle
                         {
                             Height = 1,
                             Fill = Brushes.Gray,
@@ -844,7 +842,7 @@ namespace Skymu.Formatting
                 SliceMode = 0,
                 Interactive = false,
                 IsAnimation = true,
-                AnimationFps = Settings.EmojiFps,
+                AnimationFps = SettingsManager.EmojiFps,
             };
 
             RenderOptions.SetBitmapInterpolationMode(sliceControl, BitmapInterpolationMode.None);

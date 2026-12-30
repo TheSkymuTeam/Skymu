@@ -14,8 +14,8 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Helpers;
-using Skymu.Preferences;
+using Skymu.UI;
+using Skymu.Managers.Settings;
 using System;
 using System.Collections.Generic;
 using Yggdrasil.Enumerations;
@@ -52,7 +52,7 @@ namespace Skymu.Controls
         public MainMenuBar()
         {
             InitializeComponent();
-            _styleMenuBar = !Settings.NativeMenuBar && !OperatingSystem.IsMacOS() && !(Universal.Skin == "Skype6" || Universal.Skin == "Skype7");
+            _styleMenuBar = !SettingsManager.NativeMenuBar && !OperatingSystem.IsMacOS() && !(Universal.Skin == "Skype6" || Universal.Skin == "Skype7");
             if (_styleMenuBar)
                 MenuBarControl.Classes.Add("skype-menubar");
             _menu = Resources["HostMenu"] as NativeMenu;

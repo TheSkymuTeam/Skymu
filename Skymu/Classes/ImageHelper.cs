@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace Skymu.Helpers
+namespace Skymu
 {
     class ImageHelper
     {

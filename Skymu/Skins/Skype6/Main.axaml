@@ -21,9 +21,10 @@
     xmlns:global="clr-namespace:Skymu"
     xmlns:local="clr-namespace:Skymu.Skype6"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
+    xmlns:ui="clr-namespace:Skymu.UI"
     xmlns:vm="clr-namespace:Skymu.ViewModels"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil"
     Title="Skymu"
@@ -95,7 +96,7 @@
             <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
 
             <!--  COMPACT RECENTS TEMPLATES START  -->
-            <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type global:DateHeaderItem}">
+            <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type ui:DateHeaderItem}">
                 <Border
                     Height="20"
                     Margin="0"
@@ -231,7 +232,7 @@
     </Window.Resources>
 
     <Window.DataTemplates>
-        <DataTemplate DataType="{x:Type global:DateHeaderItem}">
+        <DataTemplate DataType="{x:Type ui:DateHeaderItem}">
             <Grid
                 MaxWidth="626"
                 Margin="0,6,65,2"
@@ -429,7 +430,7 @@
                     Theme="{StaticResource ContactStatusStyle}" />
             </Grid>
         </DataTemplate>
-        <DataTemplate DataType="{x:Type global:CategoryHeaderItem}">
+        <DataTemplate DataType="{x:Type ui:CategoryHeaderItem}">
             <Border
                 Height="20"
                 Margin="0"
@@ -588,7 +589,7 @@
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
                                     <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                         <Binding Path="ParentMessage.Author" />
-                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                     </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
@@ -607,7 +608,11 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
-                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                        <ItemsControl
+                            Margin="0,4,0,0"
+                            IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            ItemTemplate="{StaticResource ReactionPillTemplate}"
+                            ItemsSource="{Binding Reactions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -678,7 +683,7 @@
                             <MultiBinding Converter="{StaticResource ForwardedMessageStatusConverter}">
                                 <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                     <Binding Path="Author" />
-                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                    <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                 </MultiBinding>
                                 <Binding Path="IsForwarded" />
                             </MultiBinding>
@@ -717,7 +722,7 @@
                                 <MultiBinding StringFormat="Replying to {0} - &quot;{1}&quot;">
                                     <MultiBinding Converter="{StaticResource AuthorDisplayNameConverter}">
                                         <Binding Path="ParentMessage.Author" />
-                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:Settings.Default}" />
+                                        <Binding Path="[ShowServerNicknames]" Source="{x:Static preferences:SettingsManager.Proxy}" />
                                     </MultiBinding>
                                     <Binding Converter="{StaticResource ReplyBodyConverter}" Path="ParentMessage.Text" />
                                 </MultiBinding>
@@ -744,7 +749,11 @@
                             Attachments="{Binding Attachments}"
                             OpenImage="OpenImage_Click" />
                         <controls:FileAttachmentControl Margin="0,4,0,0" Attachments="{Binding Attachments}" />
-                        <ItemsControl ItemsSource="{Binding Reactions}" Margin="0,4,0,0" IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}" ItemTemplate="{StaticResource ReactionPillTemplate}">
+                        <ItemsControl
+                            Margin="0,4,0,0"
+                            IsVisible="{Binding Reactions.Count, Converter={StaticResource CountGreaterThanZeroConverter}}"
+                            ItemTemplate="{StaticResource ReactionPillTemplate}"
+                            ItemsSource="{Binding Reactions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -779,10 +788,11 @@
         </DataTemplate>
         <!--  CallStartedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallStartedNotice}">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                <TextBlock
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding StartedBy, StringFormat='Call started by: {0}'}" />
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
+                <TextBlock Foreground="{DynamicResource Text.LowContrast}" Text="{Binding StartedBy, StringFormat='Call started by: {0}'}" />
                 <TextBlock
                     Margin="8,0,0,0"
                     Foreground="{DynamicResource Text.LowContrast}"
@@ -791,10 +801,11 @@
         </DataTemplate>
         <!--  CallEndedItem Template  -->
         <DataTemplate DataType="{x:Type yggdrasil:CallEndedNotice}">
-            <StackPanel Margin="0,9.5,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                <TextBlock
-                    Foreground="{DynamicResource Text.LowContrast}"
-                    Text="{Binding DurationText}" />
+            <StackPanel
+                Margin="0,9.5,0,0"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal">
+                <TextBlock Foreground="{DynamicResource Text.LowContrast}" Text="{Binding DurationText}" />
             </StackPanel>
         </DataTemplate>
         <!--  CONVERSATION ITEM TEMPLATE END  -->

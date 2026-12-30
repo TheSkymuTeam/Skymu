@@ -17,7 +17,7 @@
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -36,25 +36,25 @@
                 Padding="6,0"
                 Content="{Binding [sF_USERENTRY_CB_START_SKYPE]}"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AutoLaunch], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Start with the window minimized"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[StartMinimized], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[StartMinimized], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Allow multiple instances of the application to run at the same time (disabling this is experimental)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AllowMultipleInstances], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AllowMultipleInstances], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Run the speed test on each startup (uses 10 MB of bandwidth for no real benefit)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[CheckSpeedOnStartup], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[CheckSpeedOnStartup], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <Rectangle
                 Height="1"
@@ -66,7 +66,7 @@
                     Padding="0,0,10,0"
                     VerticalAlignment="Center"
                     Text="Amount of messages to fetch during initial conversation load" />
-                <TextBox Width="40" Text="{Binding [MsgLoadCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox Width="40" Text="{Binding [MsgLoadCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
             <Rectangle
@@ -79,13 +79,13 @@
                 Padding="6,0"
                 Content="Check for updates to Skymu (highly recommended to keep this enabled!)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[CheckUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[CheckUpdates], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Inform me when a new beta update is available, in addition to new stable updates"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AllowBetaBuildUpdates], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AllowBetaBuildUpdates], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
 
 

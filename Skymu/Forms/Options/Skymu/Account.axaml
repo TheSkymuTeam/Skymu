@@ -17,7 +17,7 @@
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -36,13 +36,13 @@
                 Padding="6,0"
                 Content="Save credentials to file (credentials.xml)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[SaveCredentials], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Enable automatic login if credentials are saved"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[AutoLogin], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[AutoLogin], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <Rectangle
                 Height="1"
@@ -54,7 +54,7 @@
                     Padding="0,0,10,0"
                     VerticalAlignment="Center"
                     Text="Amount of Skype Credit (visual only)" />
-                <TextBox Width="80" Text="{Binding Path=[CredsText], Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox Width="80" Text="{Binding Path=[CredsText], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
             <StackPanel Margin="0,5" Orientation="Horizontal">
@@ -62,7 +62,7 @@
                     Padding="0,0,10,0"
                     VerticalAlignment="Center"
                     Text="Amount of Skype subscriptions (visual only)" />
-                <TextBox Width="40" Text="{Binding [CredsSubCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox Width="40" Text="{Binding [CredsSubCount], Converter={StaticResource StringToIntegerConverter}, Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
         </StackPanel>

@@ -19,9 +19,9 @@
     xmlns:enums="clr-namespace:Skymu.Enumerations"
     xmlns:global="clr-namespace:Skymu"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Preferences"
+    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
-    xmlns:theming="clr-namespace:Skymu.Theming"
+    xmlns:theming="clr-namespace:Skymu.Managers.Themes"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
     DataContext="{StaticResource Lang}"
@@ -44,7 +44,7 @@
                 <TextBox
                     x:Name="SC_BrandingNameBox"
                     Width="250"
-                    Text="{Binding Path=[BrandingName], Mode=TwoWay, Source={x:Static preferences:Settings.Default}, UpdateSourceTrigger=PropertyChanged}" />
+                    Text="{Binding Path=[BrandingName], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
             <StackPanel Margin="0,5" Orientation="Horizontal">
@@ -69,7 +69,7 @@
                     Padding="6,0"
                     Content="Follow system regional variances (time format, date format, units)"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
-                    IsChecked="{Binding Path=[UseSystemCulture], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    IsChecked="{Binding Path=[UseSystemCulture], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
                 <TextBlock
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"
@@ -91,7 +91,7 @@
                     Text="Window frame" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[WindowChrome], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[WindowChrome], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
 
                     <ComboBoxItem
@@ -123,7 +123,7 @@
                     Text="Menu bar" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[NativeMenuBar], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[NativeMenuBar], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem Padding="6,0" Content="Skype (custom)">
                         <ComboBoxItem.Tag>
@@ -145,7 +145,7 @@
                     Text="Window background" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[FallbackFillColors], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[FallbackFillColors], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem Padding="6,0" Content="Skype (dynamic blue/grey switching)">
                         <ComboBoxItem.Tag>
@@ -174,7 +174,7 @@
                     Text="Base theme (scrollbar, buttons, etc)" />
                 <ComboBox
                     Width="250"
-                    SelectedValue="{Binding Path=[ControlTheme], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}"
+                    SelectedValue="{Binding Path=[ControlTheme], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
                     <ComboBoxItem
                         Padding="6,0"
@@ -200,21 +200,21 @@
                 Padding="6,0"
                 Content="Use a sky-blue background color instead of the dynamic colors on Skype 4 and 5"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[FallbackFillColors], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[FallbackFillColors], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
                 Content="Replace all dialog icons with 'Niko' from the game 'Oneshot'"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[NikoIcons], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[NikoIcons], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <CheckBox
                     Padding="6,0"
                     Content="Use hardware acceleration (more RAM usage)"
                     Foreground="{DynamicResource Text.VeryHighContrast}"
-                    IsChecked="{Binding Path=[UseHardwareAcceleration], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                    IsChecked="{Binding Path=[UseHardwareAcceleration], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
                 <TextBlock
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"
@@ -227,7 +227,7 @@
                 Padding="6,0"
                 Content="{Binding [s_OPTIONS_WATERMARK]}"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[Watermark], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[Watermark], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <Rectangle
                 Height="1"
@@ -239,7 +239,7 @@
                 Padding="6,0"
                 Content="Remember positioning (window size, location, sidebar size)"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
-                IsChecked="{Binding Path=[SaveWindowPosition], Mode=TwoWay, Source={x:Static preferences:Settings.Default}}" />
+                IsChecked="{Binding Path=[SaveWindowPosition], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
 
             <StackPanel Margin="0,5,0,5" Grid.IsSharedSizeScope="True">
                 <Grid Margin="0,5">

@@ -11,7 +11,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
@@ -25,14 +25,14 @@ namespace Skymu.Forms.OptionPages.Skymu
 
         private void LoadVisualSettings()
         {
-            StaticSidebarTabsRadio.IsChecked = !Settings.DynamicSidebarTabs;
-            DynamicSidebarTabsRadio.IsChecked = Settings.DynamicSidebarTabs;
+            StaticSidebarTabsRadio.IsChecked = !SettingsManager.DynamicSidebarTabs;
+            DynamicSidebarTabsRadio.IsChecked = SettingsManager.DynamicSidebarTabs;
         }
 
         private void StaticSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
-            Settings.DynamicSidebarTabs = false;
+            SettingsManager.DynamicSidebarTabs = false;
 
         private void DynamicSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
-            Settings.DynamicSidebarTabs = true;
+            SettingsManager.DynamicSidebarTabs = true;
     }
 }

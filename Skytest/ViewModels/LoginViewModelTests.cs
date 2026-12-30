@@ -12,7 +12,7 @@
 using System;
 using System.Collections.Generic;
 using Skymu;
-using Skymu.Preferences;
+using Skymu.Managers.Settings;
 using Skymu.ViewModels;
 using Xunit;
 using global::Yggdrasil.Enumerations;
@@ -21,17 +21,17 @@ namespace Skytest.ViewModels
 {
     public class LoginViewModelTests : IDisposable
     {
-        private readonly bool originalSwsOptOutShown = Settings.SWSOptOutShown;
+        private readonly bool originalSwsOptOutShown = Skymu.Managers.SettingsManager.SWSOptOutShown;
 
         public LoginViewModelTests()
         {
             StubApp.Ensure();
-            Settings.SWSOptOutShown = true;
+            Skymu.Managers.SettingsManager.SWSOptOutShown = true;
         }
 
         public void Dispose()
         {
-            Settings.SWSOptOutShown = originalSwsOptOutShown;
+            Skymu.Managers.SettingsManager.SWSOptOutShown = originalSwsOptOutShown;
             StubApp.Ensure();
         }
 

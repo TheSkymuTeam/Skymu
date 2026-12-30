@@ -1,6 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Skymu.AvaloniaTools;
+using Skymu.Avalonia;
 
 namespace Skymu.Forms.Pages
 {
