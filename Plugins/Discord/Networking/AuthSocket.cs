@@ -22,7 +22,7 @@ using System.Text.Json.Nodes;
 using Yggdrasil.Models;
 using System.Threading;
 using System.Threading.Tasks;
-using OmegaAOL.Bifrost.WebSockets;
+using Yggdrasil.Bifrost.WebSockets;
 
 namespace Discord.Networking
 {

@@ -40,7 +40,7 @@ using System.Threading.Tasks;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
-using OmegaAOL.Bifrost.WebSockets;
+using Yggdrasil.Bifrost.WebSockets;
 
 
 

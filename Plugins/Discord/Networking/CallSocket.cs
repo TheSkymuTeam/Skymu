@@ -25,7 +25,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
-using OmegaAOL.Bifrost.WebSockets;
+using Yggdrasil.Bifrost.WebSockets;
 
 namespace Discord.Networking
 {

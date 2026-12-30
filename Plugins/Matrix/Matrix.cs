@@ -23,7 +23,7 @@ using System.Threading.Tasks;
 using Yggdrasil;
 using Yggdrasil.Models;
 using Yggdrasil.Enumerations;
-using OmegaAOL.Bifrost.Http;
+using Yggdrasil.Bifrost.Http;
 
 namespace Matrix
 {

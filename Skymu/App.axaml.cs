@@ -20,7 +20,7 @@ using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Classic.Avalonia.Theme;
 using NativeTheme.Avalonia;
-using OmegaAOL.Bifrost.Http;
+using Yggdrasil.Bifrost.Http;
 using Skymu.AvaloniaTools;
 using Skymu.Caching;
 using Skymu.Crossplatform;

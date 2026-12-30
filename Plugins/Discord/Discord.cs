@@ -2217,8 +2217,6 @@ namespace Discord
                     return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
                 }
 
-                // For DM/group calls, VOICE_SERVER_UPDATE only means Discord allocated a voice server
-                // for the ring; wait until someone actually joins the voice channel (op 11).
                 if (await Task.WhenAny(call_picked_up.Task, Task.Delay(10000, callCts.Token)) != call_picked_up.Task ||
                     call_picked_up.Task.IsCanceled || callCts.IsCancellationRequested)
                 {
@@ -2232,7 +2230,6 @@ namespace Discord
             }
             catch (OperationCanceledException)
             {
-                // Call was cancelled (e.g. hung up while still ringing).
                 return null;
             }
             finally
@@ -2256,7 +2253,6 @@ namespace Discord
                     callCts.Cancel();
                     if (pendingOwnedSocket != null)
                         ClearCallSocket(pendingOwnedSocket)?.WSDispose();
-                    // Leave the voice channel on failure/timeout too, or Discord keeps ringing.
                     if (!_disposed)
                     {
                         try { await SendLeaveVoiceState().ConfigureAwait(false); }
@@ -2314,9 +2310,6 @@ namespace Discord
                 pendingCallCts?.Cancel();
 
                 var socket = ClearCallSocket();
-                // Always leave the voice channel on the main gateway, even when hanging up
-                // before VOICE_SERVER_UPDATE creates a CallSocket, otherwise Discord keeps
-                // ringing the recipient.
                 await SendLeaveVoiceState();
                 socket?.WSDispose();
             }

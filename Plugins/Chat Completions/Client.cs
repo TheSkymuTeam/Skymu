@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using OmegaAOL.Bifrost.Http;
+using Yggdrasil.Bifrost.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
