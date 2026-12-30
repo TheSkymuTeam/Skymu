@@ -215,7 +215,7 @@ namespace Skymu.Database
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
             var messages = new List<string>();
 
-            if (version != 0 && version != SchemaVersion) // older database path
+            if (version != 0 && version != SchemaVersion) // incompatible version database path
             {
                 string backupDir = Path.Combine(backupRoot, $"v{version}-{stamp}");
                 SqliteConnection.ClearAllPools();
@@ -229,7 +229,7 @@ namespace Skymu.Database
                 version = 0; 
             }
 
-            if (File.Exists(Path.Combine(folderPath, "main.db"))) // legacy database path
+            if (File.Exists(Path.Combine(folderPath, "main.db"))) // legacy Skype database path
             {
                 string backupDir = Path.Combine(backupRoot, $"legacy-{stamp}");
                 try
@@ -238,6 +238,17 @@ namespace Skymu.Database
                     messages.Add(
                         $"{Universal.NAME} found a legacy Skype-style database for this account. A new, empty Skymu database has been created for you. " +
                         $"Your old database is backed up at\n{backupDir}");
+                    string configPath = Path.Combine(folderPath, "config.xml"); // get rid of this abomination
+                    try
+                    {
+                        if (File.Exists(configPath) &&
+                            System.Xml.Linq.XDocument.Load(configPath).Root?.Name.LocalName == "SkymuDatabase")
+                            File.Delete(configPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine($"[DATABASE] Failed to remove legacy config.xml: {ex.Message}");
+                    }
                 }
                 catch (Exception ex)
                 {
