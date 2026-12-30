@@ -96,17 +96,17 @@
 
                     <ComboBoxItem
                         Padding="6,0"
-                        Content="Skype (Aero)"
+                        Content="Skype (Aero styled)"
                         Tag="{x:Static enums:WindowChrome.SkypeAero}" />
 
                     <ComboBoxItem
                         Padding="6,0"
-                        Content="Skype (XP)"
+                        Content="Skype (XP styled)"
                         Tag="{x:Static enums:WindowChrome.SkypeXP}" />
 
                     <ComboBoxItem
                         Padding="6,0"
-                        Content="Classic Windows (native theme)"
+                        Content="Native frame"
                         Tag="{x:Static enums:WindowChrome.Native}" />
                 </ComboBox>
                 <TextBlock
@@ -125,12 +125,12 @@
                     Width="250"
                     SelectedValue="{Binding Path=[NativeMenuBar], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
-                    <ComboBoxItem Padding="6,0" Content="Skype (custom)">
+                    <ComboBoxItem Padding="6,0" Content="Skype styled">
                         <ComboBoxItem.Tag>
                             <sys:Boolean>False</sys:Boolean>
                         </ComboBoxItem.Tag>
                     </ComboBoxItem>
-                    <ComboBoxItem Padding="6,0" Content="Classic Windows (native theme)">
+                    <ComboBoxItem Padding="6,0" Content="Native OS style">
                         <ComboBoxItem.Tag>
                             <sys:Boolean>True</sys:Boolean>
                         </ComboBoxItem.Tag>
@@ -152,7 +152,7 @@
                             <sys:Boolean>False</sys:Boolean>
                         </ComboBoxItem.Tag>
                     </ComboBoxItem>
-                    <ComboBoxItem Padding="6,0" Content="Classic Windows (static sky blue)">
+                    <ComboBoxItem Padding="6,0" Content="Classic (fixed sky blue)">
                         <ComboBoxItem.Tag>
                             <sys:Boolean>True</sys:Boolean>
                         </ComboBoxItem.Tag>

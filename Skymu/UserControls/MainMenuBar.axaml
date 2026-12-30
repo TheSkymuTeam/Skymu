@@ -38,6 +38,49 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Padding" Value="6,2,5,0" />
         </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ Panel#PART_Bg">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.50" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+            <Setter Property="Background" Value="#00698FC0" />
+        </Style>
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+            <Setter Property="Background" Value="#00A2A3A9" />
+        </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:open /template/ Panel#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource Active.Border}" />
+        </Style>
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Text.VeryLowContrast}" />
+        </Style>
+
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:open /template/ Panel#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource Inactive.Border}" />
+        </Style>
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Text.MediumContrast}" />
+        </Style>
     </UserControl.Styles>
     <UserControl.Resources>
         <NativeMenu x:Key="HostMenu">
