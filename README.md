@@ -35,8 +35,6 @@ For this guide, you will need Git for Windows, Visual Studio 2019 (or newer) and
 
 A plugin development guide is available on the website: https://www.skymu.app/wiki/yggdrasil
 
-## Application
-
 Open Command Prompt, navigate to the folder you want Skymu in, and run `git clone https://github.com/TheSkymuTeam/Skymu.git` to download the repository.
 
 <img width="559" height="190" alt="image" src="https://github.com/user-attachments/assets/6544bcbe-45e5-4348-ba60-dab1d31abab8" />
