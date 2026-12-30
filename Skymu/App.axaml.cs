@@ -63,7 +63,7 @@ namespace Skymu
             major: 0,
             update: 5,
             revision: 5,
-            patch: 2,
+            patch: 3,
             codename: "Wyrmwood",
             is_beta: false,
             beta_number: 0
