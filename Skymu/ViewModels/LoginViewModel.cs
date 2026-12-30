@@ -167,7 +167,7 @@ namespace Skymu.ViewModels
 				string.IsNullOrWhiteSpace(SettingsManager.CustomPluginPath) ? runpath : SettingsManager.CustomPluginPath
 			);
 #else
-			Universal.PluginList = PluginManager.Load(runpath);
+			Universal.PluginList = PluginLoader.LoadAll(runpath);
 #endif
 			int pluginIndex = 0;
 			SavedCredential[] savedCredentials = CredentialManager.GetAll();
