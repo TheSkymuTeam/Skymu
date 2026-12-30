@@ -103,8 +103,6 @@ namespace Skymu.Database
                 : custom_db_folder;
 
             Directory.CreateDirectory(folderPath);
-            PurgeLegacySkymuDatabase(folderPath);
-
             DbPath = Path.Combine(folderPath, "skymu.db");
 
             Accounts = new AccountsTable(this);
@@ -115,7 +113,7 @@ namespace Skymu.Database
             Servers = new ServersTable(this);
             Avatars = new AvatarsTable(this);
 
-            EnsureSchema();
+            EnsureSchema(folderPath);
         }
 
         #endregion
@@ -210,32 +208,70 @@ namespace Skymu.Database
 				PRIMARY KEY (kind, owner_id)
 			) WITHOUT ROWID;";
 
-        private void EnsureSchema()
+        private void EnsureSchema(string folderPath)
         {
             long version = ReadSchemaVersion();
-            if (version != 0 && version != SchemaVersion)
+            string backupRoot = Path.Combine(folderPath, "skymu_db_backup");
+            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
+            var messages = new List<string>();
+
+            if (version != 0 && version != SchemaVersion) // older database path
             {
-                SqliteConnection.ClearAllPools(); 
-                string backup = $"{DbPath}.v{version}-{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
-                File.Move(DbPath, backup);
-                foreach (string suffix in new[] { "-wal", "-shm" })
-                    if (File.Exists(DbPath + suffix))
-                        File.Move(DbPath + suffix, backup + suffix);
-                Trace.WriteLine("[DATABASE] Incompatible database set aside as " + backup);
-                version = 0;
+                string backupDir = Path.Combine(backupRoot, $"v{version}-{stamp}");
+                SqliteConnection.ClearAllPools();
+                MoveDatabase(folderPath, "skymu.db", backupDir);
+
+                Trace.WriteLine($"[DATABASE] Incompatible database set aside in {backupDir}");
+                messages.Add(
+                    $"{Universal.NAME} found a database for this account made by an incompatible version of the database manager " +
+                    $"(v{version}, while this version uses v{SchemaVersion}). A new, empty database has been created for you.\n\n" +
+                    $"Your old database is backed up at\n{backupDir}");
+                version = 0; 
+            }
+
+            if (File.Exists(Path.Combine(folderPath, "main.db"))) // legacy database path
+            {
+                string backupDir = Path.Combine(backupRoot, $"legacy-{stamp}");
+                try
+                {
+                    MoveDatabase(folderPath, "main.db", backupDir);
+                    messages.Add(
+                        $"{Universal.NAME} found a legacy Skype-style database for this account. A new, empty Skymu database has been created for you. " +
+                        $"Your old database is backed up at\n{backupDir}");
+                }
+                catch (Exception ex)
+                {
+                    Trace.WriteLine($"[DATABASE] Failed to back up legacy database: {ex.Message}");
+                }
             }
 
             using (SqliteConnection connection = CreateConnection())
             {
                 Execute(connection, null, "PRAGMA journal_mode=WAL;");
-                if (version == SchemaVersion)
-                    return;
 
-                using (SqliteTransaction transaction = connection.BeginTransaction())
+                if (version != SchemaVersion)
                 {
-                    Execute(connection, transaction, Schema + $"PRAGMA user_version = {SchemaVersion};");
-                    transaction.Commit();
+                    using (SqliteTransaction transaction = connection.BeginTransaction())
+                    {
+                        Execute(connection, transaction, Schema + $"PRAGMA user_version = {SchemaVersion};");
+                        transaction.Commit();
+                    }
                 }
+            }
+
+            if (messages.Count > 0)
+                Universal.ShowMessage(string.Join("\n\n", messages), "Database reset");
+        }
+
+        private static void MoveDatabase(string folderPath, string fileName, string backupDir)
+        {
+            Directory.CreateDirectory(backupDir);
+
+            foreach (string suffix in new[] { "", "-wal", "-shm" })
+            {
+                string source = Path.Combine(folderPath, fileName + suffix);
+                if (File.Exists(source))
+                    File.Move(source, Path.Combine(backupDir, fileName + suffix));
             }
         }
 
@@ -250,23 +286,6 @@ namespace Skymu.Database
         #endregion
 
         #region Helper methods
-
-        private static void PurgeLegacySkymuDatabase(string folderPath)
-        {
-            foreach (string name in new[] { "main.db", "main.db-wal", "main.db-shm" })
-            {
-                string path = Path.Combine(folderPath, name);
-                try
-                {
-                    if (File.Exists(path))
-                        File.Delete(path);
-                }
-                catch (Exception ex)
-                {
-                    Trace.WriteLine($"[DATABASE] Failed to delete legacy file {path}: {ex.Message}");
-                }
-            }
-        }
 
         public static string SanitizeFolderName(string name, string replacement = "_")
         {
