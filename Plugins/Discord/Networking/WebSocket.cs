@@ -40,7 +40,9 @@ using System.Threading.Tasks;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
-using managed_ws = System.Net.WebSockets.Managed;
+using OmegaAOL.Bifrost.WebSockets;
+
+
 
 namespace Discord.Networking
 {
@@ -142,7 +144,7 @@ namespace Discord.Networking
         // The interval Discord sends back to us from WebSocket
         private int heartbeatInterval;
 
-        public managed_ws.ClientWebSocket WSClient { get; private set; }
+        public BifrostWebSocket WSClient { get; private set; }
         private readonly Core _core;
 
         // Reusable buffers for memory efficiency
@@ -272,7 +274,7 @@ namespace Discord.Networking
             var token = ShutdownToken;
             token.ThrowIfCancellationRequested();
             DisposeSocket();
-            WSClient = new managed_ws.ClientWebSocket();
+            WSClient = new BifrostWebSocket();
             _inflater = new Inflater();
             var uri = new Uri(gatewayUrl);
             try

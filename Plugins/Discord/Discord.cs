@@ -41,6 +41,7 @@ namespace Discord
         public event EventHandler<CallBottle> IncomingCallTube;
         public event EventHandler<CallBottle> CallStateChangedTube;
         private CallSocket _callSocket = null;
+        private CancellationTokenSource _activeCallCts;
         private readonly object _callSocketGate = new object();
         private bool _desiredCallMuted;
         private EventHandler<JsonNode> _incomingCallHandler;
@@ -2065,6 +2066,21 @@ namespace Discord
 
         #region Calling functionality
 
+        private static Task SendLeaveVoiceState()
+        {
+            return WebSocketManager.SendPayload(JsonSerializer.Serialize(new
+            {
+                op = 4,
+                d = new
+                {
+                    guild_id = (string)null,
+                    channel_id = (string)null,
+                    self_mute = false,
+                    self_deaf = false
+                }
+            }));
+        }
+
         private bool TrySetCallSocket(CallSocket socket, CancellationToken token)
         {
             lock (_callSocketGate)
@@ -2107,6 +2123,8 @@ namespace Discord
             }
 
             var callCts = new CancellationTokenSource();
+            lock (_callSocketGate)
+                _activeCallCts = callCts;
             var call_established = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var call_picked_up = new TaskCompletionSource<WebSocket.VoiceServerUpdateEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
             EventHandler<WebSocket.VoiceServerUpdateEventArgs> vsHandler = null;
@@ -2134,6 +2152,7 @@ namespace Discord
                 socket.OnCallEstablished += () => call_picked_up.TrySetResult(e);
                 socket.OnHangUp += () =>
                 {
+                    call_picked_up.TrySetCanceled();
                     ClearCallSocket(socket);
                     CallStateChangedTube?.Invoke(this, new CallBottle(conversation, CallState.Ended));
                 };
@@ -2185,20 +2204,45 @@ namespace Discord
                 WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
                 await WebSocketManager.SendPayload(voicePayloadJson);
                 Trace.WriteLine("[CALL-INIT] Voice payload sent.");
-                if (await Task.WhenAny(call_established.Task, Task.Delay(5000)) != call_established.Task)
+                if (await Task.WhenAny(call_established.Task, Task.Delay(5000, callCts.Token)) != call_established.Task || callCts.IsCancellationRequested)
                 {
                     Trace.WriteLine("[CALL-INIT] Discord failed to respond with CALL_UPDATE in the 5 second time limit. Cancelling call.");
                     return null;
                 }
 
                 Trace.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
+                if (!string.IsNullOrEmpty(server_id))
+                {
+                    keepSocket = true;
+                    return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
+                }
+
+                // For DM/group calls, VOICE_SERVER_UPDATE only means Discord allocated a voice server
+                // for the ring; wait until someone actually joins the voice channel (op 11).
+                if (await Task.WhenAny(call_picked_up.Task, Task.Delay(10000, callCts.Token)) != call_picked_up.Task ||
+                    call_picked_up.Task.IsCanceled || callCts.IsCancellationRequested)
+                {
+                    Trace.WriteLine("[CALL-INIT] The remote user did not pick up in time. Cancelling call.");
+                    return null;
+                }
+
                 keepSocket = true;
                 Trace.WriteLine("[CALL-INIT] Call initialization complete. Returning the active call.");
                 return new ActiveCall("discord-call", conversation, is_video_call, new User[0]);
             }
+            catch (OperationCanceledException)
+            {
+                // Call was cancelled (e.g. hung up while still ringing).
+                return null;
+            }
             finally
             {
                 WebSocketManager.UnsubscribeVoiceServerUpdated(vsHandler);
+                lock (_callSocketGate)
+                {
+                    if (ReferenceEquals(_activeCallCts, callCts))
+                        _activeCallCts = null;
+                }
                 Task pendingVsTask;
                 CallSocket pendingOwnedSocket;
                 lock (vsTaskGate)
@@ -2212,6 +2256,12 @@ namespace Discord
                     callCts.Cancel();
                     if (pendingOwnedSocket != null)
                         ClearCallSocket(pendingOwnedSocket)?.WSDispose();
+                    // Leave the voice channel on failure/timeout too, or Discord keeps ringing.
+                    if (!_disposed)
+                    {
+                        try { await SendLeaveVoiceState().ConfigureAwait(false); }
+                        catch (Exception ex) { Trace.WriteLine("[CALL-INIT] Failed to leave voice channel: " + ex.Message); }
+                    }
                 }
 
                 var ctsToDispose = callCts;
@@ -2255,20 +2305,20 @@ namespace Discord
         {
             try
             {
-                var socket = ClearCallSocket();
-                if (socket == null) return true;
-                await WebSocketManager.SendPayload(JsonSerializer.Serialize(new
+                CancellationTokenSource pendingCallCts;
+                lock (_callSocketGate)
                 {
-                    op = 4,
-                    d = new
-                    {
-                        guild_id = (string)null,
-                        channel_id = (string)null,
-                        self_mute = false,
-                        self_deaf = false
-                    }
-                }));
-                socket.WSDispose();
+                    pendingCallCts = _activeCallCts;
+                    _activeCallCts = null;
+                }
+                pendingCallCts?.Cancel();
+
+                var socket = ClearCallSocket();
+                // Always leave the voice channel on the main gateway, even when hanging up
+                // before VOICE_SERVER_UPDATE creates a CallSocket, otherwise Discord keeps
+                // ringing the recipient.
+                await SendLeaveVoiceState();
+                socket?.WSDispose();
             }
             catch (Exception ex) { Trace.WriteLine("[CALL-END] Exception while ending call: " + ex.Message); }
             return true;
@@ -2472,6 +2522,13 @@ namespace Discord
             _incomingCallHandler = null;
             WebSocketManager.Disconnect();
 
+            CancellationTokenSource pendingCallCts;
+            lock (_callSocketGate)
+            {
+                pendingCallCts = _activeCallCts;
+                _activeCallCts = null;
+            }
+            pendingCallCts?.Cancel();
             ClearCallSocket()?.WSDispose();
             authSocket?.Dispose();
 

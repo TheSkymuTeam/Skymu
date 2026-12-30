@@ -85,8 +85,7 @@ namespace Skymu.ViewModels
                 AnimationToggleRequested?.Invoke(false);
                 HeaderTextRequested?.Invoke(Universal.Lang["sF_LOGIN_WELCOME"]);
             };
-            if (!Settings.SWSOptOutShown)
-                ShowSwsConnectDialog();
+            //if (!Settings.SWSOptOutShown) ShowSwsConnectDialog(); this is a stupid fucking thing to prompt bruh
         }
         private static void ShowSwsConnectDialog()
         {

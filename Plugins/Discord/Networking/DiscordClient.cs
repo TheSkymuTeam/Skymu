@@ -25,6 +25,7 @@ using Yggdrasil.Bottles;
 using Yggdrasil.Models;
 using System.Threading;
 using System.Threading.Tasks;
+using OmegaAOL.Bifrost.Http;
 
 namespace Discord.Networking
 {
@@ -46,7 +47,7 @@ namespace Discord.Networking
 
         internal DiscordClient()
         {
-            var handler = new HttpClientHandler()
+            var handler = new BifrostEngine()
             {
                 AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
             };

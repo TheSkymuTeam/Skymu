@@ -11,6 +11,7 @@
 
 // User directory API meant to work with the HTTP PHP server at skymu.app/directory/server.php (I think thats the path???). NOT THE OLD WEBSOCKET SERVER!! DO NOT HOOK THE WEBSOCKET SERVER UP TO THIS!
 
+using OmegaAOL.Bifrost.Http;
 using Skymu.Preferences;
 using System;
 using System.Net.Http;
@@ -27,7 +28,7 @@ namespace Skymu.WebServices
 
     {
         // REST API variables
-        private static readonly HttpClient client = new HttpClient()
+        private static readonly HttpClient client = new HttpClient(new BifrostEngine())
         {
             BaseAddress = new Uri(Universal.SKYMU_WEBSERVICES_DIRECTORY),
         };

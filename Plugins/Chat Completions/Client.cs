@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using OmegaAOL.Bifrost.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -43,7 +44,7 @@ namespace ChatCompletions
 
             _baseUrl = baseUrl.TrimEnd('/');
 
-            _http = new HttpClient()
+            _http = new HttpClient(new BifrostEngine())
             {
                 Timeout = TimeSpan.FromMinutes(5)
             };

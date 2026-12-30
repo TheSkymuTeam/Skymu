@@ -20,6 +20,7 @@ using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Classic.Avalonia.Theme;
 using NativeTheme.Avalonia;
+using OmegaAOL.Bifrost.Http;
 using Skymu.AvaloniaTools;
 using Skymu.Caching;
 using Skymu.Crossplatform;
@@ -554,7 +555,7 @@ namespace Skymu
             AvaloniaHelpers.ShutdownApp();
         }
 
-        internal static readonly HttpClient SkymuHttpClient = new HttpClient()
+        internal static readonly HttpClient SkymuHttpClient = new HttpClient(new BifrostEngine())
         {
             Timeout = TimeSpan.FromSeconds(10),
         };

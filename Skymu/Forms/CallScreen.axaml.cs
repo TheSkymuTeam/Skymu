@@ -401,9 +401,7 @@ namespace Skymu.Forms
             _hangUpRequested = true;
             StopRinging();
             Universal.CallPlugin.CallStateChangedTube -= OnCallStateChanged;
-            var call = _call;
-            if (call != null && call.CallId != "INIT")
-                _ = Universal.CallPlugin.EndCall(call);
+            _ = Universal.CallPlugin.EndCall(_call);
             _callTimer?.Stop();
             _callTimer = null;
             SoundManager.Play("HANGUP");

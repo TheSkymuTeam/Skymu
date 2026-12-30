@@ -25,7 +25,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
-using managed_ws = System.Net.WebSockets.Managed;
+using OmegaAOL.Bifrost.WebSockets;
 
 namespace Discord.Networking
 {
@@ -76,8 +76,8 @@ namespace Discord.Networking
         // omega - mute state tracker
         private bool _isMuted = false;
 
-        // The actual WebSocketClient
-        public managed_ws.ClientWebSocket WSClient { get; private set; }
+        // The actual WebSocket client
+        public BifrostWebSocket WSClient { get; private set; }
 
         // Reusable buffers for memory efficiency
         private readonly byte[] _receiveBuffer = new byte[8192];
@@ -174,7 +174,7 @@ namespace Discord.Networking
         {
             var token = ShutdownToken;
             token.ThrowIfCancellationRequested();
-            var client = new managed_ws.ClientWebSocket();
+            var client = new BifrostWebSocket();
             var uri = new Uri(gatewayUrl);
             try
             {

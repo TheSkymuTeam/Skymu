@@ -22,7 +22,7 @@ using System.Text.Json.Nodes;
 using Yggdrasil.Models;
 using System.Threading;
 using System.Threading.Tasks;
-using managed_ws = System.Net.WebSockets.Managed;
+using OmegaAOL.Bifrost.WebSockets;
 
 namespace Discord.Networking
 {
@@ -30,9 +30,9 @@ namespace Discord.Networking
 
     internal class AuthSocket : IDisposable
     {
-        private managed_ws.ClientWebSocket WSClient = null;
+        private BifrostWebSocket WSClient = null;
         private CancellationTokenSource _receiveCts;
-        private managed_ws.ClientWebSocket _connectingClient;
+        private BifrostWebSocket _connectingClient;
         private CancellationTokenSource _connectingCts;
         private TaskCompletionSource<bool> _startTcs;
         private readonly object _gate = new object();
@@ -254,8 +254,8 @@ namespace Discord.Networking
         {
             CancellationTokenSource receiveCts;
             CancellationTokenSource connectingCts;
-            managed_ws.ClientWebSocket socket;
-            managed_ws.ClientWebSocket connectingClient;
+            BifrostWebSocket socket;
+            BifrostWebSocket connectingClient;
             EventHandler<string> qrHandler;
             EventHandler pendingHandler;
             EventHandler<string> tokenHandler;
@@ -368,7 +368,7 @@ namespace Discord.Networking
         private async Task ConnectSocket(TaskCompletionSource<bool> startTcs)
         {
             var cts = new CancellationTokenSource();
-            var client = new managed_ws.ClientWebSocket();
+           var client = new BifrostWebSocket(); 
 
             lock (_gate)
             {
@@ -432,8 +432,7 @@ namespace Discord.Networking
                 }
             }
         }
-
-        private bool TryGetReceiveState(out managed_ws.ClientWebSocket socket, out CancellationToken token)
+       private bool TryGetReceiveState(out BifrostWebSocket socket, out CancellationToken token)
         {
             lock (_gate)
             {
@@ -450,7 +449,7 @@ namespace Discord.Networking
             return false;
         }
 
-        private async Task ReceiveMessages(managed_ws.ClientWebSocket socket, CancellationTokenSource cts)
+        private async Task ReceiveMessages(BifrostWebSocket socket, CancellationTokenSource cts)
         {
             var buffer = new byte[4096];
             var cancellationToken = cts.Token;
