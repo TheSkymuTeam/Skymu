@@ -35,8 +35,6 @@ For this guide, you will need Git for Windows, Visual Studio 2019 (or newer) and
 
 A plugin development guide is available on the website: https://www.skymu.app/wiki/yggdrasil
 
-## Application
-
 Open Command Prompt, navigate to the folder you want Skymu in, and run `git clone https://github.com/TheSkymuTeam/Skymu.git` to download the repository.
 
 <img width="559" height="190" alt="image" src="https://github.com/user-attachments/assets/6544bcbe-45e5-4348-ba60-dab1d31abab8" />
@@ -64,19 +62,6 @@ Click the play button on the action bar to run your copy of Skymu.
 If you are encountering conflicts after making your changes, click "Rebuild Solution" to clean cache and build from scratch.
 
 <img width="422" height="105" alt="image" src="https://github.com/user-attachments/assets/8deca699-91a8-490a-be23-c8d125d0a4cf" />
-
-## Installer
-Select the "Release" configuration in the action bar and build Skymu in Visual Studio.
-
-<img width="269" height="159" alt="image" src="https://github.com/user-attachments/assets/6a111360-33ac-48dd-bc11-fa345c3f0c1f" />
-
-Navigate to the `NSIS` folder, right-click on `SkymuSetup-AnyCPU-Release.nsi`, and then click "Compile NSIS Script". The other scripts are intended for the Github Actions CI pipeline.
-
-<img width="571" height="212" alt="image" src="https://github.com/user-attachments/assets/0f0b15d9-c73f-4f8a-a3c5-052c1408d4af" />
-
-The NSIS compiler will run. After it's finished, the output log will turn green and `Skymu.Installer.AnyCPU.Release.exe` will show up in the folder; click "Test Installer" to run it.
-
-<img width="636" height="540" alt="image" src="https://github.com/user-attachments/assets/07ef2931-fb03-4df7-acbe-c854999221fd" />
 
 # Open-source dependencies
 
