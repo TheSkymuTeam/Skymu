@@ -14,7 +14,7 @@ using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Forms.OptionPages.Advanced
 {

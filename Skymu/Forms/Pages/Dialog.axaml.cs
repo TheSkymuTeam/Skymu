@@ -18,7 +18,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Skymu.Avalonia;
 using Skymu.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Forms.Pages
 {

@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Skymu.Avalonia;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.Versioning;
 using static System.String;
 

@@ -23,7 +23,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Skymu.Audio.Sounds;
 using Skymu.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.UI;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;

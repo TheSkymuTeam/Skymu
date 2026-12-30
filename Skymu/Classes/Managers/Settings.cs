@@ -22,7 +22,7 @@ using System.Security.Cryptography;
 using System.Xml.Linq;
 using Skymu.Enumerations;
 
-namespace Skymu.Managers.Settings
+namespace Skymu.Settings
 {
 	public static class SettingsManager
 	{

@@ -12,7 +12,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia;
-using Skymu.Managers.Language;
+using Skymu.Language;
 using Skytest;
 using Xunit;
 

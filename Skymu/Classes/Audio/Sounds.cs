@@ -19,7 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Audio.Sounds
 {

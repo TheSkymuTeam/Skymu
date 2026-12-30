@@ -11,7 +11,7 @@
 
 using System;
 using System.IO;
-using Skymu.Managers.Database;
+using Skymu.Database;
 
 namespace Skytest
 {

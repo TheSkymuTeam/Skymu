@@ -17,7 +17,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.ViewModels;
 using Yggdrasil.Enumerations;
 

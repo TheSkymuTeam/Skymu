@@ -22,7 +22,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Skymu.Audio.Sounds;
 using Skymu.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.UI;
 
 namespace Skymu.Avalonia

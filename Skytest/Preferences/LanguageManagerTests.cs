@@ -12,7 +12,7 @@
 using System;
 using System.IO;
 using Skymu;
-using Skymu.Managers.Language;
+using Skymu.Language;
 using Xunit;
 
 namespace Skytest.Preferences

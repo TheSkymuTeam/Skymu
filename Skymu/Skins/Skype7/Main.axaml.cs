@@ -32,7 +32,7 @@ using Skymu.Audio.Sounds;
 using Skymu.Controls;
 using Skymu.Formatting;
 using Skymu.Forms;
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.UI;
 using Skymu.ViewModels;
 using Skymu.WebServices;

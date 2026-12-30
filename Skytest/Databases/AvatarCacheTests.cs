@@ -12,7 +12,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Skymu.Managers.Database;
+using Skymu.Database;
 using Skymu.UI;
 using Xunit;
 using Yggdrasil.Models;

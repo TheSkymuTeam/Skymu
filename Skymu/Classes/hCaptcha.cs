@@ -25,7 +25,7 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Skymu.Avalonia;
 using Skymu.Forms;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Captcha
 {

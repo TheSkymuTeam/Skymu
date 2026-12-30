@@ -17,8 +17,8 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Skymu.Controls;
 using Skymu.Forms;
-using Skymu.Managers.Settings;
-using Skymu.Managers.Themes;
+using Skymu.Settings;
+using Skymu.Themes;
 using Skymu.ViewModels;
 
 namespace Skymu.Skype4

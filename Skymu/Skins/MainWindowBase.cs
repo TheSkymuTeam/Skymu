@@ -41,14 +41,14 @@ using Skymu.Enumerations;
 using Skymu.Formatting;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.UI;
 using Skymu.ViewModels;
 using Yggdrasil;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Managers.Themes
+namespace Skymu.Themes
 {
 	public abstract partial class MainWindowBase : Window, IMainWindowHolder
 	{

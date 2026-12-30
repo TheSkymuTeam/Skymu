@@ -13,7 +13,7 @@ using System;
 using System.Collections.Generic;
 using global::Yggdrasil.Enumerations;
 using Skymu;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.ViewModels;
 using Xunit;
 

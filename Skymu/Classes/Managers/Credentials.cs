@@ -15,11 +15,11 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Skymu.Crossplatform;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Managers.Credentials
+namespace Skymu.Credentials
 {
 	internal static class CredentialManager
 	{

@@ -11,7 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using Skymu.Managers.Database;
+using Skymu.Database;
 using Yggdrasil.Models;
 
 namespace Skymu.ViewModels

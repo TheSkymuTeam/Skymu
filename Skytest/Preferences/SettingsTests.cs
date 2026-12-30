@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using System;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Xunit;
 
 namespace Skytest.Preferences

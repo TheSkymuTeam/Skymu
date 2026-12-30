@@ -19,7 +19,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Yggdrasil.Bifrost.Http;
 
 namespace Skymu.WebServices

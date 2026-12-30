@@ -21,7 +21,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Skymu.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Forms
 {

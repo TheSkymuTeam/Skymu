@@ -16,8 +16,9 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Skymu.Forms;
 using Skymu.Forms.Pages;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.UI;
+using Skymu.Database;
 using Yggdrasil.Enumerations;
 
 namespace Skymu.Controls
@@ -206,8 +207,9 @@ namespace Skymu.Controls
 		private void OnPrivacyPolicy(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_PRIVACY);
 
 		private void OnOptions(object? sender, EventArgs e) => new Options().Show();
+		private async void OnSkypeExport(object? sender, EventArgs e) => await new SkypeExporter(Universal.ActiveViewModel.Database).Export();
 
-		private void OnCheckUpdates(object? sender, EventArgs e) => new Updater(true);
+        private void OnCheckUpdates(object? sender, EventArgs e) => new Updater(true);
 
 		private void OnDonate(object? sender, EventArgs e) => Universal.OpenURL(Universal.SKYMU_WEBSITE_DONATE);
 

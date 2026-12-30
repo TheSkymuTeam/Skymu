@@ -87,7 +87,7 @@ namespace Yggdrasil
 		Task<LoginResult> Authenticate(SavedCredential credential);
 
 		/// <summary>
-		///  Step 2 of the login system, this is used for Multi-Factor Authentication. (TOTP)
+		///  Step 2 of the login system, this is used for Multi-Factor Authentication. (TOTP, QR)
 		/// </summary>
 		Task<LoginResult> AuthenticateTwoFA(string code);
 

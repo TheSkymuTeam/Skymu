@@ -10,7 +10,7 @@
 /*==========================================================*/
 
 using Avalonia;
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.ViewModels;
 
 namespace Skymu.Skype7

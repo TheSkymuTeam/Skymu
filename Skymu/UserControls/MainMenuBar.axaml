@@ -1,265 +1,266 @@
 ﻿<UserControl
-    x:Class="Skymu.Controls.MainMenuBar"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Styles>
-        <Style Selector="NativeMenuBar.skype-menubar">
-            <Setter Property="Height" Value="21" />
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="FontSize" Value="11" />
-        </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.active">
-            <Setter Property="Background" Value="{DynamicResource Active.Menubar}" />
-        </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.inactive">
-            <Setter Property="Background" Value="{DynamicResource Inactive.Menubar}" />
-        </Style>
+	x:Class="Skymu.Controls.MainMenuBar"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<UserControl.Styles>
+		<Style Selector="NativeMenuBar.skype-menubar">
+			<Setter Property="Height" Value="21" />
+			<Setter Property="FontFamily" Value="Tahoma" />
+			<Setter Property="FontSize" Value="11" />
+		</Style>
+		<Style Selector="NativeMenuBar.skype-menubar.active">
+			<Setter Property="Background" Value="{DynamicResource Active.Menubar}" />
+		</Style>
+		<Style Selector="NativeMenuBar.skype-menubar.inactive">
+			<Setter Property="Background" Value="{DynamicResource Inactive.Menubar}" />
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu">
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-            </Setter>
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}">
-                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar /template/ Menu">
+			<Setter Property="MinHeight" Value="0" />
+			<Setter Property="FontFamily" Value="Tahoma" />
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="ItemsPanel">
+				<ItemsPanelTemplate>
+					<StackPanel Orientation="Horizontal" />
+				</ItemsPanelTemplate>
+			</Setter>
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border Background="{TemplateBinding Background}">
+						<ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem">
-            <Setter Property="FontFamily" Value="Tahoma" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Padding" Value="6,2,5,0" />
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem">
+			<Setter Property="FontFamily" Value="Tahoma" />
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="Padding" Value="6,2,5,0" />
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_Bg">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_Bg">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
-            <Setter Property="Margin" Value="1" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.30" />
-                </Transitions>
-            </Setter>
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
+			<Setter Property="Margin" Value="1" />
+			<Setter Property="Transitions">
+				<Transitions>
+					<BrushTransition Property="Background" Duration="0:0:0.30" />
+				</Transitions>
+			</Setter>
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Foreground" Duration="0:0:0.30" />
-                </Transitions>
-            </Setter>
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+			<Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
+			<Setter Property="Transitions">
+				<Transitions>
+					<BrushTransition Property="Foreground" Duration="0:0:0.30" />
+				</Transitions>
+			</Setter>
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
-            <Setter Property="Background" Value="#00698FC0" />
-        </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
-            <Setter Property="Background" Value="#00A2A3A9" />
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
+			<Setter Property="Background" Value="#00698FC0" />
+		</Style>
+		<Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
+			<Setter Property="Background" Value="#00A2A3A9" />
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
-            <Setter Property="Background" Value="{DynamicResource Active.Border}" />
-        </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource Text.VeryLowContrast}" />
-        </Style>
+		<Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
+			<Setter Property="Background" Value="{DynamicResource Active.Border}" />
+		</Style>
+		<Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+			<Setter Property="Foreground" Value="{DynamicResource Text.VeryLowContrast}" />
+		</Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
-            <Setter Property="Background" Value="{DynamicResource Inactive.Border}" />
-        </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource Text.MediumContrast}" />
-        </Style>
-    </UserControl.Styles>
-    <UserControl.Resources>
-        <NativeMenu x:Key="HostMenu">
-            <!--  ================= Skype =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_ONLINESTATUS], Source={StaticResource Lang}}">
-                        <NativeMenu>
-                            <NativeMenuItem
-                                Click="OnStatus"
-                                CommandParameter="Online"
-                                Header="{Binding [sTRAYHINT_USER_ONLINE], Source={StaticResource Lang}}" />
-                            <NativeMenuItem
-                                Click="OnStatus"
-                                CommandParameter="Away"
-                                Header="{Binding [sTRAYHINT_USER_AWAY], Source={StaticResource Lang}}" />
-                            <NativeMenuItem
-                                Click="OnStatus"
-                                CommandParameter="DoNotDisturb"
-                                Header="{Binding [sTRAYHINT_USER_DND], Source={StaticResource Lang}}" />
-                            <NativeMenuItem
-                                Click="OnStatus"
-                                CommandParameter="Invisible"
-                                Header="{Binding [sTRAYHINT_USER_INVISIBLE], Source={StaticResource Lang}}" />
-                            <NativeMenuItem
-                                CommandParameter="Offline"
-                                Header="{Binding [sTRAYHINT_USER_OFFLINE], Source={StaticResource Lang}}"
-                                IsEnabled="False" />
-                            <NativeMenuItemSeparator />
-                            <NativeMenuItem
-                                CommandParameter="StatusOptions"
-                                Header="{Binding [sSTATUSMENU_CAPTION_CF_OPTIONS2], Source={StaticResource Lang}}"
-                                IsEnabled="False" />
-                        </NativeMenu>
-                    </NativeMenuItem>
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_PRIVACY], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_ACCOUNT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_BUYCREDIT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Click="OnAccountManager" Header="Account manager" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_CHANGEPASSWORD], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Click="OnSignOut" Header="{Binding [sMAINMENU_SKYPE_SIGN_OUT], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Click="OnSwitchUser" Header="Add account..." />
-                    <NativeMenuItem Click="OnViewOnlineUsers" Header="Online user list" />
-                    <NativeMenuItem Click="OnClose" Header="{Binding [sMAINMENU_SKYPE_CLOSE], Source={StaticResource Lang}}" />
-                </NativeMenu>
-            </NativeMenuItem>
+		<Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
+			<Setter Property="Background" Value="{DynamicResource Inactive.Border}" />
+		</Style>
+		<Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+			<Setter Property="Foreground" Value="{DynamicResource Text.MediumContrast}" />
+		</Style>
+	</UserControl.Styles>
+	<UserControl.Resources>
+		<NativeMenu x:Key="HostMenu">
+			<!--  ================= Skype =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_ONLINESTATUS], Source={StaticResource Lang}}">
+						<NativeMenu>
+							<NativeMenuItem
+								Click="OnStatus"
+								CommandParameter="Online"
+								Header="{Binding [sTRAYHINT_USER_ONLINE], Source={StaticResource Lang}}" />
+							<NativeMenuItem
+								Click="OnStatus"
+								CommandParameter="Away"
+								Header="{Binding [sTRAYHINT_USER_AWAY], Source={StaticResource Lang}}" />
+							<NativeMenuItem
+								Click="OnStatus"
+								CommandParameter="DoNotDisturb"
+								Header="{Binding [sTRAYHINT_USER_DND], Source={StaticResource Lang}}" />
+							<NativeMenuItem
+								Click="OnStatus"
+								CommandParameter="Invisible"
+								Header="{Binding [sTRAYHINT_USER_INVISIBLE], Source={StaticResource Lang}}" />
+							<NativeMenuItem
+								CommandParameter="Offline"
+								Header="{Binding [sTRAYHINT_USER_OFFLINE], Source={StaticResource Lang}}"
+								IsEnabled="False" />
+							<NativeMenuItemSeparator />
+							<NativeMenuItem
+								CommandParameter="StatusOptions"
+								Header="{Binding [sSTATUSMENU_CAPTION_CF_OPTIONS2], Source={StaticResource Lang}}"
+								IsEnabled="False" />
+						</NativeMenu>
+					</NativeMenuItem>
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_PRIVACY], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_ACCOUNT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_BUYCREDIT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Click="OnAccountManager" Header="Account manager" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_SKYPE_CHANGEPASSWORD], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Click="OnSignOut" Header="{Binding [sMAINMENU_SKYPE_SIGN_OUT], Source={StaticResource Lang}}" />
+					<NativeMenuItem Click="OnSwitchUser" Header="Add account..." />
+					<NativeMenuItem Click="OnViewOnlineUsers" Header="Online user list" />
+					<NativeMenuItem Click="OnClose" Header="{Binding [sMAINMENU_SKYPE_CLOSE], Source={StaticResource Lang}}" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= Contacts =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Click="OnAddContact" Header="{Binding [sMAINMENU_CONTACTS_ADD_CONTACT], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_NEW_CONTACT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_SEARCH], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_IMPORT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_NEW_GROUP], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_GROUPS], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_SHOW_OUTLOOK], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sBUDDYMENU_REMOVE], Source={StaticResource Lang}}" IsEnabled="False" />
-                </NativeMenu>
-            </NativeMenuItem>
+			<!--  ================= Contacts =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Click="OnAddContact" Header="{Binding [sMAINMENU_CONTACTS_ADD_CONTACT], Source={StaticResource Lang}}" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_NEW_CONTACT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_SEARCH], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_IMPORT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_NEW_GROUP], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_GROUPS], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONTACTS_SHOW_OUTLOOK], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sBUDDYMENU_REMOVE], Source={StaticResource Lang}}" IsEnabled="False" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= Conversation =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_PROFILE_PANEL], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_ADD_TO_CONTACTS], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_ADD_PEOPLE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_RENAME], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_LEAVE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_BLOCK], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_UNBLOCK], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sCONVERSATION_MENU_NOTIFICATIONS], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_SEARCH], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_OLD_MESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sCONVERSATION_MARK_UNREAD], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sCONVERSATION_MARK_READ], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_HIDE], Source={StaticResource Lang}}" IsEnabled="False" />
-                </NativeMenu>
-            </NativeMenuItem>
+			<!--  ================= Conversation =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_PROFILE_PANEL], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_ADD_TO_CONTACTS], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_ADD_PEOPLE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_RENAME], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_LEAVE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_BLOCK], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_UNBLOCK], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sCONVERSATION_MENU_NOTIFICATIONS], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_SEARCH], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_OLD_MESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sCONVERSATION_MARK_UNREAD], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sCONVERSATION_MARK_READ], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CONVERSATION_HIDE], Source={StaticResource Lang}}" IsEnabled="False" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= Call =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_CALL], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Click="OnCall" Header="{Binding [sMAINMENU_CALL], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_START_VIDEO], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_ANSWER], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_IGNORE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_MUTE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_UNMUTE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_HOLD], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_RESUME], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_TRANSFER], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_HANG_UP], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_CALL_A_PHONE_NUMBER], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_AUDIO], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_VIDEO_SETTINGS], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_VIDEO_SNAPSHOT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_CALL_QUALITY], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sCALL_TOOLBAR_TECHNICAL_INFO], Source={StaticResource Lang}}" IsEnabled="False" />
-                </NativeMenu>
-            </NativeMenuItem>
+			<!--  ================= Call =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_CALL], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Click="OnCall" Header="{Binding [sMAINMENU_CALL], Source={StaticResource Lang}}" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_START_VIDEO], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_ANSWER], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_IGNORE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_MUTE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_UNMUTE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_HOLD], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_RESUME], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_TRANSFER], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_HANG_UP], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_CALL_A_PHONE_NUMBER], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_AUDIO], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_VIDEO_SETTINGS], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_VIDEO_SNAPSHOT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_CALL_QUALITY], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sCALL_TOOLBAR_TECHNICAL_INFO], Source={StaticResource Lang}}" IsEnabled="False" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= View =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_VIEW], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Click="OnContacts" Header="{Binding [sMAINMENU_VIEW_CONTACTS], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Click="OnServers" Header="Servers" />
-                    <NativeMenuItem Click="OnRecent" Header="{Binding [sMAINMENU_VIEW_CONVERSATIONS], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_VOICEMAILS], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_FILESSENT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SMSMESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_INSTANT_MESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Click="OnHome" Header="{Binding [sMAINMENU_VIEW_HOME], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_PROFILE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_CALL_PHONES], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SNAPSHOTS_GALLERY], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SINGLE_WINDOW_MODE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_MULTI_WINDOW_MODE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_VIEW_FULLSCREEN], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_SHOW_HIDDEN_CONV], Source={StaticResource Lang}}" IsEnabled="False" />
-                </NativeMenu>
-            </NativeMenuItem>
+			<!--  ================= View =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_VIEW], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Click="OnContacts" Header="{Binding [sMAINMENU_VIEW_CONTACTS], Source={StaticResource Lang}}" />
+					<NativeMenuItem Click="OnServers" Header="Servers" />
+					<NativeMenuItem Click="OnRecent" Header="{Binding [sMAINMENU_VIEW_CONVERSATIONS], Source={StaticResource Lang}}" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_VOICEMAILS], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_FILESSENT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SMSMESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_INSTANT_MESSAGES], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Click="OnHome" Header="{Binding [sMAINMENU_VIEW_HOME], Source={StaticResource Lang}}" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_PROFILE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_CALL_PHONES], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SNAPSHOTS_GALLERY], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_SINGLE_WINDOW_MODE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_MULTI_WINDOW_MODE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_VIEW_FULLSCREEN], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_SHOW_HIDDEN_CONV], Source={StaticResource Lang}}" IsEnabled="False" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= Tools =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_TOOLS], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem CommandParameter="ExtrasMenu" Header="{Binding [sMAINMENU_TOOLS_EXTRAS], Source={StaticResource Lang}}">
-                        <NativeMenu>
-                            <NativeMenuItem
-                                CommandParameter="GetExtras"
-                                Header="{Binding [sMENU_EXTRAS_GET_APPS_CAPTION], Source={StaticResource Lang}}"
-                                IsEnabled="False" />
-                        </NativeMenu>
-                    </NativeMenuItem>
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_LANGUAGE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_ACCESSIBILITY], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_SHARE], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Click="OnOptions" Header="{Binding [sMAINMENU_TOOLS_OPTIONS], Source={StaticResource Lang}}" />
-                </NativeMenu>
-            </NativeMenuItem>
+			<!--  ================= Tools =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_TOOLS], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem CommandParameter="ExtrasMenu" Header="{Binding [sMAINMENU_TOOLS_EXTRAS], Source={StaticResource Lang}}">
+						<NativeMenu>
+							<NativeMenuItem
+								CommandParameter="GetExtras"
+								Header="{Binding [sMENU_EXTRAS_GET_APPS_CAPTION], Source={StaticResource Lang}}"
+								IsEnabled="False" />
+						</NativeMenu>
+					</NativeMenuItem>
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_LANGUAGE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_ACCESSIBILITY], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_TOOLS_SHARE], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Click="OnOptions" Header="{Binding [sMAINMENU_TOOLS_OPTIONS], Source={StaticResource Lang}}" />
+					<NativeMenuItem Click="OnSkypeExport" Header="Export Skype compatible database" />
+				</NativeMenu>
+			</NativeMenuItem>
 
-            <!--  ================= Help =================  -->
-            <NativeMenuItem Header="{Binding [sMAINMENU_HELP], Source={StaticResource Lang}}">
-                <NativeMenu>
-                    <NativeMenuItem Header="{Binding [sMAINMENU_HELP_HELP], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_HELP_HEARTBEAT], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="{Binding [sMAINMENU_HELP_QUALITY], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItem Click="OnCheckUpdates" Header="{Binding [sMAINMENU_HELP_UPDATES], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Header="{Binding [sZAPBUTTON_FEEDBACK], Source={StaticResource Lang}}" IsEnabled="False" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem Click="OnAbout" Header="{Binding [sMAINMENU_HELP_ABOUT], Source={StaticResource Lang}}" />
-                    <NativeMenuItem Click="OnPrivacyPolicy" Header="{Binding [sMAINMENU_HELP_PRIVACY], Source={StaticResource Lang}}" />
-                    <NativeMenuItemSeparator />
-                    <NativeMenuItem
-                        Click="OnDonate"
-                        Header="Donate to Skymu"
-                        IsEnabled="True" />
-                </NativeMenu>
-            </NativeMenuItem>
-        </NativeMenu>
-    </UserControl.Resources>
+			<!--  ================= Help =================  -->
+			<NativeMenuItem Header="{Binding [sMAINMENU_HELP], Source={StaticResource Lang}}">
+				<NativeMenu>
+					<NativeMenuItem Header="{Binding [sMAINMENU_HELP_HELP], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Header="{Binding [sMAINMENU_HELP_HEARTBEAT], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Header="{Binding [sMAINMENU_HELP_QUALITY], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItem Click="OnCheckUpdates" Header="{Binding [sMAINMENU_HELP_UPDATES], Source={StaticResource Lang}}" />
+					<NativeMenuItem Header="{Binding [sZAPBUTTON_FEEDBACK], Source={StaticResource Lang}}" IsEnabled="False" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem Click="OnAbout" Header="{Binding [sMAINMENU_HELP_ABOUT], Source={StaticResource Lang}}" />
+					<NativeMenuItem Click="OnPrivacyPolicy" Header="{Binding [sMAINMENU_HELP_PRIVACY], Source={StaticResource Lang}}" />
+					<NativeMenuItemSeparator />
+					<NativeMenuItem
+						Click="OnDonate"
+						Header="Donate to Skymu"
+						IsEnabled="True" />
+				</NativeMenu>
+			</NativeMenuItem>
+		</NativeMenu>
+	</UserControl.Resources>
 
-    <!--  collapses when the menu is exported (macOS / Linux global menu) and renders in-window otherwise  -->
-    <NativeMenuBar x:Name="MenuBarControl" />
+	<!--  collapses when the menu is exported (macOS / Linux global menu) and renders in-window otherwise  -->
+	<NativeMenuBar x:Name="MenuBarControl" />
 </UserControl>

@@ -20,7 +20,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Skymu.Avalonia;
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.ViewModels;
 using Yggdrasil;
 using Yggdrasil.Models;

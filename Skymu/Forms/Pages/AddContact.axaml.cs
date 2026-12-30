@@ -19,7 +19,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Interactivity;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Yggdrasil;
 using Yggdrasil.Models;
 

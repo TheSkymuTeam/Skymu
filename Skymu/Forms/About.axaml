@@ -20,7 +20,7 @@
     xmlns:global="clr-namespace:Skymu"
     xmlns:io="clr-namespace:System.Runtime.InteropServices;assembly=System.Runtime.InteropServices.RuntimeInformation"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
+    xmlns:preferences="clr-namespace:Skymu.Settings"
     Title="About"
     Width="501"
     Height="454"

@@ -22,7 +22,7 @@ using Avalonia.Threading;
 using Skymu.Audio.Sounds;
 using Skymu.Controls;
 using Skymu.Forms;
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.UI;
 using Skymu.ViewModels;
 using Skymu.WebServices;

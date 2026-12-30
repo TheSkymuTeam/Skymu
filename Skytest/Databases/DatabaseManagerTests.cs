@@ -13,7 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Skymu.Managers.Database;
+using Skymu.Database;
 using Xunit;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
@@ -104,7 +104,7 @@ namespace Skytest
 		public void Constructor_CustomFolder_CreatesDbFile()
 		{
 			var db = new DatabaseManager(user: null, custom_db_folder: _folder);
-			Assert.True(File.Exists(Path.Combine(_folder, "main.db")));
+			Assert.True(File.Exists(Path.Combine(_folder, "skymu.db")));
 		}
 
 		[Fact]

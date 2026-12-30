@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using Skymu.Managers.Database;
+using Skymu.Database;
 using Yggdrasil;
 using Yggdrasil.Bottles;
 using Yggdrasil.Models;

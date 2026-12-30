@@ -45,9 +45,9 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
-namespace Skymu.Managers.Themes
+namespace Skymu.Themes
 {
 	public static class ThemeManager
 	{

@@ -14,7 +14,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.UI;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;

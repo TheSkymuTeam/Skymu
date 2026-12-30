@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.ViewModels;
 
 namespace Skymu.Skype6

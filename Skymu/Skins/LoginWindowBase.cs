@@ -22,12 +22,12 @@ using Skymu.Audio.Sounds;
 using Skymu.Avalonia;
 using Skymu.Crossplatform;
 using Skymu.Forms;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.ViewModels;
 using Yggdrasil.Enumerations;
 using Yggdrasil.Models;
 
-namespace Skymu.Managers.Themes
+namespace Skymu.Themes
 {
 	public abstract class LoginWindowBase : Window
 	{

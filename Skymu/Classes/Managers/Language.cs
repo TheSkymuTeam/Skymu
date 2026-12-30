@@ -16,9 +16,9 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia;
 using Avalonia.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
-namespace Skymu.Managers.Language
+namespace Skymu.Language
 {
 	public class LanguageManager : INotifyPropertyChanged
 	{

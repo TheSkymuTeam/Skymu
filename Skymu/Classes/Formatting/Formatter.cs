@@ -30,7 +30,7 @@ using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Skymu.Controls;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Yggdrasil.Models;
 using AvaloniaInline = Avalonia.Controls.Documents.Inline;
 using MarkdigBlock = Markdig.Syntax.Block;

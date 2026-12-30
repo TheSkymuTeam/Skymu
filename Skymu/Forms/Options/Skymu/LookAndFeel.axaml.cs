@@ -11,7 +11,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {

@@ -26,7 +26,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Skymu;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Yggdrasil.Models;
 
 namespace Skymu.Forms

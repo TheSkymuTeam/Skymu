@@ -20,7 +20,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Skymu.Avalonia;
 using Skymu.Forms;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 
 namespace Skymu.Forms.Pages
 {

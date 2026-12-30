@@ -28,7 +28,7 @@ using Skymu.Avalonia;
 using Skymu.Controls;
 using Skymu.Crossplatform;
 using Skymu.Formatting;
-using Skymu.Managers.Settings;
+using Skymu.Settings;
 using Skymu.ViewModels;
 using Yggdrasil.Bottles;
 using Yggdrasil.Enumerations;
@@ -322,7 +322,7 @@ namespace Skymu.Forms
 				return;
 
 			e.Handled = true;
-			if (AvaloniaHelpers.GetMainWindow() is Skymu.Managers.Themes.MainWindowBase mainWindow)
+			if (AvaloniaHelpers.GetMainWindow() is Skymu.Themes.MainWindowBase mainWindow)
 				_ = mainWindow.ActivateFromNotification(target.ConversationId, target.MessageId);
 			Close();
 		}

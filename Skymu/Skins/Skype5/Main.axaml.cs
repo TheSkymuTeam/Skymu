@@ -21,7 +21,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Skymu.Controls;
 using Skymu.Forms;
-using Skymu.Managers.Themes;
+using Skymu.Themes;
 using Skymu.UI;
 using Skymu.ViewModels;
 using Skymu.WebServices;

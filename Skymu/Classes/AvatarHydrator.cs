@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
-using Skymu.Managers.Database;
+using Skymu.Database;
 using Yggdrasil.Models;
 
 namespace Skymu.UI
