@@ -330,13 +330,13 @@ namespace Skymu
 
 		private void ApplyNativeNotificationDefault()
 		{
-			if (SettingsManager.ShouldDefaultToNativeNotifications)
+			if (SettingsManager.NativeNotifsDefaultSet)
 				return;
 
 			OS os = Universal.Platform?.OS ?? OS.Unknown;
 			bool nativeDefault = os == OS.MacOS || os == OS.Linux;
 			SettingsManager.UseNativeNotifications = nativeDefault;
-			SettingsManager.ShouldDefaultToNativeNotifications = true;
+			SettingsManager.NativeNotifsDefaultSet = true;
 		}
 
 		public override void OnFrameworkInitializationCompleted()
@@ -366,14 +366,14 @@ namespace Skymu
 				Universal.ExceptionHandler(new Exception("Could not find any compatible themes in directory /Themes."));
 			ThemeManager.LoadFromSettings();
 			ApplyNativeNotificationDefault();
-			if (SettingsManager.WindowChrome == Enumerations.WindowChrome.Unselected)
+			if (SettingsManager.WindowFrame == Enumerations.WindowChrome.Unselected)
 			{
 				if (Platform.DwmIsCompositionEnabled)
-					SettingsManager.WindowChrome = Enumerations.WindowChrome.SkypeAero; // We are able to draw the Skype Aero frame.
+					SettingsManager.WindowFrame = Enumerations.WindowChrome.SkypeAero; // We are able to draw the Skype Aero frame.
 				else if (OperatingSystem.IsWindows() && Platform.NTVersion < 6)
-					SettingsManager.WindowChrome = Enumerations.WindowChrome.SkypeXP;
+					SettingsManager.WindowFrame = Enumerations.WindowChrome.SkypeXP;
 				else
-					SettingsManager.WindowChrome = Enumerations.WindowChrome.Native;
+					SettingsManager.WindowFrame = Enumerations.WindowChrome.Native;
 			}
 			SkymuHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
 				$"{NAME}Client-" + Universal.BUILD_INFO.GetVersionString().Replace(":", "--")

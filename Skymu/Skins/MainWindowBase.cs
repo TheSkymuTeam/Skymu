@@ -130,7 +130,7 @@ namespace Skymu.Themes
 		private bool _emojiPickerInitialized;
 
 		// Other file-level variables
-		private Enumerations.WindowChrome _currentFrame = SettingsManager.WindowChrome;
+		private Enumerations.WindowChrome _currentFrame = SettingsManager.WindowFrame;
 		private Thickness OriginalWindowAreaMargin;
 		private bool noCloseEvent;
 		private ScrollViewer _conversationScrollViewer;
@@ -489,7 +489,7 @@ namespace Skymu.Themes
 				vmodel.OnWindowActivated();
 			}
 
-			if (SettingsManager.FallbackFillColors)
+			if (!SettingsManager.DynamicBackground)
 			{
 				FillSolid();
 				return;
@@ -513,7 +513,7 @@ namespace Skymu.Themes
 			if (vmodel != null)
 				vmodel.IsWindowActive = false;
 
-			if (SettingsManager.FallbackFillColors)
+			if (!SettingsManager.DynamicBackground)
 			{
 				FillSolid();
 				return;
@@ -744,13 +744,13 @@ namespace Skymu.Themes
 			// if (IsSkinned)
 			InitializeWindowFrame();
 
-			if (SettingsManager.SaveWindowPosition && SettingsManager.Width >= 0.0)
+			if (SettingsManager.SavePosition && SettingsManager.Width >= 0.0)
 			{
 				WindowStartupLocation = WindowStartupLocation.Manual;
 				Position = new PixelPoint((int)SettingsManager.X, (int)SettingsManager.Y);
 				Width = SettingsManager.Width;
 				Height = SettingsManager.Height;
-				SidebarColumn.Width = new GridLength(SettingsManager.ConvListWidth);
+				SidebarColumn.Width = new GridLength(SettingsManager.SidebarWidth);
 
 				if (SettingsManager.Maximized)
 					WindowState = WindowState.Maximized;
@@ -2083,10 +2083,10 @@ namespace Skymu.Themes
 
 		private void SavePositioning(Window window, ColumnDefinition sidebar)
 		{
-			if (!SettingsManager.SaveWindowPosition)
+			if (!SettingsManager.SavePosition)
 				return;
 
-			SettingsManager.ConvListWidth = sidebar.ActualWidth;
+			SettingsManager.SidebarWidth = sidebar.ActualWidth;
 
 			if (window.WindowState == WindowState.Minimized)
 				return;

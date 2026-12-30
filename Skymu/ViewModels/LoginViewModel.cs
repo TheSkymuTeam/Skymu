@@ -21,6 +21,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Linq;
 using QRCoder;
 using Skymu.Audio.Sounds;
 using Skymu.Crossplatform;
@@ -85,42 +86,7 @@ namespace Skymu.ViewModels
 				AnimationToggleRequested?.Invoke(false);
 				HeaderTextRequested?.Invoke(Universal.Lang["sF_LOGIN_WELCOME"]);
 			};
-			//if (!Settings.SWSOptOutShown) ShowSwsConnectDialog(); this is a stupid fucking thing to prompt bruh
-		}
-
-		private static void ShowSwsConnectDialog()
-		{
-			Trace.WriteLine("[LOGIN] Showing Skymu Web Services opt-out dialog...");
-			Dialog dlg = null;
-			dlg = new Dialog(
-				type: SkinnedWindow.IconType.Question,
-				content: Universal.NAME
-					+ " can connect to its web services to show the user count at the bottom of the sidebar, to make the updater function, and to optionally display community content in the main window. "
-					+ "Choosing No leads to loss of some client functionality.",
-				header: "Connect to Skymu Web Services?",
-				title: $"{Universal.NAME} web service manager",
-				brAction: () => // no
-				{
-					SettingsManager.SWSOptOutShown = true;
-					SettingsManager.Anonymize = true;
-					SettingsManager.DisableSWS = true;
-					SettingsManager.Save();
-					dlg.Close();
-				},
-				brText: Universal.Lang["sSKYACCESS_DLG_BTN_NO"],
-				blEnabled: true,
-				blAction: () => // yes
-				{
-					SettingsManager.SWSOptOutShown = true;
-					SettingsManager.DisableSWS = false;
-					SettingsManager.Anonymize = true; // safe default until they answer the next dialog
-					SettingsManager.Save();
-					dlg.Close();
-					ShowPublishDataDialog();
-				},
-				blText: Universal.Lang["sSKYACCESS_DLG_BTN_YES"]
-			);
-			dlg.Show();
+			if (!SettingsManager.UserDataPublishOptInShown) ShowPublishDataDialog();
 		}
 
 		private static void ShowPublishDataDialog()
@@ -129,11 +95,11 @@ namespace Skymu.ViewModels
 			Dialog dlg = null;
 			dlg = new Dialog(
 				type: SkinnedWindow.IconType.Question,
-				content: "Optionally, "
-					+ Universal.NAME
+				content: Universal.NAME
 					+ " can send your display name and username to appear in a searchable list of online users. "
-					+ "Choosing No keeps your info anonymous.",
-				header: "Publish your info?",
+					+ "This data is only used for the benefit of other Skymu users and will not be sold or abused in" +
+					" any way, please read the privacy policy: https://skymu.app/privacy",
+				header: "Publish some user information?",
 				title: $"{Universal.NAME} web service manager",
 				brAction: () => // no
 				{
@@ -313,6 +279,7 @@ namespace Skymu.ViewModels
 			Universal.SignedIn = true;
 			mainWindow.Show();
 			Sounds.Play("LOGIN");
+			CredentialManager.UpdateAvatar(Universal.CurrentUser, Universal.Plugin.InternalName);
 			new Updater();
 
 			// TODO this really should be moved to the Discord plugin itself as soon as Yggdrasil gains the ability to persist preferences.

@@ -102,7 +102,7 @@ namespace Skymu.Forms
 					PartnerAvatar.Source = Universal.AnonymousAvatar;
 			}
 
-			if (!SettingsManager.Watermark)
+			if (!SettingsManager.ShowCallWatermark)
 				Logo.IsVisible = false;
 
 			_is_answer = is_answering_call;

@@ -218,7 +218,7 @@ namespace Skymu.Forms
 
 		private async Task LoadCommunityAd()
 		{
-			if (SettingsManager.EnableAdBlock)
+			if (!SettingsManager.EnableCommunityAds)
 			{
 				_adLoadCts?.Cancel();
 				_adLoadCts?.Dispose();
@@ -325,7 +325,7 @@ namespace Skymu.Forms
 		private void ShowCommunityAd(string dimension, string format, string link, byte[] bytes)
 		{
 			ClearCommunityAd();
-			if (SettingsManager.EnableAdBlock)
+			if (!SettingsManager.EnableCommunityAds)
 				return;
 
 			Control host;

@@ -453,7 +453,7 @@ namespace Skymu.Avalonia
 			foreach (var b in new[] { _close, _minimize, _maximize, _split })
 				b.DefaultIndex = active ? 0 : 3;
 
-			if (SettingsManager.FallbackFillColors)
+			if (!SettingsManager.DynamicBackground)
 			{
 				_titleBar.Background = GetBrush("Background");
 				_frame.Background = GetBrush("Background");
