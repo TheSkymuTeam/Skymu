@@ -11,21 +11,22 @@
 // their own protocol on top of it. Truly based
 /*==========================================================*/
 
+using Org.BouncyCastle.Asn1;
+using Org.BouncyCastle.Asn1.X509;
 using Org.BouncyCastle.Security;
 using Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Tls.Crypto.Impl.BC;
-using Org.BouncyCastle.Asn1.X509;
-using Org.BouncyCastle.Asn1;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -63,31 +64,36 @@ namespace Yggdrasil.Bifrost.Tls
         {
             BifrostLog.Write(string.Format("[BIFROST-TLS] Opening connection to {0}:{1}", host, port));
 
-            bool useDualMode = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-                && Environment.OSVersion.Version.Build >= 6000;
+            IPAddress[] addresses = await Dns.GetHostAddressesAsync(host).ConfigureAwait(false);
+            Socket socket = null;
+            Exception lastError = null;
 
-            Socket socket = useDualMode
-                ? new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true }
-                : new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-
-            if (useDualMode)
-                socket.DualMode = true;
-
-            TaskCompletionSource<bool> connectTcs = new TaskCompletionSource<bool>();
-            using (ct.Register(() => connectTcs.TrySetCanceled()))
+            foreach (IPAddress address in addresses)
             {
-                IAsyncResult ar = socket.BeginConnect(host, port, null, null);
-                Task connectTask = Task.Factory.FromAsync(ar, socket.EndConnect);
-
-                if (await Task.WhenAny(connectTask, connectTcs.Task).ConfigureAwait(false)
-                    == connectTcs.Task)
+                ct.ThrowIfCancellationRequested();
+                Socket candidate = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                try
                 {
-                    socket.Dispose();
+                    using (ct.Register(() => candidate.Dispose()))
+                    {
+                        await Task.Factory.FromAsync(
+                            candidate.BeginConnect(address, port, null, null),
+                            candidate.EndConnect).ConfigureAwait(false);
+                    }
                     ct.ThrowIfCancellationRequested();
-                } 
-
-                await connectTask.ConfigureAwait(false);
+                    socket = candidate;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    candidate.Dispose();
+                    ct.ThrowIfCancellationRequested();
+                    lastError = ex;
+                }
             }
+
+            if (socket == null)
+                throw lastError ?? new SocketException((int)SocketError.HostNotFound);
 
             BifrostLog.Write(string.Format("[BIFROST-TLS] TCP connected to {0}:{1}", host, port));
 
