@@ -1761,8 +1761,13 @@ namespace Skymu.Managers.Themes
                 Universal.CurrentUser.PropertyChanged -= _currentUserHandler;
             _currentUserHandler = null;
             vmodel?.Dispose();
-            SavePositioning(this, SidebarColumn);
             base.OnClosed(e);
+        }
+
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            base.OnClosing(e);
+            SavePositioning(this, SidebarColumn);
         }
 
         protected void OnClose(object sender, RoutedEventArgs e)
@@ -2103,11 +2108,15 @@ namespace Skymu.Managers.Themes
             if (!SettingsManager.SaveWindowPosition) return;
 
             SettingsManager.ConvListWidth = sidebar.ActualWidth;
+
+            if (window.WindowState == WindowState.Minimized) return;
+            SettingsManager.Maximized = window.WindowState == WindowState.Maximized;
+
+            if (window.WindowState != WindowState.Normal) return;
             SettingsManager.X = window.Position.X;
             SettingsManager.Y = window.Position.Y;
             SettingsManager.Height = window.Height;
             SettingsManager.Width = window.Width;
-            SettingsManager.Maximized = window.WindowState == WindowState.Maximized;
         }
 
         private string GetCreditText()
