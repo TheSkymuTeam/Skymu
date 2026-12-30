@@ -9,8 +9,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-// Todo pixel perfect accuracy, we own the whole frame so its eazy
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -30,15 +28,14 @@ using System.Threading.Tasks;
 namespace Skymu.Avalonia
 {
     // basically just le epic aeros but xp mode and fully drawn by avalonia (no pinvoke/dwm)
+    // afaik it's pixel perfect accurate now
     internal class SkypeXPFrame
     {
-        // slightly rounded, a bit more on top like Luna . tweak it if it looks weird .
-        private static readonly CornerRadius RoundedCorners = new CornerRadius(8, 8, 4, 4);
-        private const double TitleBarHeight = 25;
+        private const double TitleBarHeight = 24;
 
         // keeps the icon/title/buttons from getting eaten by the rounded corners and the top edge .
-        private const double ContentTopInset = 0;
-        private const double ContentSideInset = 6;
+        private const double ContentTopInset = -1;
+        private const double ContentSideInset = 5;
 
         private readonly Window _window;
         private readonly Grid _frameArea;
@@ -49,6 +46,9 @@ namespace Skymu.Avalonia
         private Grid _titleBar;
         private SliceControl _split, _minimize, _maximize, _close;
         private Image _icon;
+        private StackPanel _buttons;
+        private Border _leftCorner, _rightCorner;
+        private Panel _grips;
         private TextBlock _title;
         private Bitmap _imgMaximize, _imgRestore;
         private Thickness _originalWindowAreaMargin;
@@ -68,7 +68,8 @@ namespace Skymu.Avalonia
             _window.SystemDecorations = SystemDecorations.None; // hide ALL system chromes
             // the frame owns the top margin . WindowArea has to start under the title bar or it gets drawn on top of it, and then where did the buttons go ?
             // left/right/bottom still come from the AXAML .
-            _windowArea.Margin = new Thickness(4,4,4,4);
+            _windowArea.Margin = new Thickness(2, 0, 2, 2);
+            _window.Classes.Add("BasicFrame"); // some special behaviors for the windows (this will NYATT do anything in non mainwindow's)
             Thickness m = _windowArea.Margin;
             _originalWindowAreaMargin = new Thickness(m.Left, TitleBarHeight, m.Right, m.Bottom);
             _windowArea.Margin = _originalWindowAreaMargin;
@@ -97,12 +98,65 @@ namespace Skymu.Avalonia
 
             _frame = new Border
             {
-                CornerRadius = RoundedCorners,
                 ClipToBounds = true,
-                Child = content,
+                BorderThickness = new Thickness(1),
+                BorderBrush = GetBrush("Active.Border"),
+                Child = new Panel { Children = { content, (_grips = MakeResizeGrips()) } },
             };
             _frame.Bind(Border.BackgroundProperty, _frame.GetResourceObservable("Active.Background"));
+            _frame.SizeChanged += (s, e) => UpdateCornerClip();
             _window.Content = _frame;
+        }
+
+        private Panel MakeResizeGrips()
+        {
+            var grips = new Panel
+            {
+                Margin = new Thickness(-1),
+                IsVisible = _window.CanResize && _window.WindowState == WindowState.Normal,
+            };
+
+            void Add(WindowEdge edge, StandardCursorType cursor, HorizontalAlignment horizontal,
+                VerticalAlignment vertical, double width, double height, Thickness margin)
+            {
+                var grip = new Border
+                {
+                    Width = width,
+                    Height = height,
+                    Margin = margin,
+                    HorizontalAlignment = horizontal,
+                    VerticalAlignment = vertical,
+                    Background = Brushes.Transparent,
+                    Cursor = new Cursor(cursor),
+                };
+                grip.PointerPressed += (s, e) =>
+                {
+                    if (!e.GetCurrentPoint(_window).Properties.IsLeftButtonPressed)
+                        return;
+                    _window.BeginResizeDrag(edge, e);
+                    e.Handled = true;
+                };
+                grips.Children.Add(grip);
+            }
+
+            Add(WindowEdge.West, StandardCursorType.LeftSide, HorizontalAlignment.Left,
+                VerticalAlignment.Stretch, 5, double.NaN, new Thickness(0));
+            Add(WindowEdge.East, StandardCursorType.RightSide, HorizontalAlignment.Right,
+                VerticalAlignment.Stretch, 5, double.NaN, new Thickness(0));
+            Add(WindowEdge.North, StandardCursorType.TopSide, HorizontalAlignment.Stretch,
+                VerticalAlignment.Top, double.NaN, 4, new Thickness(0, 0, 119, 0));
+            Add(WindowEdge.South, StandardCursorType.BottomSide, HorizontalAlignment.Stretch,
+                VerticalAlignment.Bottom, double.NaN, 5, new Thickness(0));
+            Add(WindowEdge.NorthWest, StandardCursorType.TopLeftCorner, HorizontalAlignment.Left,
+                VerticalAlignment.Top, 6, 6, new Thickness(0));
+            Add(WindowEdge.NorthEast, StandardCursorType.TopRightCorner, HorizontalAlignment.Right,
+                VerticalAlignment.Top, 6, 6, new Thickness(0));
+            Add(WindowEdge.SouthWest, StandardCursorType.BottomLeftCorner, HorizontalAlignment.Left,
+                VerticalAlignment.Bottom, 8, 8, new Thickness(0));
+            Add(WindowEdge.SouthEast, StandardCursorType.BottomRightCorner, HorizontalAlignment.Right,
+                VerticalAlignment.Bottom, 8, 8, new Thickness(0));
+
+            return grips;
         }
 
         private void BuildTitleBar()
@@ -119,7 +173,7 @@ namespace Skymu.Avalonia
             // left side, icon + title
             _icon = new Image
             {
-                Margin = new Thickness(10, 0, 0, 0),
+                Margin = new Thickness(4, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
                 Source = ImageHelper.Load("Universal/brand_logo-window-frame.png"),
             };
@@ -139,13 +193,13 @@ namespace Skymu.Avalonia
                 FontSize = 13,
                 FontWeight = FontWeight.Bold,
                 ZIndex = 2,
+                Margin = new Thickness(0, 0, 0, 2),
                 Text = _window.Title,
             };
             _title.Bind(TextBlock.ForegroundProperty, _title.GetResourceObservable("Text.HighContrast"));
 
             var left = new StackPanel
             {
-                Margin = new Thickness(ContentSideInset - 6, ContentTopInset - 1, 0, 0),
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Left,
             };
@@ -160,24 +214,45 @@ namespace Skymu.Avalonia
             _close = MakeButton("close", 42, () => _window.Close());
             _maximize.Source = _imgMaximize;
 
-            var buttons = new StackPanel
+            _buttons = new StackPanel
             {
+                HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, ContentTopInset, ContentSideInset, 0),
                 Orientation = Orientation.Horizontal,
             };
-            buttons.Children.Add(_split);
-            buttons.Children.Add(_minimize);
-            buttons.Children.Add(_maximize);
-            buttons.Children.Add(_close);
-            Grid.SetColumn(buttons, 1);
+            _buttons.Children.Add(_split);
+            _buttons.Children.Add(_minimize);
+            _buttons.Children.Add(_maximize);
+            _buttons.Children.Add(_close);
+            Grid.SetColumn(_buttons, 1);
 
             _titleBar.Children.Add(left);
-            _titleBar.Children.Add(buttons);
+            _titleBar.Children.Add(_buttons);
+
+            _leftCorner = MakeCornerPixel(HorizontalAlignment.Left);
+            _rightCorner = MakeCornerPixel(HorizontalAlignment.Right);
+            _titleBar.Children.Add(_leftCorner);
+            _titleBar.Children.Add(_rightCorner);
 
             _clickable.AddRange(new Control[] { _icon, _split, _minimize, _maximize, _close });
 
             // first child so it sits behind WindowArea, same as it did in the AXAML .
             _frameArea.Children.Insert(0, _titleBar);
+        }
+
+        private Border MakeCornerPixel(HorizontalAlignment alignment)
+        {
+            var pixel = new Border
+            {
+                Width = 1,
+                Height = 1,
+                HorizontalAlignment = alignment,
+                VerticalAlignment = VerticalAlignment.Top,
+                IsHitTestVisible = false,
+                Background = GetBrush("Active.Border"),
+            };
+            Grid.SetColumnSpan(pixel, 2);
+            return pixel;
         }
 
         private SliceControl MakeButton(string name, double width, Action onClick)
@@ -260,7 +335,14 @@ namespace Skymu.Avalonia
             bool maximized = _window.WindowState == WindowState.Maximized;
 
             // square corners when maximized, round ones against the screen edge look weird .
-            _frame.CornerRadius = maximized ? new CornerRadius(0) : RoundedCorners;
+            UpdateCornerClip();
+            _grips.IsVisible = _window.CanResize && _window.WindowState == WindowState.Normal;
+            _leftCorner.IsVisible = _rightCorner.IsVisible = !maximized;
+            _frame.BorderThickness = new Thickness(maximized ? 0 : 1);
+            _buttons.Margin = maximized
+                ? new Thickness(0, 0, 9, 0)
+                : new Thickness(0, ContentTopInset, ContentSideInset, 0);
+            _icon.Margin = new Thickness(maximized ? 5 : 4, 0, 0, 0);
 
             if (_originalWindowAreaMargin.Top == 0)
                 return;
@@ -269,11 +351,7 @@ namespace Skymu.Avalonia
             {
                 _maximize.Source = _imgRestore;
                 _frameArea.Margin = new Thickness(0, 5, 0, 0);
-                _windowArea.Margin = new Thickness(
-                    _originalWindowAreaMargin.Left,
-                    _originalWindowAreaMargin.Top - 4,
-                    _originalWindowAreaMargin.Right,
-                    _originalWindowAreaMargin.Bottom);
+                _windowArea.Margin = new Thickness(4, 21, 4, 4);
             }
             else
             {
@@ -283,8 +361,29 @@ namespace Skymu.Avalonia
             }
         }
 
+        private void UpdateCornerClip()
+        {
+            if (_window.WindowState == WindowState.Maximized)
+            {
+                _frame.Clip = null;
+                return;
+            }
+
+            double w = _frame.Bounds.Width;
+            double h = _frame.Bounds.Height;
+            _frame.Clip = new PolylineGeometry(new[]
+            {
+                new Point(2, 0), new Point(w - 2, 0), new Point(w - 2, 1), new Point(w - 1, 1),
+                new Point(w - 1, 2), new Point(w, 2), new Point(w, h), new Point(0, h),
+                new Point(0, 2), new Point(1, 2), new Point(1, 1), new Point(2, 1),
+            }, true);
+        }
+
         private void ApplyActiveState(bool active)
         {
+            _frame.BorderBrush = _leftCorner.Background = _rightCorner.Background =
+                active ? GetBrush("Active.Border") : GetBrush("Inactive.Border");
+
             foreach (var b in new[] { _close, _minimize, _maximize, _split })
                 b.DefaultIndex = active ? 0 : 3;
 

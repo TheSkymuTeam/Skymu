@@ -18,20 +18,20 @@
 
     <Styles.Resources>
         <ResourceDictionary>
-            <!-- ================= THEME INFORMATION ================= -->
+            <!--  ================= THEME INFORMATION =================  -->
 
-        <sys:String x:Key="Theme.Name">Skype UWP Dark</sys:String>
+            <sys:String x:Key="Theme.Name">Skype UWP Dark</sys:String>
             <sys:String x:Key="Theme.Author">Skype, OmegaAOL, Xaero</sys:String>
             <sys:String x:Key="Theme.Description">Color theme of the dark mode that was used in the UWP version of Skype</sys:String>
             <sys:Int32 x:Key="Theme.Version">1</sys:Int32>
             <sys:Boolean x:Key="Theme.IsDarkTheme">true</sys:Boolean>
 
-            <!-- ================= WINDOW CHROME ================= -->
+            <!--  ================= WINDOW CHROME =================  -->
 
             <LinearGradientBrush x:Key="Active.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Offset="0.0" Color="#FF007AAA" />
-                <GradientStop Offset="0.0634" Color="#FF009ACC" />
-                <GradientStop Offset="0.0667" Color="#FF007AAA" />
+                <GradientStop Offset="0.0208" Color="#FF007AAA" />
+                <GradientStop Offset="0.0625" Color="#FF009ACC" />
+                <GradientStop Offset="0.8125" Color="#FF007AAA" />
                 <GradientStop Offset="1.0" Color="#FF005F88" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="Active.Window" StartPoint="0%,0%" EndPoint="0%,100%">
@@ -40,11 +40,12 @@
             </LinearGradientBrush>
             <SolidColorBrush x:Key="Active.Menubar" Color="#FF021420" />
             <SolidColorBrush x:Key="Active.Background" Color="#FF021420" />
+            <SolidColorBrush x:Key="Active.Border" Color="#0F5C87" />
 
             <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Offset="0.0" Color="#FF010E17" />
-                <GradientStop Offset="0.0634" Color="#FF021420" />
-                <GradientStop Offset="0.0667" Color="#FF010E17" />
+                <GradientStop Offset="0.0208" Color="#FF010E17" />
+                <GradientStop Offset="0.0625" Color="#FF021420" />
+                <GradientStop Offset="0.8125" Color="#FF010E17" />
                 <GradientStop Offset="1.0" Color="#FF010B12" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="Inactive.Window" StartPoint="0%,0%" EndPoint="0%,100%">
@@ -53,8 +54,9 @@
             </LinearGradientBrush>
             <SolidColorBrush x:Key="Inactive.Menubar" Color="#FF010E17" />
             <SolidColorBrush x:Key="Inactive.Background" Color="#FF010E17" />
+            <SolidColorBrush x:Key="Inactive.Border" Color="#123B52" />
 
-            <!-- ================= STANDARD COLORS AND TEXT ================= -->
+            <!--  ================= STANDARD COLORS AND TEXT =================  -->
 
             <SolidColorBrush x:Key="Background" Color="#FF021420" />
             <SolidColorBrush x:Key="Separator" Color="#FF00AFF0" />
@@ -72,15 +74,15 @@
             <SolidColorBrush x:Key="Text.Hyperlink" Color="#FF00AFF0" />
             <SolidColorBrush x:Key="Text.Highlight" Color="#FF18B6F1" />
 
-            <!-- ================= METRO INTERFACE ================= -->
+            <!--  ================= METRO INTERFACE =================  -->
 
             <SolidColorBrush x:Key="Metro.Text.Highlight" Color="#00AFF0" />
 
-            <!-- ================= STANDARD COLORS AND TEXT ================= -->
+            <!--  ================= STANDARD COLORS AND TEXT =================  -->
 
             <SolidColorBrush x:Key="Text.Message" Color="#FFFFFFFF" />
 
-            <!-- ================= METRO INTERFACE ================= -->
+            <!--  ================= METRO INTERFACE =================  -->
 
             <SolidColorBrush x:Key="Metro.Background" Color="#FF021728" />
             <SolidColorBrush x:Key="Metro.Background.Tinted" Color="#FF021420" />
@@ -97,7 +99,7 @@
             <SolidColorBrush x:Key="Metro.Text.MediumContrast" Color="#FF899299" />
             <SolidColorBrush x:Key="Metro.Text.LowContrast" Color="#FF899299" />
 
-            <!-- ================= MESSAGES AND NOTIFICATIONS ================= -->
+            <!--  ================= MESSAGES AND NOTIFICATIONS =================  -->
 
             <SolidColorBrush x:Key="Message.Author.Me" Color="#FF899299" />
             <SolidColorBrush x:Key="Message.Author.Other" Color="#FF00AFF0" />
@@ -114,7 +116,7 @@
             <SolidColorBrush x:Key="Message.Author.Forward" Color="#FF00CC88" />
             <SolidColorBrush x:Key="Message.Border" Color="#FF002D3E" />
 
-            <!-- ================= HOME SCREEN ================= -->
+            <!--  ================= HOME SCREEN =================  -->
 
             <LinearGradientBrush x:Key="Home.Banner.Background" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#042B42" />
@@ -129,7 +131,7 @@
             <SolidColorBrush x:Key="Home.MoodBox.Border" Color="#0A4A63" />
             <SolidColorBrush x:Key="Home.MoodBox.Text" Color="#6B7780" />
 
-            <!-- ================= PANELS AND CONTROLS ================= -->
+            <!--  ================= PANELS AND CONTROLS =================  -->
 
             <SolidColorBrush x:Key="Chatbar.Divider" Color="#FF00AFF0" />
             <SolidColorBrush x:Key="Sidebar.Header" Color="#FF021420" />
@@ -143,27 +145,27 @@
             <SolidColorBrush x:Key="Settings.ActiveTab" Color="#FF00AFF0" />
             <SolidColorBrush x:Key="Settings.ActiveTabText" Color="#FF899299" />
 
-            <!-- ================= WINDOW DECORATION ================= -->
+            <!--  ================= WINDOW DECORATION =================  -->
 
             <LinearGradientBrush x:Key="Strip.Background" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Offset="0" Color="#FF021E2E" />
                 <GradientStop Offset="1" Color="#FF011520" />
             </LinearGradientBrush>
 
-            <!-- ================= METRO INTERFACE ================= -->
+            <!--  ================= METRO INTERFACE =================  -->
 
             <SolidColorBrush x:Key="Metro.Strip.Background" Color="#FF021E2E" />
 
-            <!-- ================= PANELS AND CONTROLS ================= -->
+            <!--  ================= PANELS AND CONTROLS =================  -->
 
             <Color x:Key="Avatar.Shadow">#80000000</Color>
 
-            <!-- ================= WINDOW DECORATION ================= -->
+            <!--  ================= WINDOW DECORATION =================  -->
 
             <Color x:Key="WindowFrame.Button.Close.Glow">#FF0000</Color>
             <Color x:Key="WindowFrame.Button.Generic.Glow">#00AFF0</Color>
 
-            <!-- ================= HIGHLIGHTING ================= -->
+            <!--  ================= HIGHLIGHTING =================  -->
 
             <LinearGradientBrush x:Key="Highlighter" StartPoint="0,0" EndPoint="0,1">
                 <GradientStop Offset="0" Color="#4A4A2E" />

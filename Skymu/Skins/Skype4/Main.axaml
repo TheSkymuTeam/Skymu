@@ -57,17 +57,18 @@
         <Style Selector="controls|SliceControl.addButtonStyle:pointerover">
             <Setter Property="TextColor" Value="#0099ff" />
         </Style>
+        <Style Selector="Border#ContentFrame">
+            <Setter Property="BorderThickness" Value="4" />
+        </Style>
+        <Style Selector=".BasicFrame Border#ContentFrame">
+            <Setter Property="BorderThickness" Value="2,3,2,2" />
+        </Style>
     </Window.Styles>
     <Window.Resources>
-
-
-
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
             </ResourceDictionary.MergedDictionaries>
-
-
             <!--  CONTACT ITEM TEMPLATE START  -->
             <!--  shared style for both targeted templates  -->
             <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
@@ -880,7 +881,7 @@
                     x:Name="ContentBgBottom"
                     Grid.Row="1"
                     Fill="{DynamicResource Active.Background}" />
-                <Border Grid.RowSpan="2" BorderThickness="4">
+                <Border x:Name="ContentFrame" Grid.RowSpan="2">
                     <Grid>
                         <ContentControl x:Name="FillWindowHost" />
                         <Grid x:Name="ContentArea">

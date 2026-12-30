@@ -53,6 +53,7 @@
             </DrawingBrush>
             <SolidColorBrush x:Key="Active.Menubar" Color="#10141F" />
             <SolidColorBrush x:Key="Active.Background" Color="#090B12" />
+            <SolidColorBrush x:Key="Active.Border" Color="#2E6F86" />
 
             <LinearGradientBrush x:Key="Inactive.Titlebar" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Offset="0.0" Color="#FF1B2236" />
@@ -74,6 +75,7 @@
             </DrawingBrush>
             <SolidColorBrush x:Key="Inactive.Menubar" Color="#0D1018" />
             <SolidColorBrush x:Key="Inactive.Background" Color="#0B0D14" />
+            <SolidColorBrush x:Key="Inactive.Border" Color="#2A3448" />
 
             <!--  ================= STANDARD COLORS AND TEXT =================  -->
 
