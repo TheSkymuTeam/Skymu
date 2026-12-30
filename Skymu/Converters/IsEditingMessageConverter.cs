@@ -9,79 +9,77 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Avalonia;
-using Avalonia.Data.Converters;
-using Avalonia.Media;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Avalonia;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
 using Yggdrasil.Models;
 
 namespace Skymu.Converters
 {
-    public class IsEditingMessageConverter : IMultiValueConverter
-    {
-        public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (values == null || values.Count < 1)
-                return null;
+	public class IsEditingMessageConverter : IMultiValueConverter
+	{
+		public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
+		{
+			if (values == null || values.Count < 1)
+				return null;
 
-            if (values[0] is not Message message)
-                return null;
+			if (values[0] is not Message message)
+				return null;
 
-            Message editTarget = null;
-            if (values.Count >= 2 && values[1] is Message m)
-                editTarget = m;
-            else
-                editTarget = Universal.ActiveViewModel?.EditTarget;
+			Message editTarget = null;
+			if (values.Count >= 2 && values[1] is Message m)
+				editTarget = m;
+			else
+				editTarget = Universal.ActiveViewModel?.EditTarget;
 
-            Message replyTarget = null;
-            if (values.Count >= 3 && values[2] is Message r)
-                replyTarget = r;
-            else
-                replyTarget = Universal.ActiveViewModel?.ReplyTarget;
+			Message replyTarget = null;
+			if (values.Count >= 3 && values[2] is Message r)
+				replyTarget = r;
+			else
+				replyTarget = Universal.ActiveViewModel?.ReplyTarget;
 
-            bool editing =
-                Matches(editTarget, message)
-                || Matches(replyTarget, message)
-                || Matches(Universal.ActiveViewModel?.FlashTarget, message);
+			bool editing =
+				Matches(editTarget, message) || Matches(replyTarget, message) || Matches(Universal.ActiveViewModel?.FlashTarget, message);
 
-            if (!editing)
-                return null;
+			if (!editing)
+				return null;
 
-            return GetHighlighter();
-        }
+			return GetHighlighter();
+		}
 
-        private static bool Matches(Message target, Message message)
-        {
-            if (target == null || message == null)
-                return false;
+		private static bool Matches(Message target, Message message)
+		{
+			if (target == null || message == null)
+				return false;
 
-            return ReferenceEquals(target, message)
-                || (target.Identifier != null && target.Identifier == message.Identifier);
-        }
+			return ReferenceEquals(target, message) || (target.Identifier != null && target.Identifier == message.Identifier);
+		}
 
-        private static IBrush GetHighlighter()
-        {
-            try
-            {
-                if (Application.Current != null
-                    && Application.Current.TryGetResource("Highlighter", Application.Current.ActualThemeVariant, out var res)
-                    && res is IBrush brush)
-                    return brush;
+		private static IBrush GetHighlighter()
+		{
+			try
+			{
+				if (
+					Application.Current != null
+					&& Application.Current.TryGetResource("Highlighter", Application.Current.ActualThemeVariant, out var res)
+					&& res is IBrush brush
+				)
+					return brush;
 
-                if (Application.Current != null
-                    && Application.Current.TryGetResource("Highlighter", null, out var res2))
-                {
-                    if (res2 is IBrush b2) return b2;
-                    if (res2 is Color c) return new SolidColorBrush(c);
-                }
-            }
-            catch
-            {
-            }
+				if (Application.Current != null && Application.Current.TryGetResource("Highlighter", null, out var res2))
+				{
+					if (res2 is IBrush b2)
+						return b2;
+					if (res2 is Color c)
+						return new SolidColorBrush(c);
+				}
+			}
+			catch { }
 
-            return new SolidColorBrush(Color.Parse("#FEFF9C"));
-        }
-    }
+			return new SolidColorBrush(Color.Parse("#FEFF9C"));
+		}
+	}
 }

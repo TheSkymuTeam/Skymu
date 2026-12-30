@@ -31,7 +31,6 @@
     Topmost="True"
     TransparencyLevelHint="Transparent">
     <Window.Resources>
-
         <converters:AssetLoader x:Key="AssetLoader" />
     </Window.Resources>
     <Grid>

@@ -16,51 +16,49 @@ using Xunit;
 
 namespace Skytest.Utilities
 {
-    public class PlatformInformationTests
-    {
-        [Fact]
-        public void UniversalPlatform_IsPopulated()
-        {
-            Assert.NotNull(Universal.Platform);
-            Assert.NotEqual(OS.Unknown, Universal.Platform.OS);
-            Assert.False(string.IsNullOrWhiteSpace(Universal.Platform.OSDisplayName));
-        }
+	public class PlatformInformationTests
+	{
+		[Fact]
+		public void UniversalPlatform_IsPopulated()
+		{
+			Assert.NotNull(Universal.Platform);
+			Assert.NotEqual(OS.Unknown, Universal.Platform.OS);
+			Assert.False(string.IsNullOrWhiteSpace(Universal.Platform.OSDisplayName));
+		}
 
-        [Fact]
-        public void UniversalPlatform_MatchesCurrentOs()
-        {
-            var expected = OperatingSystem.IsWindows()
-                ? OS.Windows
-                : OperatingSystem.IsLinux()
-                    ? OS.Linux
-                    : OperatingSystem.IsMacOS()
-                        ? OS.MacOS
-                        : OS.Unknown;
-            Assert.Equal(expected, Universal.Platform.OS);
-        }
+		[Fact]
+		public void UniversalPlatform_MatchesCurrentOs()
+		{
+			var expected =
+				OperatingSystem.IsWindows() ? OS.Windows
+				: OperatingSystem.IsLinux() ? OS.Linux
+				: OperatingSystem.IsMacOS() ? OS.MacOS
+				: OS.Unknown;
+			Assert.Equal(expected, Universal.Platform.OS);
+		}
 
-        [Fact]
-        public void UniversalPlatform_ReportsDotNetVersion()
-        {
-            Assert.True(Universal.Platform.NetVersion > 0);
-        }
+		[Fact]
+		public void UniversalPlatform_ReportsDotNetVersion()
+		{
+			Assert.True(Universal.Platform.NetVersion > 0);
+		}
 
-        [Fact]
-        public void UniversalPlatformStr_MatchesDisplayName()
-        {
-            Assert.Equal(Universal.Platform.OSDisplayName, Universal.PlatformStr);
-        }
+		[Fact]
+		public void UniversalPlatformStr_MatchesDisplayName()
+		{
+			Assert.Equal(Universal.Platform.OSDisplayName, Universal.PlatformStr);
+		}
 
-        [Fact]
-        public void Platform_Constructor_PreservesValues()
-        {
-            var platform = new Platform(OS.Windows, "Test", 10.0, DisplayServer.X11, 8, true);
-            Assert.Equal(OS.Windows, platform.OS);
-            Assert.Equal("Test", platform.OSDisplayName);
-            Assert.Equal(10.0, platform.NTVersion);
-            Assert.Equal(DisplayServer.X11, platform.DisplayServer);
-            Assert.Equal(8, platform.NetVersion);
-            Assert.True(platform.DwmIsCompositionEnabled);
-        }
-    }
+		[Fact]
+		public void Platform_Constructor_PreservesValues()
+		{
+			var platform = new Platform(OS.Windows, "Test", 10.0, DisplayServer.X11, 8, true);
+			Assert.Equal(OS.Windows, platform.OS);
+			Assert.Equal("Test", platform.OSDisplayName);
+			Assert.Equal(10.0, platform.NTVersion);
+			Assert.Equal(DisplayServer.X11, platform.DisplayServer);
+			Assert.Equal(8, platform.NetVersion);
+			Assert.True(platform.DwmIsCompositionEnabled);
+		}
+	}
 }

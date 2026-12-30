@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -16,27 +16,22 @@ using Avalonia.Data.Converters;
 using Avalonia.Styling;
 using Skymu.Formatting;
 
-
 namespace Skymu.Converters
 {
-    public sealed class FormatFullTextConverter : IValueConverter
-    {
-        public ControlTheme ViewerStyle { get; set; }
+	public sealed class FormatFullTextConverter : IValueConverter
+	{
+		public ControlTheme ViewerStyle { get; set; }
 
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            var text = value as string;
-            if (text == null)
-                return AvaloniaProperty.UnsetValue;
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			var text = value as string;
+			if (text == null)
+				return AvaloniaProperty.UnsetValue;
 
-            return Formatter.Parse(text, false, ViewerStyle);
-        }
+			return Formatter.Parse(text, false, ViewerStyle);
+		}
 
-        public object ConvertBack(
-            object value,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        ) => throw new NotSupportedException();
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+			throw new NotSupportedException();
+	}
 }

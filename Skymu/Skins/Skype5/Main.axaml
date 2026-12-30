@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -70,7 +70,6 @@
                 <ResourceInclude Source="avares://Skymu/UIComponents/SharedTemplates.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-
             <!--  CONTACT ITEM TEMPLATE START  -->
             <!--  shared style for both targeted templates  -->
             <ControlTheme x:Key="ContactUsernameStyle" TargetType="TextBlock">
@@ -122,7 +121,6 @@
                 x:Key="SelectedToWhiteFromLow"
                 FalseBrushResourceKey="Text.LowContrast"
                 TrueBrush="White" />
-
 
             <!--  COMPACT RECENTS TEMPLATES START  -->
             <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type ui:DateHeaderItem}">
@@ -255,7 +253,6 @@
                             Text="{Binding UnreadCount}" />
                     </Border>
                 </Grid>
-
             </DataTemplate>
             <!--  COMPACT RECENTS TEMPLATES END  -->
         </ResourceDictionary>
@@ -1214,9 +1211,7 @@
                                             <TreeView.ItemsPanel>
                                                 <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </TreeView.ItemsPanel>
-
                                         </TreeView>
-
                                     </Grid>
                                 </Border>
 
@@ -1303,7 +1298,6 @@
                                         TextSize="11"
                                         Themeable="True" />
                                 </StackPanel>
-
                             </Grid>
                             <ContentControl
                                 x:Name="SelectedItemHolder"
@@ -1342,7 +1336,6 @@
                                 x:Name="ChatArea"
                                 Grid.Column="2"
                                 DataContext="{Binding SelectedItem, ElementName=ConversationList}">
-
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="32" />
                                     <RowDefinition
@@ -2199,6 +2192,3 @@
         </Grid>
     </Grid>
 </theming:MainWindowBase>
-
-
-

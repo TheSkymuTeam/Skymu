@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -27,7 +27,6 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <converters:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
         <converters:BoolInverterConverter x:Key="BoolInverterConverter" />
@@ -35,7 +34,6 @@
 
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <TextBlock
                     Padding="0,0,10,0"
@@ -93,7 +91,6 @@
                     Width="250"
                     SelectedValue="{Binding Path=[WindowChrome], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}"
                     SelectedValueBinding="{Binding Tag}">
-
                     <ComboBoxItem
                         Padding="6,0"
                         Content="Skype (Aero styled)"
@@ -284,7 +281,6 @@
                     </StackPanel>
                 </Grid>
             </StackPanel>
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

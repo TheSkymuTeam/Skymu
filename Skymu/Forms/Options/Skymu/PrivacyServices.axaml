@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -22,10 +22,8 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
@@ -58,9 +56,10 @@
                 HorizontalAlignment="Left"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
                 IsChecked="{Binding Path=[DisableSWS], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}">
-                <TextBlock Margin="2,0" TextWrapping="Wrap"><Run Text="Disable Skymu Web Services (warning: not recommended, doing this breaks features in the Skymu client!)" /></TextBlock>
+                <TextBlock Margin="2,0" TextWrapping="Wrap">
+                    <Run Text="Disable Skymu Web Services (warning: not recommended, doing this breaks features in the Skymu client!)" />
+                </TextBlock>
             </CheckBox>
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

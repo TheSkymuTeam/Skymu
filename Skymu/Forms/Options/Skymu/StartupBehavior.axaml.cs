@@ -13,11 +13,11 @@ using Avalonia.Controls;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class StartupBehavior : UserControl
-    {
-        public StartupBehavior()
-        {
-            InitializeComponent();
-        }
-    }
+	public partial class StartupBehavior : UserControl
+	{
+		public StartupBehavior()
+		{
+			InitializeComponent();
+		}
+	}
 }

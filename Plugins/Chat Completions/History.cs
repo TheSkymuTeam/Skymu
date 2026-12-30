@@ -14,98 +14,97 @@ using System.Collections.Generic;
 
 namespace ChatCompletions
 {
-    internal sealed class ChatTurn
-    {
-        public string Role { get; }   
-        public string Content { get; }
+	internal sealed class ChatTurn
+	{
+		public string Role { get; }
+		public string Content { get; }
 
-        public ChatTurn(string role, string content)
-        {
-            Role = role;
-            Content = content;
-        }
-    }
+		public ChatTurn(string role, string content)
+		{
+			Role = role;
+			Content = content;
+		}
+	}
 
-    internal sealed class History
-    {
-        private const int MaxTurnsPerConversation = 40;
+	internal sealed class History
+	{
+		private const int MaxTurnsPerConversation = 40;
 
-        private readonly ConcurrentDictionary<string, List<ChatTurn>> _byConversation =
-            new ConcurrentDictionary<string, List<ChatTurn>>();
+		private readonly ConcurrentDictionary<string, List<ChatTurn>> _byConversation = new ConcurrentDictionary<string, List<ChatTurn>>();
 
-        public void AddUserMessage(string conversationId, string text)
-        {
-            AddTurn(conversationId, new ChatTurn("user", text));
-        }
+		public void AddUserMessage(string conversationId, string text)
+		{
+			AddTurn(conversationId, new ChatTurn("user", text));
+		}
 
-        public void AddAssistantMessage(string conversationId, string text)
-        {
-            AddTurn(conversationId, new ChatTurn("assistant", text));
-        }
+		public void AddAssistantMessage(string conversationId, string text)
+		{
+			AddTurn(conversationId, new ChatTurn("assistant", text));
+		}
 
-        // removes the most recently added turn
-        public void RemoveLastAssistantMessage(string conversationId)
-        {
-            var list = GetList(conversationId);
-            lock (list)
-            {
-                for (int i = list.Count - 1; i >= 0; i--)
-                {
-                    if (list[i].Role == "assistant")
-                    {
-                        list.RemoveAt(i);
-                        return;
-                    }
-                }
-            }
-        }
+		// removes the most recently added turn
+		public void RemoveLastAssistantMessage(string conversationId)
+		{
+			var list = GetList(conversationId);
+			lock (list)
+			{
+				for (int i = list.Count - 1; i >= 0; i--)
+				{
+					if (list[i].Role == "assistant")
+					{
+						list.RemoveAt(i);
+						return;
+					}
+				}
+			}
+		}
 
-        public IReadOnlyList<ChatTurn> GetHistory(string conversationId)
-        {
-            var list = GetList(conversationId);
-            lock (list)
-            {
-                return new List<ChatTurn>(list);
-            }
-        }
+		public IReadOnlyList<ChatTurn> GetHistory(string conversationId)
+		{
+			var list = GetList(conversationId);
+			lock (list)
+			{
+				return new List<ChatTurn>(list);
+			}
+		}
 
-        public void Clear(string conversationId)
-        {
-            if (_byConversation.TryRemove(conversationId, out var list))
-            {
-                lock (list)
-                {
-                    list.Clear();
-                }
-            }
-        }
+		public void Clear(string conversationId)
+		{
+			if (_byConversation.TryRemove(conversationId, out var list))
+			{
+				lock (list)
+				{
+					list.Clear();
+				}
+			}
+		}
 
-        public void Clear()
-        {
-            foreach (var entry in _byConversation)
-            {
-                lock (entry.Value)
-                {
-                    entry.Value.Clear();
-                }
-            }
-            _byConversation.Clear();
-        }
+		public void Clear()
+		{
+			foreach (var entry in _byConversation)
+			{
+				lock (entry.Value)
+				{
+					entry.Value.Clear();
+				}
+			}
+			_byConversation.Clear();
+		}
 
-        private void AddTurn(string conversationId, ChatTurn turn)
-        {
-            var list = GetList(conversationId);
-            lock (list)
-            {
-                list.Add(turn);
-                if (list.Count > MaxTurnsPerConversation)
-                    list.RemoveRange(0, list.Count - MaxTurnsPerConversation);
-            }
-        }
+		private void AddTurn(string conversationId, ChatTurn turn)
+		{
+			var list = GetList(conversationId);
+			lock (list)
+			{
+				list.Add(turn);
+				if (list.Count > MaxTurnsPerConversation)
+					list.RemoveRange(0, list.Count - MaxTurnsPerConversation);
+			}
+		}
 
-        private List<ChatTurn> GetList(string conversationId)
-        {
-            return _byConversation.GetOrAdd(conversationId, _ => new List<ChatTurn>());
-        }
-    }
+		private List<ChatTurn> GetList(string conversationId)
+		{
+			return _byConversation.GetOrAdd(conversationId, _ => new List<ChatTurn>());
+		}
+	}
 }

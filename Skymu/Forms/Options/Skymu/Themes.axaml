@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -23,7 +23,6 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <!--  fallback radio template  -->
         <ControlTemplate x:Key="PushLikeTemplate" TargetType="RadioButton">
@@ -116,7 +115,6 @@
 
         <!--  row buttons  -->
 
-
         <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="6" />
         </Style>
@@ -124,7 +122,6 @@
 
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <!--  eras heading, toggle right  -->
             <Grid Margin="0,0,0,5" ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Vertical">
@@ -251,7 +248,6 @@
                         SelectionChanged="ColorList_SelectionChanged" />
                 </Border>
             </StackPanel>
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

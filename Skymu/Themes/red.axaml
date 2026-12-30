@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -15,7 +15,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-
     <Styles.Resources>
         <ResourceDictionary>
             <!--  ================= THEME INFORMATION =================  -->
@@ -178,5 +177,4 @@
             </LinearGradientBrush>
         </ResourceDictionary>
     </Styles.Resources>
-
 </Styles>

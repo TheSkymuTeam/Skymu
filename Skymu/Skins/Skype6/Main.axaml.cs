@@ -9,277 +9,269 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Avalonia.Threading;
-using Skymu.Forms;
-using Skymu.UI;
-using Skymu.Audio.Sounds;
-using Skymu.Managers.Themes;
-using Skymu.WebServices;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Layout;
-using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls;
-using Skymu.Controls;
-using Skymu.ViewModels;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Skymu.Audio.Sounds;
+using Skymu.Controls;
+using Skymu.Forms;
+using Skymu.Managers.Themes;
+using Skymu.UI;
+using Skymu.ViewModels;
+using Skymu.WebServices;
 using Yggdrasil;
 using Yggdrasil.Models;
 
 namespace Skymu.Skype6
 {
-    public partial class Main : MainWindowBase
-    {
-        #region Variables
+	public partial class Main : MainWindowBase
+	{
+		#region Variables
 
-        // Constants
-        private const string VONAGE = "Hahahahaha... nice try. Get a damn Vonage.";
-        private const string VONAGE_CONTACT = "This plugin does not support adding contacts.";
-        private const string VONAGE_CAPTION = "Can't you just use your smartphone?";
-        private const string MSG_SEND_ERR = "Error sending message.";
+		// Constants
+		private const string VONAGE = "Hahahahaha... nice try. Get a damn Vonage.";
+		private const string VONAGE_CONTACT = "This plugin does not support adding contacts.";
+		private const string VONAGE_CAPTION = "Can't you just use your smartphone?";
+		private const string MSG_SEND_ERR = "Error sending message.";
 
-        private SliceControl _currentTab;
+		private SliceControl _currentTab;
 
-        private readonly Bitmap contactsBtnImage = ImageHelper.Load("Themeable/main_contacts.png");
-        private readonly Bitmap recentsBtnImage = ImageHelper.Load("Themeable/main_recents.png");
-        private readonly Bitmap sidebarBtnEmpty = ImageHelper.Load("Themeable/main_empty.png");
+		private readonly Bitmap contactsBtnImage = ImageHelper.Load("Themeable/main_contacts.png");
+		private readonly Bitmap recentsBtnImage = ImageHelper.Load("Themeable/main_recents.png");
+		private readonly Bitmap sidebarBtnEmpty = ImageHelper.Load("Themeable/main_empty.png");
 
-        #endregion
+		#endregion
 
 
-        #region Home and Chat window switching
+		#region Home and Chat window switching
 
-        protected override void ShowHomeView()
-        {
-            ToggleStatusBoxSelection(true);
+		protected override void ShowHomeView()
+		{
+			ToggleStatusBoxSelection(true);
 
-            Topbar.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"];
-            ChatProfileArea.IsVisible = false;
-            MessageWindow.IsVisible = false;
+			Topbar.Text = Universal.Lang["sZAPBUTTON_SKYPEHOME"];
+			ChatProfileArea.IsVisible = false;
+			MessageWindow.IsVisible = false;
 
-             HomeFrame.IsVisible = true;
-        }
+			HomeFrame.IsVisible = true;
+		}
 
-        protected override void ShowChatView()
-        {
-            ToggleStatusBoxSelection(false);
+		protected override void ShowChatView()
+		{
+			ToggleStatusBoxSelection(false);
 
-            ChatProfileArea.IsVisible = true;
-            MessageWindow.IsVisible = true;
-            HomeFrame.IsVisible = false;
-        }
+			ChatProfileArea.IsVisible = true;
+			MessageWindow.IsVisible = true;
+			HomeFrame.IsVisible = false;
+		}
 
-        private void ToggleStatusBoxSelection(bool selected)
-        {
-            HomeButton.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
-        }
+		private void ToggleStatusBoxSelection(bool selected)
+		{
+			HomeButton.SetState(selected ? ButtonVisualState.Pressed : ButtonVisualState.Default);
+		}
 
-        #endregion
+		#endregion
 
-        #region Sidebar tab selection and population
+		#region Sidebar tab selection and population
 
-        protected override void OnTabSelecting(SliceControl tab_to_select)
-        {
-            SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
-            _currentTab = tab_to_select;
-            AddContactGrid.IsVisible = false;
-            SidebarTabs.IsVisible = true;
-        }
+		protected override void OnTabSelecting(SliceControl tab_to_select)
+		{
+			SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
+			_currentTab = tab_to_select;
+			AddContactGrid.IsVisible = false;
+			SidebarTabs.IsVisible = true;
+		}
 
-        private void SelectSidebarTopRowButton(SliceControl to_select)
-        {
-            if (to_select == AddContactButton)
-                SetPlaceholder(SearchBox, Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"], true);
-            else
-                SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
-            foreach (var tab in new[] { HomeButton, AddContactButton })
-            {
-                if (tab == to_select)
-                    tab.SetState(ButtonVisualState.Pressed);
-                else
-                    tab.SetState(ButtonVisualState.Default);
-            }
-        }
+		private void SelectSidebarTopRowButton(SliceControl to_select)
+		{
+			if (to_select == AddContactButton)
+				SetPlaceholder(SearchBox, Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"], true);
+			else
+				SetPlaceholder(SearchBox, Universal.Lang["sCONTACT_QF_HINT"], true);
+			foreach (var tab in new[] { HomeButton, AddContactButton })
+			{
+				if (tab == to_select)
+					tab.SetState(ButtonVisualState.Pressed);
+				else
+					tab.SetState(ButtonVisualState.Default);
+			}
+		}
 
-        #endregion
+		#endregion
 
-        #region Resizing stuff
+		#region Resizing stuff
 
-        protected override void OnSidebarResized()
-        {
-            if (btnServers.IsVisible == false)
-            {
-                btnServers.Width = 0;
-                if (SidebarColumn.ActualWidth <= 185)
-                {
-                    btnContacts.Source = sidebarBtnEmpty;
-                    btnRecents.Source = sidebarBtnEmpty;
-                    btnContacts.TextLeftMargin = 5;
-                    btnRecents.TextLeftMargin = 5;
-                    SidebarTabs.ColumnDefinitions[0].MinWidth = 0;
-                    SidebarTabs.ColumnDefinitions[0].Width = new GridLength(69);
-                    btnContacts.MaxWidth = 69;
-                    btnContacts.HorizontalAlignment = HorizontalAlignment.Left;
-                    btnContacts.TextHorizontalAlignment = HorizontalAlignment.Center;
-                }
-                else
-                {
-                    btnContacts.Source = contactsBtnImage;
-                    btnRecents.Source = recentsBtnImage;
-                    btnContacts.TextLeftMargin = 31;
-                    btnRecents.TextLeftMargin = 31;
-                    SidebarTabs.ColumnDefinitions[0].MinWidth = 93;
-                    SidebarTabs.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-                    btnContacts.MaxWidth = double.MaxValue;
-                    btnContacts.HorizontalAlignment = HorizontalAlignment.Stretch;
-                    btnContacts.TextHorizontalAlignment = HorizontalAlignment.Left;
-                }
-            }
-        }
+		protected override void OnSidebarResized()
+		{
+			if (btnServers.IsVisible == false)
+			{
+				btnServers.Width = 0;
+				if (SidebarColumn.ActualWidth <= 185)
+				{
+					btnContacts.Source = sidebarBtnEmpty;
+					btnRecents.Source = sidebarBtnEmpty;
+					btnContacts.TextLeftMargin = 5;
+					btnRecents.TextLeftMargin = 5;
+					SidebarTabs.ColumnDefinitions[0].MinWidth = 0;
+					SidebarTabs.ColumnDefinitions[0].Width = new GridLength(69);
+					btnContacts.MaxWidth = 69;
+					btnContacts.HorizontalAlignment = HorizontalAlignment.Left;
+					btnContacts.TextHorizontalAlignment = HorizontalAlignment.Center;
+				}
+				else
+				{
+					btnContacts.Source = contactsBtnImage;
+					btnRecents.Source = recentsBtnImage;
+					btnContacts.TextLeftMargin = 31;
+					btnRecents.TextLeftMargin = 31;
+					SidebarTabs.ColumnDefinitions[0].MinWidth = 93;
+					SidebarTabs.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+					btnContacts.MaxWidth = double.MaxValue;
+					btnContacts.HorizontalAlignment = HorizontalAlignment.Stretch;
+					btnContacts.TextHorizontalAlignment = HorizontalAlignment.Left;
+				}
+			}
+		}
 
-        #endregion
+		#endregion
 
-        #region Event handlers
+		#region Event handlers
 
-        private void HomeButton_Click(object sender, PointerReleasedEventArgs e)
-        {
-            _ = SelectTab(_currentTab);
-            SetWindow(WindowType.Home);
-            SelectSidebarTopRowButton(HomeButton);
-        }
+		private void HomeButton_Click(object sender, PointerReleasedEventArgs e)
+		{
+			_ = SelectTab(_currentTab);
+			SetWindow(WindowType.Home);
+			SelectSidebarTopRowButton(HomeButton);
+		}
 
-        private async void AddContact_Close(object sender, PointerReleasedEventArgs e)
-        {
-            await SelectTab(_currentTab);
-            if (current_window == WindowType.Home)
-                SelectSidebarTopRowButton(HomeButton);
-            else
-            {
-                SelectSidebarTopRowButton(null);
-                foreach (object item in ConversationList.Items)
-                {
-                    if (
-                        item is Conversation
-                        && ((Metadata)item).Identifier == ((Metadata)SelectedContact).Identifier
-                    )
-                    {
-                        ConversationList.SelectedItem = item;
-                    }
-                }
-            }
-        }
+		private async void AddContact_Close(object sender, PointerReleasedEventArgs e)
+		{
+			await SelectTab(_currentTab);
+			if (current_window == WindowType.Home)
+				SelectSidebarTopRowButton(HomeButton);
+			else
+			{
+				SelectSidebarTopRowButton(null);
+				foreach (object item in ConversationList.Items)
+				{
+					if (item is Conversation && ((Metadata)item).Identifier == ((Metadata)SelectedContact).Identifier)
+					{
+						ConversationList.SelectedItem = item;
+					}
+				}
+			}
+		}
 
-        protected override void AddContact_Click(object sender, PointerReleasedEventArgs e)
-        {
-            if (!(Universal.Plugin is IListManagement))
-            {
-                AddContactButton.SetState(ButtonVisualState.Default);
-                Sounds.Play("CALL_ERROR1");
-                Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
-                return;
-            }
-            foreach (var tab in new[] { btnContacts, btnRecents, btnServers })
-                tab.SetState(ButtonVisualState.Default);
-            SidebarTabs.IsVisible = false;
-            ConversationList.IsVisible = false;
-            ServersList.IsVisible = false;
-            AddContactGrid.IsVisible = true;
-            SelectSidebarTopRowButton(AddContactButton);
-            SearchBox.Focus();
-        }
+		protected override void AddContact_Click(object sender, PointerReleasedEventArgs e)
+		{
+			if (!(Universal.Plugin is IListManagement))
+			{
+				AddContactButton.SetState(ButtonVisualState.Default);
+				Sounds.Play("CALL_ERROR1");
+				Universal.ShowMessage(VONAGE_CONTACT, VONAGE_CAPTION);
+				return;
+			}
+			foreach (var tab in new[] { btnContacts, btnRecents, btnServers })
+				tab.SetState(ButtonVisualState.Default);
+			SidebarTabs.IsVisible = false;
+			ConversationList.IsVisible = false;
+			ServersList.IsVisible = false;
+			AddContactGrid.IsVisible = true;
+			SelectSidebarTopRowButton(AddContactButton);
+			SearchBox.Focus();
+		}
 
-        protected override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
-        {
-            PseudoSearchBox.SetState(ButtonVisualState.Default);
-            SetPlaceholder(SearchBox,
-                AddContactGrid.IsVisible == true ?
-                Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"] :
-                Universal.Lang["sCONTACT_QF_HINT"],
-                true
-            );
-        }
+		protected override void SearchBox_Unfocused(object sender, RoutedEventArgs e)
+		{
+			PseudoSearchBox.SetState(ButtonVisualState.Default);
+			SetPlaceholder(
+				SearchBox,
+				AddContactGrid.IsVisible == true ? Universal.Lang["sADD_CONTACT_PANEL_SEARCH_HINT"] : Universal.Lang["sCONTACT_QF_HINT"],
+				true
+			);
+		}
 
-        protected override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
-        {
-            Sounds.Play("CALL_ERROR1");
-            Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
-        }
+		protected override void CallPhones_Click(object sender, PointerReleasedEventArgs e)
+		{
+			Sounds.Play("CALL_ERROR1");
+			Universal.ShowMessage(VONAGE, VONAGE_CAPTION);
+		}
 
-        protected override void UpdateMessageSendButtonState() { }
+		protected override void UpdateMessageSendButtonState() { }
 
-        #endregion
+		#endregion
 
-        #region Conversation
+		#region Conversation
 
-        protected override void OnConversationSelecting()
-        {
-            Topbar.Text = vmodel.SelectedConversation?.DisplayName;
-        }
+		protected override void OnConversationSelecting()
+		{
+			Topbar.Text = vmodel.SelectedConversation?.DisplayName;
+		}
 
-        #endregion
+		#endregion
 
-        #region Initialization and closing
+		#region Initialization and closing
 
-        protected override void ShowOwnName(string name)
-        {
-            StatusBox.Text = name;
-        }
+		protected override void ShowOwnName(string name)
+		{
+			StatusBox.Text = name;
+		}
 
-        protected override Task GenerateHome()
-        {
-            AttachHome(new Home(
-                Universal.CurrentUser,
-                vmodel.ContactList.Reverse().ToList(),
-                dm => vmodel.EnsureDirectMessageAvatarHydrated(dm)
-            ));
-            return Task.CompletedTask;
-        }
+		protected override Task GenerateHome()
+		{
+			AttachHome(
+				new Home(Universal.CurrentUser, vmodel.ContactList.Reverse().ToList(), dm => vmodel.EnsureDirectMessageAvatarHydrated(dm))
+			);
+			return Task.CompletedTask;
+		}
 
-        protected override void OnUserCountUpdated(string text)
-        {
-            GlobalUserCount.Text = text;
-        }
+		protected override void OnUserCountUpdated(string text)
+		{
+			GlobalUserCount.Text = text;
+		}
 
-        protected override void OnServersUnsupported()
-        {
-            SidebarTabs.ColumnDefinitions[0].MinWidth = 93;
-        }
+		protected override void OnServersUnsupported()
+		{
+			SidebarTabs.ColumnDefinitions[0].MinWidth = 93;
+		}
 
-        protected override void ShowLogin()
-        {
-            new Login().Show();
-        }
+		protected override void ShowLogin()
+		{
+			new Login().Show();
+		}
 
-        public Main(SkymuSession session)
-        {
+		public Main(SkymuSession session)
+		{
+			InitializeComponent();
+			InitializeMainWindow(session);
 
-            InitializeComponent();
-            InitializeMainWindow(session);
+			if (Universal.CallPlugin != null)
+			{
+				Universal.CallPlugin.IncomingCallTube += (sender, e) =>
+				{
+					Dispatcher.UIThread.Post(() =>
+					{
+						IncomingCall ic = new IncomingCall(e);
+						EventHandler handler = null;
+						handler = (s, args) =>
+						{
+							ic.Answered -= handler;
+							InitiateCall(e.Caller, true);
+						};
+						ic.Answered += handler;
+						ic.Show();
+					});
+				};
+			}
+		}
 
-            if (Universal.CallPlugin != null)
-            {
-                Universal.CallPlugin.IncomingCallTube += (sender, e) =>
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        IncomingCall ic = new IncomingCall(e);
-                        EventHandler handler = null;
-                        handler = (s, args) =>
-                        {
-                            ic.Answered -= handler;
-                            InitiateCall(e.Caller, true);
-                        };
-                        ic.Answered += handler;
-                        ic.Show();
-                    });
-                };
-            }
-        }
-
-        #endregion
-    }
-
+		#endregion
+	}
 }

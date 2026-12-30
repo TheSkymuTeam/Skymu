@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
 	<!-- Main thingy -->
 	<PropertyGroup>
 		<Configurations>Debug;Release</Configurations>
@@ -82,7 +81,10 @@
 		<ItemGroup>
 			<PluginFilesPub Include="..\Plugins\bin\**\*.*" />
 		</ItemGroup>
-		<Copy SourceFiles="@(PluginFilesPub)" DestinationFiles="@(PluginFilesPub->'$(PublishDir)Plugins\%(RecursiveDir)%(Filename)%(Extension)')" />
+		<Copy
+			SourceFiles="@(PluginFilesPub)"
+			DestinationFiles="@(PluginFilesPub->'$(PublishDir)Plugins\%(RecursiveDir)%(Filename)%(Extension)')"
+		/>
 	</Target>
 
 	<!-- Resource Handling -->
@@ -158,23 +160,21 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AvaloniaXaml Remove="Themes\CyberGelDark.axaml" />
-	  <AvaloniaXaml Remove="Themes\CyberGelLight.axaml" />
+		<AvaloniaXaml Remove="Themes\CyberGelDark.axaml" />
+		<AvaloniaXaml Remove="Themes\CyberGelLight.axaml" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Skins\Skype7\Assets\Universal\" />
-	  <Folder Include="Skins\Skype7\Assets\Themeable\" />
+		<Folder Include="Skins\Skype7\Assets\Universal\" />
+		<Folder Include="Skins\Skype7\Assets\Themeable\" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Content Update="Themes\CyberGelDark.axaml">
-	    <SubType>Designer</SubType>
-	  </Content>
-	  <Content Update="Themes\CyberGelLight.axaml">
-	    <SubType>Designer</SubType>
-	  </Content>
+		<Content Update="Themes\CyberGelDark.axaml">
+			<SubType>Designer</SubType>
+		</Content>
+		<Content Update="Themes\CyberGelLight.axaml">
+			<SubType>Designer</SubType>
+		</Content>
 	</ItemGroup>
-
-
 </Project>

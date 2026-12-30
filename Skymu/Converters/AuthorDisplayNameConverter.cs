@@ -9,50 +9,38 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Avalonia.Data.Converters;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Avalonia.Data.Converters;
 using Yggdrasil.Models;
 
 namespace Skymu.Converters
 {
-    public class AuthorDisplayNameConverter : IMultiValueConverter
-    {
-        public object Convert(
-            IList<object> values,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            User author = values != null && values.Count > 0 ? values[0] as User : null;
-            string displayName = author?.DisplayName;
+	public class AuthorDisplayNameConverter : IMultiValueConverter
+	{
+		public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
+		{
+			User author = values != null && values.Count > 0 ? values[0] as User : null;
+			string displayName = author?.DisplayName;
 
-            if (values == null || values.Count < 2 || !(values[1] is bool showNicknames) || !showNicknames)
-                return displayName;
+			if (values == null || values.Count < 2 || !(values[1] is bool showNicknames) || !showNicknames)
+				return displayName;
 
-            var viewModel = Universal.ActiveViewModel;
-            if (viewModel?.SelectedConversation is not ServerChannel channel || viewModel.ServerList == null)
-                return displayName;
+			var viewModel = Universal.ActiveViewModel;
+			if (viewModel?.SelectedConversation is not ServerChannel channel || viewModel.ServerList == null)
+				return displayName;
 
-            var server = viewModel.ServerList.FirstOrDefault(s => s.Identifier == channel.ParentServerID);
-            string nickname = server?.Members?.FirstOrDefault(
-                m => m.User?.Identifier == author?.Identifier
-            )?.Nickname;
+			var server = viewModel.ServerList.FirstOrDefault(s => s.Identifier == channel.ParentServerID);
+			string nickname = server?.Members?.FirstOrDefault(m => m.User?.Identifier == author?.Identifier)?.Nickname;
 
-            return string.IsNullOrEmpty(nickname) ? displayName : nickname;
-        }
+			return string.IsNullOrEmpty(nickname) ? displayName : nickname;
+		}
 
-        public object[] ConvertBack(
-            object value,
-            Type[] targetTypes,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            throw new NotSupportedException();
-        }
-    }
+		public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+		{
+			throw new NotSupportedException();
+		}
+	}
 }

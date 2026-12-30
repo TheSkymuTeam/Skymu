@@ -17,34 +17,34 @@ using Yggdrasil.Enumerations;
 
 namespace Skymu.Converters
 {
-    public class ChannelTypeLabelConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is ChannelType chan)
-            {
-                switch (chan)
-                {
-                    case ChannelType.Voice:
-                        return "Voice channel";
-                    case ChannelType.Forum:
-                        return "Forum";
-                    case ChannelType.Announcement:
-                        return "Announcement channel";
-                    case ChannelType.ReadOnly:
-                        return "Read-only channel";
-                    case ChannelType.NoAccess:
-                        return "You do not have access to this channel.";
-                    default:
-                        return "Text channel";
-                }
-            }
-            return "Text channel";
-        }
+	public class ChannelTypeLabelConverter : IValueConverter
+	{
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			if (value is ChannelType chan)
+			{
+				switch (chan)
+				{
+					case ChannelType.Voice:
+						return "Voice channel";
+					case ChannelType.Forum:
+						return "Forum";
+					case ChannelType.Announcement:
+						return "Announcement channel";
+					case ChannelType.ReadOnly:
+						return "Read-only channel";
+					case ChannelType.NoAccess:
+						return "You do not have access to this channel.";
+					default:
+						return "Text channel";
+				}
+			}
+			return "Text channel";
+		}
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            return BindingOperations.DoNothing;
-        }
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			return BindingOperations.DoNothing;
+		}
+	}
 }

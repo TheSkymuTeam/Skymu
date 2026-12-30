@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -84,7 +84,6 @@
                         Source="{Binding Converter={StaticResource AssetLoader}, Source='Assets/Universal/incoming_close.png'}"
                         Tag="NoDrag" />
                 </Grid>
-
             </Grid>
             <Rectangle Grid.Row="1" Fill="#DDDDDD" />
 

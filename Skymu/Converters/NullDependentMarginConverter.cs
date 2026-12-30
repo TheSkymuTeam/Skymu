@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -9,41 +9,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-
-
 using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
 
-
-
 namespace Skymu.Converters
 {
-    public class NullDependentMarginConverter : IValueConverter
-    {
-        public Thickness NotNullMargin { get; set; } = new Thickness(0, 5, 0, 0);
+	public class NullDependentMarginConverter : IValueConverter
+	{
+		public Thickness NotNullMargin { get; set; } = new Thickness(0, 5, 0, 0);
 
-        public Thickness NullMargin { get; set; } = new Thickness(0);
+		public Thickness NullMargin { get; set; } = new Thickness(0);
 
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is string s && String.IsNullOrEmpty(s))
-                return NullMargin;
-            else if (value == null)
-                return NullMargin;
-            else
-                return NotNullMargin;
-        }
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			if (value is string s && String.IsNullOrEmpty(s))
+				return NullMargin;
+			else if (value == null)
+				return NullMargin;
+			else
+				return NotNullMargin;
+		}
 
-        public object ConvertBack(
-            object value,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            throw new NotImplementedException();
-        }
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			throw new NotImplementedException();
+		}
+	}
 }

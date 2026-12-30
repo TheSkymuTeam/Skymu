@@ -9,173 +9,172 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Skymu.Controls;
 using Skymu.Forms;
 using Skymu.Managers.Settings;
 using Skymu.Managers.Themes;
-using System;
-using Avalonia;
-using Avalonia.Interactivity;
-using Avalonia.Controls;
-using Skymu.Controls;
 using Skymu.ViewModels;
-using Avalonia.Input;
 
 namespace Skymu.Skype4
 {
-    public partial class Main : MainWindowBase
-    {
-        protected override bool ResizesTabColumns => false;
+	public partial class Main : MainWindowBase
+	{
+		protected override bool ResizesTabColumns => false;
 
-        protected override CallScreen.LocationChangeEventArgs GetInitialCallLocation()
-        {
-            return initial_location;
-        }
+		protected override CallScreen.LocationChangeEventArgs GetInitialCallLocation()
+		{
+			return initial_location;
+		}
 
-        #region Home and Chat window switching
+		#region Home and Chat window switching
 
-        protected override void ShowHomeView()
-        {
-            Home.IsVisible = true;
-            ChatArea.IsVisible = false;
-        }
+		protected override void ShowHomeView()
+		{
+			Home.IsVisible = true;
+			ChatArea.IsVisible = false;
+		}
 
-        protected override void ShowChatView()
-        {
-            StatusHeader.SetState(ButtonVisualState.Default);
-            Home.IsVisible = false;
-            ChatArea.IsVisible = true;
-        }
+		protected override void ShowChatView()
+		{
+			StatusHeader.SetState(ButtonVisualState.Default);
+			Home.IsVisible = false;
+			ChatArea.IsVisible = true;
+		}
 
-        #endregion
+		#endregion
 
-        #region Sidebar tab selection and population
+		#region Sidebar tab selection and population
 
-        protected override void OnTabSelecting(SliceControl tab_to_select)
-        {
-            ConversationsHint.IsVisible = false;
-        }
+		protected override void OnTabSelecting(SliceControl tab_to_select)
+		{
+			ConversationsHint.IsVisible = false;
+		}
 
-        protected override void OnTabSelected(SliceControl tab_to_select)
-        {
-            switch (tab_to_select.Name)
-            {
-                case "btnServers":
-                    SplashHeader.Text = "Servers";
-                    SplashDescription.Text = "Find a community and connect with the world.";
-                    break;
-                case "btnContacts":
-                    SplashHeader.Text = Universal.Lang["sZAPBUTTON_CONTACTS"];
-                    SplashDescription.Text = "Choose a contact and start talking.";
-                    break;
-                case "btnRecents":
-                    SplashHeader.Text = "Conversations";
-                    SplashDescription.Text = "Choose a conversation to pick up again.";
-                    if (SettingsManager.InboxNoticeShown != true)
-                        ConversationsHint.IsVisible = true;
-                    break;
-            }
-        }
+		protected override void OnTabSelected(SliceControl tab_to_select)
+		{
+			switch (tab_to_select.Name)
+			{
+				case "btnServers":
+					SplashHeader.Text = "Servers";
+					SplashDescription.Text = "Find a community and connect with the world.";
+					break;
+				case "btnContacts":
+					SplashHeader.Text = Universal.Lang["sZAPBUTTON_CONTACTS"];
+					SplashDescription.Text = "Choose a contact and start talking.";
+					break;
+				case "btnRecents":
+					SplashHeader.Text = "Conversations";
+					SplashDescription.Text = "Choose a conversation to pick up again.";
+					if (SettingsManager.InboxNoticeShown != true)
+						ConversationsHint.IsVisible = true;
+					break;
+			}
+		}
 
-        #endregion
+		#endregion
 
-        #region Event handlers
+		#region Event handlers
 
-        private void SBNewBtn_Click(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            var menu = (ContextMenu)SBNewBtn.Resources["Menu"];
-            menu.PlacementTarget = SBNewBtn;
-            menu.Placement = PlacementMode.Bottom;
-            menu.Open();
-        }
+		private void SBNewBtn_Click(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			var menu = (ContextMenu)SBNewBtn.Resources["Menu"];
+			menu.PlacementTarget = SBNewBtn;
+			menu.Placement = PlacementMode.Bottom;
+			menu.Open();
+		}
 
-        private void NewMenuItemClick(object sender, RoutedEventArgs e)
-        {
-            string name = ((MenuItem)sender).Name.Substring(3);
-            switch (name)
-            {
-                case "contact":
-                    vmodel.ShowAddContactWindow();
-                    break;
-                case "group":
-                    Universal.NotImplemented("Creating group conversations");
-                    break;
-                case "import":
-                    Universal.NotImplemented("Importing contacts");
-                    break;
-            }
-        }
+		private void NewMenuItemClick(object sender, RoutedEventArgs e)
+		{
+			string name = ((MenuItem)sender).Name.Substring(3);
+			switch (name)
+			{
+				case "contact":
+					vmodel.ShowAddContactWindow();
+					break;
+				case "group":
+					Universal.NotImplemented("Creating group conversations");
+					break;
+				case "import":
+					Universal.NotImplemented("Importing contacts");
+					break;
+			}
+		}
 
-        private async void OnContactsLink(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            await SelectTab(btnContacts);
-        }
+		private async void OnContactsLink(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			await SelectTab(btnContacts);
+		}
 
-        private void CloseConversationHint(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            ConversationsHint.IsVisible = false;
-            SettingsManager.InboxNoticeShown = true;
-            SettingsManager.Save();
-        }
+		private void CloseConversationHint(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			ConversationsHint.IsVisible = false;
+			SettingsManager.InboxNoticeShown = true;
+			SettingsManager.Save();
+		}
 
-        private void Directory_Click(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            Universal.NotImplemented("Directory");
-        }
+		private void Directory_Click(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			Universal.NotImplemented("Directory");
+		}
 
-        #endregion
+		#endregion
 
-        #region Initialization and closing
+		#region Initialization and closing
 
-        protected override void ShowOwnName(string name)
-        {
-            StatusHeader.Text = name;
-        }
+		protected override void ShowOwnName(string name)
+		{
+			StatusHeader.Text = name;
+		}
 
-        protected override void ShowCreditText(string text)
-        {
-            SkypeCreditBox.Text = text;
-        }
+		protected override void ShowCreditText(string text)
+		{
+			SkypeCreditBox.Text = text;
+		}
 
-        protected override void ShowLogin()
-        {
-            new Login().Show();
-        }
+		protected override void ShowLogin()
+		{
+			new Login().Show();
+		}
 
-        public Main(SkymuSession session)
-        {
-            InitializeComponent();
-            InitializeMainWindow(session);
+		public Main(SkymuSession session)
+		{
+			InitializeComponent();
+			InitializeMainWindow(session);
 
-            if (Universal.CallPlugin != null)
-            {
-                Universal.CallPlugin.IncomingCallTube += (sender, e) =>
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        IncomingCall ic = new IncomingCall(e);
-                        EventHandler handler = null;
-                        handler = (s, args) =>
-                        {
-                            ic.Answered -= handler;
-                            InitiateCall(e.Caller, true);
-                        };
-                        ic.Answered += handler;
-                        ic.Show();
-                    });
-                };
-            }
-        }
+			if (Universal.CallPlugin != null)
+			{
+				Universal.CallPlugin.IncomingCallTube += (sender, e) =>
+				{
+					Dispatcher.UIThread.Post(() =>
+					{
+						IncomingCall ic = new IncomingCall(e);
+						EventHandler handler = null;
+						handler = (s, args) =>
+						{
+							ic.Answered -= handler;
+							InitiateCall(e.Caller, true);
+						};
+						ic.Answered += handler;
+						ic.Show();
+					});
+				};
+			}
+		}
 
-        #endregion
-    }
-
+		#endregion
+	}
 }

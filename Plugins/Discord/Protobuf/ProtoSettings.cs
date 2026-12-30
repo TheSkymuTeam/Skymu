@@ -9,65 +9,68 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Discord.Networking;
-using DiscordProtos.DiscordUsers.V1;
-using Google.Protobuf;
 using System;
 using System.Diagnostics;
 using System.Net.Http;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Discord.Networking;
+using DiscordProtos.DiscordUsers.V1;
+using Google.Protobuf;
 
 namespace Discord.Protobuf
 {
-    class ProtoSettings
-    {
-        private string DscToken;
-        // The API instance used by Skymu
-        internal static readonly DiscordClient api = new DiscordClient();
-        // The generated class from Google's Protobuf
-        public PreloadedUserSettings _proto;
-        // Endpoints necessary fetching and setting Proto settings
-        private const string USERS_ME = "users/@me";
-        private const string PROTO_ENDPOINT = USERS_ME + "/settings-proto/1";
+	class ProtoSettings
+	{
+		private string DscToken;
 
-        public ProtoSettings(string token)
-        {
-            DscToken = token;
-        }
+		// The API instance used by Skymu
+		internal static readonly DiscordClient api = new DiscordClient();
 
-        internal async Task<PreloadedUserSettings> FetchProtoSettings()
-        {
-            string currentProto = await api.Send(PROTO_ENDPOINT, HttpMethod.Get, DscToken, null, null, null).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(currentProto))
-                return new PreloadedUserSettings();
+		// The generated class from Google's Protobuf
+		public PreloadedUserSettings _proto;
 
-            // Parse the Proto sent to us from Discord and decode it later
-            var encJson = JsonNode.Parse(currentProto)?.AsObject();
-            string protoBase = encJson?["settings"]?.GetValue<string>();
+		// Endpoints necessary fetching and setting Proto settings
+		private const string USERS_ME = "users/@me";
+		private const string PROTO_ENDPOINT = USERS_ME + "/settings-proto/1";
 
-            if (string.IsNullOrWhiteSpace(protoBase))
-                return new PreloadedUserSettings();
+		public ProtoSettings(string token)
+		{
+			DscToken = token;
+		}
 
-            // Decode the Proto settings for the client to read
-            byte[] bytes = Convert.FromBase64String(protoBase);
-            return PreloadedUserSettings.Parser.ParseFrom(bytes);
-        }
+		internal async Task<PreloadedUserSettings> FetchProtoSettings()
+		{
+			string currentProto = await api.Send(PROTO_ENDPOINT, HttpMethod.Get, DscToken, null, null, null).ConfigureAwait(false);
+			if (string.IsNullOrWhiteSpace(currentProto))
+				return new PreloadedUserSettings();
 
-        internal async Task<bool> UpdateProtoSettings(PreloadedUserSettings settings)
-        {
-            // Encodes the new Proto settings into the Discord format
-            byte[] updatedBytes = settings.ToByteArray();
-            string updatedBase = Convert.ToBase64String(updatedBytes);
+			// Parse the Proto sent to us from Discord and decode it later
+			var encJson = JsonNode.Parse(currentProto)?.AsObject();
+			string protoBase = encJson?["settings"]?.GetValue<string>();
 
-            var body = new { settings = updatedBase };
+			if (string.IsNullOrWhiteSpace(protoBase))
+				return new PreloadedUserSettings();
 
-            // We have to create our own PATCH method since .NET doesn't officially support it
-            HttpMethod Patch = new HttpMethod("PATCH");
-            string protoResponse = await api.Send(PROTO_ENDPOINT, Patch, DscToken, body, null, null, null).ConfigureAwait(false);
+			// Decode the Proto settings for the client to read
+			byte[] bytes = Convert.FromBase64String(protoBase);
+			return PreloadedUserSettings.Parser.ParseFrom(bytes);
+		}
 
-            Trace.WriteLine(protoResponse);
-            return !protoResponse.Contains("message");
-        }
-    }
+		internal async Task<bool> UpdateProtoSettings(PreloadedUserSettings settings)
+		{
+			// Encodes the new Proto settings into the Discord format
+			byte[] updatedBytes = settings.ToByteArray();
+			string updatedBase = Convert.ToBase64String(updatedBytes);
+
+			var body = new { settings = updatedBase };
+
+			// We have to create our own PATCH method since .NET doesn't officially support it
+			HttpMethod Patch = new HttpMethod("PATCH");
+			string protoResponse = await api.Send(PROTO_ENDPOINT, Patch, DscToken, body, null, null, null).ConfigureAwait(false);
+
+			Trace.WriteLine(protoResponse);
+			return !protoResponse.Contains("message");
+		}
+	}
 }

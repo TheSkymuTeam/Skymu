@@ -4,20 +4,25 @@ using Skymu.Avalonia;
 
 namespace Skymu.Forms.Pages
 {
-    /// <summary>
-    /// Interaction logic for ErrorWindow.xaml
-    /// </summary>
-    public partial class ErrorWindow : UserControl
-    {
-        public ErrorWindow() { InitializeComponent(); }   
-        public ErrorWindow(string text) : this()
-        {
-            DetailsBox.Text = text;
-        }
+	/// <summary>
+	/// Interaction logic for ErrorWindow.xaml
+	/// </summary>
+	public partial class ErrorWindow : UserControl
+	{
+		public ErrorWindow()
+		{
+			InitializeComponent();
+		}
 
-        public async void CopyToClipboard()
-        {
-            await AvaloniaHelpers.SetClipboardText(DetailsBox.Text);
-        }
-    }
+		public ErrorWindow(string text)
+			: this()
+		{
+			DetailsBox.Text = text;
+		}
+
+		public async void CopyToClipboard()
+		{
+			await AvaloniaHelpers.SetClipboardText(DetailsBox.Text);
+		}
+	}
 }

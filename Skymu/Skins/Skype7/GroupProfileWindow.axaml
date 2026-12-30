@@ -1,36 +1,144 @@
-<Window
+﻿<Window
+    x:Class="Skymu.Skype7.GroupProfileWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    x:Class="Skymu.Skype7.GroupProfileWindow"
     Title="Group profile"
     Width="682"
     Height="348"
-    CanResize="False"
-    WindowStartupLocation="CenterOwner"
     Background="{DynamicResource Card.Background}"
-    FontFamily="Segoe UI">
+    CanResize="False"
+    FontFamily="Segoe UI"
+    WindowStartupLocation="CenterOwner">
     <Grid>
-        <Border Width="220" Height="216" Margin="27,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Metro.Avatar.Background}">
-            <Image Width="150" Height="150" Source="Assets/Themeable/profile_pictures_group.png" Stretch="Uniform" />
+        <Border
+            Width="220"
+            Height="216"
+            Margin="27,18,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Background="{DynamicResource Metro.Avatar.Background}">
+            <Image
+                Width="150"
+                Height="150"
+                Source="Assets/Themeable/profile_pictures_group.png"
+                Stretch="Uniform" />
         </Border>
-        <TextBlock Margin="28,242,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="Hand" FontSize="12" Foreground="{DynamicResource Metro.Text.Highlight}" PointerReleased="ChangePicture_Released" Text="Change picture" />
+        <TextBlock
+            Margin="28,242,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Cursor="Hand"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.Highlight}"
+            PointerReleased="ChangePicture_Released"
+            Text="Change picture" />
 
-        <Image Width="14" Height="13" Margin="271,28,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Source="Assets/Classic/icon-star.png" Stretch="None" />
-        <TextBlock x:Name="TitleText" Margin="295,22,40,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="18" Foreground="{DynamicResource Metro.Text.HighContrast}" Text="A group chat" />
-        <Button Width="16" Height="16" Margin="0,26,24,0" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" BorderThickness="0" Click="WorkInProgress_Click" ToolTip.Tip="Leave conversation">
-            <Path Stroke="{DynamicResource Metro.Text.MediumContrast}" StrokeThickness="1.1" Data="M1,3 H7 V1 M10,4 H5 M10,4 L7,1 M10,4 L7,7" Stretch="Fill" Width="14" Height="12" />
+        <Image
+            Width="14"
+            Height="13"
+            Margin="271,28,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Source="Assets/Classic/icon-star.png"
+            Stretch="None" />
+        <TextBlock
+            x:Name="TitleText"
+            Margin="295,22,40,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="18"
+            Foreground="{DynamicResource Metro.Text.HighContrast}"
+            Text="A group chat" />
+        <Button
+            Width="16"
+            Height="16"
+            Margin="0,26,24,0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Background="Transparent"
+            BorderThickness="0"
+            Click="WorkInProgress_Click"
+            ToolTip.Tip="Leave conversation">
+            <Path
+                Width="14"
+                Height="12"
+                Data="M1,3 H7 V1 M10,4 H5 M10,4 L7,1 M10,4 L7,7"
+                Stretch="Fill"
+                Stroke="{DynamicResource Metro.Text.MediumContrast}"
+                StrokeThickness="1.1" />
         </Button>
 
-        <TextBlock x:Name="CountText" Margin="295,52,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.MediumContrast}" Text="2 participants" />
-        <TextBlock Margin="295,80,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.MediumContrast}" Text="Administrators:" />
-        <Ellipse Width="10" Height="10" Margin="295,102,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource Message.Author.Forward}" />
-        <TextBlock x:Name="AdminText" Margin="312,98,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.HighContrast}" Text="skypetest" />
+        <TextBlock
+            x:Name="CountText"
+            Margin="295,52,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.MediumContrast}"
+            Text="2 participants" />
+        <TextBlock
+            Margin="295,80,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.MediumContrast}"
+            Text="Administrators:" />
+        <Ellipse
+            Width="10"
+            Height="10"
+            Margin="295,102,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Fill="{DynamicResource Message.Author.Forward}" />
+        <TextBlock
+            x:Name="AdminText"
+            Margin="312,98,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.HighContrast}"
+            Text="skypetest" />
 
-        <TextBlock Margin="295,128,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.MediumContrast}" Text="Conversation notifications" />
-        <CheckBox Margin="295,148,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.HighContrast}" IsChecked="True" Content="Notify me when something new happens" />
+        <TextBlock
+            Margin="295,128,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.MediumContrast}"
+            Text="Conversation notifications" />
+        <CheckBox
+            Margin="295,148,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Content="Notify me when something new happens"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.HighContrast}"
+            IsChecked="True" />
 
-        <TextBlock Margin="295,178,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.MediumContrast}" Text="Administrator settings" />
-        <CheckBox Margin="295,198,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.HighContrast}" Content="Make chat history available to everyone" Checked="WorkInProgress_Click" Unchecked="WorkInProgress_Click" />
-        <CheckBox Margin="295,220,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Metro.Text.HighContrast}" Content="Make a link for anyone to join" Checked="WorkInProgress_Click" Unchecked="WorkInProgress_Click" />
+        <TextBlock
+            Margin="295,178,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.MediumContrast}"
+            Text="Administrator settings" />
+        <CheckBox
+            Margin="295,198,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Checked="WorkInProgress_Click"
+            Content="Make chat history available to everyone"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.HighContrast}"
+            Unchecked="WorkInProgress_Click" />
+        <CheckBox
+            Margin="295,220,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Checked="WorkInProgress_Click"
+            Content="Make a link for anyone to join"
+            FontSize="12"
+            Foreground="{DynamicResource Metro.Text.HighContrast}"
+            Unchecked="WorkInProgress_Click" />
     </Grid>
 </Window>

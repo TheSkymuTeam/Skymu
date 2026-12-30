@@ -9,7 +9,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Yggdrasil.Bifrost.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,296 +18,304 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Yggdrasil.Bifrost.Http;
 
 namespace ChatCompletions
 {
-    internal sealed class CCException : Exception
-    {
-        public string ErrorCode { get; }
+	internal sealed class CCException : Exception
+	{
+		public string ErrorCode { get; }
 
-        public CCException(string message, string errorCode) : base(message)
-        {
-            ErrorCode = errorCode;
-        }
-    }
+		public CCException(string message, string errorCode)
+			: base(message)
+		{
+			ErrorCode = errorCode;
+		}
+	}
 
-    internal sealed class Client : IDisposable
-    {
-        private readonly string _baseUrl;
-        private readonly HttpClient _http;
+	internal sealed class Client : IDisposable
+	{
+		private readonly string _baseUrl;
+		private readonly HttpClient _http;
 
-        public Client(string baseUrl, string apiKey)
-        {
-            if (string.IsNullOrWhiteSpace(baseUrl))
-                throw new ArgumentException("Base URL must not be empty.", nameof(baseUrl));
+		public Client(string baseUrl, string apiKey)
+		{
+			if (string.IsNullOrWhiteSpace(baseUrl))
+				throw new ArgumentException("Base URL must not be empty.", nameof(baseUrl));
 
-            _baseUrl = baseUrl.TrimEnd('/');
+			_baseUrl = baseUrl.TrimEnd('/');
 
-            _http = new HttpClient(new BifrostEngine())
-            {
-                Timeout = TimeSpan.FromMinutes(5)
-            };
+			_http = new HttpClient(new BifrostEngine()) { Timeout = TimeSpan.FromMinutes(5) };
 
-            if (!string.IsNullOrWhiteSpace(apiKey))
-            {
-                _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-            }
+			if (!string.IsNullOrWhiteSpace(apiKey))
+			{
+				_http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+			}
 
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
-            _http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-            _http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.9");
-        }
+			_http.DefaultRequestHeaders.UserAgent.ParseAdd(
+				"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0"
+			);
+			_http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+			_http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.9");
+		}
 
-        public async Task<List<string>> ListModelsAsync(CancellationToken cancellationToken = default)
-        {
-            using (var request = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/models"))
-            using (var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false))
-            {
-                if (!response.IsSuccessStatusCode)
-                {
-                    await ThrowForErrorResponseAsync(response, cancellationToken).ConfigureAwait(false);
-                    throw new CCException("Request failed.", "UNKNOWN");
-                }
+		public async Task<List<string>> ListModelsAsync(CancellationToken cancellationToken = default)
+		{
+			using (var request = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/models"))
+			using (var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false))
+			{
+				if (!response.IsSuccessStatusCode)
+				{
+					await ThrowForErrorResponseAsync(response, cancellationToken).ConfigureAwait(false);
+					throw new CCException("Request failed.", "UNKNOWN");
+				}
 
-                var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                var ids = new List<string>();
+				var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+				var ids = new List<string>();
 
-                using (var doc = JsonDocument.Parse(json))
-                {
-                    if (doc.RootElement.TryGetProperty("data", out var dataEl) && dataEl.ValueKind == JsonValueKind.Array)
-                    {
-                        foreach (var item in dataEl.EnumerateArray())
-                        {
-                            if (item.TryGetProperty("id", out var idEl) && idEl.ValueKind == JsonValueKind.String)
-                            {
-                                var id = idEl.GetString();
-                                if (!string.IsNullOrEmpty(id)) ids.Add(id);
-                            }
-                        }
-                    }
-                }
+				using (var doc = JsonDocument.Parse(json))
+				{
+					if (doc.RootElement.TryGetProperty("data", out var dataEl) && dataEl.ValueKind == JsonValueKind.Array)
+					{
+						foreach (var item in dataEl.EnumerateArray())
+						{
+							if (item.TryGetProperty("id", out var idEl) && idEl.ValueKind == JsonValueKind.String)
+							{
+								var id = idEl.GetString();
+								if (!string.IsNullOrEmpty(id))
+									ids.Add(id);
+							}
+						}
+					}
+				}
 
-                return ids;
-            }
-        }
+				return ids;
+			}
+		}
 
-        public async Task<string> SendStreamingAsync(
-            string model,
-            IReadOnlyList<ChatTurn> history,
-            Action<string> onDelta,
-            CancellationToken cancellationToken = default)
-        {
-            var requestBody = BuildRequestBody(model, history, stream: true);
+		public async Task<string> SendStreamingAsync(
+			string model,
+			IReadOnlyList<ChatTurn> history,
+			Action<string> onDelta,
+			CancellationToken cancellationToken = default
+		)
+		{
+			var requestBody = BuildRequestBody(model, history, stream: true);
 
-            using (var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(5)))
-            using (var requestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token))
-            using (var deadlineCts = CancellationTokenSource.CreateLinkedTokenSource(requestCts.Token))
-            {
-                var deadline = Task.Delay(Timeout.Infinite, deadlineCts.Token);
-                try
-                {
-                    using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
-                    {
-                        request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
+			using (var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(5)))
+			using (var requestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token))
+			using (var deadlineCts = CancellationTokenSource.CreateLinkedTokenSource(requestCts.Token))
+			{
+				var deadline = Task.Delay(Timeout.Infinite, deadlineCts.Token);
+				try
+				{
+					using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
+					{
+						request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
-                        using (var response = await _http.SendAsync(
-                            request, HttpCompletionOption.ResponseHeadersRead, requestCts.Token).ConfigureAwait(false))
-                        {
-                            if (!response.IsSuccessStatusCode)
-                            {
-                                await ThrowForErrorResponseAsync(response, requestCts.Token).ConfigureAwait(false);
-                                throw new CCException("Chat Completions request failed.", "UNKNOWN");
-                            }
+						using (
+							var response = await _http
+								.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestCts.Token)
+								.ConfigureAwait(false)
+						)
+						{
+							if (!response.IsSuccessStatusCode)
+							{
+								await ThrowForErrorResponseAsync(response, requestCts.Token).ConfigureAwait(false);
+								throw new CCException("Chat Completions request failed.", "UNKNOWN");
+							}
 
-                            var fullText = new StringBuilder();
+							var fullText = new StringBuilder();
 
-                            using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                            using (var reader = new StreamReader(stream, Encoding.UTF8))
-                            {
-                                string line;
-                                while (true)
-                                {
-                                    var readTask = reader.ReadLineAsync();
-                                    if (await Task.WhenAny(readTask, deadline).ConfigureAwait(false) == deadline)
-                                    {
-                                        _ = readTask.ContinueWith(t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
-                                        timeoutCts.Cancel();
-                                        requestCts.Token.ThrowIfCancellationRequested();
-                                    }
+							using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+							using (var reader = new StreamReader(stream, Encoding.UTF8))
+							{
+								string line;
+								while (true)
+								{
+									var readTask = reader.ReadLineAsync();
+									if (await Task.WhenAny(readTask, deadline).ConfigureAwait(false) == deadline)
+									{
+										_ = readTask.ContinueWith(t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+										timeoutCts.Cancel();
+										requestCts.Token.ThrowIfCancellationRequested();
+									}
 
-                                    line = await readTask.ConfigureAwait(false);
-                                    if (line == null)
-                                        break;
+									line = await readTask.ConfigureAwait(false);
+									if (line == null)
+										break;
 
-                                    requestCts.Token.ThrowIfCancellationRequested();
+									requestCts.Token.ThrowIfCancellationRequested();
 
-                                    if (line.Length == 0) continue;
-                                    if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+									if (line.Length == 0)
+										continue;
+									if (!line.StartsWith("data:", StringComparison.Ordinal))
+										continue;
 
-                                    var payload = line.Substring(5).TrimStart();
-                                    if (payload == "[DONE]") break;
-                                    if (payload.Length == 0) continue;
+									var payload = line.Substring(5).TrimStart();
+									if (payload == "[DONE]")
+										break;
+									if (payload.Length == 0)
+										continue;
 
-                                    string delta = TryExtractDeltaContent(payload);
-                                    if (!string.IsNullOrEmpty(delta))
-                                    {
-                                        fullText.Append(delta);
-                                        onDelta(delta);
-                                    }
-                                }
-                            }
+									string delta = TryExtractDeltaContent(payload);
+									if (!string.IsNullOrEmpty(delta))
+									{
+										fullText.Append(delta);
+										onDelta(delta);
+									}
+								}
+							}
 
-                            return fullText.ToString();
-                        }
-                    }
-                }
-                finally
-                {
-                    deadlineCts.Cancel();
-                }
-            }
-        }
+							return fullText.ToString();
+						}
+					}
+				}
+				finally
+				{
+					deadlineCts.Cancel();
+				}
+			}
+		}
 
-        public async Task<string> SendNonStreamingAsync(
-            string model,
-            IReadOnlyList<ChatTurn> history,
-            CancellationToken cancellationToken = default,
-            int? maxTokens = null)
-        {
-            var requestBody = BuildRequestBody(model, history, stream: false, maxTokens: maxTokens);
+		public async Task<string> SendNonStreamingAsync(
+			string model,
+			IReadOnlyList<ChatTurn> history,
+			CancellationToken cancellationToken = default,
+			int? maxTokens = null
+		)
+		{
+			var requestBody = BuildRequestBody(model, history, stream: false, maxTokens: maxTokens);
 
-            using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
-            {
-                request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
+			using (var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/chat/completions"))
+			{
+				request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
-                using (var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false))
-                {
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        await ThrowForErrorResponseAsync(response, cancellationToken).ConfigureAwait(false);
-                        throw new CCException("Chat Completions request failed.", "UNKNOWN"); // unreachable; satisfies flow analysis
-                    }
+				using (var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false))
+				{
+					if (!response.IsSuccessStatusCode)
+					{
+						await ThrowForErrorResponseAsync(response, cancellationToken).ConfigureAwait(false);
+						throw new CCException("Chat Completions request failed.", "UNKNOWN"); // unreachable; satisfies flow analysis
+					}
 
-                    var json = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
+					var json = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
 
-                    using (var doc = JsonDocument.Parse(json))
-                    {
-                        var choices = doc.RootElement.GetProperty("choices");
-                        var message = choices[0].GetProperty("message");
-                        return message.TryGetProperty("content", out var contentEl)
-                            ? contentEl.GetString() ?? string.Empty
-                            : string.Empty;
-                    }
-                }
-            }
-        }
+					using (var doc = JsonDocument.Parse(json))
+					{
+						var choices = doc.RootElement.GetProperty("choices");
+						var message = choices[0].GetProperty("message");
+						return message.TryGetProperty("content", out var contentEl) ? contentEl.GetString() ?? string.Empty : string.Empty;
+					}
+				}
+			}
+		}
 
-        private static string BuildRequestBody(string model, IReadOnlyList<ChatTurn> history, bool stream, int? maxTokens = null)
-        {
-            using (var ms = new MemoryStream())
-            {
-                using (var writer = new Utf8JsonWriter(ms))
-                {
-                    writer.WriteStartObject();
-                    writer.WriteString("model", model);
-                    writer.WriteBoolean("stream", stream);
-                    if (maxTokens.HasValue)
-                    {
-                        writer.WriteNumber("max_tokens", maxTokens.Value);
-                    }
+		private static string BuildRequestBody(string model, IReadOnlyList<ChatTurn> history, bool stream, int? maxTokens = null)
+		{
+			using (var ms = new MemoryStream())
+			{
+				using (var writer = new Utf8JsonWriter(ms))
+				{
+					writer.WriteStartObject();
+					writer.WriteString("model", model);
+					writer.WriteBoolean("stream", stream);
+					if (maxTokens.HasValue)
+					{
+						writer.WriteNumber("max_tokens", maxTokens.Value);
+					}
 
-                    writer.WriteStartArray("messages");
-                    foreach (var turn in history)
-                    {
-                        writer.WriteStartObject();
-                        writer.WriteString("role", turn.Role);
-                        writer.WriteString("content", turn.Content);
-                        writer.WriteEndObject();
-                    }
-                    writer.WriteEndArray();
+					writer.WriteStartArray("messages");
+					foreach (var turn in history)
+					{
+						writer.WriteStartObject();
+						writer.WriteString("role", turn.Role);
+						writer.WriteString("content", turn.Content);
+						writer.WriteEndObject();
+					}
+					writer.WriteEndArray();
 
-                    writer.WriteEndObject();
-                }
+					writer.WriteEndObject();
+				}
 
-                return Encoding.UTF8.GetString(ms.ToArray());
-            }
-        }
+				return Encoding.UTF8.GetString(ms.ToArray());
+			}
+		}
 
-        private static string TryExtractDeltaContent(string jsonPayload)
-        {
-            try
-            {
-                using (var doc = JsonDocument.Parse(jsonPayload))
-                {
-                    if (!doc.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
-                        return null;
+		private static string TryExtractDeltaContent(string jsonPayload)
+		{
+			try
+			{
+				using (var doc = JsonDocument.Parse(jsonPayload))
+				{
+					if (!doc.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+						return null;
 
-                    var choice = choices[0];
-                    if (!choice.TryGetProperty("delta", out var delta))
-                        return null;
+					var choice = choices[0];
+					if (!choice.TryGetProperty("delta", out var delta))
+						return null;
 
-                    if (delta.TryGetProperty("content", out var contentEl) && contentEl.ValueKind == JsonValueKind.String)
-                        return contentEl.GetString();
+					if (delta.TryGetProperty("content", out var contentEl) && contentEl.ValueKind == JsonValueKind.String)
+						return contentEl.GetString();
 
-                    return null;
-                }
-            }
-            catch (JsonException)
-            {
-                // Malformed or unexpected chunk shape!!111!! skip 
-                return null;
-            }
-        }
+					return null;
+				}
+			}
+			catch (JsonException)
+			{
+				// Malformed or unexpected chunk shape!!111!! skip
+				return null;
+			}
+		}
 
-        private static async Task<string> ReadAsStringBoundedAsync(HttpContent content, CancellationToken cancellationToken)
-        {
-            const int maxBodyBytes = 1024 * 1024;
-            using (var stream = await content.ReadAsStreamAsync().ConfigureAwait(false))
-            using (var bufferStream = new MemoryStream())
-            {
-                var buffer = new byte[8192];
-                while (true)
-                {
-                    int read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
-                    if (read == 0)
-                        break;
-                    if (bufferStream.Length + read > maxBodyBytes)
-                        throw new CCException("Response body was too large.", "UNKNOWN");
-                    bufferStream.Write(buffer, 0, read);
-                }
-                return Encoding.UTF8.GetString(bufferStream.ToArray());
-            }
-        }
+		private static async Task<string> ReadAsStringBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+		{
+			const int maxBodyBytes = 1024 * 1024;
+			using (var stream = await content.ReadAsStreamAsync().ConfigureAwait(false))
+			using (var bufferStream = new MemoryStream())
+			{
+				var buffer = new byte[8192];
+				while (true)
+				{
+					int read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+					if (read == 0)
+						break;
+					if (bufferStream.Length + read > maxBodyBytes)
+						throw new CCException("Response body was too large.", "UNKNOWN");
+					bufferStream.Write(buffer, 0, read);
+				}
+				return Encoding.UTF8.GetString(bufferStream.ToArray());
+			}
+		}
 
-        private static async Task ThrowForErrorResponseAsync(HttpResponseMessage response, CancellationToken cancellationToken)
-        {
-            var body = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
-            string message = $"Request failed with status {(int)response.StatusCode}. Body: {body}";
-            string code = (int)response.StatusCode == 429 ? "RATE_LIMITED" : "UNKNOWN";
-            try
-            {
-                using (var doc = JsonDocument.Parse(body))
-                {
-                    if (doc.RootElement.TryGetProperty("error", out var errorEl))
-                    {
-                        if (errorEl.TryGetProperty("message", out var msgEl))
-                            message = msgEl.GetString() ?? message;
-                        if (errorEl.TryGetProperty("code", out var codeEl))
-                            code = codeEl.GetString() ?? code;
-                    }
-                }
-            }
-            catch (JsonException)
-            {
-                // WTF WEIRD EXCEPTION SHAPE LA
-            }
-            throw new CCException(message, code);
-        }
+		private static async Task ThrowForErrorResponseAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+		{
+			var body = await ReadAsStringBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
+			string message = $"Request failed with status {(int)response.StatusCode}. Body: {body}";
+			string code = (int)response.StatusCode == 429 ? "RATE_LIMITED" : "UNKNOWN";
+			try
+			{
+				using (var doc = JsonDocument.Parse(body))
+				{
+					if (doc.RootElement.TryGetProperty("error", out var errorEl))
+					{
+						if (errorEl.TryGetProperty("message", out var msgEl))
+							message = msgEl.GetString() ?? message;
+						if (errorEl.TryGetProperty("code", out var codeEl))
+							code = codeEl.GetString() ?? code;
+					}
+				}
+			}
+			catch (JsonException)
+			{
+				// WTF WEIRD EXCEPTION SHAPE LA
+			}
+			throw new CCException(message, code);
+		}
 
-        public void Dispose()
-        {
-            _http.Dispose();
-        }
-    }
+		public void Dispose()
+		{
+			_http.Dispose();
+		}
+	}
 }

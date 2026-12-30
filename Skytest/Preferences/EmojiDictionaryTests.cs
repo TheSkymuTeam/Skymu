@@ -10,33 +10,32 @@
 /*==========================================================*/
 
 using System.Linq;
+using Skymu.Formatting;
 using Skymu.UI;
 using Xunit;
-using Skymu.Formatting;
-
 
 namespace Skytest.Preferences
 {
-    public class EmojiDictionaryTests
-    {
-        [Fact]
-        public void Map_ContainsCommonEmoji()
-        {
-            Assert.Equal("smile", EmojiDictionary.Map["1F600"]);
-            Assert.Equal("happy", EmojiDictionary.Map["1F604"]);
-            Assert.Equal("wink", EmojiDictionary.Map["1F609"]);
-        }
+	public class EmojiDictionaryTests
+	{
+		[Fact]
+		public void Map_ContainsCommonEmoji()
+		{
+			Assert.Equal("smile", EmojiDictionary.Map["1F600"]);
+			Assert.Equal("happy", EmojiDictionary.Map["1F604"]);
+			Assert.Equal("wink", EmojiDictionary.Map["1F609"]);
+		}
 
-        [Fact]
-        public void Map_IsNotEmpty()
-        {
-            Assert.NotEmpty(EmojiDictionary.Map);
-        }
+		[Fact]
+		public void Map_IsNotEmpty()
+		{
+			Assert.NotEmpty(EmojiDictionary.Map);
+		}
 
-        [Fact]
-        public void Map_HasSharedNamesAcrossCodePoints()
-        {
-            Assert.True(EmojiDictionary.Map.Count > EmojiDictionary.Map.Values.Distinct().Count());
-        }
-    }
+		[Fact]
+		public void Map_HasSharedNamesAcrossCodePoints()
+		{
+			Assert.True(EmojiDictionary.Map.Count > EmojiDictionary.Map.Values.Distinct().Count());
+		}
+	}
 }

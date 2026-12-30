@@ -9,65 +9,69 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.UI;
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media.Imaging;
+using Skymu.UI;
 
 namespace Skymu.Converters
 {
-    public class MsgByteArrayToImageConverter : IValueConverter
-    {
-        private static readonly ConditionalWeakTable<byte[], Bitmap> _cache = new ConditionalWeakTable<byte[], Bitmap>();
-        private static readonly object _gate = new object();
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            byte[] raw = ConversionHelpers.RetrieveImageAttachment(value);
-            if (raw == null)
-                return null;
+	public class MsgByteArrayToImageConverter : IValueConverter
+	{
+		private static readonly ConditionalWeakTable<byte[], Bitmap> _cache = new ConditionalWeakTable<byte[], Bitmap>();
+		private static readonly object _gate = new object();
 
-            try
-            {
-                int decodeWidth = 512;
-                if (parameter != null && int.TryParse(parameter.ToString(), out int p) && p > 0)
-                    decodeWidth = p;
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			byte[] raw = ConversionHelpers.RetrieveImageAttachment(value);
+			if (raw == null)
+				return null;
 
-                lock (_gate)
-                {
-                    if (_cache.TryGetValue(raw, out Bitmap cached) && cached != null)
-                    {
-                        try { _ = cached.PixelSize; return cached; } catch { _cache.Remove(raw); }
-                    }
-                }
+			try
+			{
+				int decodeWidth = 512;
+				if (parameter != null && int.TryParse(parameter.ToString(), out int p) && p > 0)
+					decodeWidth = p;
 
-                Bitmap bmp = ImageHelper.GenerateFromArray(raw, decodeWidth);
-                if (bmp != null)
-                {
-                    lock (_gate)
-                    {
-                        _cache.Remove(raw);
-                        _cache.Add(raw, bmp);
-                    }
-                }
-                return bmp;
-            }
-            catch
-            {
-                return null;
-            }
-        }
+				lock (_gate)
+				{
+					if (_cache.TryGetValue(raw, out Bitmap cached) && cached != null)
+					{
+						try
+						{
+							_ = cached.PixelSize;
+							return cached;
+						}
+						catch
+						{
+							_cache.Remove(raw);
+						}
+					}
+				}
 
-        public object ConvertBack(
-            object value,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            return BindingOperations.DoNothing;
-        }
-    }
+				Bitmap bmp = ImageHelper.GenerateFromArray(raw, decodeWidth);
+				if (bmp != null)
+				{
+					lock (_gate)
+					{
+						_cache.Remove(raw);
+						_cache.Add(raw, bmp);
+					}
+				}
+				return bmp;
+			}
+			catch
+			{
+				return null;
+			}
+		}
+
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			return BindingOperations.DoNothing;
+		}
+	}
 }

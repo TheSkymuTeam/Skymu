@@ -15,35 +15,35 @@ using Yggdrasil.Models;
 
 namespace Discord.Helpers
 {
-    public enum MessageEventType
-    {
-        Create,
-        Delete,
-        BulkDelete,
-        Update,
-        ReactionAdd,
-        ReactionRemove
-    }
+	public enum MessageEventType
+	{
+		Create,
+		Delete,
+		BulkDelete,
+		Update,
+		ReactionAdd,
+		ReactionRemove,
+	}
 
-    internal class HelperClasses
-    {
-        public class DiscordMessageReceivedEventArgs : EventArgs
-        {
-            public MessageEventType EventType { get; set; }
+	internal class HelperClasses
+	{
+		public class DiscordMessageReceivedEventArgs : EventArgs
+		{
+			public MessageEventType EventType { get; set; }
 
-            public string ChannelId { get; set; }
-            public string Identifier { get; set; }
-            public IEnumerable<string> BulkIdentifiers { get; set; }
+			public string ChannelId { get; set; }
+			public string Identifier { get; set; }
+			public IEnumerable<string> BulkIdentifiers { get; set; }
 
-            public User Sender { get; set; }
-            public DateTime Timestamp { get; set; }
-            public string Text { get; set; }
-            public Attachment[] Attachments { get; set; }
-            public Message ParentMessage { get; set; } = null;
-            public uint RoleColor { get; set; }
-            public ConversationItem Item { get; set; }
-            public MessageReaction Reaction { get; set; }
-            public string ReactionUserId { get; set; }
-        }
-    }
+			public User Sender { get; set; }
+			public DateTime Timestamp { get; set; }
+			public string Text { get; set; }
+			public Attachment[] Attachments { get; set; }
+			public Message ParentMessage { get; set; } = null;
+			public uint RoleColor { get; set; }
+			public ConversationItem Item { get; set; }
+			public MessageReaction Reaction { get; set; }
+			public string ReactionUserId { get; set; }
+		}
+	}
 }

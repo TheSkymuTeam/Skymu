@@ -9,24 +9,24 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.ViewModels;
 using Avalonia;
 using Skymu.Managers.Themes;
+using Skymu.ViewModels;
 
 namespace Skymu.Skype7
 {
-    public partial class Login : LoginWindowBase
-    {
-        public Login() 
-        {
-            InitializeComponent();
-            //ThemeManager.Load("default"); // TODO themes login
-            InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
-        }
+	public partial class Login : LoginWindowBase
+	{
+		public Login()
+		{
+			InitializeComponent();
+			//ThemeManager.Load("default"); // TODO themes login
+			InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
+		}
 
-        protected override void OnLoginButtonUpdated(bool enabled)
-        {
-            LoginButton.Opacity = enabled ? 1 : 0.4;
-        }
-    }
+		protected override void OnLoginButtonUpdated(bool enabled)
+		{
+			LoginButton.Opacity = enabled ? 1 : 0.4;
+		}
+	}
 }

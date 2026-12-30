@@ -15,24 +15,22 @@ using Skymu.Managers.Settings;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class LookAndFeel : UserControl
-    {
-        public LookAndFeel()
-        {
-            InitializeComponent();
-            LoadVisualSettings();
-        }
+	public partial class LookAndFeel : UserControl
+	{
+		public LookAndFeel()
+		{
+			InitializeComponent();
+			LoadVisualSettings();
+		}
 
-        private void LoadVisualSettings()
-        {
-            StaticSidebarTabsRadio.IsChecked = !SettingsManager.DynamicSidebarTabs;
-            DynamicSidebarTabsRadio.IsChecked = SettingsManager.DynamicSidebarTabs;
-        }
+		private void LoadVisualSettings()
+		{
+			StaticSidebarTabsRadio.IsChecked = !SettingsManager.DynamicSidebarTabs;
+			DynamicSidebarTabsRadio.IsChecked = SettingsManager.DynamicSidebarTabs;
+		}
 
-        private void StaticSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
-            SettingsManager.DynamicSidebarTabs = false;
+		private void StaticSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) => SettingsManager.DynamicSidebarTabs = false;
 
-        private void DynamicSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) =>
-            SettingsManager.DynamicSidebarTabs = true;
-    }
+		private void DynamicSidebarTabsRadio_Checked(object sender, RoutedEventArgs e) => SettingsManager.DynamicSidebarTabs = true;
+	}
 }

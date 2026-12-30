@@ -1,4 +1,4 @@
-<ResourceDictionary
+﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Skymu.Controls"
@@ -7,7 +7,6 @@
     xmlns:preferences="clr-namespace:Skymu.Managers.Settings"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
-
     <ControlTemplate x:Key="FlatExpandToggleTemplate" TargetType="ToggleButton">
         <Grid Width="12" Height="12">
             <Ellipse

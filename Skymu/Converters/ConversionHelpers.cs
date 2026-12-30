@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -9,40 +9,31 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.UI;
-using Skymu.Managers.Settings;
 using System;
-using Avalonia.Media.Imaging;
-using Yggdrasil.Models;
-using Yggdrasil.Enumerations;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
-using System.ComponentModel;
+using Avalonia.Media.Imaging;
+using Skymu.Managers.Settings;
+using Skymu.UI;
+using Yggdrasil.Enumerations;
+using Yggdrasil.Models;
 
 namespace Skymu.Converters
 {
-    internal class ConversionHelpers
-    {
-        internal static byte[] RetrieveImageAttachment(object value)
-        {
-            Attachment[] arr = value as Attachment[];
-            if (
-                arr == null
-                || arr.Length < 1
-                || (
-                    arr[0].Type != AttachmentType.Image
-                    && arr[0].Type != AttachmentType.ThumbnailImage
-                )
-            )
-                return null;
+	internal class ConversionHelpers
+	{
+		internal static byte[] RetrieveImageAttachment(object value)
+		{
+			Attachment[] arr = value as Attachment[];
+			if (arr == null || arr.Length < 1 || (arr[0].Type != AttachmentType.Image && arr[0].Type != AttachmentType.ThumbnailImage))
+				return null;
 
-            byte[] bytes = arr[0].File;
-            if (bytes == null || bytes.Length == 0)
-                return null;
+			byte[] bytes = arr[0].File;
+			if (bytes == null || bytes.Length == 0)
+				return null;
 
-            return bytes;
-        }
-
-    }
-
+			return bytes;
+		}
+	}
 }

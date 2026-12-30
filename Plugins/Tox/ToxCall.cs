@@ -25,140 +25,159 @@ using static ToxCore;
 
 namespace Tox
 {
-    class ToxCall
-    {
-        // Cancellation token used to stop the UDP receive loop cleanly on disconnect
-        private CancellationTokenSource _cts;
-        // A ring buffer that sits between the decoder and the audio device
-        // Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
-        private AudioPlayback _playback;
-        // The audio output device, plays back whatever is in the wave buffer
-        // omega
-        private bool _muted = false;
+	class ToxCall
+	{
+		// Cancellation token used to stop the UDP receive loop cleanly on disconnect
+		private CancellationTokenSource _cts;
 
-        // Tox stuff
-        IntPtr av;
-        UInt32 fid;
+		// A ring buffer that sits between the decoder and the audio device
+		// Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
+		private AudioPlayback _playback;
 
-        // Properties for outgoing voice packets
-        // (When we are talking, essentially)
-        private AudioCapture _capture;
+		// The audio output device, plays back whatever is in the wave buffer
+		// omega
+		private bool _muted = false;
 
-        // Update the send queue to store the required arguments for toxav_audio_send_frame
-        private readonly Channel<(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)> _sendQueue =
-            Channel.CreateBounded<(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)>(new BoundedChannelOptions(20)
-            {
-                FullMode = BoundedChannelFullMode.DropOldest,
-                SingleReader = true,
-                SingleWriter = true
-            });
+		// Tox stuff
+		IntPtr av;
+		UInt32 fid;
 
-        public ToxCall(IntPtr av, UInt32 fid)
-        {
-            this.av = av;
-            this.fid = fid;
-            InitAudio();
-            InitMicrophone();
-        }
+		// Properties for outgoing voice packets
+		// (When we are talking, essentially)
+		private AudioCapture _capture;
 
-        private void InitAudio()
-        {
-            _playback = AudioDevices.CreatePlayback(48000, 2);
-            _playback.Start();
-        }
+		// Update the send queue to store the required arguments for toxav_audio_send_frame
+		private readonly Channel<(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)> _sendQueue =
+			Channel.CreateBounded<(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)>(
+				new BoundedChannelOptions(20)
+				{
+					FullMode = BoundedChannelFullMode.DropOldest,
+					SingleReader = true,
+					SingleWriter = true,
+				}
+			);
 
-        public void SetMuted(bool muted) { _muted = muted; }
+		public ToxCall(IntPtr av, UInt32 fid)
+		{
+			this.av = av;
+			this.fid = fid;
+			InitAudio();
+			InitMicrophone();
+		}
 
-        private void InitMicrophone()
-        {
-            try
-            {
-                _capture = AudioDevices.CreateCapture(48000, 1);
-                _capture.DataAvailable += OnMicData;
-                _capture.Start();
-            }
-            catch (Exception ex)
-            {
-                Trace.WriteLine("Tox: Failed to start recording: " + ex.Message);
-                if (_capture != null)
-                {
-                    _capture.DataAvailable -= OnMicData;
-                    _capture.Dispose();
-                    _capture = null;
-                }
-            }
-        }
+		private void InitAudio()
+		{
+			_playback = AudioDevices.CreatePlayback(48000, 2);
+			_playback.Start();
+		}
 
-        public void Start()
-        {
-            _cts = new CancellationTokenSource();
-            _ = Task.Run(() => SendLoop(_cts.Token));
-        }
+		public void SetMuted(bool muted)
+		{
+			_muted = muted;
+		}
 
-        public void Stop()
-        {
-            _cts?.Cancel();
-            _cts?.Dispose();
-            _cts = null;
-            // Dispose of the microphone
-            if (_capture != null)
-            {
-                _capture.DataAvailable -= OnMicData;
-                _capture.Dispose();
-                _capture = null;
-            }
-            // Dispose of the incoming audio
-            if (_playback != null)
-            {
-                _playback.Dispose();
-                _playback = null;
-            }
-        }
+		private void InitMicrophone()
+		{
+			try
+			{
+				_capture = AudioDevices.CreateCapture(48000, 1);
+				_capture.DataAvailable += OnMicData;
+				_capture.Start();
+			}
+			catch (Exception ex)
+			{
+				Trace.WriteLine("Tox: Failed to start recording: " + ex.Message);
+				if (_capture != null)
+				{
+					_capture.DataAvailable -= OnMicData;
+					_capture.Dispose();
+					_capture = null;
+				}
+			}
+		}
 
-        private async Task SendLoop(CancellationToken cancellationToken)
-        {
-            var reader = _sendQueue.Reader;
-            try
-            {
-                while (await reader.WaitToReadAsync(cancellationToken))
-                {
-                    while (reader.TryRead(out var packet))
-                    {
-                        if (_muted || !Core.avACall.SAudio) continue;
-                        try
-                        {
-                            if (!toxav_audio_send_frame(av, fid, packet.pcm, packet.sample_count, packet.channels, packet.sampling_rate, out var err))
-                            {
-                                Trace.WriteLine($"Tox: Error when sending audio, {err}");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Trace.WriteLine($"Tox: Error when sending audio, {ex.Message}");
-                        }
-                    }
-                }
-            }
-            catch (OperationCanceledException) { }
-        }
+		public void Start()
+		{
+			_cts = new CancellationTokenSource();
+			_ = Task.Run(() => SendLoop(_cts.Token));
+		}
 
-        public void HandleVoicePacket(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)
-        {
-            int byteCount = (int)sample_count * channels * sizeof(short);
-            byte[] pcmBytes = new byte[byteCount];
-            Buffer.BlockCopy(pcm, 0, pcmBytes, 0, byteCount);
+		public void Stop()
+		{
+			_cts?.Cancel();
+			_cts?.Dispose();
+			_cts = null;
+			// Dispose of the microphone
+			if (_capture != null)
+			{
+				_capture.DataAvailable -= OnMicData;
+				_capture.Dispose();
+				_capture = null;
+			}
+			// Dispose of the incoming audio
+			if (_playback != null)
+			{
+				_playback.Dispose();
+				_playback = null;
+			}
+		}
 
-            _playback?.Write(pcmBytes);
-        }
+		private async Task SendLoop(CancellationToken cancellationToken)
+		{
+			var reader = _sendQueue.Reader;
+			try
+			{
+				while (await reader.WaitToReadAsync(cancellationToken))
+				{
+					while (reader.TryRead(out var packet))
+					{
+						if (_muted || !Core.avACall.SAudio)
+							continue;
+						try
+						{
+							if (
+								!toxav_audio_send_frame(
+									av,
+									fid,
+									packet.pcm,
+									packet.sample_count,
+									packet.channels,
+									packet.sampling_rate,
+									out var err
+								)
+							)
+							{
+								Trace.WriteLine($"Tox: Error when sending audio, {err}");
+							}
+						}
+						catch (Exception ex)
+						{
+							Trace.WriteLine($"Tox: Error when sending audio, {ex.Message}");
+						}
+					}
+				}
+			}
+			catch (OperationCanceledException) { }
+		}
 
-        private void OnMicData(short[] pcm)
-        {
-            if (pcm.Length < 960) return;
+		public void HandleVoicePacket(Int16[] pcm, UIntPtr sample_count, byte channels, UInt32 sampling_rate)
+		{
+			int byteCount = (int)sample_count * channels * sizeof(short);
+			byte[] pcmBytes = new byte[byteCount];
+			Buffer.BlockCopy(pcm, 0, pcmBytes, 0, byteCount);
 
-            Int16[] frame = new Int16[960];
-            Buffer.BlockCopy(pcm, 0, frame, 0, 960 * sizeof(short));
+			_playback?.Write(pcmBytes);
+		}
 
-            _sendQueue.Writer.TryWrite((frame, (UIntPtr)960, 1, 48000));
-        }
-    }
+		private void OnMicData(short[] pcm)
+		{
+			if (pcm.Length < 960)
+				return;
+
+			Int16[] frame = new Int16[960];
+			Buffer.BlockCopy(pcm, 0, frame, 0, 960 * sizeof(short));
+
+			_sendQueue.Writer.TryWrite((frame, (UIntPtr)960, 1, 48000));
+		}
+	}
 }

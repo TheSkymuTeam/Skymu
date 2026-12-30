@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -23,10 +23,8 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
@@ -84,7 +82,6 @@
                 Content="Force active notifications to be blue instead of the accurate orange"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
                 IsChecked="{Binding Path=[BlueNotifications], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -26,7 +26,6 @@
     FontSize="11"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <converters:AssetLoader x:Key="AssetLoader" />
         <converters:ByteArrayToImageSourceConverter x:Key="AvatarConverter" />
@@ -40,17 +39,14 @@
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
         SelectedIndex="0">
-
         <!--  step 1: search  -->
         <Grid Margin="4,28,0,33" RowDefinitions="*,Auto">
-
             <!--  top: caption, description, input, results  -->
             <Grid
                 Grid.Row="0"
                 Width="497"
                 HorizontalAlignment="Left"
                 RowDefinitions="18,36,23,Auto,Auto,*">
-
                 <TextBlock
                     x:Name="TopCaption"
                     Grid.Row="0"
@@ -111,7 +107,6 @@
 
                 <!--  error panel or result list  -->
                 <Panel Grid.Row="5" Margin="0,10,0,0">
-
                     <StackPanel
                         x:Name="ErrorField"
                         IsVisible="False"
@@ -225,7 +220,6 @@
                 HorizontalAlignment="Left"
                 VerticalAlignment="Bottom"
                 Orientation="Vertical">
-
                 <controls:QuickLTB Key="sAC_MORE_CAPTION" FontWeight="Bold" />
 
                 <Separator Height="1" Margin="0,7,0,10" />
@@ -267,7 +261,6 @@
             VerticalAlignment="Top"
             DataContext="{Binding FoundUser, RelativeSource={RelativeSource AncestorType=local:AddContact}}"
             RowDefinitions="Auto,Auto,Auto">
-
             <controls:QuickLTB Key="sAC_ADD_CONFIRM_CAPTION" Grid.Row="0">
                 <controls:QuickLTB.Bindings>
                     <Binding Path="DisplayName" />
@@ -296,7 +289,6 @@
                 BorderThickness="1"
                 CornerRadius="4">
                 <Grid Height="108" ColumnDefinitions="Auto,*">
-
                     <!--  avatar  -->
                     <Image
                         x:Name="CPAProfilePic"
@@ -327,7 +319,6 @@
                         Margin="6,10,8,0"
                         Orientation="Vertical"
                         Spacing="6">
-
                         <TextBlock
                             FontWeight="Bold"
                             Text="{Binding DisplayName, TargetNullValue='Unnamed'}"

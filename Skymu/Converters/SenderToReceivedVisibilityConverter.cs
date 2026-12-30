@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -9,32 +9,24 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-
-
 using System;
 using System.Globalization;
 using Avalonia;
-using Avalonia.Data.Converters;
-
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 
 namespace Skymu.Converters
 {
-    // if message is from you, return collapsed, else visible
-    public class SenderToReceivedVisibilityConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is string id && id == Universal.CurrentUser?.Identifier)
-                return false;
-            return true;
-        }
+	// if message is from you, return collapsed, else visible
+	public class SenderToReceivedVisibilityConverter : IValueConverter
+	{
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			if (value is string id && id == Universal.CurrentUser?.Identifier)
+				return false;
+			return true;
+		}
 
-        public object ConvertBack(
-            object value,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        ) => BindingOperations.DoNothing;
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => BindingOperations.DoNothing;
+	}
 }

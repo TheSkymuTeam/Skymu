@@ -9,17 +9,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Concentus;
-using Concentus.Enums;
-using Concentus.Structs;
-using Discord.Dave;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
-using Yggdrasil.Audio;
-using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Engines;
-using Org.BouncyCastle.Crypto.Modes;
-using Org.BouncyCastle.Crypto.Parameters;
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -27,493 +16,550 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using Concentus;
+using Concentus.Enums;
+using Concentus.Structs;
+using Discord.Dave;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Engines;
+using Org.BouncyCastle.Crypto.Modes;
+using Org.BouncyCastle.Crypto.Parameters;
+using Yggdrasil.Audio;
 
 namespace Discord.Networking
 {
-    class CallUDP
-    {
-        // The UDP client for listening into voice audio
-        private UdpClient _udpClient;
-        // The Super Secret Key received in op_code: 4
-        private byte[] _secretKey;
-        // SSRC, basically used as an identifier
-        private int _ssrc;
-        // Discord's DAVE encryption session
-        private DaveSession _daveSession;
-        // Cancellation token used to stop the UDP receive loop cleanly on disconnect
-        private CancellationTokenSource _cts;
-        // One Opus decoder per SSRC, each speaker is an independent stream with its own decoder state
-        private readonly ConcurrentDictionary<uint, IOpusDecoder> _opusDecoders = new ConcurrentDictionary<uint, IOpusDecoder>();
-        // A ring buffer that sits between the decoder and the audio device
-        // Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
-        private AudioPlayback _playback;
-        // The audio output device, plays back whatever is in the wave buffer
-        // omega
-        private bool _muted = false;
+	class CallUDP
+	{
+		// The UDP client for listening into voice audio
+		private UdpClient _udpClient;
 
+		// The Super Secret Key received in op_code: 4
+		private byte[] _secretKey;
 
-        // Properties for outgoing voice packets
-        // (When we are talking, essentially)
-        private AudioCapture _capture;
-        private IOpusEncoder _opusEncoder;
-        private ushort _sendSequence = 0;
-        private uint _sendTimestamp = 0;
-        private uint _sendNonce = 0;
+		// SSRC, basically used as an identifier
+		private int _ssrc;
 
-        // Pre-allocated buffers so we're not hitting the GC every 20ms on the audio callback thread
-        private readonly short[] _pcmBuffer = new short[960];
-        private readonly byte[] _opusBuf = new byte[1275]; // max Opus frame size
+		// Discord's DAVE encryption session
+		private DaveSession _daveSession;
 
-        // Bounded channel between the audio callback (producer) and the UDP sender thread (consumer)
-        // Decouples the audio thread from network I/O so a slow send never delays the next mic frame
-        private Channel<byte[]> _sendQueue = CreateSendQueue();
-        private readonly object _lifecycleGate = new object();
+		// Cancellation token used to stop the UDP receive loop cleanly on disconnect
+		private CancellationTokenSource _cts;
 
-        private static Channel<byte[]> CreateSendQueue()
-        {
-            return Channel.CreateBounded<byte[]>(new BoundedChannelOptions(20)
-            {
-                FullMode = BoundedChannelFullMode.DropOldest,
-                SingleReader = true,
-                SingleWriter = true
-            });
-        }
+		// One Opus decoder per SSRC, each speaker is an independent stream with its own decoder state
+		private readonly ConcurrentDictionary<uint, IOpusDecoder> _opusDecoders = new ConcurrentDictionary<uint, IOpusDecoder>();
 
-        // Use a fake microphone (audio file) instead of the real mic
-        // Only use this for debugging purposes, like testing packet sending
-        private bool useFakeMic = false;
-        // Put the path to your audio file, use an MP3!
-        private string fakeMicFile = @"";
+		// A ring buffer that sits between the decoder and the audio device
+		// Decoded PCM frames are written here and NAudio drains it at the hardware sample rate
+		private AudioPlayback _playback;
 
-        // Fake mic sound properties
-        private IOpusEncoder _fakeMicEncoder;
-        private IWaveProvider _fakeMicReader;
-        private WaveFileReader _fakeMicSource;
+		// The audio output device, plays back whatever is in the wave buffer
+		// omega
+		private bool _muted = false;
 
-        public CallUDP(UdpClient udpClient, byte[] secretKey, int ssrc)
-        {
-            _udpClient = udpClient;
-            _secretKey = secretKey;
-            _ssrc = ssrc;
+		// Properties for outgoing voice packets
+		// (When we are talking, essentially)
+		private AudioCapture _capture;
+		private IOpusEncoder _opusEncoder;
+		private ushort _sendSequence = 0;
+		private uint _sendTimestamp = 0;
+		private uint _sendNonce = 0;
 
-            InitAudio();
-            InitMicrophone();
+		// Pre-allocated buffers so we're not hitting the GC every 20ms on the audio callback thread
+		private readonly short[] _pcmBuffer = new short[960];
+		private readonly byte[] _opusBuf = new byte[1275]; // max Opus frame size
 
-            // If using fake mic, open the audio file
-            if (useFakeMic && fakeMicFile != null)
-            {
-                // Convert MP3 to 48kHz mono PCM for Discord
-                _fakeMicSource = new WaveFileReader(fakeMicFile);
-                var stereoToMono = new StereoToMonoSampleProvider(_fakeMicSource.ToSampleProvider());
-                var resampled = new WdlResamplingSampleProvider(stereoToMono, 48000);
-                _fakeMicReader = new SampleToWaveProvider16(resampled);
-            }
-        }
+		// Bounded channel between the audio callback (producer) and the UDP sender thread (consumer)
+		// Decouples the audio thread from network I/O so a slow send never delays the next mic frame
+		private Channel<byte[]> _sendQueue = CreateSendQueue();
+		private readonly object _lifecycleGate = new object();
 
-        private void InitAudio()
-        {
-            _playback = AudioDevices.CreatePlayback(48000, 2);
-            _playback.Start();
-        }
+		private static Channel<byte[]> CreateSendQueue()
+		{
+			return Channel.CreateBounded<byte[]>(
+				new BoundedChannelOptions(20)
+				{
+					FullMode = BoundedChannelFullMode.DropOldest,
+					SingleReader = true,
+					SingleWriter = true,
+				}
+			);
+		}
 
-        public void SetMuted(bool muted) { _muted = muted; }
+		// Use a fake microphone (audio file) instead of the real mic
+		// Only use this for debugging purposes, like testing packet sending
+		private bool useFakeMic = false;
 
-        private void InitMicrophone()
-        {
-            // Capture mono 48kHz, Discord voice is mono from clients
-            _opusEncoder = OpusCodecFactory.CreateEncoder(48000, 1, OpusApplication.OPUS_APPLICATION_VOIP);
-            _opusEncoder.Bitrate = 64000;
-            // Capture mono 48kHz from the fake microphone too
-            _fakeMicEncoder = OpusCodecFactory.CreateEncoder(48000, 1, OpusApplication.OPUS_APPLICATION_AUDIO);
-            // This bitrate is much more viable for a full song
-            _fakeMicEncoder.Bitrate = 128000;
-            // PacketLossPercent is on the concrete OpusEncoder,
-            // not the IOpusEncoder interface, so we cast to access them
-            if (_opusEncoder is OpusEncoder concreteEncoder)
-            {
-                // Tell the encoder to expect ~5% packet loss so it encodes more robustly
-                concreteEncoder.PacketLossPercent = 5;
-            }
+		// Put the path to your audio file, use an MP3!
+		private string fakeMicFile = @"";
 
-            if (!useFakeMic)
-            {
-                try
-                {
-                    _capture = AudioDevices.CreateCapture(48000, 1);
-                    _capture.DataAvailable += OnMicData;
-                    _capture.Start();
-                }
-                catch (Exception ex)
-                {
-                    Trace.WriteLine($"[MIC] Failed to start recording: {ex.Message}");
-                    if (_capture != null)
-                    {
-                        _capture.DataAvailable -= OnMicData;
-                        _capture.Dispose();
-                        _capture = null;
-                    }
-                }
-            }
-            else
-            {
-                // Do nothing
-            }
-        }
+		// Fake mic sound properties
+		private IOpusEncoder _fakeMicEncoder;
+		private IWaveProvider _fakeMicReader;
+		private WaveFileReader _fakeMicSource;
 
-        private async Task FakeMicLoop()
-        {
-            byte[] buffer = new byte[1920];
-            var stopwatch = new Stopwatch();
-            var token = _cts?.Token ?? new CancellationToken(true);
+		public CallUDP(UdpClient udpClient, byte[] secretKey, int ssrc)
+		{
+			_udpClient = udpClient;
+			_secretKey = secretKey;
+			_ssrc = ssrc;
 
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    stopwatch.Restart();
+			InitAudio();
+			InitMicrophone();
 
-                    int bytesRead = 0;
-                    while (bytesRead < buffer.Length)
-                    {
-                        int read = _fakeMicReader.Read(buffer, bytesRead, buffer.Length - bytesRead);
-                        if (read == 0) { _fakeMicSource.Position = 0; continue; }
-                        bytesRead += read;
-                    }
+			// If using fake mic, open the audio file
+			if (useFakeMic && fakeMicFile != null)
+			{
+				// Convert MP3 to 48kHz mono PCM for Discord
+				_fakeMicSource = new WaveFileReader(fakeMicFile);
+				var stereoToMono = new StereoToMonoSampleProvider(_fakeMicSource.ToSampleProvider());
+				var resampled = new WdlResamplingSampleProvider(stereoToMono, 48000);
+				_fakeMicReader = new SampleToWaveProvider16(resampled);
+			}
+		}
 
-                    for (int i = 0; i < 960; i++)
-                        _pcmBuffer[i] = (short)((buffer[i * 2 + 1] << 8) | buffer[i * 2]);
+		private void InitAudio()
+		{
+			_playback = AudioDevices.CreatePlayback(48000, 2);
+			_playback.Start();
+		}
 
-                    int opusLen = _fakeMicEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
-                    if (opusLen <= 0) continue;
+		public void SetMuted(bool muted)
+		{
+			_muted = muted;
+		}
 
-                    byte[] opusFrame = new byte[opusLen];
-                    Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
+		private void InitMicrophone()
+		{
+			// Capture mono 48kHz, Discord voice is mono from clients
+			_opusEncoder = OpusCodecFactory.CreateEncoder(48000, 1, OpusApplication.OPUS_APPLICATION_VOIP);
+			_opusEncoder.Bitrate = 64000;
+			// Capture mono 48kHz from the fake microphone too
+			_fakeMicEncoder = OpusCodecFactory.CreateEncoder(48000, 1, OpusApplication.OPUS_APPLICATION_AUDIO);
+			// This bitrate is much more viable for a full song
+			_fakeMicEncoder.Bitrate = 128000;
+			// PacketLossPercent is on the concrete OpusEncoder,
+			// not the IOpusEncoder interface, so we cast to access them
+			if (_opusEncoder is OpusEncoder concreteEncoder)
+			{
+				// Tell the encoder to expect ~5% packet loss so it encodes more robustly
+				concreteEncoder.PacketLossPercent = 5;
+			}
 
-                    byte[] daveFrame = _daveSession?.EncryptAudioFrame((uint)_ssrc, opusFrame);
-                    if (daveFrame != null)
-                    {
-                        byte[] packet = BuildAndEncryptRtp(daveFrame);
-                        _sendQueue.Writer.TryWrite(packet);
-                    }
+			if (!useFakeMic)
+			{
+				try
+				{
+					_capture = AudioDevices.CreateCapture(48000, 1);
+					_capture.DataAvailable += OnMicData;
+					_capture.Start();
+				}
+				catch (Exception ex)
+				{
+					Trace.WriteLine($"[MIC] Failed to start recording: {ex.Message}");
+					if (_capture != null)
+					{
+						_capture.DataAvailable -= OnMicData;
+						_capture.Dispose();
+						_capture = null;
+					}
+				}
+			}
+			else
+			{
+				// Do nothing
+			}
+		}
 
-                    int elapsed = (int)stopwatch.ElapsedMilliseconds;
-                    int delay = 20 - elapsed;
-                    if (delay > 0)
-                        await Task.Delay(delay, token);
-                }
-            }
-            catch (OperationCanceledException) { }
-        }
+		private async Task FakeMicLoop()
+		{
+			byte[] buffer = new byte[1920];
+			var stopwatch = new Stopwatch();
+			var token = _cts?.Token ?? new CancellationToken(true);
 
-        public void UpdateSecretKey(byte[] secretKey) { _secretKey = secretKey; }
-        public void UpdateDaveSession(DaveSession daveSession) { _daveSession = daveSession; }
+			try
+			{
+				while (!token.IsCancellationRequested)
+				{
+					stopwatch.Restart();
 
-        public void Start()
-        {
-            CancellationTokenSource previous;
-            CancellationToken token;
-            lock (_lifecycleGate)
-            {
-                previous = _cts;
-                _cts = new CancellationTokenSource();
-                token = _cts.Token;
-                _sendQueue = CreateSendQueue();
-            }
-            previous?.Cancel();
-            previous?.Dispose();
-            _ = Task.Run(() => ReceiveLoop(token));
-            _ = Task.Run(() => SendLoop(token));
-            if (useFakeMic)
-                _ = Task.Run(FakeMicLoop);
-        }
+					int bytesRead = 0;
+					while (bytesRead < buffer.Length)
+					{
+						int read = _fakeMicReader.Read(buffer, bytesRead, buffer.Length - bytesRead);
+						if (read == 0)
+						{
+							_fakeMicSource.Position = 0;
+							continue;
+						}
+						bytesRead += read;
+					}
 
-        public void Stop()
-        {
-            CancellationTokenSource cts;
-            Channel<byte[]> sendQueue;
-            lock (_lifecycleGate)
-            {
-                cts = _cts;
-                sendQueue = _sendQueue;
-                _cts = null;
-            }
-            cts?.Cancel();
-            cts?.Dispose();
-            sendQueue.Writer.TryComplete();
-            if (_capture != null)
-            {
-                _capture.DataAvailable -= OnMicData;
-                _capture.Dispose();
-                _capture = null;
-            }
-            if (_playback != null)
-            {
-                _playback.Dispose();
-                _playback = null;
-            }
-            _udpClient?.Dispose();
-            _udpClient = null;
-            _daveSession = null;
-            _opusDecoders.Clear();
-            _fakeMicSource?.Dispose();
-            _fakeMicSource = null;
-        }
+					for (int i = 0; i < 960; i++)
+						_pcmBuffer[i] = (short)((buffer[i * 2 + 1] << 8) | buffer[i * 2]);
 
-        private async Task SendLoop(CancellationToken cancellationToken)
-        {
-            var reader = _sendQueue.Reader;
-            try
-            {
-                while (await reader.WaitToReadAsync(cancellationToken))
-                {
+					int opusLen = _fakeMicEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
+					if (opusLen <= 0)
+						continue;
 
-                    while (reader.TryRead(out byte[] packet))
-                    {
-                        if (_udpClient == null) return;
-                        if (_muted) continue;
-                        try
-                        {
-                            await _udpClient.SendAsync(packet, packet.Length);
-                        }
-                        catch (Exception ex)
-                        {
-                            Trace.WriteLine($"[UDP] Send error: {ex.Message}");
-                        }
-                    }
-                }
-            }
-            catch (OperationCanceledException) { }
-        }
+					byte[] opusFrame = new byte[opusLen];
+					Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
 
-        private async Task ReceiveLoop(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var cancelTask = Task.Delay(Timeout.Infinite, cancellationToken);
-                while (!cancellationToken.IsCancellationRequested && _udpClient != null)
-                {
-                    var receiveTask = _udpClient.ReceiveAsync();
-                    if (await Task.WhenAny(receiveTask, cancelTask).ConfigureAwait(false) != receiveTask)
-                    {
-                        _ = receiveTask.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
-                        break;
-                    }
+					byte[] daveFrame = _daveSession?.EncryptAudioFrame((uint)_ssrc, opusFrame);
+					if (daveFrame != null)
+					{
+						byte[] packet = BuildAndEncryptRtp(daveFrame);
+						_sendQueue.Writer.TryWrite(packet);
+					}
 
-                    var result = await receiveTask.ConfigureAwait(false);
-                    HandleVoicePacket(result.Buffer);
-                }
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) { Trace.WriteLine($"[UDP] Receive error: {ex.Message}"); }
-        }
+					int elapsed = (int)stopwatch.ElapsedMilliseconds;
+					int delay = 20 - elapsed;
+					if (delay > 0)
+						await Task.Delay(delay, token);
+				}
+			}
+			catch (OperationCanceledException) { }
+		}
 
-        private void HandleVoicePacket(byte[] data)
-        {
-            // All RTP packets must be at least 12 bytes (the fixed header size)
-            if (data.Length < 12) return;
+		public void UpdateSecretKey(byte[] secretKey)
+		{
+			_secretKey = secretKey;
+		}
 
-            // IP discovery response packets start with 0x00 0x02
-            // They are responses to our IP discovery request, not voice data
-            if (data[0] == 0x00 && data[1] == 0x02) return;
-            byte flags = data[0];
+		public void UpdateDaveSession(DaveSession daveSession)
+		{
+			_daveSession = daveSession;
+		}
 
-            byte payloadType = data[1];
-            // RTCP packet, return before it actually tries to decrypt
-            if (payloadType >= 200 && payloadType <= 204)
-                return;
+		public void Start()
+		{
+			CancellationTokenSource previous;
+			CancellationToken token;
+			lock (_lifecycleGate)
+			{
+				previous = _cts;
+				_cts = new CancellationTokenSource();
+				token = _cts.Token;
+				_sendQueue = CreateSendQueue();
+			}
+			previous?.Cancel();
+			previous?.Dispose();
+			_ = Task.Run(() => ReceiveLoop(token));
+			_ = Task.Run(() => SendLoop(token));
+			if (useFakeMic)
+				_ = Task.Run(FakeMicLoop);
+		}
 
-            bool markerBit = (data[1] & 0x80) != 0;
-            // Increments by 1 for each packet sent, used to detect packet loss and reorder
-            ushort sequence = (ushort)((data[2] << 8) | data[3]);
-            // For Opus at 48kHz with 20ms frames this increments by 960 per packet
-            uint timestamp = (uint)((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]);
-            // Each user in the call has their own SSRC, given to us in op_code: 2 for our own stream
-            uint ssrc = (uint)((data[8] << 24) | (data[9] << 16) | (data[10] << 8) | data[11]);
+		public void Stop()
+		{
+			CancellationTokenSource cts;
+			Channel<byte[]> sendQueue;
+			lock (_lifecycleGate)
+			{
+				cts = _cts;
+				sendQueue = _sendQueue;
+				_cts = null;
+			}
+			cts?.Cancel();
+			cts?.Dispose();
+			sendQueue.Writer.TryComplete();
+			if (_capture != null)
+			{
+				_capture.DataAvailable -= OnMicData;
+				_capture.Dispose();
+				_capture = null;
+			}
+			if (_playback != null)
+			{
+				_playback.Dispose();
+				_playback = null;
+			}
+			_udpClient?.Dispose();
+			_udpClient = null;
+			_daveSession = null;
+			_opusDecoders.Clear();
+			_fakeMicSource?.Dispose();
+			_fakeMicSource = null;
+		}
 
-            // We can't decrypt without the secret key from op_code: 4
-            if (_secretKey is null || _secretKey.Length == 0)
-            {
-                Trace.WriteLine("[UDP] No secret key yet, cannot decrypt.");
-                return;
-            }
+		private async Task SendLoop(CancellationToken cancellationToken)
+		{
+			var reader = _sendQueue.Reader;
+			try
+			{
+				while (await reader.WaitToReadAsync(cancellationToken))
+				{
+					while (reader.TryRead(out byte[] packet))
+					{
+						if (_udpClient == null)
+							return;
+						if (_muted)
+							continue;
+						try
+						{
+							await _udpClient.SendAsync(packet, packet.Length);
+						}
+						catch (Exception ex)
+						{
+							Trace.WriteLine($"[UDP] Send error: {ex.Message}");
+						}
+					}
+				}
+			}
+			catch (OperationCanceledException) { }
+		}
 
-            // Layer 1: strip transport encryption (aead_aes256_gcm_rtpsize)
-            byte[] decrypted = Decrypt(data, _secretKey);
-            if (decrypted is null)
-            {
-                return;
-            }
+		private async Task ReceiveLoop(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var cancelTask = Task.Delay(Timeout.Infinite, cancellationToken);
+				while (!cancellationToken.IsCancellationRequested && _udpClient != null)
+				{
+					var receiveTask = _udpClient.ReceiveAsync();
+					if (await Task.WhenAny(receiveTask, cancelTask).ConfigureAwait(false) != receiveTask)
+					{
+						_ = receiveTask.ContinueWith(
+							t =>
+							{
+								var ignored = t.Exception;
+							},
+							TaskContinuationOptions.OnlyOnFaulted
+						);
+						break;
+					}
 
-            if (decrypted.Length == 3 &&
-                decrypted[0] == 0xF8 &&
-                decrypted[1] == 0xFF &&
-                decrypted[2] == 0xFE)
-            {
-                return;
-            }
+					var result = await receiveTask.ConfigureAwait(false);
+					HandleVoicePacket(result.Buffer);
+				}
+			}
+			catch (OperationCanceledException) { }
+			catch (Exception ex)
+			{
+				Trace.WriteLine($"[UDP] Receive error: {ex.Message}");
+			}
+		}
 
-            // Layer 2: strip DAVE E2EE using libdave if a session is active
-            // Without a session the transport plaintext is already raw Opus
-            if (_daveSession is null)
-            {
-                Trace.WriteLine($"[UDP] No DAVE session yet, treating as raw Opus.");
-                return;
-            }
+		private void HandleVoicePacket(byte[] data)
+		{
+			// All RTP packets must be at least 12 bytes (the fixed header size)
+			if (data.Length < 12)
+				return;
 
-            // The SFU synthesises 3-byte silence packets (0xF8 0xFF 0xFE) that bypass E2EE
-            // per the DAVE protocol spec, so we just pass them through untouched
-            if (payloadType == 200 || payloadType == 201) return;
-            if (decrypted.Length == 3 && decrypted[0] == 0xF8 && decrypted[1] == 0xFF && decrypted[2] == 0xFE) return;
+			// IP discovery response packets start with 0x00 0x02
+			// They are responses to our IP discovery request, not voice data
+			if (data[0] == 0x00 && data[1] == 0x02)
+				return;
+			byte flags = data[0];
 
-            byte[] davePayload = decrypted;
-            bool hasExtension = (data[0] & 0x10) != 0;
-            int cc = data[0] & 0x0F;
-            int baseHeaderSize = 12 + (cc * 4);
-            if (hasExtension && data.Length > baseHeaderSize + 4)
-            {
-                int extLen = (data[baseHeaderSize + 2] << 8) | data[baseHeaderSize + 3];
-                int extBodyBytes = extLen * 4;
-                if (decrypted.Length > extBodyBytes)
-                {
-                    davePayload = new byte[decrypted.Length - extBodyBytes];
-                    Buffer.BlockCopy(decrypted, extBodyBytes, davePayload, 0, davePayload.Length);
-                }
-            }
+			byte payloadType = data[1];
+			// RTCP packet, return before it actually tries to decrypt
+			if (payloadType >= 200 && payloadType <= 204)
+				return;
 
-            IOpusDecoder decoder = _opusDecoders.GetOrAdd(ssrc, _ => OpusCodecFactory.CreateDecoder(48000, 2));
-            short[] pcm = new short[1920];
-            int samplesDecoded;
+			bool markerBit = (data[1] & 0x80) != 0;
+			// Increments by 1 for each packet sent, used to detect packet loss and reorder
+			ushort sequence = (ushort)((data[2] << 8) | data[3]);
+			// For Opus at 48kHz with 20ms frames this increments by 960 per packet
+			uint timestamp = (uint)((data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7]);
+			// Each user in the call has their own SSRC, given to us in op_code: 2 for our own stream
+			uint ssrc = (uint)((data[8] << 24) | (data[9] << 16) | (data[10] << 8) | data[11]);
 
-            byte[] opus = _daveSession.DecryptAudioFrame(ssrc, davePayload);
-            if (opus is null)
-            {
-                Trace.WriteLine($"[UDP] DAVE decryption failed for ssrc={ssrc}. Timestamp: {DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
-                samplesDecoded = decoder.Decode(ReadOnlySpan<byte>.Empty, pcm.AsSpan(), 960);
-            }
-            else
-            {
-                samplesDecoded = decoder.Decode(opus.AsSpan(), pcm.AsSpan(), 960);
-                //Trace.WriteLine($"[UDP] Decoded {samplesDecoded} samples from ssrc={ssrc}");
-            }
+			// We can't decrypt without the secret key from op_code: 4
+			if (_secretKey is null || _secretKey.Length == 0)
+			{
+				Trace.WriteLine("[UDP] No secret key yet, cannot decrypt.");
+				return;
+			}
 
-            if (samplesDecoded > 0)
-            {
-                byte[] pcmBytes = new byte[samplesDecoded * 4];
-                Buffer.BlockCopy(pcm, 0, pcmBytes, 0, pcmBytes.Length);
-                _playback?.Write(pcmBytes);
-            }
-        }
+			// Layer 1: strip transport encryption (aead_aes256_gcm_rtpsize)
+			byte[] decrypted = Decrypt(data, _secretKey);
+			if (decrypted is null)
+			{
+				return;
+			}
 
-        public static byte[] Decrypt(byte[] packet, byte[] key)
-        {
-            try
-            {
-                int cc = packet[0] & 0x0F;
-                bool hasExtension = (packet[0] & 0x10) != 0;
-                int headerSize = 12 + (cc * 4);
+			if (decrypted.Length == 3 && decrypted[0] == 0xF8 && decrypted[1] == 0xFF && decrypted[2] == 0xFE)
+			{
+				return;
+			}
 
-                if (hasExtension && packet.Length > headerSize + 4) { headerSize += 4; }
-                uint nonceVal = (uint)((packet[packet.Length - 4] << 24) |
-                                       (packet[packet.Length - 3] << 16) |
-                                       (packet[packet.Length - 2] << 8) |
-                                        packet[packet.Length - 1]);
+			// Layer 2: strip DAVE E2EE using libdave if a session is active
+			// Without a session the transport plaintext is already raw Opus
+			if (_daveSession is null)
+			{
+				Trace.WriteLine($"[UDP] No DAVE session yet, treating as raw Opus.");
+				return;
+			}
 
-                byte[] nonce = new byte[12];
-                nonce[0] = (byte)(nonceVal >> 24);
-                nonce[1] = (byte)(nonceVal >> 16);
-                nonce[2] = (byte)(nonceVal >> 8);
-                nonce[3] = (byte)(nonceVal);
+			// The SFU synthesises 3-byte silence packets (0xF8 0xFF 0xFE) that bypass E2EE
+			// per the DAVE protocol spec, so we just pass them through untouched
+			if (payloadType == 200 || payloadType == 201)
+				return;
+			if (decrypted.Length == 3 && decrypted[0] == 0xF8 && decrypted[1] == 0xFF && decrypted[2] == 0xFE)
+				return;
 
-                int cipherLen = packet.Length - headerSize - 4;
-                byte[] ciphertext = new byte[cipherLen];
-                Array.Copy(packet, headerSize, ciphertext, 0, cipherLen);
+			byte[] davePayload = decrypted;
+			bool hasExtension = (data[0] & 0x10) != 0;
+			int cc = data[0] & 0x0F;
+			int baseHeaderSize = 12 + (cc * 4);
+			if (hasExtension && data.Length > baseHeaderSize + 4)
+			{
+				int extLen = (data[baseHeaderSize + 2] << 8) | data[baseHeaderSize + 3];
+				int extBodyBytes = extLen * 4;
+				if (decrypted.Length > extBodyBytes)
+				{
+					davePayload = new byte[decrypted.Length - extBodyBytes];
+					Buffer.BlockCopy(decrypted, extBodyBytes, davePayload, 0, davePayload.Length);
+				}
+			}
 
-                byte[] aad = new byte[headerSize];
-                Array.Copy(packet, 0, aad, 0, headerSize);
+			IOpusDecoder decoder = _opusDecoders.GetOrAdd(ssrc, _ => OpusCodecFactory.CreateDecoder(48000, 2));
+			short[] pcm = new short[1920];
+			int samplesDecoded;
 
-                GcmBlockCipher cipher = new GcmBlockCipher(new AesEngine());
-                AeadParameters parameters = new AeadParameters(new KeyParameter(key), 128, nonce, aad);
-                cipher.Init(false, parameters);
+			byte[] opus = _daveSession.DecryptAudioFrame(ssrc, davePayload);
+			if (opus is null)
+			{
+				Trace.WriteLine($"[UDP] DAVE decryption failed for ssrc={ssrc}. Timestamp: {DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
+				samplesDecoded = decoder.Decode(ReadOnlySpan<byte>.Empty, pcm.AsSpan(), 960);
+			}
+			else
+			{
+				samplesDecoded = decoder.Decode(opus.AsSpan(), pcm.AsSpan(), 960);
+				//Trace.WriteLine($"[UDP] Decoded {samplesDecoded} samples from ssrc={ssrc}");
+			}
 
-                byte[] output = new byte[cipher.GetOutputSize(ciphertext.Length)];
-                int len = cipher.ProcessBytes(ciphertext, 0, ciphertext.Length, output, 0);
-                cipher.DoFinal(output, len);
+			if (samplesDecoded > 0)
+			{
+				byte[] pcmBytes = new byte[samplesDecoded * 4];
+				Buffer.BlockCopy(pcm, 0, pcmBytes, 0, pcmBytes.Length);
+				_playback?.Write(pcmBytes);
+			}
+		}
 
-                return output;
-            }
-            catch (InvalidCipherTextException)
-            {
-                return null;
-            }
-        }
+		public static byte[] Decrypt(byte[] packet, byte[] key)
+		{
+			try
+			{
+				int cc = packet[0] & 0x0F;
+				bool hasExtension = (packet[0] & 0x10) != 0;
+				int headerSize = 12 + (cc * 4);
 
-        private byte[] BuildAndEncryptRtp(byte[] payload)
-        {
-            byte[] header = new byte[12];
-            header[0] = 0x80;
-            header[1] = 0x78;
-            header[2] = (byte)(_sendSequence >> 8);
-            header[3] = (byte)(_sendSequence);
-            header[4] = (byte)(_sendTimestamp >> 24);
-            header[5] = (byte)(_sendTimestamp >> 16);
-            header[6] = (byte)(_sendTimestamp >> 8);
-            header[7] = (byte)(_sendTimestamp);
-            header[8] = (byte)((uint)_ssrc >> 24);
-            header[9] = (byte)((uint)_ssrc >> 16);
-            header[10] = (byte)((uint)_ssrc >> 8);
-            header[11] = (byte)((uint)_ssrc);
+				if (hasExtension && packet.Length > headerSize + 4)
+				{
+					headerSize += 4;
+				}
+				uint nonceVal = (uint)(
+					(packet[packet.Length - 4] << 24)
+					| (packet[packet.Length - 3] << 16)
+					| (packet[packet.Length - 2] << 8)
+					| packet[packet.Length - 1]
+				);
 
-            _sendSequence++;
-            _sendTimestamp += 960; // 20ms at 48kHz
+				byte[] nonce = new byte[12];
+				nonce[0] = (byte)(nonceVal >> 24);
+				nonce[1] = (byte)(nonceVal >> 16);
+				nonce[2] = (byte)(nonceVal >> 8);
+				nonce[3] = (byte)(nonceVal);
 
-            _sendNonce++;
-            byte[] nonce = new byte[12];
-            nonce[0] = (byte)(_sendNonce >> 24);
-            nonce[1] = (byte)(_sendNonce >> 16);
-            nonce[2] = (byte)(_sendNonce >> 8);
-            nonce[3] = (byte)(_sendNonce);
+				int cipherLen = packet.Length - headerSize - 4;
+				byte[] ciphertext = new byte[cipherLen];
+				Array.Copy(packet, headerSize, ciphertext, 0, cipherLen);
 
-            GcmBlockCipher cipher = new GcmBlockCipher(new AesEngine());
-            cipher.Init(true, new AeadParameters(new KeyParameter(_secretKey), 128, nonce, header));
+				byte[] aad = new byte[headerSize];
+				Array.Copy(packet, 0, aad, 0, headerSize);
 
-            byte[] ciphertext = new byte[cipher.GetOutputSize(payload.Length)];
-            int len = cipher.ProcessBytes(payload, 0, payload.Length, ciphertext, 0);
-            cipher.DoFinal(ciphertext, len);
+				GcmBlockCipher cipher = new GcmBlockCipher(new AesEngine());
+				AeadParameters parameters = new AeadParameters(new KeyParameter(key), 128, nonce, aad);
+				cipher.Init(false, parameters);
 
-            byte[] packet = new byte[header.Length + ciphertext.Length + 4];
-            Buffer.BlockCopy(header, 0, packet, 0, header.Length);
-            Buffer.BlockCopy(ciphertext, 0, packet, header.Length, ciphertext.Length);
-            packet[packet.Length - 4] = (byte)(_sendNonce >> 24);
-            packet[packet.Length - 3] = (byte)(_sendNonce >> 16);
-            packet[packet.Length - 2] = (byte)(_sendNonce >> 8);
-            packet[packet.Length - 1] = (byte)(_sendNonce);
+				byte[] output = new byte[cipher.GetOutputSize(ciphertext.Length)];
+				int len = cipher.ProcessBytes(ciphertext, 0, ciphertext.Length, output, 0);
+				cipher.DoFinal(output, len);
 
-            return packet;
-        }
+				return output;
+			}
+			catch (InvalidCipherTextException)
+			{
+				return null;
+			}
+		}
 
-        private void OnMicData(short[] pcm)
-        {
-            if (_secretKey is null || _secretKey.Length == 0) return;
-            if (_daveSession is null) return;
-            // To prevent artifacting in calls, it mostly works, but there's more to the issue
-            // However, the artifacting could also be because of my DroidCam setup, need to investigate
-            // UPDATE: It is not just my DroidCam setup, tested with a friend and it's still choppy / artifacting.
-            if (pcm.Length < 960) return;
+		private byte[] BuildAndEncryptRtp(byte[] payload)
+		{
+			byte[] header = new byte[12];
+			header[0] = 0x80;
+			header[1] = 0x78;
+			header[2] = (byte)(_sendSequence >> 8);
+			header[3] = (byte)(_sendSequence);
+			header[4] = (byte)(_sendTimestamp >> 24);
+			header[5] = (byte)(_sendTimestamp >> 16);
+			header[6] = (byte)(_sendTimestamp >> 8);
+			header[7] = (byte)(_sendTimestamp);
+			header[8] = (byte)((uint)_ssrc >> 24);
+			header[9] = (byte)((uint)_ssrc >> 16);
+			header[10] = (byte)((uint)_ssrc >> 8);
+			header[11] = (byte)((uint)_ssrc);
 
-            Buffer.BlockCopy(pcm, 0, _pcmBuffer, 0, 960 * sizeof(short));
-            int opusLen = _opusEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
-            if (opusLen <= 0) return;
+			_sendSequence++;
+			_sendTimestamp += 960; // 20ms at 48kHz
 
-            byte[] opusFrame = new byte[opusLen];
-            Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
+			_sendNonce++;
+			byte[] nonce = new byte[12];
+			nonce[0] = (byte)(_sendNonce >> 24);
+			nonce[1] = (byte)(_sendNonce >> 16);
+			nonce[2] = (byte)(_sendNonce >> 8);
+			nonce[3] = (byte)(_sendNonce);
 
-            byte[] daveFrame = _daveSession.EncryptAudioFrame((uint)_ssrc, opusFrame);
-            if (daveFrame is null) return;
+			GcmBlockCipher cipher = new GcmBlockCipher(new AesEngine());
+			cipher.Init(true, new AeadParameters(new KeyParameter(_secretKey), 128, nonce, header));
 
-            byte[] packet = BuildAndEncryptRtp(daveFrame);
-            if (packet is null) return;
+			byte[] ciphertext = new byte[cipher.GetOutputSize(payload.Length)];
+			int len = cipher.ProcessBytes(payload, 0, payload.Length, ciphertext, 0);
+			cipher.DoFinal(ciphertext, len);
 
-            _sendQueue.Writer.TryWrite(packet);
-        }
-    }
+			byte[] packet = new byte[header.Length + ciphertext.Length + 4];
+			Buffer.BlockCopy(header, 0, packet, 0, header.Length);
+			Buffer.BlockCopy(ciphertext, 0, packet, header.Length, ciphertext.Length);
+			packet[packet.Length - 4] = (byte)(_sendNonce >> 24);
+			packet[packet.Length - 3] = (byte)(_sendNonce >> 16);
+			packet[packet.Length - 2] = (byte)(_sendNonce >> 8);
+			packet[packet.Length - 1] = (byte)(_sendNonce);
+
+			return packet;
+		}
+
+		private void OnMicData(short[] pcm)
+		{
+			if (_secretKey is null || _secretKey.Length == 0)
+				return;
+			if (_daveSession is null)
+				return;
+			// To prevent artifacting in calls, it mostly works, but there's more to the issue
+			// However, the artifacting could also be because of my DroidCam setup, need to investigate
+			// UPDATE: It is not just my DroidCam setup, tested with a friend and it's still choppy / artifacting.
+			if (pcm.Length < 960)
+				return;
+
+			Buffer.BlockCopy(pcm, 0, _pcmBuffer, 0, 960 * sizeof(short));
+			int opusLen = _opusEncoder.Encode(_pcmBuffer.AsSpan(0, 960), 960, _opusBuf.AsSpan(), _opusBuf.Length);
+			if (opusLen <= 0)
+				return;
+
+			byte[] opusFrame = new byte[opusLen];
+			Buffer.BlockCopy(_opusBuf, 0, opusFrame, 0, opusLen);
+
+			byte[] daveFrame = _daveSession.EncryptAudioFrame((uint)_ssrc, opusFrame);
+			if (daveFrame is null)
+				return;
+
+			byte[] packet = BuildAndEncryptRtp(daveFrame);
+			if (packet is null)
+				return;
+
+			_sendQueue.Writer.TryWrite(packet);
+		}
+	}
 }

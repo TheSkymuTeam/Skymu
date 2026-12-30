@@ -16,30 +16,30 @@ using Yggdrasil.Enumerations;
 
 namespace Skytest.Plugins
 {
-    public class StubExtrasTests
-    {
-        [Fact]
-        public void ExtraConfigurations_ContainsHelloWorld()
-        {
-            var configs = StubApp.Plugin.ExtraConfigurations;
-            var config = Assert.Single(configs);
-            Assert.Equal("Hello world", config.title);
-            Assert.Equal("Show Hello World!", config.description);
-            Assert.NotNull(config.onRun);
-        }
+	public class StubExtrasTests
+	{
+		[Fact]
+		public void ExtraConfigurations_ContainsHelloWorld()
+		{
+			var configs = StubApp.Plugin.ExtraConfigurations;
+			var config = Assert.Single(configs);
+			Assert.Equal("Hello world", config.title);
+			Assert.Equal("Show Hello World!", config.description);
+			Assert.NotNull(config.onRun);
+		}
 
-        [Fact]
-        public void ExtraConfiguration_OnRun_RaisesWarningDialog()
-        {
-            var plugin = StubApp.NewPlugin();
-            var dialogs = new List<DialogBottle>();
-            plugin.DialogTube += (sender, bottle) => dialogs.Add(bottle);
+		[Fact]
+		public void ExtraConfiguration_OnRun_RaisesWarningDialog()
+		{
+			var plugin = StubApp.NewPlugin();
+			var dialogs = new List<DialogBottle>();
+			plugin.DialogTube += (sender, bottle) => dialogs.Add(bottle);
 
-            plugin.ExtraConfigurations[0].onRun();
+			plugin.ExtraConfigurations[0].onRun();
 
-            var dialog = Assert.Single(dialogs);
-            Assert.Equal(DialogType.Warning, dialog.Type);
-            Assert.Equal("Hello world!", dialog.Message);
-        }
-    }
+			var dialog = Assert.Single(dialogs);
+			Assert.Equal(DialogType.Warning, dialog.Type);
+			Assert.Equal("Hello world!", dialog.Message);
+		}
+	}
 }

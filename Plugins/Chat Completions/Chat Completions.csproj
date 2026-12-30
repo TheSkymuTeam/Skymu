@@ -17,12 +17,12 @@
 		<PackageReference Include="System.Threading.Channels" Version="5.0.0" />
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\..\Yggdrasil\Yggdrasil.csproj" />
+		<ProjectReference Include="..\..\Yggdrasil\Yggdrasil.csproj" />
 	</ItemGroup>
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
 		<DebugType>none</DebugType>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)'=='Publish'">
-	  <DebugType>none</DebugType>
+		<DebugType>none</DebugType>
 	</PropertyGroup>
 </Project>

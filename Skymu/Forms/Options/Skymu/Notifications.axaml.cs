@@ -13,11 +13,11 @@ using Avalonia.Controls;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class Notifications : UserControl
-    {
-        public Notifications()
-        {
-            InitializeComponent();
-        }
-    }
+	public partial class Notifications : UserControl
+	{
+		public Notifications()
+		{
+			InitializeComponent();
+		}
+	}
 }

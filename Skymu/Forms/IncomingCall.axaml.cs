@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -16,87 +17,86 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Skymu.UI;
 using Skymu.Audio.Sounds;
-using System;
+using Skymu.UI;
 using Yggdrasil.Bottles;
 using Yggdrasil.Models;
 
 namespace Skymu.Forms
 {
-    public partial class IncomingCall : Window
-    {
-        public EventHandler Answered;
-        private readonly CallBottle _call;
+	public partial class IncomingCall : Window
+	{
+		public EventHandler Answered;
+		private readonly CallBottle _call;
 
-        public IncomingCall(CallBottle e)
-        {
-            InitializeComponent();
-            _call = e;
-            var animation = new Animation
-            {
-                Duration = TimeSpan.FromSeconds(1.5),
-                IterationCount = IterationCount.Infinite,
-                PlaybackDirection = PlaybackDirection.Alternate,
-                Easing = new SineEaseInOut(),
-                Children =
-        {
-            new KeyFrame { Cue = new Cue(0.0), Setters = { new Setter(OpacityProperty, 1.0) } },
-            new KeyFrame { Cue = new Cue(1.0), Setters = { new Setter(OpacityProperty, 0.7) } },
-        },
-            };
-            _ = animation.RunAsync(this);
-            Sounds.PlayLoop("CALL_IN");
-            if (_call.Caller.Avatar != null)
-                CallerAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(_call.Caller.Avatar);
-            else
-                CallerAvatar.Source = Universal.AnonymousAvatar;
-            CallerName.Text = Universal.Lang.Format("sCALLNOTIF_TITLE", _call.Caller.DisplayName);
-        }
+		public IncomingCall(CallBottle e)
+		{
+			InitializeComponent();
+			_call = e;
+			var animation = new Animation
+			{
+				Duration = TimeSpan.FromSeconds(1.5),
+				IterationCount = IterationCount.Infinite,
+				PlaybackDirection = PlaybackDirection.Alternate,
+				Easing = new SineEaseInOut(),
+				Children =
+				{
+					new KeyFrame { Cue = new Cue(0.0), Setters = { new Setter(OpacityProperty, 1.0) } },
+					new KeyFrame { Cue = new Cue(1.0), Setters = { new Setter(OpacityProperty, 0.7) } },
+				},
+			};
+			_ = animation.RunAsync(this);
+			Sounds.PlayLoop("CALL_IN");
+			if (_call.Caller.Avatar != null)
+				CallerAvatar.Source = ImageHelper.GenerateAvatarImageFromArray(_call.Caller.Avatar);
+			else
+				CallerAvatar.Source = Universal.AnonymousAvatar;
+			CallerName.Text = Universal.Lang.Format("sCALLNOTIF_TITLE", _call.Caller.DisplayName);
+		}
 
-        private void OnClose(object sender, PointerPressedEventArgs e)
-        {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                return;
-            Sounds.StopPlayback("CALL_IN");
-            Close();
-        }
+		private void OnClose(object sender, PointerPressedEventArgs e)
+		{
+			if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+				return;
+			Sounds.StopPlayback("CALL_IN");
+			Close();
+		}
 
-        private void OnAnswer(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            Answered?.Invoke(this, new EventArgs());
-            Sounds.StopPlayback("CALL_IN");
-            Close();
-        }
+		private void OnAnswer(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			Answered?.Invoke(this, new EventArgs());
+			Sounds.StopPlayback("CALL_IN");
+			Close();
+		}
 
-        private void OnDrag(object sender, PointerPressedEventArgs e)
-        {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                return;
+		private void OnDrag(object sender, PointerPressedEventArgs e)
+		{
+			if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+				return;
 
-            var source = e.Source as Control;
+			var source = e.Source as Control;
 
-            while (source != null)
-            {
-                if (source.Tag is string tag && tag == "NoDrag")
-                    return;
+			while (source != null)
+			{
+				if (source.Tag is string tag && tag == "NoDrag")
+					return;
 
-                source = source.Parent as Control;
-            }
+				source = source.Parent as Control;
+			}
 
-            BeginMoveDrag(e);
-        }
+			BeginMoveDrag(e);
+		}
 
-        private void OnDecline(object sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton != MouseButton.Left)
-                return;
-            Sounds.StopPlayback("CALL_IN");
-            _ = Universal.CallPlugin.DeclineCall(_call.Caller);
-            Sounds.Play("HANGUP");
-            Close();
-        }
-    }
+		private void OnDecline(object sender, PointerReleasedEventArgs e)
+		{
+			if (e.InitialPressMouseButton != MouseButton.Left)
+				return;
+			Sounds.StopPlayback("CALL_IN");
+			_ = Universal.CallPlugin.DeclineCall(_call.Caller);
+			Sounds.Play("HANGUP");
+			Close();
+		}
+	}
 }

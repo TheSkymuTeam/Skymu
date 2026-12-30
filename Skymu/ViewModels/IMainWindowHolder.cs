@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -11,8 +11,8 @@
 
 namespace Skymu.ViewModels
 {
-    public interface IMainWindowHolder
-    {
-        void Show();
-    }
+	public interface IMainWindowHolder
+	{
+		void Show();
+	}
 }

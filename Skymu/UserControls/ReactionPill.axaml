@@ -4,7 +4,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:Skymu.Converters"
     xmlns:yggdrasil="clr-namespace:Yggdrasil.Models;assembly=Yggdrasil">
-    <Button Padding="4,2" Margin="0,0,4,4" MinWidth="0" MinHeight="0" HorizontalAlignment="Left" BorderThickness="1" CornerRadius="3" Classes.reacted="{Binding Me}" Click="Button_Click">
+    <Button
+        MinWidth="0"
+        MinHeight="0"
+        Margin="0,0,4,4"
+        Padding="4,2"
+        HorizontalAlignment="Left"
+        BorderThickness="1"
+        Classes.reacted="{Binding Me}"
+        Click="Button_Click"
+        CornerRadius="3">
         <Button.Styles>
             <Style Selector="Button">
                 <Setter Property="Background" Value="{DynamicResource Card.Background}" />
@@ -19,14 +28,27 @@
         </Button.Styles>
         <Button.Template>
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                <Border
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" />
                 </Border>
             </ControlTemplate>
         </Button.Template>
         <StackPanel Orientation="Horizontal" Spacing="4">
             <ContentControl Content="{Binding Emoji, Converter={x:Static converters:ReactionEmojiConverter.Instance}}" />
-            <TextBlock Text="{Binding Count}" Foreground="{DynamicResource Text.MediumContrast}" VerticalAlignment="Center" FontSize="11" />
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="11"
+                Foreground="{DynamicResource Text.MediumContrast}"
+                Text="{Binding Count}" />
         </StackPanel>
     </Button>
 </UserControl>

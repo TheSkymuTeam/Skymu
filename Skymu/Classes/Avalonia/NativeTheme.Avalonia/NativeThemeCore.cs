@@ -17,9 +17,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Diagnostics;
-using Avalonia.Threading;
+using System.Globalization;
 using System.Security;
 using Avalonia;
 using Avalonia.Controls;
@@ -29,246 +28,281 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Themes.Simple;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace NativeTheme.Avalonia
 {
-    public enum NativePartKind
-    {
-        PushButton,
-        CheckBox,
-        RadioButton,
-        EditBorder,
-        ProgressTrack,
-        ProgressFill,
-        ScrollArrowUp,
-        ScrollArrowDown,
-        ScrollArrowLeft,
-        ScrollArrowRight,
-        ScrollThumbV,
-        ScrollThumbH,
-        ScrollTrackLowerV,
-        ScrollTrackUpperV,
-        ScrollTrackLowerH,
-        ScrollTrackUpperH,
-        ComboBorder,
-        ComboReadOnly,
-        ComboDropButton,
-        TabItem,
-        TabPane,
-        SliderTrackH,
-        SliderTrackV,
-        SliderThumbH,
-        SliderThumbV,
-        MenuBarBackground,
-        MenuBarItem,
-        MenuPopupBackground,
-        MenuPopupBorders,
-        MenuPopupGutter,
-        MenuPopupItem,
-        MenuPopupSeparator,
-        MenuSubmenuArrow,
-        MenuCheck,
-    }
+	public enum NativePartKind
+	{
+		PushButton,
+		CheckBox,
+		RadioButton,
+		EditBorder,
+		ProgressTrack,
+		ProgressFill,
+		ScrollArrowUp,
+		ScrollArrowDown,
+		ScrollArrowLeft,
+		ScrollArrowRight,
+		ScrollThumbV,
+		ScrollThumbH,
+		ScrollTrackLowerV,
+		ScrollTrackUpperV,
+		ScrollTrackLowerH,
+		ScrollTrackUpperH,
+		ComboBorder,
+		ComboReadOnly,
+		ComboDropButton,
+		TabItem,
+		TabPane,
+		SliderTrackH,
+		SliderTrackV,
+		SliderThumbH,
+		SliderThumbV,
+		MenuBarBackground,
+		MenuBarItem,
+		MenuPopupBackground,
+		MenuPopupBorders,
+		MenuPopupGutter,
+		MenuPopupItem,
+		MenuPopupSeparator,
+		MenuSubmenuArrow,
+		MenuCheck,
+	}
 
-    [Flags]
-    public enum NativePartFlags
-    {
-        None = 0,
-        Disabled = 1,
-        Pressed = 2,
-        Hot = 4,
-        Focus = 8,
-        FocusVisible = 16,
-        Checked = 32,
-        Indeterminate = 64,
-        Selected = 128,
-        Open = 256,
-        DropDownOpen = 512,
-    }
+	[Flags]
+	public enum NativePartFlags
+	{
+		None = 0,
+		Disabled = 1,
+		Pressed = 2,
+		Hot = 4,
+		Focus = 8,
+		FocusVisible = 16,
+		Checked = 32,
+		Indeterminate = 64,
+		Selected = 128,
+		Open = 256,
+		DropDownOpen = 512,
+	}
 
-    public class NativeThemeMetrics
-    {
-        public string ButtonText = "", WindowText = "", Window = "";
-        public string GrayText = "", Highlight = "", HighlightText = "";
-        public string Frame = "", Highlight3D = "", MenuText = "";
-        public int VScrollWidth, VScrollArrowHeight, HScrollHeight, HScrollArrowWidth;
-        public int VThumbMin, HThumbMin;
-        public Size SliderThumbH, SliderThumbV;
-        public string MenuFontFamily = "";
-        public double MenuFontSize;
-        public bool MenuFontBold;
-        public MenuMetrics Menu = new MenuMetrics();
-    }
+	public class NativeThemeMetrics
+	{
+		public string ButtonText = "",
+			WindowText = "",
+			Window = "";
+		public string GrayText = "",
+			Highlight = "",
+			HighlightText = "";
+		public string Frame = "",
+			Highlight3D = "",
+			MenuText = "";
+		public int VScrollWidth,
+			VScrollArrowHeight,
+			HScrollHeight,
+			HScrollArrowWidth;
+		public int VThumbMin,
+			HThumbMin;
+		public Size SliderThumbH,
+			SliderThumbV;
+		public string MenuFontFamily = "";
+		public double MenuFontSize;
+		public bool MenuFontBold;
+		public MenuMetrics Menu = new MenuMetrics();
+	}
 
-    public interface INativeThemeBackend
-    {
-        bool IsSupported { get; }
-        NativeThemeMetrics GetMetrics();
-        int ResolveState(NativePartKind kind, NativePartFlags flags);
-        WriteableBitmap? Render(NativePartKind kind, bool vertical, int state, int w, int h, uint dpi);
-        Size PartSize(NativePartKind kind, bool vertical, int state, uint dpi);
-        double TransitionMs(NativePartKind kind, bool vertical, int from, int to, uint dpi);
-        void Clear();
-    }
+	public interface INativeThemeBackend
+	{
+		bool IsSupported { get; }
+		NativeThemeMetrics GetMetrics();
+		int ResolveState(NativePartKind kind, NativePartFlags flags);
+		WriteableBitmap? Render(NativePartKind kind, bool vertical, int state, int w, int h, uint dpi);
+		Size PartSize(NativePartKind kind, bool vertical, int state, uint dpi);
+		double TransitionMs(NativePartKind kind, bool vertical, int from, int to, uint dpi);
+		void Clear();
+	}
 
-    public static class NativeThemeCore
-    {
-        record struct Key(NativePartKind Kind, bool Vertical, int State, int W, int H, uint Dpi);
+	public static class NativeThemeCore
+	{
+		record struct Key(NativePartKind Kind, bool Vertical, int State, int W, int H, uint Dpi);
 
-        sealed class BitmapEntry
-        {
-            public WriteableBitmap? Bitmap;
-            public long Bytes;
-            public LinkedListNode<Key> Node;
-        }
+		sealed class BitmapEntry
+		{
+			public WriteableBitmap? Bitmap;
+			public long Bytes;
+			public LinkedListNode<Key> Node;
+		}
 
-        const long MaxBitmapCacheBytes = 64L * 1024 * 1024;
+		const long MaxBitmapCacheBytes = 64L * 1024 * 1024;
 
-        static readonly Dictionary<Key, BitmapEntry> _bitmaps = new();
-        static readonly LinkedList<Key> _bitmapOrder = new();
-        static long _bitmapBytes;
-        static readonly object _lock = new();
-        static INativeThemeBackend? _backend;
-        static bool _backendResolved;
+		static readonly Dictionary<Key, BitmapEntry> _bitmaps = new();
+		static readonly LinkedList<Key> _bitmapOrder = new();
+		static long _bitmapBytes;
+		static readonly object _lock = new();
+		static INativeThemeBackend? _backend;
+		static bool _backendResolved;
 
-        /// <summary>Raised after Invalidate() , ThemePart controls will repaint themselves.</summary>
-        public static event Action? Changed;
+		/// <summary>Raised after Invalidate() , ThemePart controls will repaint themselves.</summary>
+		public static event Action? Changed;
 
-        internal static INativeThemeBackend? Backend
-        {
-            get
-            {
-                if (!_backendResolved)
-                {
-                    _backend = CreateBackend();
-                    _backendResolved = true;
-                }
-                return _backend;
-            }
-        }
+		internal static INativeThemeBackend? Backend
+		{
+			get
+			{
+				if (!_backendResolved)
+				{
+					_backend = CreateBackend();
+					_backendResolved = true;
+				}
+				return _backend;
+			}
+		}
 
-        static INativeThemeBackend? CreateBackend()
-        {
-            if (OperatingSystem.IsWindows()) return new Win32ThemeBackend();
-            if (OperatingSystem.IsLinux()) return new GtkThemeBackend();
-            if (OperatingSystem.IsMacOS()) return new MacOSThemeBackend();
-            return null;
-        }
+		static INativeThemeBackend? CreateBackend()
+		{
+			if (OperatingSystem.IsWindows())
+				return new Win32ThemeBackend();
+			if (OperatingSystem.IsLinux())
+				return new GtkThemeBackend();
+			if (OperatingSystem.IsMacOS())
+				return new MacOSThemeBackend();
+			return null;
+		}
 
-        public static bool IsSupported => Backend?.IsSupported ?? false;
+		public static bool IsSupported => Backend?.IsSupported ?? false;
 
-        /// <summary>Call it when the Windows visual style or DPI settings change.</summary>
-        public static void Invalidate()
-        {
-            lock (_lock)
-            {
-                _bitmaps.Clear();
-                _bitmapOrder.Clear();
-                _bitmapBytes = 0;
-                Backend?.Clear();
-            }
-            Changed?.Invoke();
-        }
+		/// <summary>Call it when the Windows visual style or DPI settings change.</summary>
+		public static void Invalidate()
+		{
+			lock (_lock)
+			{
+				_bitmaps.Clear();
+				_bitmapOrder.Clear();
+				_bitmapBytes = 0;
+				Backend?.Clear();
+			}
+			Changed?.Invoke();
+		}
 
-        internal static WriteableBitmap? GetPartBitmap(NativePartKind kind, bool vertical, int state, int w, int h, uint dpi)
-        {
-            var key = new Key(kind, vertical, state, w, h, dpi);
-            lock (_lock)
-            {
-                if (_bitmaps.TryGetValue(key, out var cached))
-                {
-                    _bitmapOrder.Remove(cached.Node);
-                    _bitmapOrder.AddLast(cached.Node);
-                    return cached.Bitmap;
-                }
+		internal static WriteableBitmap? GetPartBitmap(NativePartKind kind, bool vertical, int state, int w, int h, uint dpi)
+		{
+			var key = new Key(kind, vertical, state, w, h, dpi);
+			lock (_lock)
+			{
+				if (_bitmaps.TryGetValue(key, out var cached))
+				{
+					_bitmapOrder.Remove(cached.Node);
+					_bitmapOrder.AddLast(cached.Node);
+					return cached.Bitmap;
+				}
 
-                var bmp = Backend?.Render(kind, vertical, state, w, h, dpi);
-                if (bmp == null)
-                    return null;
+				var bmp = Backend?.Render(kind, vertical, state, w, h, dpi);
+				if (bmp == null)
+					return null;
 
-                long bytes = (long)w * h * 4;
-                var node = _bitmapOrder.AddLast(key);
-                _bitmaps[key] = new BitmapEntry { Bitmap = bmp, Bytes = bytes, Node = node };
-                _bitmapBytes += bytes;
+				long bytes = (long)w * h * 4;
+				var node = _bitmapOrder.AddLast(key);
+				_bitmaps[key] = new BitmapEntry
+				{
+					Bitmap = bmp,
+					Bytes = bytes,
+					Node = node,
+				};
+				_bitmapBytes += bytes;
 
-                while ((_bitmapOrder.Count > 512 || _bitmapBytes > MaxBitmapCacheBytes) && _bitmapOrder.Count > 0)
-                {
-                    Key oldest = _bitmapOrder.First.Value;
-                    _bitmapOrder.RemoveFirst();
-                    if (_bitmaps.TryGetValue(oldest, out var removed))
-                    {
-                        _bitmapBytes -= removed.Bytes;
-                        _bitmaps.Remove(oldest);
-                    }
-                }
+				while ((_bitmapOrder.Count > 512 || _bitmapBytes > MaxBitmapCacheBytes) && _bitmapOrder.Count > 0)
+				{
+					Key oldest = _bitmapOrder.First.Value;
+					_bitmapOrder.RemoveFirst();
+					if (_bitmaps.TryGetValue(oldest, out var removed))
+					{
+						_bitmapBytes -= removed.Bytes;
+						_bitmaps.Remove(oldest);
+					}
+				}
 
-                return bmp;
-            }
-        }
+				return bmp;
+			}
+		}
 
-        /// <summary>Returns the finally theme, and then the SimpleTheme is included underneath for uncovered controls.</summary>
-        public static IStyle Generate()
-        {
-            var styles = new Styles();
-            styles.Add(new SimpleTheme());
-            if (!IsSupported)
-                return styles;
+		/// <summary>Returns the finally theme, and then the SimpleTheme is included underneath for uncovered controls.</summary>
+		public static IStyle Generate()
+		{
+			var styles = new Styles();
+			styles.Add(new SimpleTheme());
+			if (!IsSupported)
+				return styles;
 
-            styles.Add(AvaloniaRuntimeXamlLoader.Parse<Styles>(
-                BuildXaml(Backend!.GetMetrics()), typeof(NativeThemeCore).Assembly));
-            return styles;
-        }
+			styles.Add(AvaloniaRuntimeXamlLoader.Parse<Styles>(BuildXaml(Backend!.GetMetrics()), typeof(NativeThemeCore).Assembly));
+			return styles;
+		}
 
-        #region AXAML
+		#region AXAML
 
-        static string N(int v) => v.ToString(CultureInfo.InvariantCulture);
-        static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
-        static string Th(Thickness t) => N(t.Left) + "," + N(t.Top) + "," + N(t.Right) + "," + N(t.Bottom);
+		static string N(int v) => v.ToString(CultureInfo.InvariantCulture);
 
-        static string Part(string name, string kind, string attrs = "") =>
-            "<RepeatButton Name=\"" + name + "\" Focusable=\"False\" MinWidth=\"0\" MinHeight=\"0\" Padding=\"0\" " + attrs + ">" +
-            "<RepeatButton.Template><ControlTemplate><n:ThemePart Kind=\"" + kind + "\"/></ControlTemplate></RepeatButton.Template>" +
-            "</RepeatButton>";
+		static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
-        static string BuildXaml(NativeThemeMetrics metrics)
-        {
-            string asm = typeof(NativeThemeCore).Assembly.GetName().Name!;
-            string btnText = metrics.ButtonText, windowText = metrics.WindowText, window = metrics.Window;
-            string gray = metrics.GrayText, highlight = metrics.Highlight, highlightText = metrics.HighlightText;
+		static string Th(Thickness t) => N(t.Left) + "," + N(t.Top) + "," + N(t.Right) + "," + N(t.Bottom);
 
-            int vW = metrics.VScrollWidth;
-            int vArrowH = metrics.VScrollArrowHeight;
-            int hH = metrics.HScrollHeight;
-            int hArrowW = metrics.HScrollArrowWidth;
-            int vThumbMin = metrics.VThumbMin;
-            int hThumbMin = metrics.HThumbMin;
-            string frame = metrics.Frame;
-            int comboBtnW = vW;             // dropdown button is as wide as a scrollbar
-            var sliderThumbH = metrics.SliderThumbH;
-            var sliderThumbV = metrics.SliderThumbV;
-            string highlight3d = metrics.Highlight3D;
-            string menuText = metrics.MenuText;
-            string menuFont = SecurityElement.Escape(metrics.MenuFontFamily);
-            string menuFontSize = N(metrics.MenuFontSize);
-            string menuFontWeight = metrics.MenuFontBold ? "Bold" : "Normal";
-            MenuMetrics mm = metrics.Menu;
-            NativeMenuConverters.Current = mm;
-            System.Diagnostics.Trace.WriteLine(mm.Report);
-            double menuBarH = mm.BarHeight;
-            double gutterW = mm.GutterWidth;   // icon/check column width in popup menus
-            string popupPad = Th(mm.PopupPadding);
-            string barPadding = N(mm.BarItemPadding.Left) + ",0," + N(mm.BarItemPadding.Right) + ",0";
+		static string Part(string name, string kind, string attrs = "") =>
+			"<RepeatButton Name=\""
+			+ name
+			+ "\" Focusable=\"False\" MinWidth=\"0\" MinHeight=\"0\" Padding=\"0\" "
+			+ attrs
+			+ ">"
+			+ "<RepeatButton.Template><ControlTemplate><n:ThemePart Kind=\""
+			+ kind
+			+ "\"/></ControlTemplate></RepeatButton.Template>"
+			+ "</RepeatButton>";
 
-            return @"<Styles xmlns=""https://github.com/avaloniaui""
+		static string BuildXaml(NativeThemeMetrics metrics)
+		{
+			string asm = typeof(NativeThemeCore).Assembly.GetName().Name!;
+			string btnText = metrics.ButtonText,
+				windowText = metrics.WindowText,
+				window = metrics.Window;
+			string gray = metrics.GrayText,
+				highlight = metrics.Highlight,
+				highlightText = metrics.HighlightText;
+
+			int vW = metrics.VScrollWidth;
+			int vArrowH = metrics.VScrollArrowHeight;
+			int hH = metrics.HScrollHeight;
+			int hArrowW = metrics.HScrollArrowWidth;
+			int vThumbMin = metrics.VThumbMin;
+			int hThumbMin = metrics.HThumbMin;
+			string frame = metrics.Frame;
+			int comboBtnW = vW; // dropdown button is as wide as a scrollbar
+			var sliderThumbH = metrics.SliderThumbH;
+			var sliderThumbV = metrics.SliderThumbV;
+			string highlight3d = metrics.Highlight3D;
+			string menuText = metrics.MenuText;
+			string menuFont = SecurityElement.Escape(metrics.MenuFontFamily);
+			string menuFontSize = N(metrics.MenuFontSize);
+			string menuFontWeight = metrics.MenuFontBold ? "Bold" : "Normal";
+			MenuMetrics mm = metrics.Menu;
+			NativeMenuConverters.Current = mm;
+			System.Diagnostics.Trace.WriteLine(mm.Report);
+			double menuBarH = mm.BarHeight;
+			double gutterW = mm.GutterWidth; // icon/check column width in popup menus
+			string popupPad = Th(mm.PopupPadding);
+			string barPadding = N(mm.BarItemPadding.Left) + ",0," + N(mm.BarItemPadding.Right) + ",0";
+
+			return @"<Styles xmlns=""https://github.com/avaloniaui""
         xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml""
-        xmlns:n=""clr-namespace:NativeTheme.Avalonia;assembly=" + (asm) + @""">
+        xmlns:n=""clr-namespace:NativeTheme.Avalonia;assembly="
+				+ (asm)
+				+ @""">
   <Styles.Resources>
     <ResourceDictionary>
 
       <!-- ===================== Button ===================== -->
       <ControlTheme x:Key=""{x:Type Button}"" TargetType=""Button"">
-        <Setter Property=""Foreground"" Value=""" + (btnText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (btnText)
+				+ @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
         <Setter Property=""Padding"" Value=""8,2""/>
         <Setter Property=""MinWidth"" Value=""77""/>
@@ -291,13 +325,17 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
       <!-- ===================== CheckBox ===================== -->
       <ControlTheme x:Key=""{x:Type CheckBox}"" TargetType=""CheckBox"">
-        <Setter Property=""Foreground"" Value=""" + (btnText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (btnText)
+				+ @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
         <Setter Property=""Padding"" Value=""4,0,0,0""/>
         <Setter Property=""HorizontalContentAlignment"" Value=""Left""/>
@@ -321,13 +359,17 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
       <!-- ===================== RadioButton ===================== -->
       <ControlTheme x:Key=""{x:Type RadioButton}"" TargetType=""RadioButton"">
-        <Setter Property=""Foreground"" Value=""" + (btnText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (btnText)
+				+ @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
         <Setter Property=""Padding"" Value=""4,0,0,0""/>
         <Setter Property=""HorizontalContentAlignment"" Value=""Left""/>
@@ -351,17 +393,29 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
       <!-- ===================== TextBox ===================== -->
       <ControlTheme x:Key=""{x:Type TextBox}"" TargetType=""TextBox"">
-        <Setter Property=""Foreground"" Value=""" + (windowText) + @"""/>
-        <Setter Property=""Background"" Value=""" + (window) + @"""/>
-        <Setter Property=""CaretBrush"" Value=""" + (windowText) + @"""/>
-        <Setter Property=""SelectionBrush"" Value=""" + (highlight) + @"""/>
-        <Setter Property=""SelectionForegroundBrush"" Value=""" + (highlightText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (windowText)
+				+ @"""/>
+        <Setter Property=""Background"" Value="""
+				+ (window)
+				+ @"""/>
+        <Setter Property=""CaretBrush"" Value="""
+				+ (windowText)
+				+ @"""/>
+        <Setter Property=""SelectionBrush"" Value="""
+				+ (highlight)
+				+ @"""/>
+        <Setter Property=""SelectionForegroundBrush"" Value="""
+				+ (highlightText)
+				+ @"""/>
         <Setter Property=""Padding"" Value=""1,1""/>
         <Setter Property=""MinHeight"" Value=""21""/>
         <Setter Property=""Cursor"" Value=""IBeam""/>
@@ -401,7 +455,9 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
@@ -440,59 +496,87 @@ namespace NativeTheme.Avalonia
       <ControlTheme x:Key=""{x:Type ScrollBar}"" TargetType=""ScrollBar"">
         <Setter Property=""Cursor"" Value=""Arrow""/>
         <Style Selector=""^:vertical"">
-          <Setter Property=""Width"" Value=""" + (N(vW)) + @"""/>
-          <Setter Property=""MinWidth"" Value=""" + (N(vW)) + @"""/>
+          <Setter Property=""Width"" Value="""
+				+ (N(vW))
+				+ @"""/>
+          <Setter Property=""MinWidth"" Value="""
+				+ (N(vW))
+				+ @"""/>
           <Setter Property=""Template"">
             <ControlTemplate>
               <Grid RowDefinitions=""Auto,*,Auto"">
-                " + (Part("PART_LineUpButton", "ScrollArrowUp", $"Grid.Row=\"0\" Height=\"{N(vArrowH)}\"")) + @"
+                "
+				+ (Part("PART_LineUpButton", "ScrollArrowUp", $"Grid.Row=\"0\" Height=\"{N(vArrowH)}\""))
+				+ @"
                 <Track Name=""PART_Track"" Grid.Row=""1"" IsDirectionReversed=""True""
                        Minimum=""{TemplateBinding Minimum}"" Maximum=""{TemplateBinding Maximum}""
                        Value=""{TemplateBinding Value, Mode=TwoWay}""
                        ViewportSize=""{TemplateBinding ViewportSize}""
                        Orientation=""{TemplateBinding Orientation}"">
                   <Track.DecreaseButton>
-                    " + (Part("PART_PageUpButton", "ScrollTrackLowerV")) + @"
+                    "
+				+ (Part("PART_PageUpButton", "ScrollTrackLowerV"))
+				+ @"
                   </Track.DecreaseButton>
                   <Track.IncreaseButton>
-                    " + (Part("PART_PageDownButton", "ScrollTrackUpperV")) + @"
+                    "
+				+ (Part("PART_PageDownButton", "ScrollTrackUpperV"))
+				+ @"
                   </Track.IncreaseButton>
-                  <Thumb Name=""thumb"" MinHeight=""" + (N(vThumbMin)) + @""">
+                  <Thumb Name=""thumb"" MinHeight="""
+				+ (N(vThumbMin))
+				+ @""">
                     <Thumb.Template>
                       <ControlTemplate><n:ThemePart Kind=""ScrollThumbV""/></ControlTemplate>
                     </Thumb.Template>
                   </Thumb>
                 </Track>
-                " + (Part("PART_LineDownButton", "ScrollArrowDown", $"Grid.Row=\"2\" Height=\"{N(vArrowH)}\"")) + @"
+                "
+				+ (Part("PART_LineDownButton", "ScrollArrowDown", $"Grid.Row=\"2\" Height=\"{N(vArrowH)}\""))
+				+ @"
               </Grid>
             </ControlTemplate>
           </Setter>
         </Style>
         <Style Selector=""^:horizontal"">
-          <Setter Property=""Height"" Value=""" + (N(hH)) + @"""/>
-          <Setter Property=""MinHeight"" Value=""" + (N(hH)) + @"""/>
+          <Setter Property=""Height"" Value="""
+				+ (N(hH))
+				+ @"""/>
+          <Setter Property=""MinHeight"" Value="""
+				+ (N(hH))
+				+ @"""/>
           <Setter Property=""Template"">
             <ControlTemplate>
               <Grid ColumnDefinitions=""Auto,*,Auto"">
-                " + (Part("PART_LineLeftButton", "ScrollArrowLeft", $"Grid.Column=\"0\" Width=\"{N(hArrowW)}\"")) + @"
+                "
+				+ (Part("PART_LineLeftButton", "ScrollArrowLeft", $"Grid.Column=\"0\" Width=\"{N(hArrowW)}\""))
+				+ @"
                 <Track Name=""PART_Track"" Grid.Column=""1""
                        Minimum=""{TemplateBinding Minimum}"" Maximum=""{TemplateBinding Maximum}""
                        Value=""{TemplateBinding Value, Mode=TwoWay}""
                        ViewportSize=""{TemplateBinding ViewportSize}""
                        Orientation=""{TemplateBinding Orientation}"">
                   <Track.DecreaseButton>
-                    " + (Part("PART_PageLeftButton", "ScrollTrackLowerH")) + @"
+                    "
+				+ (Part("PART_PageLeftButton", "ScrollTrackLowerH"))
+				+ @"
                   </Track.DecreaseButton>
                   <Track.IncreaseButton>
-                    " + (Part("PART_PageRightButton", "ScrollTrackUpperH")) + @"
+                    "
+				+ (Part("PART_PageRightButton", "ScrollTrackUpperH"))
+				+ @"
                   </Track.IncreaseButton>
-                  <Thumb Name=""thumb"" MinWidth=""" + (N(hThumbMin)) + @""">
+                  <Thumb Name=""thumb"" MinWidth="""
+				+ (N(hThumbMin))
+				+ @""">
                     <Thumb.Template>
                       <ControlTemplate><n:ThemePart Kind=""ScrollThumbH""/></ControlTemplate>
                     </Thumb.Template>
                   </Thumb>
                 </Track>
-                " + (Part("PART_LineRightButton", "ScrollArrowRight", $"Grid.Column=\"2\" Width=\"{N(hArrowW)}\"")) + @"
+                "
+				+ (Part("PART_LineRightButton", "ScrollArrowRight", $"Grid.Column=\"2\" Width=\"{N(hArrowW)}\""))
+				+ @"
               </Grid>
             </ControlTemplate>
           </Setter>
@@ -501,8 +585,12 @@ namespace NativeTheme.Avalonia
 
       <!-- ===================== ComboBox ===================== -->
       <ControlTheme x:Key=""{x:Type ComboBox}"" TargetType=""ComboBox"">
-        <Setter Property=""Foreground"" Value=""" + (windowText) + @"""/>
-        <Setter Property=""Background"" Value=""" + (window) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (windowText)
+				+ @"""/>
+        <Setter Property=""Background"" Value="""
+				+ (window)
+				+ @"""/>
         <Setter Property=""Padding"" Value=""4,1,0,1""/>
         <Setter Property=""MinHeight"" Value=""21""/>
         <Setter Property=""MaxDropDownHeight"" Value=""200""/>
@@ -523,14 +611,20 @@ namespace NativeTheme.Avalonia
                                 Margin=""{TemplateBinding Padding}""
                                 HorizontalAlignment=""{TemplateBinding HorizontalContentAlignment}""
                                 VerticalAlignment=""{TemplateBinding VerticalContentAlignment}""/>
-                <n:ThemePart Grid.Column=""1"" Kind=""ComboDropButton"" Width=""" + (N(comboBtnW)) + @"""/>
+                <n:ThemePart Grid.Column=""1"" Kind=""ComboDropButton"" Width="""
+				+ (N(comboBtnW))
+				+ @"""/>
               </Grid>
               <Popup Name=""PART_Popup""
                      IsOpen=""{TemplateBinding IsDropDownOpen, Mode=TwoWay}""
                      MinWidth=""{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}""
                      MaxHeight=""{TemplateBinding MaxDropDownHeight}""
                      IsLightDismissEnabled=""True"">
-                <Border Background=""" + (window) + @""" BorderBrush=""" + (frame) + @""" BorderThickness=""1"">
+                <Border Background="""
+				+ (window)
+				+ @""" BorderBrush="""
+				+ (frame)
+				+ @""" BorderThickness=""1"">
                   <ScrollViewer HorizontalScrollBarVisibility=""Disabled"">
                     <ItemsPresenter Name=""PART_ItemsPresenter"" ItemsPanel=""{TemplateBinding ItemsPanel}""/>
                   </ScrollViewer>
@@ -540,12 +634,16 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
       <ControlTheme x:Key=""{x:Type ComboBoxItem}"" TargetType=""ComboBoxItem"">
-        <Setter Property=""Foreground"" Value=""" + (windowText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (windowText)
+				+ @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
         <Setter Property=""Padding"" Value=""3,2""/>
         <Setter Property=""HorizontalContentAlignment"" Value=""Stretch""/>
@@ -562,15 +660,25 @@ namespace NativeTheme.Avalonia
           </ControlTemplate>
         </Setter>
         <Style Selector=""^:pointerover /template/ ContentPresenter#PART_ContentPresenter"">
-          <Setter Property=""Background"" Value=""" + (highlight) + @"""/>
-          <Setter Property=""Foreground"" Value=""" + (highlightText) + @"""/>
+          <Setter Property=""Background"" Value="""
+				+ (highlight)
+				+ @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (highlightText)
+				+ @"""/>
         </Style>
         <Style Selector=""^:selected /template/ ContentPresenter#PART_ContentPresenter"">
-          <Setter Property=""Background"" Value=""" + (highlight) + @"""/>
-          <Setter Property=""Foreground"" Value=""" + (highlightText) + @"""/>
+          <Setter Property=""Background"" Value="""
+				+ (highlight)
+				+ @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (highlightText)
+				+ @"""/>
         </Style>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
@@ -599,7 +707,9 @@ namespace NativeTheme.Avalonia
       </ControlTheme>
 
       <ControlTheme x:Key=""{x:Type TabItem}"" TargetType=""TabItem"">
-        <Setter Property=""Foreground"" Value=""" + (btnText) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (btnText)
+				+ @"""/>
         <Setter Property=""Padding"" Value=""6,0""/>
         <Setter Property=""MinHeight"" Value=""19""/>
         <Setter Property=""Margin"" Value=""0,2,0,0""/>
@@ -622,7 +732,9 @@ namespace NativeTheme.Avalonia
           <Setter Property=""MinHeight"" Value=""21""/>
         </Style>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
@@ -630,7 +742,9 @@ namespace NativeTheme.Avalonia
       <ControlTheme x:Key=""{x:Type Slider}"" TargetType=""Slider"">
         <Setter Property=""Background"" Value=""Transparent""/>
         <Style Selector=""^:horizontal"">
-          <Setter Property=""MinHeight"" Value=""" + (N((int)Math.Round(sliderThumbH.Height))) + @"""/>
+          <Setter Property=""MinHeight"" Value="""
+				+ (N((int)Math.Round(sliderThumbH.Height)))
+				+ @"""/>
           <Setter Property=""Template"">
             <ControlTemplate>
               <Panel Background=""Transparent"">
@@ -649,7 +763,11 @@ namespace NativeTheme.Avalonia
                       <RepeatButton.Template><ControlTemplate><Border Background=""Transparent""/></ControlTemplate></RepeatButton.Template>
                     </RepeatButton>
                   </Track.IncreaseButton>
-                  <Thumb Name=""thumb"" Width=""" + (N((int)Math.Round(sliderThumbH.Width))) + @""" Height=""" + (N((int)Math.Round(sliderThumbH.Height))) + @""">
+                  <Thumb Name=""thumb"" Width="""
+				+ (N((int)Math.Round(sliderThumbH.Width)))
+				+ @""" Height="""
+				+ (N((int)Math.Round(sliderThumbH.Height)))
+				+ @""">
                     <Thumb.Template>
                       <ControlTemplate><n:ThemePart Kind=""SliderThumbH""/></ControlTemplate>
                     </Thumb.Template>
@@ -660,7 +778,9 @@ namespace NativeTheme.Avalonia
           </Setter>
         </Style>
         <Style Selector=""^:vertical"">
-          <Setter Property=""MinWidth"" Value=""" + (N((int)Math.Round(sliderThumbV.Width))) + @"""/>
+          <Setter Property=""MinWidth"" Value="""
+				+ (N((int)Math.Round(sliderThumbV.Width)))
+				+ @"""/>
           <Setter Property=""Template"">
             <ControlTemplate>
               <Panel Background=""Transparent"">
@@ -679,7 +799,11 @@ namespace NativeTheme.Avalonia
                       <RepeatButton.Template><ControlTemplate><Border Background=""Transparent""/></ControlTemplate></RepeatButton.Template>
                     </RepeatButton>
                   </Track.IncreaseButton>
-                  <Thumb Name=""thumb"" Width=""" + (N((int)Math.Round(sliderThumbV.Width))) + @""" Height=""" + (N((int)Math.Round(sliderThumbV.Height))) + @""">
+                  <Thumb Name=""thumb"" Width="""
+				+ (N((int)Math.Round(sliderThumbV.Width)))
+				+ @""" Height="""
+				+ (N((int)Math.Round(sliderThumbV.Height)))
+				+ @""">
                     <Thumb.Template>
                       <ControlTemplate><n:ThemePart Kind=""SliderThumbV""/></ControlTemplate>
                     </Thumb.Template>
@@ -693,11 +817,21 @@ namespace NativeTheme.Avalonia
 
       <!-- ===================== Menu (bar) ===================== -->
       <ControlTheme x:Key=""{x:Type Menu}"" TargetType=""Menu"">
-        <Setter Property=""Foreground"" Value=""" + (menuText) + @"""/>
-        <Setter Property=""FontFamily"" Value=""" + (menuFont) + @"""/>
-        <Setter Property=""FontSize"" Value=""" + (menuFontSize) + @"""/>
-        <Setter Property=""FontWeight"" Value=""" + (menuFontWeight) + @"""/>
-        <Setter Property=""MinHeight"" Value=""" + (N(menuBarH)) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (menuText)
+				+ @"""/>
+        <Setter Property=""FontFamily"" Value="""
+				+ (menuFont)
+				+ @"""/>
+        <Setter Property=""FontSize"" Value="""
+				+ (menuFontSize)
+				+ @"""/>
+        <Setter Property=""FontWeight"" Value="""
+				+ (menuFontWeight)
+				+ @"""/>
+        <Setter Property=""MinHeight"" Value="""
+				+ (N(menuBarH))
+				+ @"""/>
         <Setter Property=""ItemsPanel"">
           <ItemsPanelTemplate><StackPanel Orientation=""Horizontal""/></ItemsPanelTemplate>
         </Setter>
@@ -705,7 +839,9 @@ namespace NativeTheme.Avalonia
           <ControlTemplate>
             <Panel>
               <n:ThemePart Kind=""MenuBarBackground"" Margin=""0,0,0,1""/>
-              <Border VerticalAlignment=""Bottom"" Height=""1"" Background=""" + (highlight3d) + @"""/>
+              <Border VerticalAlignment=""Bottom"" Height=""1"" Background="""
+				+ (highlight3d)
+				+ @"""/>
               <ItemsPresenter Name=""PART_ItemsPresenter"" ItemsPanel=""{TemplateBinding ItemsPanel}""
                               Margin=""0,0,0,1""
                               KeyboardNavigation.TabNavigation=""Continue""/>
@@ -716,12 +852,22 @@ namespace NativeTheme.Avalonia
 
       <!-- ===================== MenuItem (bar items and submenu items) ===================== -->
       <ControlTheme x:Key=""{x:Type MenuItem}"" TargetType=""MenuItem"">
-        <Setter Property=""Foreground"" Value=""" + (menuText) + @"""/>
-        <Setter Property=""FontFamily"" Value=""" + (menuFont) + @"""/>
-        <Setter Property=""FontSize"" Value=""" + (menuFontSize) + @"""/>
-        <Setter Property=""FontWeight"" Value=""" + (menuFontWeight) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (menuText)
+				+ @"""/>
+        <Setter Property=""FontFamily"" Value="""
+				+ (menuFont)
+				+ @"""/>
+        <Setter Property=""FontSize"" Value="""
+				+ (menuFontSize)
+				+ @"""/>
+        <Setter Property=""FontWeight"" Value="""
+				+ (menuFontWeight)
+				+ @"""/>
         <Setter Property=""Background"" Value=""Transparent""/>
-        <Setter Property=""Padding"" Value=""" + (barPadding) + @"""/>
+        <Setter Property=""Padding"" Value="""
+				+ (barPadding)
+				+ @"""/>
         <Setter Property=""MinHeight"" Value=""0""/>
         <Setter Property=""ItemsPanel"">
           <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
@@ -737,7 +883,11 @@ namespace NativeTheme.Avalonia
                              IsVisible=""{Binding RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static n:NativeMenuConverters.IsSubItem}}""/>
               </Panel>
               <Border Name=""PART_SeparatorHost"" IsVisible=""False"">
-                <n:ThemePart Kind=""MenuPopupSeparator"" Height=""" + (N(mm.SeparatorHeight)) + @""" VerticalAlignment=""Center"" Margin=""" + (N(gutterW + mm.GutterLineWidth)) + @",0,0,0""/>
+                <n:ThemePart Kind=""MenuPopupSeparator"" Height="""
+				+ (N(mm.SeparatorHeight))
+				+ @""" VerticalAlignment=""Center"" Margin="""
+				+ (N(gutterW + mm.GutterLineWidth))
+				+ @",0,0,0""/>
               </Border>
               <Grid Name=""PART_Content"">
                 <Grid.ColumnDefinitions>
@@ -746,13 +896,23 @@ namespace NativeTheme.Avalonia
                   <ColumnDefinition Width=""Auto"" SharedSizeGroup=""NativeMenuGesture""/>
                   <ColumnDefinition Width=""Auto"" SharedSizeGroup=""NativeMenuArrow""/>
                 </Grid.ColumnDefinitions>
-                <Panel Grid.Column=""0"" Width=""" + (N(gutterW)) + @"""
+                <Panel Grid.Column=""0"" Width="""
+				+ (N(gutterW))
+				+ @"""
                        IsVisible=""{Binding RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static n:NativeMenuConverters.IsSubItem}}"">
-                  <Border Name=""PART_CheckHost"" Width=""" + (N(mm.CheckBoxW)) + @""" Height=""" + (N(mm.CheckBoxH)) + @""" IsVisible=""False"">
+                  <Border Name=""PART_CheckHost"" Width="""
+				+ (N(mm.CheckBoxW))
+				+ @""" Height="""
+				+ (N(mm.CheckBoxH))
+				+ @""" IsVisible=""False"">
                     <n:ThemePart Kind=""MenuCheck""/>
                   </Border>
                   <ContentControl Name=""PART_IconPresenter"" Content=""{TemplateBinding Icon}""
-                                  Width=""" + (N(mm.IconSize)) + @""" Height=""" + (N(mm.IconSize)) + @""" HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
+                                  Width="""
+				+ (N(mm.IconSize))
+				+ @""" Height="""
+				+ (N(mm.IconSize))
+				+ @""" HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
                 </Panel>
                 <ContentPresenter Name=""PART_HeaderPresenter"" Grid.Column=""1""
                                   Content=""{TemplateBinding Header}""
@@ -764,11 +924,19 @@ namespace NativeTheme.Avalonia
                 <TextBlock Name=""PART_InputGestureText"" Grid.Column=""2""
                            Text=""{Binding InputGesture, RelativeSource={RelativeSource TemplatedParent}}""
                            Foreground=""{TemplateBinding Foreground}""
-                           Margin=""" + (N(mm.AccelGap)) + @",0,0,0"" VerticalAlignment=""Center""
+                           Margin="""
+				+ (N(mm.AccelGap))
+				+ @",0,0,0"" VerticalAlignment=""Center""
                            IsVisible=""{Binding RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static n:NativeMenuConverters.HasGesture}}""/>
-                <Panel Grid.Column=""3"" Width=""" + (N(mm.ArrowColumn)) + @"""
+                <Panel Grid.Column=""3"" Width="""
+				+ (N(mm.ArrowColumn))
+				+ @"""
                        IsVisible=""{Binding RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static n:NativeMenuConverters.IsSubItem}}"">
-                  <n:ThemePart Kind=""MenuSubmenuArrow"" Width=""" + (N(mm.ArrowW)) + @""" Height=""" + (N(mm.ArrowH)) + @""" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
+                  <n:ThemePart Kind=""MenuSubmenuArrow"" Width="""
+				+ (N(mm.ArrowW))
+				+ @""" Height="""
+				+ (N(mm.ArrowH))
+				+ @""" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
                                IsVisible=""{Binding RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static n:NativeMenuConverters.HasSubItems}}""/>
                 </Panel>
               </Grid>
@@ -781,11 +949,17 @@ namespace NativeTheme.Avalonia
                   <n:ThemePart Kind=""MenuPopupBackground""/>
                   
                   <n:ThemePart Kind=""MenuPopupBorders""/>
-                  <ScrollViewer Margin=""" + (popupPad) + @""">
+                  <ScrollViewer Margin="""
+				+ (popupPad)
+				+ @""">
                     <ItemsPresenter Name=""PART_ItemsPresenter"" ItemsPanel=""{TemplateBinding ItemsPanel}""
                                     Grid.IsSharedSizeScope=""True""/>
                   </ScrollViewer>
-                                   <n:ThemePart Kind=""MenuPopupGutter"" IsHitTestVisible=""False"" Width=""" + (N(mm.GutterLineWidth)) + @""" HorizontalAlignment=""Left"" Margin=""" + (N(gutterW + mm.PopupPadding.Left)) + @",2,0,2""/>
+                                   <n:ThemePart Kind=""MenuPopupGutter"" IsHitTestVisible=""False"" Width="""
+				+ (N(mm.GutterLineWidth))
+				+ @""" HorizontalAlignment=""Left"" Margin="""
+				+ (N(gutterW + mm.PopupPadding.Left))
+				+ @",2,0,2""/>
                 </Panel>
               </Popup>
             </Panel>
@@ -796,7 +970,9 @@ namespace NativeTheme.Avalonia
         </Style>
         <Style Selector=""^:separator"">
           <Setter Property=""MinHeight"" Value=""0""/>
-          <Setter Property=""Height"" Value=""" + (N(mm.SeparatorHeight)) + @"""/>
+          <Setter Property=""Height"" Value="""
+				+ (N(mm.SeparatorHeight))
+				+ @"""/>
           <Setter Property=""Focusable"" Value=""False""/>
           <Setter Property=""IsHitTestVisible"" Value=""False""/>
         </Style>
@@ -813,16 +989,26 @@ namespace NativeTheme.Avalonia
           <Setter Property=""IsVisible"" Value=""True""/>
         </Style>
         <Style Selector=""^:disabled"">
-          <Setter Property=""Foreground"" Value=""" + (gray) + @"""/>
+          <Setter Property=""Foreground"" Value="""
+				+ (gray)
+				+ @"""/>
         </Style>
       </ControlTheme>
 
       <!-- ===================== ContextMenu ===================== -->
       <ControlTheme x:Key=""{x:Type ContextMenu}"" TargetType=""ContextMenu"">
-        <Setter Property=""Foreground"" Value=""" + (menuText) + @"""/>
-        <Setter Property=""FontFamily"" Value=""" + (menuFont) + @"""/>
-        <Setter Property=""FontSize"" Value=""" + (menuFontSize) + @"""/>
-        <Setter Property=""FontWeight"" Value=""" + (menuFontWeight) + @"""/>
+        <Setter Property=""Foreground"" Value="""
+				+ (menuText)
+				+ @"""/>
+        <Setter Property=""FontFamily"" Value="""
+				+ (menuFont)
+				+ @"""/>
+        <Setter Property=""FontSize"" Value="""
+				+ (menuFontSize)
+				+ @"""/>
+        <Setter Property=""FontWeight"" Value="""
+				+ (menuFontWeight)
+				+ @"""/>
         <Setter Property=""ItemsPanel"">
           <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
         </Setter>
@@ -832,11 +1018,17 @@ namespace NativeTheme.Avalonia
               <n:ThemePart Kind=""MenuPopupBackground""/>
               
               <n:ThemePart Kind=""MenuPopupBorders""/>
-              <ScrollViewer Margin=""" + (popupPad) + @""">
+              <ScrollViewer Margin="""
+				+ (popupPad)
+				+ @""">
                 <ItemsPresenter Name=""PART_ItemsPresenter"" ItemsPanel=""{TemplateBinding ItemsPanel}""
                                 Grid.IsSharedSizeScope=""True"" KeyboardNavigation.TabNavigation=""Continue""/>
               </ScrollViewer>
-                                <n:ThemePart Kind=""MenuPopupGutter"" IsHitTestVisible=""False"" Width=""" + (N(mm.GutterLineWidth)) + @""" HorizontalAlignment=""Left"" Margin=""" + (N(gutterW + mm.PopupPadding.Left)) + @",2,0,2""/>
+                                <n:ThemePart Kind=""MenuPopupGutter"" IsHitTestVisible=""False"" Width="""
+				+ (N(mm.GutterLineWidth))
+				+ @""" HorizontalAlignment=""Left"" Margin="""
+				+ (N(gutterW + mm.PopupPadding.Left))
+				+ @",2,0,2""/>
             </Panel>
           </ControlTemplate>
         </Setter>
@@ -844,11 +1036,15 @@ namespace NativeTheme.Avalonia
 
       <!-- ===================== Separator (menu look, used between menu items) ===================== -->
       <ControlTheme x:Key=""{x:Type Separator}"" TargetType=""Separator"">
-        <Setter Property=""Height"" Value=""" + (N(mm.SeparatorHeight)) + @"""/>
+        <Setter Property=""Height"" Value="""
+				+ (N(mm.SeparatorHeight))
+				+ @"""/>
         <Setter Property=""Focusable"" Value=""False""/>
         <Setter Property=""Template"">
           <ControlTemplate>
-            <n:ThemePart Kind=""MenuPopupSeparator"" Margin=""" + (N(gutterW + mm.GutterLineWidth)) + @",0,0,0""/>
+            <n:ThemePart Kind=""MenuPopupSeparator"" Margin="""
+				+ (N(gutterW + mm.GutterLineWidth))
+				+ @",0,0,0""/>
           </ControlTemplate>
         </Setter>
       </ControlTheme>
@@ -856,238 +1052,267 @@ namespace NativeTheme.Avalonia
     </ResourceDictionary>
   </Styles.Resources>
 </Styles>";
-        }
+		}
 
-        #endregion
-    }
+		#endregion
+	}
 
-    #region Menu metrics
+	#region Menu metrics
 
-    public class MenuMetrics
-    {
-        // holders for the actual metrics
-        public double GutterWidth, GutterLineWidth, TextBorder, ItemMinHeight;
-        public double CheckBoxW, CheckBoxH, IconSize;
-        public double ArrowW, ArrowH, ArrowColumn, SeparatorHeight;
-        public double AccelGap = 20, BarHeight;
-        public Thickness PopupPadding = new Thickness(2);
-        public Thickness BarItemPadding = new Thickness(6, 0, 6, 0);
-        public bool DropRight;
-        public string Report = "";
-    }
+	public class MenuMetrics
+	{
+		// holders for the actual metrics
+		public double GutterWidth,
+			GutterLineWidth,
+			TextBorder,
+			ItemMinHeight;
+		public double CheckBoxW,
+			CheckBoxH,
+			IconSize;
+		public double ArrowW,
+			ArrowH,
+			ArrowColumn,
+			SeparatorHeight;
+		public double AccelGap = 20,
+			BarHeight;
+		public Thickness PopupPadding = new Thickness(2);
+		public Thickness BarItemPadding = new Thickness(6, 0, 6, 0);
+		public bool DropRight;
+		public string Report = "";
+	}
 
-    public static class NativeMenuConverters
-    {
-        static bool Top(object? v) => v is MenuItem m && m.Parent is Menu;
+	public static class NativeMenuConverters
+	{
+		static bool Top(object? v) => v is MenuItem m && m.Parent is Menu;
 
-        public static readonly IValueConverter IsTopLevel = new FuncValueConverter<object?, bool>(v => Top(v));
-        public static readonly IValueConverter IsSubItem = new FuncValueConverter<object?, bool>(v => v is MenuItem && !Top(v));
-        public static readonly IValueConverter HasSubItems = new FuncValueConverter<object?, bool>(v => v is MenuItem m && !Top(v) && m.ItemCount > 0);
-        public static readonly IValueConverter HasGesture = new FuncValueConverter<object?, bool>(v => v is MenuItem m && !Top(v) && m.InputGesture != null);
+		public static readonly IValueConverter IsTopLevel = new FuncValueConverter<object?, bool>(v => Top(v));
+		public static readonly IValueConverter IsSubItem = new FuncValueConverter<object?, bool>(v => v is MenuItem && !Top(v));
+		public static readonly IValueConverter HasSubItems = new FuncValueConverter<object?, bool>(v =>
+			v is MenuItem m && !Top(v) && m.ItemCount > 0
+		);
+		public static readonly IValueConverter HasGesture = new FuncValueConverter<object?, bool>(v =>
+			v is MenuItem m && !Top(v) && m.InputGesture != null
+		);
 
-        public static MenuMetrics Current = null;
+		public static MenuMetrics Current = null;
 
-        public static readonly IValueConverter HeaderMargin = new FuncValueConverter<object?, Thickness>(v =>
-            v is MenuItem m && Top(v)
-                ? new Thickness(m.Padding.Left, m.Padding.Top, m.Padding.Right, 1)
-                : new Thickness(Current.TextBorder, 0, 0, 0));
+		public static readonly IValueConverter HeaderMargin = new FuncValueConverter<object?, Thickness>(v =>
+			v is MenuItem m && Top(v)
+				? new Thickness(m.Padding.Left, m.Padding.Top, m.Padding.Right, 1)
+				: new Thickness(Current.TextBorder, 0, 0, 0)
+		);
 
-        public static readonly IValueConverter ItemMinHeight = new FuncValueConverter<object?, double>(v =>
-            Top(v) ? Current.BarHeight - 1 : Current.ItemMinHeight);
+		public static readonly IValueConverter ItemMinHeight = new FuncValueConverter<object?, double>(v =>
+			Top(v) ? Current.BarHeight - 1 : Current.ItemMinHeight
+		);
 
-        // Israel text mode
-        public static readonly IValueConverter Placement = new FuncValueConverter<object?, PlacementMode>(v =>
-            Top(v) ? (Current.DropRight ? PlacementMode.BottomEdgeAlignedRight : PlacementMode.BottomEdgeAlignedLeft)
-                   : PlacementMode.RightEdgeAlignedTop);
-    }
+		// Israel text mode
+		public static readonly IValueConverter Placement = new FuncValueConverter<object?, PlacementMode>(v =>
+			Top(v)
+				? (Current.DropRight ? PlacementMode.BottomEdgeAlignedRight : PlacementMode.BottomEdgeAlignedLeft)
+				: PlacementMode.RightEdgeAlignedTop
+		);
+	}
 
-    #endregion
+	#endregion
 
-    #region Rendering
+	#region Rendering
 
-    /// <summary>Paints one UxTheme part AND state follows the templated parent's pseudo-classes , very pik for code reusing .</summary>
-    public class ThemePart : Control
-    {
-        public static readonly StyledProperty<NativePartKind> KindProperty =
-            AvaloniaProperty.Register<ThemePart, NativePartKind>(nameof(Kind));
+	/// <summary>Paints one UxTheme part AND state follows the templated parent's pseudo-classes , very pik for code reusing .</summary>
+	public class ThemePart : Control
+	{
+		public static readonly StyledProperty<NativePartKind> KindProperty = AvaloniaProperty.Register<ThemePart, NativePartKind>(
+			nameof(Kind)
+		);
 
-        public NativePartKind Kind
-        {
-            get => GetValue(KindProperty);
-            set => SetValue(KindProperty, value);
-        }
+		public NativePartKind Kind
+		{
+			get => GetValue(KindProperty);
+			set => SetValue(KindProperty, value);
+		}
 
-        static ThemePart()
-        {
-            AffectsRender<ThemePart>(KindProperty);
-            AffectsMeasure<ThemePart>(KindProperty);
-        }
+		static ThemePart()
+		{
+			AffectsRender<ThemePart>(KindProperty);
+			AffectsMeasure<ThemePart>(KindProperty);
+		}
 
-        Control? _owner;
+		Control? _owner;
 
-        int _target = -1;
-        int _from = -1;
-        bool _animating;
-        long _animStart;
-        double _animMs;
-        DispatcherTimer? _timer;
+		int _target = -1;
+		int _from = -1;
+		bool _animating;
+		long _animStart;
+		double _animMs;
+		DispatcherTimer? _timer;
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            _owner = TemplatedParent as Control;
-            if (_owner != null)
-                _owner.Classes.CollectionChanged += OnOwnerClasses;
-            NativeThemeCore.Changed += OnThemeChanged;
-        }
+		protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+		{
+			base.OnAttachedToVisualTree(e);
+			_owner = TemplatedParent as Control;
+			if (_owner != null)
+				_owner.Classes.CollectionChanged += OnOwnerClasses;
+			NativeThemeCore.Changed += OnThemeChanged;
+		}
 
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnDetachedFromVisualTree(e);
-            if (_owner != null)
-                _owner.Classes.CollectionChanged -= OnOwnerClasses;
-            _owner = null;
-            NativeThemeCore.Changed -= OnThemeChanged;
-            StopAnimation();
-            _target = -1;
-        }
+		protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+		{
+			base.OnDetachedFromVisualTree(e);
+			if (_owner != null)
+				_owner.Classes.CollectionChanged -= OnOwnerClasses;
+			_owner = null;
+			NativeThemeCore.Changed -= OnThemeChanged;
+			StopAnimation();
+			_target = -1;
+		}
 
-        void OnOwnerClasses(object? sender, NotifyCollectionChangedEventArgs e) => InvalidateVisual();
+		void OnOwnerClasses(object? sender, NotifyCollectionChangedEventArgs e) => InvalidateVisual();
 
-        void OnThemeChanged()
-        {
-            StopAnimation();
-            _target = -1;
-            InvalidateMeasure();
-            InvalidateVisual();
-        }
+		void OnThemeChanged()
+		{
+			StopAnimation();
+			_target = -1;
+			InvalidateMeasure();
+			InvalidateVisual();
+		}
 
-        bool Has(string pseudo) => _owner?.Classes.Contains(pseudo) ?? false;
+		bool Has(string pseudo) => _owner?.Classes.Contains(pseudo) ?? false;
 
-        double Scale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
-        uint Dpi => (uint)Math.Max(48, Math.Round(96.0 * Scale));
+		double Scale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+		uint Dpi => (uint)Math.Max(48, Math.Round(96.0 * Scale));
 
-        NativePartFlags PartFlags()
-        {
-            var f = NativePartFlags.None;
-            if (Has(":disabled")) f |= NativePartFlags.Disabled;
-            if (Has(":pressed")) f |= NativePartFlags.Pressed;
-            if (Has(":pointerover")) f |= NativePartFlags.Hot;
-            if (Has(":focus")) f |= NativePartFlags.Focus;
-            if (Has(":focus-visible")) f |= NativePartFlags.FocusVisible;
-            if (Has(":checked")) f |= NativePartFlags.Checked;
-            if (Has(":indeterminate")) f |= NativePartFlags.Indeterminate;
-            if (Has(":selected")) f |= NativePartFlags.Selected;
-            if (Has(":open")) f |= NativePartFlags.Open;
-            if (Has(":dropdownopen")) f |= NativePartFlags.DropDownOpen;
-            return f;
-        }
+		NativePartFlags PartFlags()
+		{
+			var f = NativePartFlags.None;
+			if (Has(":disabled"))
+				f |= NativePartFlags.Disabled;
+			if (Has(":pressed"))
+				f |= NativePartFlags.Pressed;
+			if (Has(":pointerover"))
+				f |= NativePartFlags.Hot;
+			if (Has(":focus"))
+				f |= NativePartFlags.Focus;
+			if (Has(":focus-visible"))
+				f |= NativePartFlags.FocusVisible;
+			if (Has(":checked"))
+				f |= NativePartFlags.Checked;
+			if (Has(":indeterminate"))
+				f |= NativePartFlags.Indeterminate;
+			if (Has(":selected"))
+				f |= NativePartFlags.Selected;
+			if (Has(":open"))
+				f |= NativePartFlags.Open;
+			if (Has(":dropdownopen"))
+				f |= NativePartFlags.DropDownOpen;
+			return f;
+		}
 
-        int State() => NativeThemeCore.Backend!.ResolveState(Kind, PartFlags());
+		int State() => NativeThemeCore.Backend!.ResolveState(Kind, PartFlags());
 
-        bool Vertical => Has(":vertical");
+		bool Vertical => Has(":vertical");
 
-        protected override Size MeasureOverride(Size availableSize)
-        {
-            if (Kind is NativePartKind.CheckBox or NativePartKind.RadioButton)
-            {
-                var size = NativeThemeCore.Backend!.PartSize(Kind, Vertical, State(), Dpi);
-                double scale = Scale;
-                return new Size(size.Width / scale, size.Height / scale);
-            }
-            return default; // fills whatever the parent gives it . For glitches .
-        }
+		protected override Size MeasureOverride(Size availableSize)
+		{
+			if (Kind is NativePartKind.CheckBox or NativePartKind.RadioButton)
+			{
+				var size = NativeThemeCore.Backend!.PartSize(Kind, Vertical, State(), Dpi);
+				double scale = Scale;
+				return new Size(size.Width / scale, size.Height / scale);
+			}
+			return default; // fills whatever the parent gives it . For glitches .
+		}
 
-        public override void Render(DrawingContext context)
-        {
-            double scale = Scale;
-            int pw = (int)Math.Round(Bounds.Width * scale);
-            int ph = (int)Math.Round(Bounds.Height * scale);
-            if (pw <= 0 || ph <= 0)
-                return;
+		public override void Render(DrawingContext context)
+		{
+			double scale = Scale;
+			int pw = (int)Math.Round(Bounds.Width * scale);
+			int ph = (int)Math.Round(Bounds.Height * scale);
+			if (pw <= 0 || ph <= 0)
+				return;
 
-            var dest = new Rect(0, 0, pw / scale, ph / scale);
-            var src = new Rect(0, 0, pw, ph);
-            context.DrawRectangle(Brushes.Transparent, null, dest);
+			var dest = new Rect(0, 0, pw / scale, ph / scale);
+			var src = new Rect(0, 0, pw, ph);
+			context.DrawRectangle(Brushes.Transparent, null, dest);
 
-            int cur = State();
-            if (_target < 0) _target = cur;
-            else if (cur != _target) StartTransition(cur);
+			int cur = State();
+			if (_target < 0)
+				_target = cur;
+			else if (cur != _target)
+				StartTransition(cur);
 
-            double t = Progress();
-            if (_animating && t >= 1)
-                StopAnimation();
+			double t = Progress();
+			if (_animating && t >= 1)
+				StopAnimation();
 
-            if (_animating)
-            {
-                var from = NativeThemeCore.GetPartBitmap(Kind, Vertical, _from, pw, ph, Dpi);
-                var to = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
+			if (_animating)
+			{
+				var from = NativeThemeCore.GetPartBitmap(Kind, Vertical, _from, pw, ph, Dpi);
+				var to = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
 
-                if (from != null) context.DrawImage(from, src, dest);
-                if (to != null)
-                {
-                    using (context.PushOpacity(t))
-                        context.DrawImage(to, src, dest);
-                }
-                EnsureTimer();
-            }
-            else
-            {
-                var bmp = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
-                if (bmp != null)
-                    context.DrawImage(bmp, src, dest);
-            }
-        }
+				if (from != null)
+					context.DrawImage(from, src, dest);
+				if (to != null)
+				{
+					using (context.PushOpacity(t))
+						context.DrawImage(to, src, dest);
+				}
+				EnsureTimer();
+			}
+			else
+			{
+				var bmp = NativeThemeCore.GetPartBitmap(Kind, Vertical, _target, pw, ph, Dpi);
+				if (bmp != null)
+					context.DrawImage(bmp, src, dest);
+			}
+		}
 
-        void StartTransition(int to)
-        {
-            double ms = NativeThemeCore.Backend!.TransitionMs(Kind, Vertical, _target, to, Dpi);
-            if (ms <= 0)
-            {
-                StopAnimation();
-                _target = to;
-                return;
-            }
+		void StartTransition(int to)
+		{
+			double ms = NativeThemeCore.Backend!.TransitionMs(Kind, Vertical, _target, to, Dpi);
+			if (ms <= 0)
+			{
+				StopAnimation();
+				_target = to;
+				return;
+			}
 
-            double t = Progress();
-            if (_animating && to == _from)
-            {
+			double t = Progress();
+			if (_animating && to == _from)
+			{
+				(_from, _target) = (_target, to);
+				_animStart = Stopwatch.GetTimestamp() - (long)((1 - t) * ms * Stopwatch.Frequency / 1000.0);
+			}
+			else
+			{
+				_from = _target;
+				_target = to;
+				_animStart = Stopwatch.GetTimestamp();
+			}
+			_animMs = ms;
+			_animating = true;
+		}
 
-                (_from, _target) = (_target, to);
-                _animStart = Stopwatch.GetTimestamp() - (long)((1 - t) * ms * Stopwatch.Frequency / 1000.0);
-            }
-            else
-            {
+		double Progress()
+		{
+			if (!_animating)
+				return 1;
+			double elapsed = (Stopwatch.GetTimestamp() - _animStart) * 1000.0 / Stopwatch.Frequency;
+			return Math.Clamp(elapsed / _animMs, 0, 1);
+		}
 
-                _from = _target;
-                _target = to;
-                _animStart = Stopwatch.GetTimestamp();
-            }
-            _animMs = ms;
-            _animating = true;
-        }
+		void EnsureTimer()
+		{
+			_timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => InvalidateVisual());
+			if (!_timer.IsEnabled)
+				_timer.Start();
+		}
 
-        double Progress()
-        {
-            if (!_animating) return 1;
-            double elapsed = (Stopwatch.GetTimestamp() - _animStart) * 1000.0 / Stopwatch.Frequency;
-            return Math.Clamp(elapsed / _animMs, 0, 1);
-        }
+		void StopAnimation()
+		{
+			_animating = false;
+			_timer?.Stop();
+		}
+	}
 
-        void EnsureTimer()
-        {
-            _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render,
-                                           (_, _) => InvalidateVisual());
-            if (!_timer.IsEnabled)
-                _timer.Start();
-        }
-
-        void StopAnimation()
-        {
-            _animating = false;
-            _timer?.Stop();
-        }
-    }
-
-    #endregion
+	#endregion
 }

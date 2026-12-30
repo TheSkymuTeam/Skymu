@@ -25,7 +25,6 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <converters:AssetLoader x:Key="AssetLoader" />
     </UserControl.Resources>

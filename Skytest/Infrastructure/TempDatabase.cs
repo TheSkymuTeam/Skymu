@@ -15,24 +15,27 @@ using Skymu.Managers.Database;
 
 namespace Skytest
 {
-    internal sealed class TempDatabase : IDisposable
-    {
-        internal string Folder { get; }
-        internal DatabaseManager Db { get; }
+	internal sealed class TempDatabase : IDisposable
+	{
+		internal string Folder { get; }
+		internal DatabaseManager Db { get; }
 
-        internal TempDatabase()
-        {
-            StubApp.Ensure();
-            Folder = Path.Combine(Path.GetTempPath(), "Skytest_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(Folder);
-            Db = new DatabaseManager(user: null, custom_db_folder: Folder);
-        }
+		internal TempDatabase()
+		{
+			StubApp.Ensure();
+			Folder = Path.Combine(Path.GetTempPath(), "Skytest_" + Guid.NewGuid().ToString("N"));
+			Directory.CreateDirectory(Folder);
+			Db = new DatabaseManager(user: null, custom_db_folder: Folder);
+		}
 
-        public void Dispose()
-        {
-            try { Directory.Delete(Folder, recursive: true); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-        }
-    }
+		public void Dispose()
+		{
+			try
+			{
+				Directory.Delete(Folder, recursive: true);
+			}
+			catch (IOException) { }
+			catch (UnauthorizedAccessException) { }
+		}
+	}
 }

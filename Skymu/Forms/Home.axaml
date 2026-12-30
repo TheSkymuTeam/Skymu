@@ -21,7 +21,6 @@
     d:DesignHeight="504"
     d:DesignWidth="1116"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <ControlTheme x:Key="CommunityAdCloseButton" TargetType="Button">
             <Setter Property="Width" Value="20" />
@@ -117,9 +116,7 @@
                 Background="{DynamicResource Home.ContactsArea.Background}"
                 BorderBrush="{DynamicResource Home.AlertsContainer.Border}"
                 BorderThickness="0,0,0,1">
-
                 <StackPanel Margin="16,19,16,0">
-
                     <Grid>
                         <TextBlock
                             VerticalAlignment="Center"

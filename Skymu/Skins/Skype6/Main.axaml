@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright � The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -1822,7 +1822,6 @@
                                         <ItemsControl.ItemsPanel>
                                             <StaticResource ResourceKey="StackPanelItemsPanel" />
                                         </ItemsControl.ItemsPanel>
-
                                     </ItemsControl>
                                     <Grid
                                         Grid.Row="5"
@@ -1961,5 +1960,3 @@
         </Grid>
     </Grid>
 </theming:MainWindowBase>
-
-

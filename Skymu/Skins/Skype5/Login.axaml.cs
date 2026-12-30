@@ -9,18 +9,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.ViewModels;
 using Avalonia;
 using Skymu.Managers.Themes;
+using Skymu.ViewModels;
 
 namespace Skymu.Skype5
 {
-    public partial class Login : LoginWindowBase
-    {
-        public Login() 
-        {
-            InitializeComponent();
-            InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
-        }
-    }
+	public partial class Login : LoginWindowBase
+	{
+		public Login()
+		{
+			InitializeComponent();
+			InitializeLoginWindow(new LoginViewModel(session => new Main(session)));
+		}
+	}
 }

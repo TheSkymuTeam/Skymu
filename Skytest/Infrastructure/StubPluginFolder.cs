@@ -15,38 +15,42 @@ using System.Linq;
 
 namespace Skytest
 {
-    internal sealed class StubPluginFolder : IDisposable
-    {
-        internal string Path { get; }
-        internal string PluginPath { get; }
+	internal sealed class StubPluginFolder : IDisposable
+	{
+		internal string Path { get; }
+		internal string PluginPath { get; }
 
-        internal StubPluginFolder()
-        {
-            Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SkytestPlugin_" + Guid.NewGuid().ToString("N"));
-            PluginPath = System.IO.Path.Combine(Path, "stub.smp");
-            Directory.CreateDirectory(PluginPath);
+		internal StubPluginFolder()
+		{
+			Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SkytestPlugin_" + Guid.NewGuid().ToString("N"));
+			PluginPath = System.IO.Path.Combine(Path, "stub.smp");
+			Directory.CreateDirectory(PluginPath);
 
-            string source = typeof(Stub.Core).Assembly.Location;
-            foreach (string file in Directory.GetFiles(AppContext.BaseDirectory, "*.dll")
-                .Where(f => ShouldCopy(System.IO.Path.GetFileName(f))))
-                File.Copy(file, System.IO.Path.Combine(PluginPath, System.IO.Path.GetFileName(file)), true);
+			string source = typeof(Stub.Core).Assembly.Location;
+			foreach (
+				string file in Directory.GetFiles(AppContext.BaseDirectory, "*.dll").Where(f => ShouldCopy(System.IO.Path.GetFileName(f)))
+			)
+				File.Copy(file, System.IO.Path.Combine(PluginPath, System.IO.Path.GetFileName(file)), true);
 
-            File.Copy(source, System.IO.Path.Combine(PluginPath, "smp.stub.dll"), true);
-        }
+			File.Copy(source, System.IO.Path.Combine(PluginPath, "smp.stub.dll"), true);
+		}
 
-        private static bool ShouldCopy(string name)
-        {
-            return name == "Yggdrasil.dll"
-                || name.StartsWith("NAudio", StringComparison.OrdinalIgnoreCase)
-                || name.StartsWith("NLayer", StringComparison.OrdinalIgnoreCase)
-                || name == "smp.stub.dll";
-        }
+		private static bool ShouldCopy(string name)
+		{
+			return name == "Yggdrasil.dll"
+				|| name.StartsWith("NAudio", StringComparison.OrdinalIgnoreCase)
+				|| name.StartsWith("NLayer", StringComparison.OrdinalIgnoreCase)
+				|| name == "smp.stub.dll";
+		}
 
-        public void Dispose()
-        {
-            try { Directory.Delete(Path, recursive: true); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-        }
-    }
+		public void Dispose()
+		{
+			try
+			{
+				Directory.Delete(Path, recursive: true);
+			}
+			catch (IOException) { }
+			catch (UnauthorizedAccessException) { }
+		}
+	}
 }

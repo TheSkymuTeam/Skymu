@@ -9,36 +9,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.UI;
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
+using Skymu.UI;
 
 namespace Skymu.Converters
 {
-    // loads assets, given an asset path
-    // this is used only in shared XAML files (such as the ones in /Forms)
-    // for theme-specific assets, directly reference the path instead
-    public class AssetLoader : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            var image_path = value as string;
-            if (image_path == null)
-                return null;
+	// loads assets, given an asset path
+	// this is used only in shared XAML files (such as the ones in /Forms)
+	// for theme-specific assets, directly reference the path instead
+	public class AssetLoader : IValueConverter
+	{
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			var image_path = value as string;
+			if (image_path == null)
+				return null;
 
-            if (image_path.StartsWith("/")) image_path = image_path.Substring(1); // just in case
-            return ImageHelper.LoadFromPackUri($"avares://Skymu/Skins/{Universal.Skin}/{image_path}");
-        }
+			if (image_path.StartsWith("/"))
+				image_path = image_path.Substring(1); // just in case
+			return ImageHelper.LoadFromPackUri($"avares://Skymu/Skins/{Universal.Skin}/{image_path}");
+		}
 
-        public object ConvertBack(
-            object value,
-            Type targetType,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            throw new NotImplementedException();
-        }
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			throw new NotImplementedException();
+		}
+	}
 }

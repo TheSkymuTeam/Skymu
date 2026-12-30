@@ -28,10 +28,8 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <CheckBox
                     Margin="0,5"
@@ -67,7 +65,6 @@
 
             <Separator Margin="2,2,5,2" Foreground="{DynamicResource Separator}" />
 
-
             <StackPanel Margin="0,5" Orientation="Horizontal">
                 <TextBlock
                     Padding="0,0,10,0"
@@ -98,8 +95,6 @@
                     IsChecked="False"
                     IsEnabled="False" />
             </StackPanel>
-
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

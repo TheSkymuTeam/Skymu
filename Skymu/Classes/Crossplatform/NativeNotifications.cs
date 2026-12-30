@@ -8,48 +8,52 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
 using DesktopNotifications;
 using Skymu.Crossplatform;
-using System;
 
 namespace Skymu.Crossplatform
 {
-    public static class NativeNotifications
-    {
-        public static INotificationManager Manager { get; private set; }
+	public static class NativeNotifications
+	{
+		public static INotificationManager Manager { get; private set; }
 
-        public static bool Supported
-        {
-            get
-            {
-                Platform platform = Universal.Platform;
-                if (platform == null)
-                    return false;
-                if (platform.OS == OS.MacOS || platform.OS == OS.Linux)
-                    return true;
-                return platform.OS == OS.Windows && platform.NTVersion >= 10.0;
-            }
-        }
+		public static bool Supported
+		{
+			get
+			{
+				Platform platform = Universal.Platform;
+				if (platform == null)
+					return false;
+				if (platform.OS == OS.MacOS || platform.OS == OS.Linux)
+					return true;
+				return platform.OS == OS.Windows && platform.NTVersion >= 10.0;
+			}
+		}
 
-        public static void Register()
-        {
-            if (!Supported || Manager != null)
-                return;
+		public static void Register()
+		{
+			if (!Supported || Manager != null)
+				return;
 
-            try
-            {
-                if (Universal.Platform.OS == OS.Windows)
-                    Manager = new DesktopNotifications.Windows.WindowsNotificationManager(DesktopNotifications.Windows.WindowsApplicationContext.FromCurrentProcess());
-                else if (Universal.Platform.OS == OS.MacOS || Universal.Platform.OS == OS.Linux)
-                    Manager = new DesktopNotifications.FreeDesktop.FreeDesktopNotificationManager(DesktopNotifications.FreeDesktop.FreeDesktopApplicationContext.FromCurrentProcess());
+			try
+			{
+				if (Universal.Platform.OS == OS.Windows)
+					Manager = new DesktopNotifications.Windows.WindowsNotificationManager(
+						DesktopNotifications.Windows.WindowsApplicationContext.FromCurrentProcess()
+					);
+				else if (Universal.Platform.OS == OS.MacOS || Universal.Platform.OS == OS.Linux)
+					Manager = new DesktopNotifications.FreeDesktop.FreeDesktopNotificationManager(
+						DesktopNotifications.FreeDesktop.FreeDesktopApplicationContext.FromCurrentProcess()
+					);
 
-                if (Manager != null)
-                    _ = Manager.Initialize();
-            }
-            catch
-            {
-                Manager = null;
-            }
-        }
-    }
+				if (Manager != null)
+					_ = Manager.Initialize();
+			}
+			catch
+			{
+				Manager = null;
+			}
+		}
+	}
 }

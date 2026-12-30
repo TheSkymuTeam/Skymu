@@ -30,7 +30,6 @@
     DataContext="{StaticResource Lang}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-
     <Window.Title>
         <MultiBinding StringFormat="{}{0}™ {1}">
             <Binding Path="[sMAINMENU_SKYPE]" Source="{StaticResource Lang}" />
@@ -470,7 +469,6 @@
                         Click="CancelButtonClick"
                         Content="{Binding [sF_OPTIONS_BUTTON_CANCEL]}" />
                 </StackPanel>
-
             </Grid>
         </Grid>
     </Border>

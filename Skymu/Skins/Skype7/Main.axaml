@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -398,7 +398,6 @@
                     </TextBlock>
                 </Grid>
             </Grid>
-
         </DataTemplate>
         <DataTemplate x:Key="CompactGroupTemplate" DataType="yggdrasil:Group">
             <Grid Height="50">
@@ -508,7 +507,6 @@
                     </TextBlock>
                 </Grid>
             </Grid>
-
         </DataTemplate>
         <!--  COMPACT RECENTS TEMPLATES END  -->
         <!--  CONVERSATION ITEM TEMPLATES START  -->
@@ -734,7 +732,6 @@
                         Theme="{StaticResource ContactStatusStyle}" />
                 </StackPanel>
             </Grid>
-
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:Group">
             <Grid Height="32" Margin="2,4,0,4">
@@ -757,7 +754,6 @@
                     Height="32"
                     Margin="2,0,0,0">
                     <Border Background="Transparent">
-
                         <Grid>
                             <Image RenderOptions.BitmapInterpolationMode="HighQuality" Stretch="UniformToFill">
                                 <Image.Source>
@@ -800,7 +796,6 @@
                     Text="{Binding Members.Length, StringFormat={}{0} members}"
                     Theme="{StaticResource ContactStatusStyle}" />
             </Grid>
-
         </DataTemplate>
         <TreeDataTemplate DataType="yggdrasil:Server" ItemsSource="{Binding GroupedChannels}">
             <Grid Height="50">
@@ -1148,7 +1143,6 @@
                         Text="{Binding Time, StringFormat=h:mm tt}" />
                 </Grid>
             </Border>
-
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:Message">
             <Border Margin="{Binding ChatContentMargin, RelativeSource={RelativeSource AncestorType=local:Main}}" Background="Transparent">
@@ -1281,7 +1275,6 @@
                         Text="{Binding Time, StringFormat=h:mm tt}" />
                 </Grid>
             </Border>
-
         </DataTemplate>
         <DataTemplate DataType="yggdrasil:CallStartedNotice">
             <StackPanel
@@ -1955,8 +1948,6 @@
                                                                         IsVisible="{TemplateBinding IsExpanded}"
                                                                         ItemsPanel="{TemplateBinding ItemsPanel}" />
                                                                 </StackPanel>
-
-
                                                             </ControlTemplate>
                                                         </Setter.Value>
                                                     </Setter>
@@ -2023,7 +2014,6 @@
                                                                             Content="{TemplateBinding Content}"
                                                                             ContentTemplate="{TemplateBinding ContentTemplate}" />
                                                                     </Border>
-
                                                                 </ControlTemplate>
                                                             </Setter.Value>
                                                         </Setter>
@@ -2774,7 +2764,6 @@
                                                 <TranslateTransform />
                                             </TransformGroup>
                                         </Image.RenderTransform>
-
                                     </Image>
                                     <Border
                                         x:Name="StickyDateBar"
@@ -3254,5 +3243,3 @@
         </Grid>
     </Grid>
 </theming:MainWindowBase>
-
-

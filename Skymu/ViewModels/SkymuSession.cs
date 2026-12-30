@@ -9,31 +9,26 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.Managers.Database;
 using System.Collections.Generic;
 using System.Linq;
+using Skymu.Managers.Database;
 using Yggdrasil.Models;
 
 namespace Skymu.ViewModels
 {
-    public sealed class SkymuSession
-    {
-        public User User { get; }
-        public DatabaseManager Database { get; }
-        public IReadOnlyList<DirectMessage> Contacts { get; }
-        public IReadOnlyList<Conversation> Conversations { get; }
+	public sealed class SkymuSession
+	{
+		public User User { get; }
+		public DatabaseManager Database { get; }
+		public IReadOnlyList<DirectMessage> Contacts { get; }
+		public IReadOnlyList<Conversation> Conversations { get; }
 
-        public SkymuSession(
-            User user,
-            DatabaseManager database,
-            IList<DirectMessage> contacts,
-            IList<Conversation> conversations
-        )
-        {
-            User = user;
-            Database = database;
-            Contacts = contacts?.ToList() ?? new List<DirectMessage>();
-            Conversations = conversations?.ToList() ?? new List<Conversation>();
-        }
-    }
+		public SkymuSession(User user, DatabaseManager database, IList<DirectMessage> contacts, IList<Conversation> conversations)
+		{
+			User = user;
+			Database = database;
+			Contacts = contacts?.ToList() ?? new List<DirectMessage>();
+			Conversations = conversations?.ToList() ?? new List<Conversation>();
+		}
+	}
 }

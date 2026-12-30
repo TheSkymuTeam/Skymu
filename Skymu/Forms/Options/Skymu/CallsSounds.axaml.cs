@@ -13,11 +13,11 @@ using Avalonia.Controls;
 
 namespace Skymu.Forms.OptionPages.Skymu
 {
-    public partial class CallsSounds : UserControl
-    {
-        public CallsSounds()
-        {
-            InitializeComponent();
-        }
-    }
+	public partial class CallsSounds : UserControl
+	{
+		public CallsSounds()
+		{
+			InitializeComponent();
+		}
+	}
 }

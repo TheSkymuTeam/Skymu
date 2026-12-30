@@ -93,9 +93,7 @@
             CommandParameter="Share Screens"
             Header="{Binding [sVIDEOMENU_START_SCREEN_SHARING], Source={StaticResource Lang}}" />
         <Separator />
-        <MenuItem
-            Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=ViewProfileCommand}"
-            Header="{Binding [sBUDDYMENU_VIEWPROFILE], Source={StaticResource Lang}}" />
+        <MenuItem Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=ViewProfileCommand}" Header="{Binding [sBUDDYMENU_VIEWPROFILE], Source={StaticResource Lang}}" />
         <MenuItem
             Command="{Binding Source={x:Static global:Universal.ActiveViewModel}, Path=NotImplementedCommand}"
             CommandParameter="Change topic"
@@ -237,6 +235,5 @@
                     StackDirection="Horizontal" />
             </MenuItem.Icon>
         </MenuItem>
-
     </ContextMenu>
 </ResourceDictionary>

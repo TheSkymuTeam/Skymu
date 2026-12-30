@@ -9,189 +9,187 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Skymu.Managers.Settings;
-using System;
 
 namespace Skymu.Forms
 {
-    public partial class SkinnedWindow : Window
-    {
-        private Action BELAction;
-        private Action BLAction;
-        private Action BMAction;
-        private Action BRAction;
+	public partial class SkinnedWindow : Window
+	{
+		private Action BELAction;
+		private Action BLAction;
+		private Action BMAction;
+		private Action BRAction;
 
-        public enum IconType
-        {
-            Skype,
-            Error,
-            Information,
-            Question,
-            Picture,
-            ContactAdd,
-            ContactSearch,
-            ContactBlocked,
-            Chat,
-            NewChat,
-            Video,
-            VideoWarning,
-            SkypeWifi,
-            SkypeWifiWarning,
-            GroupChat,
-            PackageCheckmark,
-            PackageStar,
-            PackageWarning,
-            GroupCall,
-            ContactRequest,
-            ContactFlat,
-            UploadFile,
-            SkypeOut,
-            PayPal,
-            SkypeCredit,
-            eBay,
-            Facebook,
-            GroupVideoCall,
-            TelephoneFlat,
-            Crash,
-            Niko,
-            NikoHappy,
-            NikoSad,
-            KentuckyFriedBadge,
-            KentuckyFriedSkymu,
-            KentuckyFriedCrosstalk
-        }
+		public enum IconType
+		{
+			Skype,
+			Error,
+			Information,
+			Question,
+			Picture,
+			ContactAdd,
+			ContactSearch,
+			ContactBlocked,
+			Chat,
+			NewChat,
+			Video,
+			VideoWarning,
+			SkypeWifi,
+			SkypeWifiWarning,
+			GroupChat,
+			PackageCheckmark,
+			PackageStar,
+			PackageWarning,
+			GroupCall,
+			ContactRequest,
+			ContactFlat,
+			UploadFile,
+			SkypeOut,
+			PayPal,
+			SkypeCredit,
+			eBay,
+			Facebook,
+			GroupVideoCall,
+			TelephoneFlat,
+			Crash,
+			Niko,
+			NikoHappy,
+			NikoSad,
+			KentuckyFriedBadge,
+			KentuckyFriedSkymu,
+			KentuckyFriedCrosstalk,
+		}
 
-        public SkinnedWindow(Control page)
-        {
-            InitializeComponent();
-            if (Universal.Skin == "Skype7" || Universal.Skin == "Skype6")
-            {
-                Application.Current.TryGetResource("Metro.Strip.Background", ActualThemeVariant, out var stripBackground);
-                GradientTop.Background = (IBrush)stripBackground;
-                GradientBottom.Background = (IBrush)stripBackground;
-            }
-            PageHost.Content = page;
-        }
+		public SkinnedWindow(Control page)
+		{
+			InitializeComponent();
+			if (Universal.Skin == "Skype7" || Universal.Skin == "Skype6")
+			{
+				Application.Current.TryGetResource("Metro.Strip.Background", ActualThemeVariant, out var stripBackground);
+				GradientTop.Background = (IBrush)stripBackground;
+				GradientBottom.Background = (IBrush)stripBackground;
+			}
+			PageHost.Content = page;
+		}
 
-        public string HeaderText
-        {
-            get => Header.Text;
-            set => Header.Text = value;
-        }
+		public string HeaderText
+		{
+			get => Header.Text;
+			set => Header.Text = value;
+		}
 
-        public IconType HeaderIcon
-        {
-            get => SettingsManager.NikoIcons ? IconType.Niko : (IconType)HeaderImage.DefaultIndex;
-            set => HeaderImage.DefaultIndex = SettingsManager.NikoIcons ? (int)IconType.Niko : (int)value;
-        }
+		public IconType HeaderIcon
+		{
+			get => SettingsManager.NikoIcons ? IconType.Niko : (IconType)HeaderImage.DefaultIndex;
+			set => HeaderImage.DefaultIndex = SettingsManager.NikoIcons ? (int)IconType.Niko : (int)value;
+		}
 
-        public string ButtonEdgeLeftText
-        {
-            get => ButtonEdgeLeft.Content.ToString();
-            set => ButtonEdgeLeft.Content = value;
-        }
+		public string ButtonEdgeLeftText
+		{
+			get => ButtonEdgeLeft.Content.ToString();
+			set => ButtonEdgeLeft.Content = value;
+		}
 
-        public string ButtonLeftText
-        {
-            get => ButtonLeft.Content.ToString();
-            set => ButtonLeft.Content = value;
-        }
+		public string ButtonLeftText
+		{
+			get => ButtonLeft.Content.ToString();
+			set => ButtonLeft.Content = value;
+		}
 
-        public string ButtonMiddleText
-        {
-            get => ButtonMiddle.Content.ToString();
-            set => ButtonMiddle.Content = value;
-        }
+		public string ButtonMiddleText
+		{
+			get => ButtonMiddle.Content.ToString();
+			set => ButtonMiddle.Content = value;
+		}
 
-        public string ButtonRightText
-        {
-            get => ButtonRight.Content.ToString();
-            set => ButtonRight.Content = value;
-        }
+		public string ButtonRightText
+		{
+			get => ButtonRight.Content.ToString();
+			set => ButtonRight.Content = value;
+		}
 
-        public Action ButtonEdgeLeftAction
-        {
-            get => BELAction;
-            set => BELAction = value;
-        }
+		public Action ButtonEdgeLeftAction
+		{
+			get => BELAction;
+			set => BELAction = value;
+		}
 
-        public Action ButtonLeftAction
-        {
-            get => BLAction;
-            set => BLAction = value;
-        }
+		public Action ButtonLeftAction
+		{
+			get => BLAction;
+			set => BLAction = value;
+		}
 
-        public Action ButtonMiddleAction
-        {
-            get => BMAction;
-            set => BMAction = value;
-        }
+		public Action ButtonMiddleAction
+		{
+			get => BMAction;
+			set => BMAction = value;
+		}
 
-        public bool ButtonEdgeLeftEnabled
-        {
-            get => ButtonEdgeLeft.IsVisible ? true : false;
-            set => ButtonEdgeLeft.IsVisible = value;
-        }
+		public bool ButtonEdgeLeftEnabled
+		{
+			get => ButtonEdgeLeft.IsVisible ? true : false;
+			set => ButtonEdgeLeft.IsVisible = value;
+		}
 
-        public bool ButtonLeftEnabled
-        {
-            get => ButtonLeft.IsVisible ? true : false;
-            set => ButtonLeft.IsVisible = value;
-        }
+		public bool ButtonLeftEnabled
+		{
+			get => ButtonLeft.IsVisible ? true : false;
+			set => ButtonLeft.IsVisible = value;
+		}
 
-        public bool ButtonMiddleEnabled
-        {
-            get => ButtonMiddle.IsVisible ? true : false;
-            set => ButtonMiddle.IsVisible = value;
-        }
+		public bool ButtonMiddleEnabled
+		{
+			get => ButtonMiddle.IsVisible ? true : false;
+			set => ButtonMiddle.IsVisible = value;
+		}
 
-        public Action ButtonRightAction
-        {
-            get => BRAction;
-            set => BRAction = value;
-        }
+		public Action ButtonRightAction
+		{
+			get => BRAction;
+			set => BRAction = value;
+		}
 
-        private void bELClick(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            BELAction?.Invoke();
-        }
+		private void bELClick(object sender, RoutedEventArgs e)
+		{
+			e.Handled = true;
+			BELAction?.Invoke();
+		}
 
-        private void bLClick(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            BLAction?.Invoke();
-        }
+		private void bLClick(object sender, RoutedEventArgs e)
+		{
+			e.Handled = true;
+			BLAction?.Invoke();
+		}
 
-        private void bMClick(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            BMAction?.Invoke();
-        }
+		private void bMClick(object sender, RoutedEventArgs e)
+		{
+			e.Handled = true;
+			BMAction?.Invoke();
+		}
 
-        private void bRClick(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            BRAction?.Invoke();
-        }
+		private void bRClick(object sender, RoutedEventArgs e)
+		{
+			e.Handled = true;
+			BRAction?.Invoke();
+		}
 
-        protected override void OnOpened(EventArgs e)
-        {
-            base.OnOpened(e);
-            var screen = Screens.ScreenFromWindow(this);
-            if (screen == null)
-                return;
-            var workArea = screen.WorkingArea;
-            Position = new PixelPoint(
-                (int)((workArea.Width - Bounds.Width * screen.Scaling) / 2 + workArea.X),
-                (int)((workArea.Height - Bounds.Height * screen.Scaling) / 2 + workArea.Y)
-            );
-        }
-
-    }
-
+		protected override void OnOpened(EventArgs e)
+		{
+			base.OnOpened(e);
+			var screen = Screens.ScreenFromWindow(this);
+			if (screen == null)
+				return;
+			var workArea = screen.WorkingArea;
+			Position = new PixelPoint(
+				(int)((workArea.Width - Bounds.Width * screen.Scaling) / 2 + workArea.X),
+				(int)((workArea.Height - Bounds.Height * screen.Scaling) / 2 + workArea.Y)
+			);
+		}
+	}
 }

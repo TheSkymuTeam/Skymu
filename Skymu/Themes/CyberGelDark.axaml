@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -19,7 +19,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-
     <Styles.Resources>
         <ResourceDictionary>
             <!--  ================= THEME INFORMATION =================  -->
@@ -335,7 +334,10 @@
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                        <BrushTransition
+                            Delay="0:0:0.08"
+                            Property="Foreground"
+                            Duration="0:0:0.24" />
                     </Transitions>
                 </Setter>
                 <Setter Property="Template">
@@ -361,8 +363,16 @@
                                 CornerRadius="3"
                                 IsHitTestVisible="False">
                                 <Grid RowDefinitions="*,*">
-                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
-                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_Glow"
+                                        Grid.Row="1"
+                                        Height="9"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource Gel.Glow}"
+                                        IsHitTestVisible="False" />
+                                    <Border
+                                        Name="PART_HoverFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -370,12 +380,20 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_PressFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Red}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -383,15 +401,31 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                    <Border
+                                        Name="PART_Gloss"
+                                        Grid.Row="0"
+                                        Margin="2,1,2,0"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,6,6"
+                                        IsHitTestVisible="False"
+                                        Opacity="0.85">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.25" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
@@ -508,7 +542,10 @@
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                        <BrushTransition
+                            Delay="0:0:0.08"
+                            Property="Foreground"
+                            Duration="0:0:0.24" />
                     </Transitions>
                 </Setter>
                 <Setter Property="Template">
@@ -534,8 +571,16 @@
                                 CornerRadius="3"
                                 IsHitTestVisible="False">
                                 <Grid RowDefinitions="*,*">
-                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
-                                    <Border Name="PART_CheckedFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_Glow"
+                                        Grid.Row="1"
+                                        Height="9"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource Gel.Glow}"
+                                        IsHitTestVisible="False" />
+                                    <Border
+                                        Name="PART_CheckedFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -543,12 +588,20 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_HoverFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -556,12 +609,20 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_PressFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Red}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -569,15 +630,31 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                    <Border
+                                        Name="PART_Gloss"
+                                        Grid.Row="0"
+                                        Margin="2,1,2,0"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,6,6"
+                                        IsHitTestVisible="False"
+                                        Opacity="0.85">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.25" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
@@ -693,7 +770,8 @@
                                         CornerRadius="2"
                                         IsHitTestVisible="False">
                                         <Panel>
-                                            <Border Name="fillBlue"
+                                            <Border
+                                                Name="fillBlue"
                                                 Background="{DynamicResource Gel.Blue}"
                                                 IsHitTestVisible="False"
                                                 Opacity="0"
@@ -701,12 +779,19 @@
                                                 RenderTransformOrigin="50%,100%">
                                                 <Border.Transitions>
                                                     <Transitions>
-                                                        <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                        <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.34" />
+                                                        <DoubleTransition
+                                                            Easing="CubicEaseOut"
+                                                            Property="Opacity"
+                                                            Duration="0:0:0.2" />
+                                                        <TransformOperationsTransition
+                                                            Easing="CubicEaseOut"
+                                                            Property="RenderTransform"
+                                                            Duration="0:0:0.34" />
                                                     </Transitions>
                                                 </Border.Transitions>
                                             </Border>
-                                            <Border Name="fillRed"
+                                            <Border
+                                                Name="fillRed"
                                                 Background="{DynamicResource Gel.Red}"
                                                 IsHitTestVisible="False"
                                                 Opacity="0"
@@ -714,8 +799,14 @@
                                                 RenderTransformOrigin="50%,100%">
                                                 <Border.Transitions>
                                                     <Transitions>
-                                                        <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                        <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.2" />
+                                                        <DoubleTransition
+                                                            Easing="CubicEaseOut"
+                                                            Property="Opacity"
+                                                            Duration="0:0:0.2" />
+                                                        <TransformOperationsTransition
+                                                            Easing="CubicEaseOut"
+                                                            Property="RenderTransform"
+                                                            Duration="0:0:0.2" />
                                                     </Transitions>
                                                 </Border.Transitions>
                                             </Border>
@@ -740,8 +831,14 @@
                                         StrokeThickness="2">
                                         <Path.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.38" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="BackEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.38" />
                                             </Transitions>
                                         </Path.Transitions>
                                     </Path>
@@ -757,8 +854,14 @@
                                         StrokeThickness="2">
                                         <Path.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.38" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="BackEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.38" />
                                             </Transitions>
                                         </Path.Transitions>
                                     </Path>
@@ -850,7 +953,10 @@
                                         Opacity="0">
                                         <Ellipse.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.3" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.3" />
                                             </Transitions>
                                         </Ellipse.Transitions>
                                     </Ellipse>
@@ -862,7 +968,10 @@
                                         Opacity="0">
                                         <Ellipse.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.15" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.15" />
                                             </Transitions>
                                         </Ellipse.Transitions>
                                     </Ellipse>
@@ -884,8 +993,14 @@
                                         RenderTransformOrigin="50%,50%">
                                         <Ellipse.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="BackEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Ellipse.Transitions>
                                     </Ellipse>
@@ -963,7 +1078,8 @@
                                             Name="PART_Watermark"
                                             HorizontalAlignment="Left"
                                             VerticalAlignment="Center"
-                                            IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                            IsVisible="{TemplateBinding Text,
+                                                                        Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                             Opacity="0.5"
                                             Text="{TemplateBinding Watermark}"
                                             TextAlignment="{TemplateBinding TextAlignment}"
@@ -979,7 +1095,8 @@
                                             SelectionEnd="{TemplateBinding SelectionEnd}"
                                             SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
                                             SelectionStart="{TemplateBinding SelectionStart}"
-                                            Text="{TemplateBinding Text, Mode=TwoWay}"
+                                            Text="{TemplateBinding Text,
+                                                                   Mode=TwoWay}"
                                             TextAlignment="{TemplateBinding TextAlignment}"
                                             TextWrapping="{TemplateBinding TextWrapping}" />
                                     </Panel>
@@ -1095,7 +1212,8 @@
                                     Minimum="{TemplateBinding Minimum}"
                                     Orientation="{TemplateBinding Orientation}"
                                     ViewportSize="{TemplateBinding ViewportSize}"
-                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
                                     <Track.DecreaseButton>
                                         <RepeatButton Name="PART_PageUpButton" Focusable="False">
                                             <RepeatButton.Template>
@@ -1165,7 +1283,8 @@
                                     Minimum="{TemplateBinding Minimum}"
                                     Orientation="{TemplateBinding Orientation}"
                                     ViewportSize="{TemplateBinding ViewportSize}"
-                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
                                     <Track.DecreaseButton>
                                         <RepeatButton Name="PART_PageLeftButton" Focusable="False">
                                             <RepeatButton.Template>
@@ -1235,7 +1354,10 @@
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                        <BrushTransition
+                            Delay="0:0:0.08"
+                            Property="Foreground"
+                            Duration="0:0:0.24" />
                     </Transitions>
                 </Setter>
                 <Setter Property="ItemsPanel">
@@ -1266,8 +1388,15 @@
                                 CornerRadius="3"
                                 IsHitTestVisible="False">
                                 <Grid RowDefinitions="*,*">
-                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" />
-                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_Glow"
+                                        Grid.Row="1"
+                                        Height="9"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource Gel.Glow}" />
+                                    <Border
+                                        Name="PART_HoverFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -1275,12 +1404,23 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" />
+                                    <Border
+                                        Name="PART_Gloss"
+                                        Grid.Row="0"
+                                        Margin="2,1,2,0"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,6,6" />
                                 </Grid>
                             </Border>
                             <Grid ColumnDefinitions="*,Auto">
@@ -1317,7 +1457,10 @@
                                         StrokeThickness="1.6">
                                         <Path.Transitions>
                                             <Transitions>
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.3" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.3" />
                                             </Transitions>
                                         </Path.Transitions>
                                     </Path>
@@ -1328,7 +1471,8 @@
                                 MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
                                 MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                 IsLightDismissEnabled="True"
-                                IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}">
+                                IsOpen="{TemplateBinding IsDropDownOpen,
+                                                         Mode=TwoWay}">
                                 <Border
                                     MinWidth="120"
                                     Padding="0,4"
@@ -1422,8 +1566,14 @@
                                     RenderTransformOrigin="0%,50%">
                                     <Border.Transitions>
                                         <Transitions>
-                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
-                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                            <DoubleTransition
+                                                Easing="CubicEaseOut"
+                                                Property="Opacity"
+                                                Duration="0:0:0.18" />
+                                            <TransformOperationsTransition
+                                                Easing="CubicEaseOut"
+                                                Property="RenderTransform"
+                                                Duration="0:0:0.36" />
                                         </Transitions>
                                     </Border.Transitions>
                                     <Border
@@ -1511,7 +1661,10 @@
                 <Setter Property="MinHeight" Value="22" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.08" Duration="0:0:0.24" />
+                        <BrushTransition
+                            Delay="0:0:0.08"
+                            Property="Foreground"
+                            Duration="0:0:0.24" />
                     </Transitions>
                 </Setter>
                 <Setter Property="Template">
@@ -1537,8 +1690,16 @@
                                 CornerRadius="3"
                                 IsHitTestVisible="False">
                                 <Grid RowDefinitions="*,*">
-                                    <Border Name="PART_Glow" Grid.Row="1" Height="9" VerticalAlignment="Bottom" Background="{DynamicResource Gel.Glow}" IsHitTestVisible="False" />
-                                    <Border Name="PART_SelectedFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_Glow"
+                                        Grid.Row="1"
+                                        Height="9"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource Gel.Glow}"
+                                        IsHitTestVisible="False" />
+                                    <Border
+                                        Name="PART_SelectedFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -1546,12 +1707,20 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_HoverFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_HoverFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Blue}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -1559,12 +1728,20 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_PressFill" Grid.RowSpan="2"
+                                    <Border
+                                        Name="PART_PressFill"
+                                        Grid.RowSpan="2"
                                         Background="{DynamicResource Gel.Red}"
                                         IsHitTestVisible="False"
                                         Opacity="0"
@@ -1572,15 +1749,31 @@
                                         RenderTransformOrigin="50%,100%">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.2" />
-                                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.42" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.2" />
+                                                <TransformOperationsTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="RenderTransform"
+                                                    Duration="0:0:0.42" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
-                                    <Border Name="PART_Gloss" Grid.Row="0" Margin="2,1,2,0" Background="{DynamicResource Gel.Gloss}" CornerRadius="3,3,6,6" IsHitTestVisible="False" Opacity="0.85">
+                                    <Border
+                                        Name="PART_Gloss"
+                                        Grid.Row="0"
+                                        Margin="2,1,2,0"
+                                        Background="{DynamicResource Gel.Gloss}"
+                                        CornerRadius="3,3,6,6"
+                                        IsHitTestVisible="False"
+                                        Opacity="0.85">
                                         <Border.Transitions>
                                             <Transitions>
-                                                <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.25" />
+                                                <DoubleTransition
+                                                    Easing="CubicEaseOut"
+                                                    Property="Opacity"
+                                                    Duration="0:0:0.25" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>
@@ -1655,7 +1848,8 @@
                                     Maximum="{TemplateBinding Maximum}"
                                     Minimum="{TemplateBinding Minimum}"
                                     Orientation="Horizontal"
-                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
                                     <Track.DecreaseButton>
                                         <RepeatButton Name="PART_DecreaseButton" Focusable="False">
                                             <RepeatButton.Template>
@@ -1744,7 +1938,8 @@
                                     Maximum="{TemplateBinding Maximum}"
                                     Minimum="{TemplateBinding Minimum}"
                                     Orientation="Vertical"
-                                    Value="{TemplateBinding Value, Mode=TwoWay}">
+                                    Value="{TemplateBinding Value,
+                                                            Mode=TwoWay}">
                                     <Track.DecreaseButton>
                                         <RepeatButton Name="PART_DecreaseButton" Focusable="False">
                                             <RepeatButton.Template>
@@ -1826,7 +2021,10 @@
                 <Setter Property="Padding" Value="10,2" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                        <BrushTransition
+                            Delay="0:0:0.05"
+                            Property="Foreground"
+                            Duration="0:0:0.2" />
                     </Transitions>
                 </Setter>
                 <Setter Property="ItemsPanel">
@@ -1851,8 +2049,14 @@
                                     RenderTransformOrigin="0%,50%">
                                     <Border.Transitions>
                                         <Transitions>
-                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
-                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                            <DoubleTransition
+                                                Easing="CubicEaseOut"
+                                                Property="Opacity"
+                                                Duration="0:0:0.18" />
+                                            <TransformOperationsTransition
+                                                Easing="CubicEaseOut"
+                                                Property="RenderTransform"
+                                                Duration="0:0:0.36" />
                                         </Transitions>
                                     </Border.Transitions>
                                     <Border
@@ -1878,7 +2082,8 @@
                             <Popup
                                 Name="PART_Popup"
                                 IsLightDismissEnabled="True"
-                                IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
                                 OverlayInputPassThroughElement="{Binding $parent[Menu]}"
                                 Placement="BottomEdgeAlignedLeft">
                                 <Border
@@ -1978,7 +2183,10 @@
                 <Setter Property="Padding" Value="0,3" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                        <BrushTransition
+                            Delay="0:0:0.05"
+                            Property="Foreground"
+                            Duration="0:0:0.2" />
                     </Transitions>
                 </Setter>
                 <Setter Property="ItemsPanel">
@@ -2003,8 +2211,14 @@
                                     RenderTransformOrigin="0%,50%">
                                     <Border.Transitions>
                                         <Transitions>
-                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
-                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                            <DoubleTransition
+                                                Easing="CubicEaseOut"
+                                                Property="Opacity"
+                                                Duration="0:0:0.18" />
+                                            <TransformOperationsTransition
+                                                Easing="CubicEaseOut"
+                                                Property="RenderTransform"
+                                                Duration="0:0:0.36" />
                                         </Transitions>
                                     </Border.Transitions>
                                     <Border
@@ -2085,7 +2299,8 @@
                             <Popup
                                 Name="PART_Popup"
                                 IsLightDismissEnabled="True"
-                                IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
+                                IsOpen="{TemplateBinding IsSubMenuOpen,
+                                                         Mode=TwoWay}"
                                 OverlayInputPassThroughElement="{Binding $parent[Menu]}"
                                 Placement="RightEdgeAlignedTop">
                                 <Border
@@ -2272,7 +2487,10 @@
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="Transitions">
                     <Transitions>
-                        <BrushTransition Property="Foreground" Delay="0:0:0.05" Duration="0:0:0.2" />
+                        <BrushTransition
+                            Delay="0:0:0.05"
+                            Property="Foreground"
+                            Duration="0:0:0.2" />
                     </Transitions>
                 </Setter>
                 <Setter Property="Template">
@@ -2292,8 +2510,14 @@
                                     RenderTransformOrigin="0%,50%">
                                     <Border.Transitions>
                                         <Transitions>
-                                            <DoubleTransition Easing="CubicEaseOut" Property="Opacity" Duration="0:0:0.18" />
-                                            <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform" Duration="0:0:0.36" />
+                                            <DoubleTransition
+                                                Easing="CubicEaseOut"
+                                                Property="Opacity"
+                                                Duration="0:0:0.18" />
+                                            <TransformOperationsTransition
+                                                Easing="CubicEaseOut"
+                                                Property="RenderTransform"
+                                                Duration="0:0:0.36" />
                                         </Transitions>
                                     </Border.Transitions>
                                     <Border
@@ -2358,5 +2582,4 @@
             </ControlTheme>
         </ResourceDictionary>
     </Styles.Resources>
-
 </Styles>

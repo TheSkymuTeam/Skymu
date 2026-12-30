@@ -1,0 +1,5 @@
+printWidth: 140
+useTabs: true
+indentSize: 4
+endOfLine: auto
+xmlWhitespaceSensitivity: strict

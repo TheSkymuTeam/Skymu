@@ -1,20 +1,20 @@
-<UserControl
+﻿<UserControl
     x:Class="Skymu.Controls.MentionMenu"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border
-        MaxHeight="160"
         MinWidth="140"
+        MaxHeight="160"
+        Padding="1"
         Background="{DynamicResource Card.Background}"
         BorderBrush="{DynamicResource Card.Border}"
         BorderThickness="1"
-        CornerRadius="0"
-        Padding="1">
+        CornerRadius="0">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <ListBox
                 x:Name="ItemsListBox"
-                BorderThickness="0"
                 Padding="0"
+                BorderThickness="0"
                 SelectionMode="Single">
                 <ListBox.Styles>
                     <Style Selector="ListBoxItem:selected">

@@ -11,54 +11,53 @@
 
 // Misc methods for Jim's compact sidebar la !
 
-using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Yggdrasil.Models;
 
 namespace Skymu.UI
 {
-    public class DateHeaderItem
-    {
-        public string DateText { get; set; }
-        public string BoldText { get; set; }
-        public string NormalText { get; set; }
-        public override string ToString() => DateText ?? string.Empty;
-    }
+	public class DateHeaderItem
+	{
+		public string DateText { get; set; }
+		public string BoldText { get; set; }
+		public string NormalText { get; set; }
 
-    public class CategoryHeaderItem
-    {
-        public string CategoryName { get; set; }
+		public override string ToString() => DateText ?? string.Empty;
+	}
 
-        public override string ToString() => CategoryName ?? string.Empty;
-    }
+	public class CategoryHeaderItem
+	{
+		public string CategoryName { get; set; }
 
-    public class CompactRecentsTemplateSelector : IDataTemplate
-    {
-        public IDataTemplate DateHeaderTemplate { get; set; }
-        public IDataTemplate CompactDirectMessageTemplate { get; set; }
-        public IDataTemplate CompactGroupTemplate { get; set; }
+		public override string ToString() => CategoryName ?? string.Empty;
+	}
 
-        public bool Match(object data) =>
-            data is DateHeaderItem || data is DirectMessage || data is Group;
+	public class CompactRecentsTemplateSelector : IDataTemplate
+	{
+		public IDataTemplate DateHeaderTemplate { get; set; }
+		public IDataTemplate CompactDirectMessageTemplate { get; set; }
+		public IDataTemplate CompactGroupTemplate { get; set; }
 
-        public Control Build(object data)
-        {
-            IDataTemplate template = null;
+		public bool Match(object data) => data is DateHeaderItem || data is DirectMessage || data is Group;
 
-            if (data is DateHeaderItem)
-                template = DateHeaderTemplate;
-            else if (data is DirectMessage)
-                template = CompactDirectMessageTemplate;
-            else if (data is Group)
-                template = CompactGroupTemplate;
+		public Control Build(object data)
+		{
+			IDataTemplate template = null;
 
-            return template?.Build(data);
-        }
-    }
+			if (data is DateHeaderItem)
+				template = DateHeaderTemplate;
+			else if (data is DirectMessage)
+				template = CompactDirectMessageTemplate;
+			else if (data is Group)
+				template = CompactGroupTemplate;
 
+			return template?.Build(data);
+		}
+	}
 }

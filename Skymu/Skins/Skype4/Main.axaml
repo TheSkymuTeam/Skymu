@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -119,7 +119,6 @@
             <converters:FormatFullTextConverter x:Key="FormatFullTextConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
             <converters:FormatFullActionMessageConverter x:Key="FormatFullActionMessageConverter" ViewerStyle="{StaticResource TextBlockViewerStyle}" />
             <converters:IsEditingMessageConverter x:Key="IsEditingMessageConverter" />
-
 
             <!--  COMPACT RECENTS TEMPLATES START  -->
             <DataTemplate x:Key="DateHeaderTemplate" DataType="{x:Type ui:DateHeaderItem}">
@@ -514,7 +513,6 @@
             </Grid>
         </DataTemplate>
         <TreeDataTemplate DataType="{x:Type yggdrasil:Server}" ItemsSource="{Binding GroupedChannels}">
-
             <Grid Height="32" Margin="2,4,0,4">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="2" />
@@ -1375,7 +1373,6 @@
                                             <TreeView.ItemsPanel>
                                                 <StaticResource ResourceKey="StackPanelItemsPanel" />
                                             </TreeView.ItemsPanel>
-
                                         </TreeView>
                                         <Grid x:Name="ConversationsHint">
                                             <Grid.RowDefinitions>
@@ -1463,7 +1460,6 @@
                                     Grid.Row="2"
                                     Margin="0,2,0,0"
                                     Orientation="Vertical">
-
                                     <Grid Margin="0,4,0,0">
                                         <controls:SliceControl
                                             HorizontalAlignment="Stretch"
@@ -1516,7 +1512,6 @@
                                             Themeable="True" />
                                         <!--  TODO: lang  -->
                                     </Grid>
-
                                 </StackPanel>
                             </Grid>
                             <ContentControl
@@ -1617,7 +1612,6 @@
                                 x:Name="ChatArea"
                                 Grid.Column="2"
                                 DataContext="{Binding SelectedItem, ElementName=ConversationList}">
-
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="24" />
                                     <RowDefinition MinHeight="108" MaxHeight="172" />
@@ -1625,7 +1619,6 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <Grid x:Name="ChatTopbar" Grid.Row="0">
-
                                     <controls:SliceControl
                                         x:Name="chatHeader"
                                         HorizontalAlignment="Stretch"
@@ -1704,7 +1697,6 @@
                                             </DataTemplate>
                                         </ContentControl.DataTemplates>
                                     </ContentControl>
-
                                 </Grid>
                                 <Border
                                     Grid.Row="1"
@@ -1726,7 +1718,6 @@
                                             Grid.ColumnSpan="2"
                                             Content="{Binding DataContext, ElementName=ChatArea}"
                                             PointerReleased="ChatTopbarAvatar_PointerReleased">
-
                                             <ContentControl.DataTemplates>
                                                 <DataTemplate DataType="{x:Type yggdrasil:DirectMessage}">
                                                     <Grid>
@@ -1792,7 +1783,6 @@
                                                                     Text="{Binding Source={x:Static sys:DateTime.Now}, StringFormat={}{0:h:mm tt}}"
                                                                     TextTrimming="CharacterEllipsis" />
                                                             </StackPanel>
-
                                                         </StackPanel>
                                                     </Grid>
                                                 </DataTemplate>
@@ -2351,6 +2341,3 @@
         </Grid>
     </Grid>
 </theming:MainWindowBase>
-
-
-

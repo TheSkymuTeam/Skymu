@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -131,8 +131,6 @@
                             FontWeight="Normal" />
 
                         <!--  Sign-in button  -->
-
-
                     </StackPanel>
                     <controls:SliceControl
                         x:Name="LoginButton"
@@ -187,5 +185,3 @@
         </Grid>
     </Grid>
 </theming:LoginWindowBase>
-
-

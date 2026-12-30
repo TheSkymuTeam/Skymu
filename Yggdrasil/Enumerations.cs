@@ -7,102 +7,102 @@
 
 namespace Yggdrasil.Enumerations
 {
-    public enum AuthenticationMethod
-    {
-        Password,
-        QRCode,
-        Passwordless,
-        External,
-        Token,
-    }
+	public enum AuthenticationMethod
+	{
+		Password,
+		QRCode,
+		Passwordless,
+		External,
+		Token,
+	}
 
-    public enum DialogType
-    {
-        Error,
-        Warning,
-        Information,
-        Choice
-    }
+	public enum DialogType
+	{
+		Error,
+		Warning,
+		Information,
+		Choice,
+	}
 
-    public enum ListType
-    {
-        Contacts,
-        Conversations,
-        Servers
-    }
+	public enum ListType
+	{
+		Contacts,
+		Conversations,
+		Servers,
+	}
 
-    public enum LoginResult
-    {
-        Success,
-        TwoFARequired,
-        Failure,
-        UnsupportedAuthType,
-    }
+	public enum LoginResult
+	{
+		Success,
+		TwoFARequired,
+		Failure,
+		UnsupportedAuthType,
+	}
 
-    public enum PresenceStatus
-    {
-        Online,
-        DoNotDisturb,
-        Away,
-        OnlineMobile,
-        DoNotDisturbMobile,
-        AwayMobile,
-        Invisible,
-        Blocked,
-        Offline,
-        Unknown
-    }
+	public enum PresenceStatus
+	{
+		Online,
+		DoNotDisturb,
+		Away,
+		OnlineMobile,
+		DoNotDisturbMobile,
+		AwayMobile,
+		Invisible,
+		Blocked,
+		Offline,
+		Unknown,
+	}
 
-    public enum ChannelType
-    {
-        Standard,
-        ReadOnly,
-        Announcement,
-        Voice,
-        Restricted,
-        NoAccess,
-        Forum,
-    }
+	public enum ChannelType
+	{
+		Standard,
+		ReadOnly,
+		Announcement,
+		Voice,
+		Restricted,
+		NoAccess,
+		Forum,
+	}
 
-    public enum Fetch
-    {
-        Newest,
-        Oldest,
-        BeforeIdentifier,
-        AfterIdentifier,
-        NewestAfterIdentifier,
-    }
+	public enum Fetch
+	{
+		Newest,
+		Oldest,
+		BeforeIdentifier,
+		AfterIdentifier,
+		NewestAfterIdentifier,
+	}
 
-    public enum CallState
-    {
-        Ringing,
-        Active,
-        Ended,
-        Failed,
-    }
+	public enum CallState
+	{
+		Ringing,
+		Active,
+		Ended,
+		Failed,
+	}
 
-    public enum AttachmentType
-    {
-        Image,
-        ThumbnailImage,
-        Video,
-        Audio,
-        File,
-    }
+	public enum AttachmentType
+	{
+		Image,
+		ThumbnailImage,
+		Video,
+		Audio,
+		File,
+	}
 
-    public enum ClickableItemType
-    {
-        User,
-        Server,
-        ServerRole,
-        ServerChannel,
-        GroupChat,
-    }
+	public enum ClickableItemType
+	{
+		User,
+		Server,
+		ServerRole,
+		ServerChannel,
+		GroupChat,
+	}
 
-    public enum ConversationType
-    {
-        DirectMessage,
-        Group,
-        Server,
-    }
+	public enum ConversationType
+	{
+		DirectMessage,
+		Group,
+		Server,
+	}
 }

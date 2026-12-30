@@ -17,44 +17,44 @@ using Yggdrasil.Models;
 
 namespace Skytest.App
 {
-    public class ApplicationStateTests
-    {
-        [Fact]
-        public void StubPlugin_IsInstalledGlobally()
-        {
-            StubApp.Ensure();
-            Assert.Same(StubApp.Plugin, Universal.Plugin);
-            Assert.Same(StubApp.Plugin, Universal.CallPlugin);
-            Assert.Contains(StubApp.Plugin, Universal.PluginList);
-        }
+	public class ApplicationStateTests
+	{
+		[Fact]
+		public void StubPlugin_IsInstalledGlobally()
+		{
+			StubApp.Ensure();
+			Assert.Same(StubApp.Plugin, Universal.Plugin);
+			Assert.Same(StubApp.Plugin, Universal.CallPlugin);
+			Assert.Contains(StubApp.Plugin, Universal.PluginList);
+		}
 
-        [Fact]
-        public void StubUser_IsAuthenticated()
-        {
-            StubApp.Ensure();
-            var user = Assert.IsType<User>(Universal.CurrentUser);
-            Assert.Equal("sgoodman", user.Identifier);
-            Assert.Equal(PresenceStatus.Online, user.ConnectionStatus);
-        }
+		[Fact]
+		public void StubUser_IsAuthenticated()
+		{
+			StubApp.Ensure();
+			var user = Assert.IsType<User>(Universal.CurrentUser);
+			Assert.Equal("sgoodman", user.Identifier);
+			Assert.Equal(PresenceStatus.Online, user.ConnectionStatus);
+		}
 
-        [Fact]
-        public void LanguageManager_IsAvailable()
-        {
-            Assert.NotNull(Universal.Lang);
-            Assert.Equal("missing.key", Universal.Lang["missing.key"]);
-        }
+		[Fact]
+		public void LanguageManager_IsAvailable()
+		{
+			Assert.NotNull(Universal.Lang);
+			Assert.Equal("missing.key", Universal.Lang["missing.key"]);
+		}
 
-        [Fact]
-        public void Constants_ArePopulated()
-        {
-            Assert.False(string.IsNullOrWhiteSpace(Universal.NAME));
-            Assert.StartsWith("https://", Universal.GITHUB_BASE_URL);
-        }
+		[Fact]
+		public void Constants_ArePopulated()
+		{
+			Assert.False(string.IsNullOrWhiteSpace(Universal.NAME));
+			Assert.StartsWith("https://", Universal.GITHUB_BASE_URL);
+		}
 
-        [Fact]
-        public void SignedIn_DefaultsToFalse()
-        {
-            Assert.False(Universal.SignedIn);
-        }
-    }
+		[Fact]
+		public void SignedIn_DefaultsToFalse()
+		{
+			Assert.False(Universal.SignedIn);
+		}
+	}
 }

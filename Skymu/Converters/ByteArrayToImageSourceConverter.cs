@@ -1,5 +1,5 @@
 /*==========================================================*/
-// Copyright © The Skymu Team and other contributors.
+// Copyright ï¿½ The Skymu Team and other contributors.
 // For any inquiries or concerns, email contact@skymu.app.
 /*==========================================================*/
 // Modification or redistribution of this code is governed
@@ -9,48 +9,38 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Skymu.UI;
 using System;
-using System.Globalization;
 using System.Collections.Generic;
-using Avalonia.Data.Converters;
+using System.Globalization;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
+using Skymu.UI;
 
 namespace Skymu.Converters
 {
-    public class ByteArrayToImageSourceConverter : IMultiValueConverter
-    {
-        public object Convert(
-            IList<object?> values,
-            Type targetType,
-            object? parameter,
-            CultureInfo culture
-        )
-        {
-            var bytes = values[0] as byte[];
-            var type = values[1] as string;
+	public class ByteArrayToImageSourceConverter : IMultiValueConverter
+	{
+		public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+		{
+			var bytes = values[0] as byte[];
+			var type = values[1] as string;
 
-            if (bytes != null && bytes.Length > 0)
-            {
-                return ImageHelper.GenerateAvatarImageFromArray(bytes);
-            }
+			if (bytes != null && bytes.Length > 0)
+			{
+				return ImageHelper.GenerateAvatarImageFromArray(bytes);
+			}
 
-            if (type == "group")
-                return Universal.GroupAvatar;
-            else if (type == "unknown")
-                return Universal.UnknownAvatar;
-            else
-                return Universal.AnonymousAvatar;
-        }
+			if (type == "group")
+				return Universal.GroupAvatar;
+			else if (type == "unknown")
+				return Universal.UnknownAvatar;
+			else
+				return Universal.AnonymousAvatar;
+		}
 
-        public object[] ConvertBack(
-            object value,
-            Type[] targetTypes,
-            object parameter,
-            CultureInfo culture
-        )
-        {
-            return new object[] { BindingOperations.DoNothing, BindingOperations.DoNothing };
-        }
-    }
+		public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+		{
+			return new object[] { BindingOperations.DoNothing, BindingOperations.DoNothing };
+		}
+	}
 }

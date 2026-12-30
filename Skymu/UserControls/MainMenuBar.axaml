@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="Skymu.Controls.MainMenuBar"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -33,17 +33,17 @@
             </Setter>
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem">
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem">
             <Setter Property="FontFamily" Value="Tahoma" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Padding" Value="6,2,5,0" />
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ Panel#PART_Bg">
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_Bg">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
             <Setter Property="Margin" Value="1" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -52,7 +52,7 @@
             </Setter>
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu > MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+        <Style Selector="NativeMenuBar.skype-menubar /template/ Menu &gt; MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{DynamicResource Text.VeryHighContrast}" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -61,30 +61,29 @@
             </Setter>
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
             <Setter Property="Background" Value="#00698FC0" />
         </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem /template/ Panel#PART_LayoutRoot">
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem /template/ Panel#PART_LayoutRoot">
             <Setter Property="Background" Value="#00A2A3A9" />
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:open /template/ Panel#PART_LayoutRoot">
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
             <Setter Property="Background" Value="{DynamicResource Active.Border}" />
         </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+        <Style Selector="NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.active /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{DynamicResource Text.VeryLowContrast}" />
         </Style>
 
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:open /template/ Panel#PART_LayoutRoot">
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ Panel#PART_LayoutRoot,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ Panel#PART_LayoutRoot">
             <Setter Property="Background" Value="{DynamicResource Inactive.Border}" />
         </Style>
-        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+        <Style Selector="NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter,                  NativeMenuBar.skype-menubar.inactive /template/ Menu &gt; MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{DynamicResource Text.MediumContrast}" />
         </Style>
     </UserControl.Styles>
     <UserControl.Resources>
         <NativeMenu x:Key="HostMenu">
-
             <!--  ================= Skype =================  -->
             <NativeMenuItem Header="{Binding [sMAINMENU_SKYPE], Source={StaticResource Lang}}">
                 <NativeMenu>
@@ -258,7 +257,6 @@
                         IsEnabled="True" />
                 </NativeMenu>
             </NativeMenuItem>
-
         </NativeMenu>
     </UserControl.Resources>
 

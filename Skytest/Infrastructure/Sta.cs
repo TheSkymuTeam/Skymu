@@ -14,29 +14,40 @@ using System.Threading;
 
 namespace Skytest
 {
-    internal static class Sta
-    {
-        internal static T Run<T>(Func<T> func)
-        {
-            StubApp.Ensure();
-            if (!OperatingSystem.IsWindows())
-                return func();
+	internal static class Sta
+	{
+		internal static T Run<T>(Func<T> func)
+		{
+			StubApp.Ensure();
+			if (!OperatingSystem.IsWindows())
+				return func();
 
-            T result = default;
-            Exception failure = null;
-            var thread = new Thread(() =>
-            {
-                try { result = func(); }
-                catch (Exception ex) { failure = ex; }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-            if (failure != null)
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-            return result;
-        }
+			T result = default;
+			Exception failure = null;
+			var thread = new Thread(() =>
+			{
+				try
+				{
+					result = func();
+				}
+				catch (Exception ex)
+				{
+					failure = ex;
+				}
+			});
+			thread.SetApartmentState(ApartmentState.STA);
+			thread.Start();
+			thread.Join();
+			if (failure != null)
+				System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+			return result;
+		}
 
-        internal static void Run(Action action) => Run<int>(() => { action(); return 0; });
-    }
+		internal static void Run(Action action) =>
+			Run<int>(() =>
+			{
+				action();
+				return 0;
+			});
+	}
 }

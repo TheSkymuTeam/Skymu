@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -29,7 +29,6 @@
     Loaded="Login_Loaded"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-
     <Window.Resources>
         <DrawingImage x:Key="SkypeLogo">
             <DrawingImage.Drawing>
@@ -278,7 +277,6 @@
         <controls:LoginMenuBar x:Name="MenuBar" Grid.Row="0" />
 
         <Grid Grid.Row="1">
-
             <!--  logo  -->
             <Image
                 x:Name="Logo"

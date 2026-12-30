@@ -1,4 +1,4 @@
-<!--
+﻿<!--
     ============================================================
     Copyright © The Skymu Team and other contributors.
     For any inquiries or concerns, email contact@skymu.app.
@@ -23,14 +23,12 @@
     DataContext="{StaticResource Lang}"
     Foreground="{DynamicResource Text.VeryHighContrast}"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <converters:StringToIntegerConverter x:Key="StringToIntegerConverter" />
     </UserControl.Resources>
 
     <ScrollViewer Margin="10">
         <StackPanel Orientation="Vertical">
-
             <CheckBox
                 Margin="0,5"
                 Padding="6,0"
@@ -86,9 +84,6 @@
                 Content="Inform me when a new beta update is available, in addition to new stable updates"
                 Foreground="{DynamicResource Text.VeryHighContrast}"
                 IsChecked="{Binding Path=[AllowBetaBuildUpdates], Mode=TwoWay, Source={x:Static preferences:SettingsManager.Proxy}}" />
-
-
-
         </StackPanel>
     </ScrollViewer>
 </UserControl>

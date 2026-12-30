@@ -9,8 +9,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*==========================================================*/
 
-using Discord.Networking.Managers;
-using Discord.Users;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,141 +20,150 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Discord.Networking.Managers;
+using Discord.Users;
 using Yggdrasil.Enumerations;
 
 namespace Discord.Helpers
 {
-    internal static class HelperMethods
-    {
-        // Global avatar size used for fetching the profile pictures
-        private const int AVATAR_SIZE = 128;
+	internal static class HelperMethods
+	{
+		// Global avatar size used for fetching the profile pictures
+		private const int AVATAR_SIZE = 128;
 
-        public enum DiscordChannelType
-        {
-            DirectMessage,
-            Group,
-            Server
-        }
+		public enum DiscordChannelType
+		{
+			DirectMessage,
+			Group,
+			Server,
+		}
 
-        public static async Task<byte[]> FetchAvatarAsync(string userId, string hash, DiscordChannelType channel_type)
-        {
-            if (string.IsNullOrEmpty(hash) || string.IsNullOrEmpty(userId))
-                return null;
+		public static async Task<byte[]> FetchAvatarAsync(string userId, string hash, DiscordChannelType channel_type)
+		{
+			if (string.IsNullOrEmpty(hash) || string.IsNullOrEmpty(userId))
+				return null;
 
-            string url = GetAvatarUrl(userId, hash, channel_type);
-            byte[] data = null;
-            try
-            {
-                using (var stream = await Core.Client.InternalHttpClient.GetStreamAsync(url).ConfigureAwait(false))
-                using (var ms = new MemoryStream())
-                {
-                    await stream.CopyToAsync(ms);
-                    data = ms.ToArray();
-                }
-            }
-            catch { Trace.WriteLine("Unable to fetch avatar from URL - FetchAvatarAsync(). The URL in question is: " + url); }
-            return data;
-        }
+			string url = GetAvatarUrl(userId, hash, channel_type);
+			byte[] data = null;
+			try
+			{
+				using (var stream = await Core.Client.InternalHttpClient.GetStreamAsync(url).ConfigureAwait(false))
+				using (var ms = new MemoryStream())
+				{
+					await stream.CopyToAsync(ms);
+					data = ms.ToArray();
+				}
+			}
+			catch
+			{
+				Trace.WriteLine("Unable to fetch avatar from URL - FetchAvatarAsync(). The URL in question is: " + url);
+			}
+			return data;
+		}
 
-        public static string ReplaceIDWithName(JsonArray idArray, string content)
-        {
-            if (idArray is null || string.IsNullOrEmpty(content))
-                return content;
+		public static string ReplaceIDWithName(JsonArray idArray, string content)
+		{
+			if (idArray is null || string.IsNullOrEmpty(content))
+				return content;
 
-            foreach (var array in idArray)
-            {
-                string id = array["id"]?.GetValue<string>();
-                if (id is null) continue;
+			foreach (var array in idArray)
+			{
+				string id = array["id"]?.GetValue<string>();
+				if (id is null)
+					continue;
 
-                string displayName = array["member"]?["nick"]?.GetValue<string>()
-                                     ?? array["global_name"]?.GetValue<string>()
-                                     ?? array["username"]?.GetValue<string>()
-                                     ?? "Unknown";
+				string displayName = array["member"]?["nick"]?.GetValue<string>()
+					?? array["global_name"]?.GetValue<string>()
+					?? array["username"]?.GetValue<string>()
+					?? "Unknown";
 
-                content = Regex.Replace(
-                    content,
-                    $@"<@!?{Regex.Escape(id)}>",
-                    $"<@{displayName}>"
-                );
-            }
-            return content;
-        }
+				content = Regex.Replace(content, $@"<@!?{Regex.Escape(id)}>", $"<@{displayName}>");
+			}
+			return content;
+		}
 
-        public static async Task<string> ReplaceIDWithNameForTyping(string id, string token, CancellationToken cancellationToken = default)
-        {
-            var user = UserStore.Get(id);
-            if (user != null)
-                return user.DisplayName ?? id;
+		public static async Task<string> ReplaceIDWithNameForTyping(string id, string token, CancellationToken cancellationToken = default)
+		{
+			var user = UserStore.Get(id);
+			if (user != null)
+				return user.DisplayName ?? id;
 
-            string userData = await Core.Client.Send($"/users/{id}/profile", HttpMethod.Get, token, null, null, null, null, cancellationToken);
-            try
-            {
-                using (JsonDocument doc = JsonDocument.Parse(userData))
-                {
-                    return doc.RootElement
-                              .GetProperty("user")
-                              .GetProperty("global_name")
-                              .GetString() ?? id;
-                }
-            }
-            catch
-            {
-                return id;
-            }
-        }
+			string userData = await Core.Client.Send(
+				$"/users/{id}/profile",
+				HttpMethod.Get,
+				token,
+				null,
+				null,
+				null,
+				null,
+				cancellationToken
+			);
+			try
+			{
+				using (JsonDocument doc = JsonDocument.Parse(userData))
+				{
+					return doc.RootElement.GetProperty("user").GetProperty("global_name").GetString() ?? id;
+				}
+			}
+			catch
+			{
+				return id;
+			}
+		}
 
-        public static PresenceStatus MapStatus(string statusStr)
-        {
-            switch (statusStr.ToLowerInvariant())
-            {
-                case "online": return PresenceStatus.Online;
-                case "idle": return PresenceStatus.Away;
-                case "dnd": return PresenceStatus.DoNotDisturb;
-                case "offline": return PresenceStatus.Offline;
-                default: return PresenceStatus.Offline;
-            }
-        }
+		public static PresenceStatus MapStatus(string statusStr)
+		{
+			switch (statusStr.ToLowerInvariant())
+			{
+				case "online":
+					return PresenceStatus.Online;
+				case "idle":
+					return PresenceStatus.Away;
+				case "dnd":
+					return PresenceStatus.DoNotDisturb;
+				case "offline":
+					return PresenceStatus.Offline;
+				default:
+					return PresenceStatus.Offline;
+			}
+		}
 
-        public static bool TryToGetChannelId(string identifier, out string channelId)
-        {
-            channelId = null;
-            string dictChannelId = Core.UserIdToChannelId.TryGetValue(identifier, out string mappedChannelId) ? mappedChannelId : null;
-            if (dictChannelId != null) channelId = dictChannelId;
-            else channelId = identifier;
-            return true;
-        }
+		public static bool TryToGetChannelId(string identifier, out string channelId)
+		{
+			channelId = null;
+			string dictChannelId = Core.UserIdToChannelId.TryGetValue(identifier, out string mappedChannelId) ? mappedChannelId : null;
+			if (dictChannelId != null)
+				channelId = dictChannelId;
+			else
+				channelId = identifier;
+			return true;
+		}
 
-        public static IEnumerable<JsonObject> GetUserChannels(bool orderByRecent)
-        {
-            var privateChannels = WebSocketManager.GetPrivateChannels() ?? new JsonArray();
-            var channels = privateChannels
-                .OfType<JsonObject>()
-                .Where(c =>
-                    c["type"]?.GetValue<int>() == 1 ||
-                    c["type"]?.GetValue<int>() == 3);
+		public static IEnumerable<JsonObject> GetUserChannels(bool orderByRecent)
+		{
+			var privateChannels = WebSocketManager.GetPrivateChannels() ?? new JsonArray();
+			var channels = privateChannels
+				.OfType<JsonObject>()
+				.Where(c => c["type"]?.GetValue<int>() == 1 || c["type"]?.GetValue<int>() == 3);
 
-            if (orderByRecent)
-            {
-                channels = channels
-                    .OrderByDescending(c =>
-                        c["last_message_id"]?.GetValue<string>() ?? "0");
-            }
+			if (orderByRecent)
+			{
+				channels = channels.OrderByDescending(c => c["last_message_id"]?.GetValue<string>() ?? "0");
+			}
 
-            return channels;
-        }
+			return channels;
+		}
 
-        public static string GetDisplayName(string globalName, string username)
-            => string.IsNullOrEmpty(globalName) ? username : globalName;
+		public static string GetDisplayName(string globalName, string username) => string.IsNullOrEmpty(globalName) ? username : globalName;
 
-        private static string GetAvatarUrl(string Id, string Hash, DiscordChannelType channel_type)
-        {
-            if (channel_type == DiscordChannelType.Server)
-                return $"https://cdn.discordapp.com/icons/{Id}/{Hash}.png?size={AVATAR_SIZE}";
-
-            else if (channel_type == DiscordChannelType.Group)
-                return $"https://cdn.discordapp.com/channel-icons/{Id}/{Hash}.png?size={AVATAR_SIZE}";
-
-            else return $"https://cdn.discordapp.com/avatars/{Id}/{Hash}.png?size={AVATAR_SIZE}";
-        }
-    }
+		private static string GetAvatarUrl(string Id, string Hash, DiscordChannelType channel_type)
+		{
+			if (channel_type == DiscordChannelType.Server)
+				return $"https://cdn.discordapp.com/icons/{Id}/{Hash}.png?size={AVATAR_SIZE}";
+			else if (channel_type == DiscordChannelType.Group)
+				return $"https://cdn.discordapp.com/channel-icons/{Id}/{Hash}.png?size={AVATAR_SIZE}";
+			else
+				return $"https://cdn.discordapp.com/avatars/{Id}/{Hash}.png?size={AVATAR_SIZE}";
+		}
+	}
 }

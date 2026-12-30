@@ -13,101 +13,96 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Linq;
+using System.Reflection;
 using Yggdrasil;
 
 namespace Skymu.Plugins
 {
-    internal class PluginLoader
-    {
-        public static ICore[] LoadAll(string path)
-        {
-            var PluginList = new List<ICore>();
+	internal class PluginLoader
+	{
+		public static ICore[] LoadAll(string path)
+		{
+			var PluginList = new List<ICore>();
 
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
+			if (!Directory.Exists(path))
+			{
+				Directory.CreateDirectory(path);
+			}
 
-            int pluginCount = 0;
+			int pluginCount = 0;
 
-            string[] smp_list = Directory.EnumerateDirectories(path, "*.smp", SearchOption.TopDirectoryOnly).ToArray();
+			string[] smp_list = Directory.EnumerateDirectories(path, "*.smp", SearchOption.TopDirectoryOnly).ToArray();
 
-            foreach (string smp in smp_list)
-            {
-                try
-                {
-                    string dll = Directory.GetFiles(smp, "smp.*.dll").FirstOrDefault();
-                    if (string.IsNullOrEmpty(dll))
-                    {
-                        Trace.WriteLine($"[PluginManager] No plugin dll found in folder: {smp}");
-                        continue;
-                    }
-                    // Universal.MessageBox(dll); // DEBUG if you want to check plugin loading
-                    Assembly asm = Assembly.LoadFrom(dll);
+			foreach (string smp in smp_list)
+			{
+				try
+				{
+					string dll = Directory.GetFiles(smp, "smp.*.dll").FirstOrDefault();
+					if (string.IsNullOrEmpty(dll))
+					{
+						Trace.WriteLine($"[PluginManager] No plugin dll found in folder: {smp}");
+						continue;
+					}
+					// Universal.MessageBox(dll); // DEBUG if you want to check plugin loading
+					Assembly asm = Assembly.LoadFrom(dll);
 
-                    foreach (Type t in asm.GetTypes())
-                    {
-                        if (typeof(ICore).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)
-                        {
-                            ICore instance = (ICore)Activator.CreateInstance(t);
-                            instance.DialogTube += Universal.PluginDialogHandler;
-                            instance.MessageTube += Universal.PluginNotificationHandler;
-                            if (instance is ICaptcha captcha)
-                                captcha.CaptchaSolver = r =>
-                                    Skymu.Captcha.HCaptcha.SolveAsync(r.SiteKey, r.RqData, r.Host);
-                            PluginList.Add(instance);
-                            pluginCount++;
-                        }
-                    }
-                }
-                catch (ReflectionTypeLoadException ex)
-                {
-                    foreach (var loaderEx in ex.LoaderExceptions)
-                        Trace.WriteLine(loaderEx);
-                }
-                catch (Exception ex)
-                {
-                    Trace.WriteLine(ex);
-                }
-            }
+					foreach (Type t in asm.GetTypes())
+					{
+						if (typeof(ICore).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)
+						{
+							ICore instance = (ICore)Activator.CreateInstance(t);
+							instance.DialogTube += Universal.PluginDialogHandler;
+							instance.MessageTube += Universal.PluginNotificationHandler;
+							if (instance is ICaptcha captcha)
+								captcha.CaptchaSolver = r => Skymu.Captcha.HCaptcha.SolveAsync(r.SiteKey, r.RqData, r.Host);
+							PluginList.Add(instance);
+							pluginCount++;
+						}
+					}
+				}
+				catch (ReflectionTypeLoadException ex)
+				{
+					foreach (var loaderEx in ex.LoaderExceptions)
+						Trace.WriteLine(loaderEx);
+				}
+				catch (Exception ex)
+				{
+					Trace.WriteLine(ex);
+				}
+			}
 
-            if (pluginCount < 1)
-            {
-                Universal.ExceptionHandler(
-                    new Exception(
-                        "No plugins detected in the plugin folder."
-                    )
-                );
-            }
-            return PluginList.ToArray();
-        }
+			if (pluginCount < 1)
+			{
+				Universal.ExceptionHandler(new Exception("No plugins detected in the plugin folder."));
+			}
+			return PluginList.ToArray();
+		}
 
-        public static void DisposeAll()
-        {
-            if (Universal.Plugin != null)
-                Universal.Plugin.Dispose();
-            if (Universal.PluginList == null)
-                return;
+		public static void DisposeAll()
+		{
+			if (Universal.Plugin != null)
+				Universal.Plugin.Dispose();
+			if (Universal.PluginList == null)
+				return;
 
-            foreach (var plugin in Universal.PluginList)
-            {
-                try
-                {
-                    plugin.DialogTube -= Universal.PluginDialogHandler;
-                    plugin.MessageTube -= Universal.PluginNotificationHandler;
+			foreach (var plugin in Universal.PluginList)
+			{
+				try
+				{
+					plugin.DialogTube -= Universal.PluginDialogHandler;
+					plugin.MessageTube -= Universal.PluginNotificationHandler;
 
-                    if (plugin is IDisposable disposable)
-                    {
-                        disposable.Dispose();
-                    }
-                }
-                catch { }
-            }
-            Universal.PluginList = null;
-            Universal.Plugin = null;
-            Universal.CallPlugin = null;
-        }
-    }
+					if (plugin is IDisposable disposable)
+					{
+						disposable.Dispose();
+					}
+				}
+				catch { }
+			}
+			Universal.PluginList = null;
+			Universal.Plugin = null;
+			Universal.CallPlugin = null;
+		}
+	}
 }

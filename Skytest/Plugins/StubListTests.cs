@@ -19,65 +19,66 @@ using Yggdrasil.Models;
 
 namespace Skytest.Plugins
 {
-    public class StubListTests
-    {
-        [Fact]
-        public async Task FindNewContact_NumericQuery_ReturnsGroupAndUser()
-        {
-            var results = await StubApp.NewPlugin().FindNewContact("3");
-            Assert.Equal(2, results.Length);
-            var group = Assert.IsType<Group>(results[0]);
-            Assert.Equal(3, group.Members.Length);
-            var user = Assert.IsType<User>(results[1]);
-            Assert.Equal("3", user.Identifier);
-        }
+	public class StubListTests
+	{
+		[Fact]
+		public async Task FindNewContact_NumericQuery_ReturnsGroupAndUser()
+		{
+			var results = await StubApp.NewPlugin().FindNewContact("3");
+			Assert.Equal(2, results.Length);
+			var group = Assert.IsType<Group>(results[0]);
+			Assert.Equal(3, group.Members.Length);
+			var user = Assert.IsType<User>(results[1]);
+			Assert.Equal("3", user.Identifier);
+		}
 
-        [Fact]
-        public async Task FindNewContact_NonNumericQuery_ReturnsSingleUser()
-        {
-            var results = await StubApp.NewPlugin().FindNewContact("chick");
-            Assert.Equal("chick", Assert.IsType<User>(Assert.Single(results)).Identifier);
-        }
+		[Fact]
+		public async Task FindNewContact_NonNumericQuery_ReturnsSingleUser()
+		{
+			var results = await StubApp.NewPlugin().FindNewContact("chick");
+			Assert.Equal("chick", Assert.IsType<User>(Assert.Single(results)).Identifier);
+		}
 
-        [Fact]
-        public async Task AddContact_User_RaisesContactsBottle()
-        {
-            var plugin = StubApp.NewPlugin();
-            var bottles = new List<ListBottle>();
-            plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
+		[Fact]
+		public async Task AddContact_User_RaisesContactsBottle()
+		{
+			var plugin = StubApp.NewPlugin();
+			var bottles = new List<ListBottle>();
+			plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
 
-            Assert.True(await plugin.AddContact(Make.User("new-contact"), "hello"));
-            var bottle = Assert.IsType<ListItemUpdatedBottle>(Assert.Single(bottles));
-            Assert.Equal(ListType.Contacts, bottle.List);
-            Assert.IsType<DirectMessage>(bottle.Item);
-        }
+			Assert.True(await plugin.AddContact(Make.User("new-contact"), "hello"));
+			var bottle = Assert.IsType<ListItemUpdatedBottle>(Assert.Single(bottles));
+			Assert.Equal(ListType.Contacts, bottle.List);
+			Assert.IsType<DirectMessage>(bottle.Item);
+		}
 
-        [Fact]
-        public async Task AddContact_Group_RaisesConversationsBottle()
-        {
-            var plugin = StubApp.NewPlugin();
-            var bottles = new List<ListBottle>();
-            plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
+		[Fact]
+		public async Task AddContact_Group_RaisesConversationsBottle()
+		{
+			var plugin = StubApp.NewPlugin();
+			var bottles = new List<ListBottle>();
+			plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
 
-            Assert.True(await plugin.AddContact(Make.Group(), "hello"));
-            var bottle = Assert.IsType<ListItemUpdatedBottle>(Assert.Single(bottles));
-            Assert.Equal(ListType.Conversations, bottle.List);
-            Assert.IsType<Group>(bottle.Item);
-        }
+			Assert.True(await plugin.AddContact(Make.Group(), "hello"));
+			var bottle = Assert.IsType<ListItemUpdatedBottle>(Assert.Single(bottles));
+			Assert.Equal(ListType.Conversations, bottle.List);
+			Assert.IsType<Group>(bottle.Item);
+		}
 
-        [Fact]
-        public async Task AddContact_UnknownMetadata_ReturnsFalse()
-        {
-            var plugin = StubApp.NewPlugin();
-            var bottles = new List<ListBottle>();
-            plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
-            Assert.False(await plugin.AddContact(new UnknownMetadata(), "hello"));
-            Assert.Empty(bottles);
-        }
+		[Fact]
+		public async Task AddContact_UnknownMetadata_ReturnsFalse()
+		{
+			var plugin = StubApp.NewPlugin();
+			var bottles = new List<ListBottle>();
+			plugin.ListTube += (sender, bottle) => bottles.Add(bottle);
+			Assert.False(await plugin.AddContact(new UnknownMetadata(), "hello"));
+			Assert.Empty(bottles);
+		}
 
-        private sealed class UnknownMetadata : Metadata
-        {
-            internal UnknownMetadata() : base("unknown", "unknown") { }
-        }
-    }
+		private sealed class UnknownMetadata : Metadata
+		{
+			internal UnknownMetadata()
+				: base("unknown", "unknown") { }
+		}
+	}
 }

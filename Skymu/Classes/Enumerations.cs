@@ -11,27 +11,27 @@
 
 namespace Skymu.Enumerations
 {
-    public enum WindowChrome
-    {
-        SkypeAero,
-        SkypeXP,
-        Native,
-        Unselected
-    };
+	public enum WindowChrome
+	{
+		SkypeAero,
+		SkypeXP,
+		Native,
+		Unselected,
+	};
 
-    public enum Soundpack
-    {
-        Enhanced,
-        Skype2,
-        Skype7,
-        Skype8,
-    };
+	public enum Soundpack
+	{
+		Enhanced,
+		Skype2,
+		Skype7,
+		Skype8,
+	};
 
-    public enum NotificationTriggerType
-    {
-        ALL = 1,
-        PING = 2,
-        DM = 4,
-        PDM = PING | DM,
-    }
+	public enum NotificationTriggerType
+	{
+		ALL = 1,
+		PING = 2,
+		DM = 4,
+		PDM = PING | DM,
+	}
 }
