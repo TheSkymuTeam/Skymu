@@ -589,11 +589,22 @@ namespace Skymu.Settings
 			}
 		}
 
-        private static JsonObject SortJson(JsonObject obj)
+        private static JsonObject SortJson(JsonObject obj, bool topLevel = false)
         {
             var sorted = new JsonObject();
+            IEnumerable<KeyValuePair<string, JsonNode>> items = obj.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase);
+            if (topLevel)
+            {
+                items = obj.OrderBy(x => x.Key switch
+                {
+                    var k when string.Equals(k, "Skymu", StringComparison.OrdinalIgnoreCase) => 0,
+                    var k when string.Equals(k, "Yggdrasil", StringComparison.OrdinalIgnoreCase) => 1,
+                    var k when string.Equals(k, "Plugins", StringComparison.OrdinalIgnoreCase) => 2,
+                    _ => 3,
+                }).ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase);
+            }
 
-            foreach (var item in obj.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase))
+            foreach (var item in items)
             {
                 if (item.Value is JsonObject child)
                     sorted[item.Key] = SortJson(child);
@@ -684,7 +695,7 @@ namespace Skymu.Settings
 				Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
 				var doc = new JsonObject { ["Revision"] = ConfigRevision };
 
-                File.WriteAllText(FilePath, SortJson(doc).ToJsonString(JsonOptions)); 
+                File.WriteAllText(FilePath, SortJson(doc, true).ToJsonString(JsonOptions)); 
                 _settingsDocument = doc;
 				try
 				{
@@ -744,7 +755,7 @@ namespace Skymu.Settings
                         if (GetStamp(FilePath) != stamp)
                             continue;
 
-                        File.WriteAllText(FilePath, SortJson(doc).ToJsonString(JsonOptions)); _settingsStamp = GetStamp(FilePath);
+                        File.WriteAllText(FilePath, SortJson(doc, true).ToJsonString(JsonOptions)); _settingsStamp = GetStamp(FilePath);
                         return true;
                     }
                 }
