@@ -113,7 +113,7 @@ namespace Skymu.Database
             Servers = new ServersTable(this);
             Avatars = new AvatarsTable(this);
 
-            EnsureSchema(folderPath);
+            EnsureSchema(folderPath, user);
         }
 
         #endregion
@@ -208,25 +208,30 @@ namespace Skymu.Database
 				PRIMARY KEY (kind, owner_id)
 			) WITHOUT ROWID;";
 
-        private void EnsureSchema(string folderPath)
+        private void EnsureSchema(string folderPath, User user)
         {
             var messages = new List<string>();
 
             // legacy database path
-            if (File.Exists(Path.Combine(folderPath, "main.db")))
+            if (File.Exists(Path.Combine(folderPath, "main.db")) && File.Exists(Path.Combine(folderPath, "config.xml")))
             {
                 try
                 {
                     SqliteConnection.ClearAllPools();
-                    Directory.Delete(folderPath, recursive: true);
+                    string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                    string name = SanitizeFileName($"{Universal.NAME}-legacybackup-{Universal.Plugin?.Name}-{user?.Identifier}", "legacybackup");
+                    string target = Path.Combine(desktop, name);
+                    if (File.Exists(target) || Directory.Exists(target))
+                        target = Path.Combine(desktop, name + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+                    Directory.Move(folderPath, target);
                     Directory.CreateDirectory(folderPath);
                     messages.Add(
-                        $"{Universal.NAME} found a legacy Skype-style database for this account. All of its saved data has been " +
-                        $"permanently deleted, and a new, empty database has been created.");
+                        $"{Universal.NAME} found a legacy Skype-style database for this account. It was moved to your desktop as \"{Path.GetFileName(target)}\", and a new, empty database has been created.");
                 }
                 catch (Exception ex)
                 {
-                    Trace.WriteLine($"[DATABASE] Failed to purge legacy folder {folderPath}: {ex.Message}");
+                    Trace.WriteLine($"[DATABASE] Failed to move legacy folder {folderPath}: {ex.Message}");
+                    try { Directory.CreateDirectory(folderPath); } catch { }
                 }
             }
 

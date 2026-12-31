@@ -209,12 +209,6 @@ namespace Skymu.Credentials
                 if (doc.Root == null || doc.Root.Name != "Credentials")
                     throw new InvalidDataException("Not a credentials file.");
 
-                int revision;
-                int.TryParse((string)doc.Root.Attribute("revision"), out revision);
-
-                if (revision != 1)
-                    return null;
-
                 return doc.Root.Elements("Credential").Select(FromLegacyElement).ToList();
             }
             catch (Exception e) when (e is XmlException || e is InvalidDataException)
