@@ -23,7 +23,6 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Asn1.X509;
 using Org.BouncyCastle.Security;
@@ -228,7 +227,6 @@ namespace Yggdrasil.Bifrost.Tls
 
 				X509Certificate2 leaf = dotnetCerts[0];
 
-				// Default configurations if ratatoskr.xml doesn't exist
 				bool isVistaOrLower =
 					RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && Environment.OSVersion.Version < new Version(6, 1); // older than win7
 				bool isSysCert = !isVistaOrLower; // vista oses and older aren't likely to have latest certs. otherwise we can trust the os
@@ -238,31 +236,20 @@ namespace Yggdrasil.Bifrost.Tls
 
 				try
 				{
-					string xmlPath = Path.Combine(
-						Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-						"Yggdrasil",
-						"ratatoskr.xml"
-					);
-					if (File.Exists(xmlPath))
+					string certStoreValue = Yggdrasil.Bifrost.BifrostPreferences.GetString?.Invoke("CertificateStore", null);
+					if (!string.IsNullOrEmpty(certStoreValue) && Enum.TryParse<CertStore>(certStoreValue, true, out CertStore certStore))
 					{
-						XDocument doc = XDocument.Load(xmlPath);
-						XElement certStoreEl = doc.Root.Element("CertificateStore");
-						XElement certPathEl = doc.Root.Element("CertPath");
-						if (certStoreEl != null && Enum.TryParse<CertStore>(certStoreEl.Value, true, out CertStore certStore))
-						{
-							isSysCert = certStore == CertStore.System;
-							useCustom = certStore == CertStore.Custom;
-						}
-						if (certPathEl != null)
-							customPath = certPathEl.Value;
-						XElement cnFallbackEl = doc.Root.Element("EnableCNFallback");
-						if (cnFallbackEl != null && bool.TryParse(cnFallbackEl.Value, out bool cnFallback))
-							enableCnFallback = cnFallback;
+						isSysCert = certStore == CertStore.System;
+						useCustom = certStore == CertStore.Custom;
 					}
+					string certPathValue = Yggdrasil.Bifrost.BifrostPreferences.GetString?.Invoke("CertPath", null);
+					if (certPathValue != null)
+						customPath = certPathValue;
+					enableCnFallback = Yggdrasil.Bifrost.BifrostPreferences.GetBool?.Invoke("EnableCNFallback", false) ?? false;
 				}
 				catch (Exception ex)
 				{
-					BifrostLog.Write(string.Format("[BIFROST-TLS] Failed to parse Ratatoskr config: {0}", ex.Message));
+					BifrostLog.Write(string.Format("[BIFROST-TLS] Failed to load Bifrost preferences: {0}", ex.Message));
 				}
 
 				if (_certStore.HasValue)

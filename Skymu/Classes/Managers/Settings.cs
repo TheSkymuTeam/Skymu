@@ -546,8 +546,6 @@ namespace Skymu.Settings
 					File.Delete(LegacyFilePath);
 				_settingsDocument = null;
 				_settingsStamp = null;
-				_yDocument = null;
-				_yStamp = null;
 			}
 		}
 
@@ -577,8 +575,6 @@ namespace Skymu.Settings
         private static readonly object _settingsGate = new object();
 		private static JsonObject _settingsDocument;
 		private static string _settingsStamp;
-		private static JsonObject _yDocument;
-		private static string _yStamp;
 
 		private static string GetStamp(string path)
 		{
@@ -876,116 +872,6 @@ namespace Skymu.Settings
             Set(key, value, path_json);
         }
 
-        private static readonly string Y_FilePath = Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-			"Yggdrasil",
-			"ratatoskr.json"
-		);
-
-		private static JsonObject Y_LoadOrCreate()
-		{
-			lock (_settingsGate)
-			{
-				string stamp = GetStamp(Y_FilePath);
-				if (_yDocument != null && _yStamp == stamp)
-					return _yDocument;
-
-				if (File.Exists(Y_FilePath))
-				{
-                    _yDocument = JsonNode.Parse(File.ReadAllText(Y_FilePath), documentOptions: ParseOptions) as JsonObject; 
-                    if (_yDocument == null)
-						throw new JsonException();
-
-					_yStamp = GetStamp(Y_FilePath);
-					return _yDocument;
-				}
-
-				Directory.CreateDirectory(Path.GetDirectoryName(Y_FilePath));
-				var doc = new JsonObject();
-				File.WriteAllText(Y_FilePath, doc.ToJsonString(JsonOptions));
-				_yDocument = doc;
-				_yStamp = GetStamp(Y_FilePath);
-				return doc;
-			}
-		}
-
-		private static T Y_SELECT<T>(string key, T def)
-			where T : struct, Enum
-		{
-			try
-			{
-				var doc = Y_LoadOrCreate();
-				var raw = doc[key]?.ToString();
-				if (raw != null && Enum.TryParse<T>(raw, true, out var result))
-					return result;
-				return def;
-			}
-			catch
-			{
-				return def;
-			}
-		}
-
-		private static string Y_SELECT(string key, string def)
-		{
-			try
-			{
-				var doc = Y_LoadOrCreate();
-				return doc[key]?.ToString() ?? def;
-			}
-			catch
-			{
-				return def;
-			}
-		}
-
-		private static void Y_WRITE<T>(string key, T value, string propName)
-		{
-			try
-			{
-				bool saved = false;
-				for (int attempt = 0; attempt < 8; attempt++)
-				{
-					lock (_settingsGate)
-					{
-						var doc = Y_LoadOrCreate();
-						string stamp = _yStamp;
-						doc[key] = value.ToString();
-
-						try
-						{
-							if (GetStamp(Y_FilePath) != stamp)
-								continue;
-
-							File.WriteAllText(Y_FilePath, doc.ToJsonString(JsonOptions));
-							_yStamp = GetStamp(Y_FilePath);
-						}
-						catch
-						{
-							_yDocument = null;
-							_yStamp = null;
-							break;
-						}
-
-						saved = true;
-						break;
-					}
-				}
-
-				if (!saved)
-				{
-					lock (_settingsGate)
-					{
-						_yDocument = null;
-						_yStamp = null;
-					}
-					return;
-				}
-				Proxy.Notify(propName);
-			}
-			catch { }
-		}
-
 		private static string PluginPath(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string userIdentifier)
 		{
 			string basePath = "Plugins/" + (pluginInternalName ?? string.Empty);
@@ -1030,6 +916,34 @@ namespace Skymu.Settings
 		static SettingsManager()
 		{
 			Yggdrasil.PluginSettings.Store = new PluginSettingsStore();
+			Yggdrasil.Bifrost.BifrostPreferences.GetString = (key, def) =>
+			{
+				var node = Get(key, "Yggdrasil/Bifrost");
+				if (node == null)
+					return def;
+				try
+				{
+					return node.GetValue<string>();
+				}
+				catch
+				{
+					return def;
+				}
+			};
+			Yggdrasil.Bifrost.BifrostPreferences.GetBool = (key, def) =>
+			{
+				var node = Get(key, "Yggdrasil/Bifrost");
+				if (node == null)
+					return def;
+				try
+				{
+					return node.GetValue<bool>();
+				}
+				catch
+				{
+					return def;
+				}
+			};
 		}
 
 		public static readonly SettingsProxy Proxy = new SettingsProxy();
