@@ -31,13 +31,6 @@ namespace Skymu.Settings
 	{
 		private const int ConfigRevision = 5;
 
-		private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-		{
-			WriteIndented = true,
-			Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-		};
-
-
         #region Skymu/Audio
 
         public static string InputID
@@ -384,12 +377,6 @@ namespace Skymu.Settings
             set => WRITE("CustomPluginPath", value, nameof(CustomPluginPath), "Skymu/Plugins");
         }
 
-        public static bool DiscordWarningShown
-        {
-            get => SELECT("DiscordWarningShown", false, "Skymu/Plugins");
-            set => WRITE("DiscordWarningShown", value, nameof(DiscordWarningShown), "Skymu/Plugins");
-        }
-
         #endregion
 
         #region Skymu/Updater
@@ -576,7 +563,18 @@ namespace Skymu.Settings
 			"shared.xml"
 		);
 
-		private static readonly object _settingsGate = new object();
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        };
+
+        private static readonly JsonDocumentOptions ParseOptions = new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        };
+        private static readonly object _settingsGate = new object();
 		private static JsonObject _settingsDocument;
 		private static string _settingsStamp;
 		private static JsonObject _yDocument;
@@ -652,8 +650,8 @@ namespace Skymu.Settings
 					bool reset = false;
 					try
 					{
-						var loaded = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-						if (loaded != null && int.TryParse(loaded["Revision"]?.ToString(), out var revision))
+                        var loaded = JsonNode.Parse(File.ReadAllText(FilePath), documentOptions: ParseOptions) as JsonObject; 
+                        if (loaded != null && int.TryParse(loaded["Revision"]?.ToString(), out var revision))
 						{
 							if (revision == ConfigRevision)
 							{
@@ -894,8 +892,8 @@ namespace Skymu.Settings
 
 				if (File.Exists(Y_FilePath))
 				{
-					_yDocument = JsonNode.Parse(File.ReadAllText(Y_FilePath)) as JsonObject;
-					if (_yDocument == null)
+                    _yDocument = JsonNode.Parse(File.ReadAllText(Y_FilePath), documentOptions: ParseOptions) as JsonObject; 
+                    if (_yDocument == null)
 						throw new JsonException();
 
 					_yStamp = GetStamp(Y_FilePath);
@@ -986,6 +984,52 @@ namespace Skymu.Settings
 				Proxy.Notify(propName);
 			}
 			catch { }
+		}
+
+		private static string PluginPath(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string userIdentifier)
+		{
+			string basePath = "Plugins/" + (pluginInternalName ?? string.Empty);
+			if (scope == Yggdrasil.Enumerations.PluginSettingScope.User && !string.IsNullOrEmpty(userIdentifier))
+				return basePath + "/" + userIdentifier;
+			return basePath;
+		}
+
+		private sealed class PluginSettingsStore : Yggdrasil.IPluginSettingsStore
+		{
+			public string GetString(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, string defaultValue, string userIdentifier)
+			{
+				return SELECT(key, defaultValue ?? string.Empty, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+
+			public void SetString(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, string value, string userIdentifier)
+			{
+				WRITE(key, value ?? string.Empty, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+
+			public bool GetBool(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, bool defaultValue, string userIdentifier)
+			{
+				return SELECT(key, defaultValue, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+
+			public void SetBool(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, bool value, string userIdentifier)
+			{
+				WRITE(key, value, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+
+			public int GetInt(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, int defaultValue, string userIdentifier)
+			{
+				return SELECT(key, defaultValue, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+
+			public void SetInt(string pluginInternalName, Yggdrasil.Enumerations.PluginSettingScope scope, string key, int value, string userIdentifier)
+			{
+				WRITE(key, value, PluginPath(pluginInternalName, scope, userIdentifier));
+			}
+		}
+
+		static SettingsManager()
+		{
+			Yggdrasil.PluginSettings.Store = new PluginSettingsStore();
 		}
 
 		public static readonly SettingsProxy Proxy = new SettingsProxy();

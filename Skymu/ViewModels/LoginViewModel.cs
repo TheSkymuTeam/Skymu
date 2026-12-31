@@ -282,21 +282,6 @@ namespace Skymu.ViewModels
 			CredentialManager.UpdateAvatar(Universal.CurrentUser, Universal.Plugin.InternalName);
 			new Updater();
 
-			// TODO this really should be moved to the Discord plugin itself as soon as Yggdrasil gains the ability to persist preferences.
-			// For now we keep it here to avoid having the plugin write its own configuration file which can only end badly.
-
-			// warn the user once if they're using the Discord plugin because Discord can flag Skymu users without notice. Anything is possible.
-			if (!SettingsManager.DiscordWarningShown && Universal.Plugin.InternalName == "discord")
-			{
-				Universal.ShowMessage(
-					$"{Universal.NAME} is not an official Discord client. While great care is taken to ensure that it does not flag your "
-						+ "account, and it is very unlikely that anything bad will ever happen, "
-						+ "it may do so in very rare cases. Using any other unofficial or modified Discord client carries the same risk. We are not "
-						+ "responsible for any actions taken by Discord.",
-					"You have been warned!"
-				);
-				SettingsManager.DiscordWarningShown = true;
-			}
 
 			// warn the user once if they're running an old version of Windows (TODO WARNINGS FOR MAC/LINUX)
 			if (!SettingsManager.OldPlatformWarningShown && OperatingSystem.IsWindows())

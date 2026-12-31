@@ -495,6 +495,17 @@ namespace Discord
 				string displayName = parsedUser["global_name"]?.GetValue<string>() ?? username;
 				string avatarHash = parsedUser["avatar"]?.GetValue<string>();
 				_currentUser = new User(displayName, username, id, null, PresenceStatus.Offline, avatar_hash: avatarHash);
+				if (!PluginSettings.GetBool(this, "DiscordWarningShown", false, PluginSettingScope.Global))
+				{
+					DialogTube?.Invoke(
+						this,
+						new DialogBottle(
+							DialogType.Warning,
+							"This is not an official Discord client. While great care is taken to ensure that it does not flag your account, and it is very unlikely that anything bad will ever happen, it may do so in very rare cases. Using any other unofficial or modified Discord client carries the same risk. We are not responsible for any actions taken by Discord."
+						)
+					);
+					PluginSettings.SetBool(this, "DiscordWarningShown", true, PluginSettingScope.Global);
+				}
 				return LoginResult.Success;
 			}
 			else

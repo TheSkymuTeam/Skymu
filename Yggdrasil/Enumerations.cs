@@ -105,4 +105,10 @@ namespace Yggdrasil.Enumerations
 		Group,
 		Server,
 	}
+
+	public enum PluginSettingScope
+	{
+		Global,
+		User,
+	}
 }
