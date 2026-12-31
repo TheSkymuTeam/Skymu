@@ -416,7 +416,7 @@ namespace Discord.Networking
 
 		private void HandleVoiceStateUpdate(JsonNode data)
 		{
-			if (data is null)
+            if (data is null || data["user_id"]?.GetValue<string>() != _core?.CurrentUserId) 
 				return;
 			voice_details = new VoiceServerUpdateEventArgs(string.Empty, string.Empty, string.Empty, string.Empty);
 			voice_details.UserId = data["user_id"]?.GetValue<string>();
@@ -425,7 +425,7 @@ namespace Discord.Networking
 
 		private void HandleVoiceServerUpdate(JsonNode data)
 		{
-			if (data is null)
+            if (data is null || voice_details is null) 
 				return;
 			voice_details.VoiceToken = data["token"]?.GetValue<string>();
 			voice_details.VoiceEndpoint = data["endpoint"]?.GetValue<string>();
@@ -464,7 +464,8 @@ namespace Discord.Networking
 								PrivateChannels = readyData?["private_channels"]?.DeepClone() as JsonArray ?? new JsonArray();
 								ReadStates = ParseReadStates(readyData);
 								Guilds = readyData?["guilds"]?.DeepClone() as JsonArray ?? new JsonArray();
-								Ready?.Invoke(this, EventArgs.Empty);
+                                _core?.ClearVoiceStates();
+                                Ready?.Invoke(this, EventArgs.Empty);
 								break;
 							case "READY_SUPPLEMENTAL":
 								Trace.WriteLine($"[WebSocket] READY_SUPPLEMENTAL received: {json["d"]?.ToJsonString()}");
@@ -496,16 +497,20 @@ namespace Discord.Networking
 							case "PRESENCE_UPDATE":
 								StatusManager.HandleUserStatus(json["d"]);
 								break;
-							case "VOICE_STATE_UPDATE":
-								HandleVoiceStateUpdate(json["d"]);
-								break;
-							case "VOICE_SERVER_UPDATE":
-								HandleVoiceServerUpdate(json["d"]);
-								break;
-							case "CALL_UPDATE":
-								HandleCallUpdate(json["d"]);
-								break;
-						}
+                            case "VOICE_STATE_UPDATE":
+                                HandleVoiceStateUpdate(json["d"]);
+                                _core?.HandleCallVoiceEvent(eventType, json["d"]);
+                                break;
+                            case "VOICE_SERVER_UPDATE":
+                                HandleVoiceServerUpdate(json["d"]);
+                                break;
+                            case "CALL_CREATE":
+                                _core?.HandleCallVoiceEvent(eventType, json["d"]);
+                                break;
+                            case "CALL_UPDATE":
+                                HandleCallUpdate(json["d"]);
+                                break;
+                        }
 						break;
 
 					case 10: // Hello from the gateway (Op 10)

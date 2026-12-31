@@ -11,7 +11,7 @@ using System;
 namespace Yggdrasil.Bifrost
 {
 	/// <summary>
-	/// Provides Bifrost preference values through host-supplied delegates.
+	/// Provides Bifrost preference values through host supplied delegates!
 	/// </summary>
 	public static class BifrostPreferences
 	{

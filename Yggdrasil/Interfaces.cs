@@ -297,4 +297,29 @@ namespace Yggdrasil
 		Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction);
 		Task<bool> RemoveReaction(Conversation conversation, string message_id, MessageReaction reaction);
 	}
+
+    /// <summary>
+    /// If your plugin saves and reads back any form of preferences or settings, it is highly recommended you implement this interface.
+    /// </summary>
+    public interface IPluginSettingsStore
+    {
+        string GetString(string pluginInternalName, PluginSettingScope scope, string key, string defaultValue, string userIdentifier);
+        void SetString(string pluginInternalName, PluginSettingScope scope, string key, string value, string userIdentifier);
+        bool GetBool(string pluginInternalName, PluginSettingScope scope, string key, bool defaultValue, string userIdentifier);
+        void SetBool(string pluginInternalName, PluginSettingScope scope, string key, bool value, string userIdentifier);
+        int GetInt(string pluginInternalName, PluginSettingScope scope, string key, int defaultValue, string userIdentifier);
+        void SetInt(string pluginInternalName, PluginSettingScope scope, string key, int value, string userIdentifier);
+    }
+
+    /// <summary>
+    ///  If your plugin supports group calling with a list of participants (e.g. Tom and Jerry are 
+	///  in this call, instead of just "Connected to group call"), which most SHOULD, implement this.
+    /// </summary>
+    public interface ICallParticipants
+    {
+        /// <summary>
+        ///  Invoke with the full list of connected users whenever someone joins or leaves.
+        /// </summary>
+        event EventHandler<CallParticipantsBottle> CallParticipantsTube;
+    }
 }

@@ -211,4 +211,19 @@ namespace Yggdrasil.Bottles
 			FailReason = fail_reason;
 		}
 	}
+
+    /// <summary>
+    ///  Event arguments listing everyone currently connected to a call.
+    /// </summary>
+    public class CallParticipantsBottle : EventArgs
+    {
+        public string ConversationId { get; }
+        public User[] Participants { get; }
+
+        public CallParticipantsBottle(string conversation_id, User[] participants)
+        {
+            ConversationId = conversation_id;
+            Participants = participants;
+        }
+    }
 }

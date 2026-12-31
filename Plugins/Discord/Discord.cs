@@ -33,8 +33,11 @@ using static DiscordProtos.DiscordUsers.V1.PreloadedUserSettings.Types;
 
 namespace Discord
 {
-	public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile, IReactions
-	{
+	// Discord basically supports all Yggdrasil features, since it's the most fully-featured messaging
+    // protocol along with its clones like Fluxer and Stoat, Skymu development is basically driven by
+	// features added to the Discord plugin.
+	public class Core : ICore, ICall, ICaptcha, IListManagement, IUnread, IForum, IProfile, IReactions, ICallParticipants
+    {
 		#region Variables and plugin metadata
 		public Func<CaptchaRequest, Task<string>> CaptchaSolver { get; set; }
 		public event EventHandler<UnreadBottle> UnreadTube;
@@ -112,9 +115,10 @@ namespace Discord
 
 		// The current user
 		private User _currentUser;
+        internal string CurrentUserId => _currentUser?.Identifier;
 
-		// Magic numbers used for some stuff...
-		private const int WARNING_WS_MS = 5000;
+        // Magic numbers used for some stuff...
+        private const int WARNING_WS_MS = 5000;
 		private const int CACHE_LIMIT = 1000;
 		private const int DM_CHANNEL_TYPE = 1;
 		private const int GROUP_CHANNEL_TYPE = 3;
@@ -563,11 +567,13 @@ namespace Discord
 					if (((JsonArray)data["ringing"])?.Any(id => id?.GetValue<string>() == _currentUser?.Identifier) != true)
 						return;
 					string callerId = data["ongoing_rings"]?[_currentUser?.Identifier]?.GetValue<string>();
-					IncomingCallTube?.Invoke(
-						this,
-						new CallBottle(new DirectMessage(UserStore.Get(callerId), 0, channelId), CallState.Ringing)
-					);
-				};
+                    Conversation caller;
+                    lock (_previewGate)
+                        _dmPreviews.TryGetValue(channelId, out caller);
+                    if (!(caller is Group))
+                        caller = new DirectMessage(UserStore.Get(callerId), 0, channelId);
+                    IncomingCallTube?.Invoke(this, new CallBottle(caller, CallState.Ringing));
+                };
 				WebSocketManager.SubscribeIncomingCall(_incomingCallHandler);
 				_uiContext = SynchronizationContext.Current;
 
@@ -2416,7 +2422,8 @@ namespace Discord
 					initialMuted,
 					callCts.Token
 				);
-				lock (vsTaskGate)
+                socket.IsMultiParty = !(conversation is DirectMessage);
+                lock (vsTaskGate)
 					ownedSocket = socket;
 				socket.OnCallEstablished += () => call_picked_up.TrySetResult(e);
 				socket.OnHangUp += () =>
@@ -2476,7 +2483,10 @@ namespace Discord
 
 			try
 			{
-				WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
+                if (conversation is Group)
+                    await WebSocketManager.SendPayload(
+                        JsonSerializer.Serialize(new { op = 13, d = new { channel_id = conversation.Identifier } }));
+                WebSocketManager.SubscribeVoiceServerUpdated(vsHandler);
 				await WebSocketManager.SendPayload(voicePayloadJson);
 				Trace.WriteLine("[CALL-INIT] Voice payload sent.");
 				if (
@@ -2489,13 +2499,14 @@ namespace Discord
 				}
 
 				Trace.WriteLine("[CALL-INIT] Discord responded with CALL_UPDATE and the call has been established.");
-				if (!string.IsNullOrEmpty(server_id))
-				{
-					keepSocket = true;
-					return new ActiveCall("discord-server-vc", conversation, is_video_call, new User[0]);
-				}
+                if (!string.IsNullOrEmpty(server_id) || conversation is Group)
+                {
+                    keepSocket = true;
+                    string callId = conversation is Group ? "discord-call" : "discord-server-vc";
+                    return new ActiveCall(callId, conversation, is_video_call, GetCallParticipants(conversation.Identifier));
+                }
 
-				if (
+                if (
 					await Task.WhenAny(call_picked_up.Task, Task.Delay(10000, callCts.Token)) != call_picked_up.Task
 					|| call_picked_up.Task.IsCanceled
 					|| callCts.IsCancellationRequested
@@ -2616,9 +2627,68 @@ namespace Discord
 
 		public Task<bool> SetVideoEnabled(ActiveCall call, bool enabled) => Task.FromResult(false);
 
-		#endregion
+        #endregion
 
-		public async Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction)
+        #region ICallParticipants
+
+        public event EventHandler<CallParticipantsBottle> CallParticipantsTube;
+        private readonly Dictionary<string, string> _voiceChannels = new Dictionary<string, string>();
+
+        internal void ClearVoiceStates()
+        {
+            lock (_voiceChannels)
+                _voiceChannels.Clear();
+        }
+
+        private User[] GetCallParticipants(string channelId)
+        {
+            lock (_voiceChannels)
+                return _voiceChannels
+                    .Where(pair => pair.Value == channelId)
+                    .Select(pair => UserStore.Get(pair.Key) ?? new User(pair.Key, pair.Key, pair.Key))
+                    .ToArray();
+        }
+
+        internal void HandleCallVoiceEvent(string type, JsonNode data)
+        {
+            if (data is null)
+                return;
+
+            var changed = new HashSet<string>();
+            lock (_voiceChannels)
+            {
+                if (type == "VOICE_STATE_UPDATE")
+                    MoveUser(data["user_id"]?.GetValue<string>(), data["channel_id"]?.GetValue<string>(), changed);
+                else if (data["voice_states"] is JsonArray states)
+                {
+                    string channelId = data["channel_id"]?.GetValue<string>();
+                    foreach (var state in states)
+                        MoveUser(state?["user_id"]?.GetValue<string>(), channelId, changed);
+                }
+            }
+
+            foreach (var channelId in changed)
+                CallParticipantsTube?.Invoke(this, new CallParticipantsBottle(channelId, GetCallParticipants(channelId)));
+        }
+
+        private void MoveUser(string userId, string channelId, HashSet<string> changed)
+        {
+            if (userId == null)
+                return;
+            if (_voiceChannels.TryGetValue(userId, out var previous))
+                changed.Add(previous);
+            if (channelId == null)
+                _voiceChannels.Remove(userId);
+            else
+            {
+                _voiceChannels[userId] = channelId;
+                changed.Add(channelId);
+            }
+        }
+
+        #endregion
+
+        public async Task<bool> AddReaction(Conversation conversation, string message_id, MessageReaction reaction)
 		{
 			return await SetReaction(conversation, message_id, reaction, true).ConfigureAwait(false);
 		}

@@ -9,8 +9,11 @@ using Yggdrasil.Enumerations;
 
 namespace Yggdrasil
 {
+	// Why isn't this in Models? Well, it's not really a model...
 	/// <summary>
-	/// Provides plugin setting persistence through a host-supplied store.
+	/// Allows plugins to save and read settings using a store managed by the client, this 
+	/// helps abstraction on multiple platforms instead of having the plugin reach implement
+	/// crossplatform support for reading and writing files to disk.
 	/// </summary>
 	public static class PluginSettings
 	{
@@ -57,18 +60,5 @@ namespace Yggdrasil
 				return;
 			Store.SetInt(plugin.InternalName, scope, key, value, userIdentifier);
 		}
-	}
-
-	/// <summary>
-	/// Host-implemented storage for plugin settings.
-	/// </summary>
-	public interface IPluginSettingsStore
-	{
-		string GetString(string pluginInternalName, PluginSettingScope scope, string key, string defaultValue, string userIdentifier);
-		void SetString(string pluginInternalName, PluginSettingScope scope, string key, string value, string userIdentifier);
-		bool GetBool(string pluginInternalName, PluginSettingScope scope, string key, bool defaultValue, string userIdentifier);
-		void SetBool(string pluginInternalName, PluginSettingScope scope, string key, bool value, string userIdentifier);
-		int GetInt(string pluginInternalName, PluginSettingScope scope, string key, int defaultValue, string userIdentifier);
-		void SetInt(string pluginInternalName, PluginSettingScope scope, string key, int value, string userIdentifier);
 	}
 }

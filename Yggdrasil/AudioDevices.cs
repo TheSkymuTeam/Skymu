@@ -1,3 +1,10 @@
+/*==========================================================*/
+// Yggdrasil API copyright © OmegaAOL 2026.
+/*==========================================================*/
+// License: https://opensource.org/license/mit
+// SPDX-License-Identifier: MIT
+/*==========================================================*/
+
 using System;
 using System.Collections.Generic;
 using System.Threading;

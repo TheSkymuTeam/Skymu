@@ -74,6 +74,9 @@ namespace Discord.Networking
 		public event Action<string> OnCallFailed;
 		public event Action OnHangUp;
 
+		// omega - gc call tracker
+		public bool IsMultiParty { get; set; }
+
 		// omega - mute state tracker
 		private bool _isMuted = false;
 
@@ -631,8 +634,9 @@ namespace Discord.Networking
 						string leftUserId = json["d"]?["user_id"]?.GetValue<string>();
 						if (!string.IsNullOrEmpty(leftUserId) && leftUserId == _selfUserId)
 							WarnLoggedElsewhere();
-						FireHangup();
-						break;
+                        if (!IsMultiParty || leftUserId == _selfUserId)
+                            FireHangup();
+                        break;
 					case 14:
 						Trace.WriteLine($"[WS-VOICE] opcode 14, session update: {data}");
 						break;
