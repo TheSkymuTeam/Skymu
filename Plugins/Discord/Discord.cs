@@ -79,8 +79,7 @@ namespace Discord
 			{
 				return new[]
 				{
-					/* new AuthTypeInfo(AuthenticationMethod.Password, "Email", null), */
-					// this seems to be tempdisabling users, let's not have it for now
+					new AuthTypeInfo(AuthenticationMethod.Password, "Email", null),
 					new AuthTypeInfo(AuthenticationMethod.Token, "Token"),
 					new AuthTypeInfo(AuthenticationMethod.QRCode, "Username"),
 				};
@@ -95,6 +94,7 @@ namespace Discord
 		private string _pendingTicket;
 		private string _pendingFingerprint;
 		private string _pendingInstanceId;
+		private string _fingerprint;
 
 		// We reuse this to avoid creating more DiscordHttpClient instances, which is quite heavy
 		internal static readonly DiscordClient Client = new DiscordClient();
@@ -301,7 +301,13 @@ namespace Discord
 		{
 			ClearPending2FA();
 
-			string fingerprint = await FetchFingerprint().ConfigureAwait(false);
+			string fingerprint = _fingerprint;
+			if (string.IsNullOrEmpty(fingerprint))
+			{
+				fingerprint = await FetchFingerprint().ConfigureAwait(false);
+				if (!string.IsNullOrEmpty(fingerprint))
+					_fingerprint = fingerprint;
+			}
 			if (string.IsNullOrEmpty(fingerprint))
 			{
 				DialogTube?.Invoke(
@@ -316,8 +322,6 @@ namespace Discord
 				login = email,
 				password = password,
 				undelete = false,
-				gift_code_sku_id = (string)null,
-				login_source = (string)null,
 			};
 
 			string resp = await Client
@@ -1643,18 +1647,6 @@ namespace Discord
 
 		public async Task<Metadata[]> FindNewContact(string query)
 		{
-			TaskCompletionSource<bool> tcs = new TaskCompletionSource<bool>();
-			DialogTube?.Invoke(
-				this,
-				new DialogBottle(
-					DialogType.Choice,
-					"ADDING FRIENDS FLAGS AND MAY TEMPORARILY DISABLE YOUR DISCORD ACCOUNT. Would you like to continue? Only click Yes if you are a developer or using a throwaway account.",
-					(yes) => tcs.TrySetResult(yes)
-				)
-			);
-			var choiceTask = tcs.Task;
-			if (await Task.WhenAny(choiceTask, Task.Delay(TimeSpan.FromSeconds(60))) != choiceTask)
-				return Array.Empty<Metadata>();
 			SplitDiscordUsername(query, out string username, out _);
 			if (string.IsNullOrWhiteSpace(username))
 				return Array.Empty<Metadata>();
@@ -1684,15 +1676,9 @@ namespace Discord
 				return false;
 			}
 
-			string note =
-				string.IsNullOrEmpty(message) ? null
-				: message.Length > 120 ? message.Substring(0, 120)
-				: message;
 			var payload = new Dictionary<string, object>
 			{
 				{ "username", username },
-				{ "discriminator", discriminator },
-				{ "note", note },
 			};
 
 			string response = await Client.Send("users/@me/relationships", HttpMethod.Post, DiscordToken, payload).ConfigureAwait(false);
