@@ -1071,7 +1071,7 @@ namespace Skymu.Themes
 		{
 			int contacts = vmodel.ContactList?.Count ?? 0;
 			int recents = vmodel.ConversationList?.Count ?? 0;
-			var line = $"[Skymu.Sidebar] After InitSidebar: contacts={contacts} conversations={recents}";
+			var line = $"[MAIN-INIT] After data load: contacts={contacts} conversations={recents}";
 			Trace.WriteLine(line);
 
 			SliceControl pick = btnRecents;
@@ -1086,7 +1086,7 @@ namespace Skymu.Themes
 				await SelectTab(pick);
 
 			line =
-				$"[Skymu.Sidebar] Tab={pick?.Name} ItemsSourceCount={(ConversationList.ItemsSource as System.Collections.ICollection)?.Count ?? ConversationList.ItemCount} Visible={ConversationList.IsVisible} ItemTemplate={ConversationList.ItemTemplate?.GetType().Name ?? "implicit"}";
+				$"[MAIN-INIT] Tab={pick?.Name} ItemsSourceCount={(ConversationList.ItemsSource as System.Collections.ICollection)?.Count ?? ConversationList.ItemCount} Visible={ConversationList.IsVisible} ItemTemplate={ConversationList.ItemTemplate?.GetType().Name ?? "implicit"}";
 			Trace.WriteLine(line);
 		}
 
@@ -1359,7 +1359,7 @@ namespace Skymu.Themes
 							: RankSearchResults(contacts, ConversationSearchName, _searchQuery);
 
 					{
-						var msg = $"[Skymu.Sidebar] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
+						var msg = $"[MAIN-INIT] Contacts bound: {vmodel.ContactList?.Count ?? 0}";
 						Trace.WriteLine(msg);
 					}
 					break;

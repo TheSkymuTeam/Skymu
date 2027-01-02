@@ -70,7 +70,28 @@ namespace Skymu.Crossplatform
 			NetVersion = netVersion;
 			DwmIsCompositionEnabled = isDwmEnabled;
 		}
-	}
+
+        public override string ToString()
+        {
+            string result = OSDisplayName;
+
+            if (OS == OS.Windows)
+                result += " (NT " + NTVersion.ToString("0.0", CultureInfo.InvariantCulture) + ")";
+
+            if (DisplayServer != DisplayServer.Unspecified)
+                result += ", " + DisplayServer;
+
+            if (NetVersion > 0)
+                result += ", .NET " + NetVersion.ToString(CultureInfo.InvariantCulture);
+
+            if (OS == OS.Windows && NTVersion >= 6.0)
+                result += ", DWM " + (DwmIsCompositionEnabled ? "enabled" : "disabled");
+
+            result += ", " + RuntimeInformation.OSArchitecture;
+
+            return result;
+        }
+    }
 
 	class Runtime
 	{

@@ -257,7 +257,7 @@ namespace Skymu.Crossplatform
 				}
 				catch (Exception ex)
 				{
-					System.Diagnostics.Trace.WriteLine($"[SKYMU-SecretProtection] KeyStore.TryGet failed: {ex}");
+					System.Diagnostics.Trace.WriteLine($"[SECRET-PROTECTION] KeyStore.TryGet failed: {ex}");
 					return KeystoreState.Unavailable;
 				}
 			}
@@ -271,7 +271,7 @@ namespace Skymu.Crossplatform
 				}
 				catch (Exception ex)
 				{
-					System.Diagnostics.Trace.WriteLine($"[SKYMU-SecretProtection] KeyStore.TrySet failed: {ex}");
+					System.Diagnostics.Trace.WriteLine($"[SECRET-PROTECTION] KeyStore.TrySet failed: {ex}");
 					return false;
 				}
 			}

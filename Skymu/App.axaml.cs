@@ -226,7 +226,9 @@ namespace Skymu
 						out var created
 					);
 
-					Trace.WriteLine($"[Universal] Mutex creation: {created}");
+					Trace.WriteLine("[UNIVERSAL] Starting Skymu logging.");
+					Trace.WriteLine("[UNIVERSAL] Platform: " + Platform.ToString());
+;					Trace.WriteLine($"[UNIVERSAL] Mutex creation: {created}");
 
 					if (!created)
 					{

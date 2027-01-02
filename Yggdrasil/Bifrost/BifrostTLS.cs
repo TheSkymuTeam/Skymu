@@ -261,7 +261,13 @@ namespace Yggdrasil.Bifrost.Tls
 				if (_certPath != null)
 					customPath = _certPath;
 
-				DateTime now = DateTime.UtcNow;
+                // TEMP(omega): force embedded certificates due to issues on Unix based systems with system certificate stores.
+				// This is not the best approach for futureproofing, so we should TODO(omega) fix this pronto.
+				// Do not ignore this comment!!!
+                isSysCert = false;
+                useCustom = false;
+
+                DateTime now = DateTime.UtcNow;
 				if (now < leaf.NotBefore || now > leaf.NotAfter)
 					throw new TlsFatalAlert(
 						AlertDescription.certificate_expired,

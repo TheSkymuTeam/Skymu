@@ -13,6 +13,7 @@
 // NOT THE OLD WEBSOCKET SERVER!! DO NOT HOOK THE WEBSOCKET SERVER UP TO THIS!
 
 using System;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -46,6 +47,7 @@ namespace Skymu.WebServices
 			string json = await client.GetStringAsync("token");
 			JsonNode node = JsonNode.Parse(json);
 			ApiTkn = node?["token"]?.ToString();
+			Trace.WriteLine($"[DIRECTORY] Generated API token: " + ApiTkn);
 		}
 
 		private static string GenerateRandomNumberString(int length)
@@ -84,8 +86,9 @@ namespace Skymu.WebServices
 			{
 				await response.Content.ReadAsStringAsync(); // drain the buffer
 			}
-
-			return true;
+			if (SettingsManager.Anonymize) Trace.WriteLine($"[DIRECTORY] Set user status, the user has requested to remain anonymous.");
+            else Trace.WriteLine($"[DIRECTORY] Set user status, the user is not anonymous.");
+            return true;
 		}
 
 		public static async Task<bool> PingServer()
@@ -120,7 +123,8 @@ namespace Skymu.WebServices
 				_startCount++;
 			}
 
-			try
+  
+            try
 			{
 				await FetchUserCount();
 			}
@@ -193,7 +197,9 @@ namespace Skymu.WebServices
 				catch { }
 			}
 
-			source.Dispose();
+            Trace.WriteLine($"[DIRECTORY] Polling stopped.");
+
+            source.Dispose();
 
 			bool sendOffline;
 			lock (_pollingGate)
