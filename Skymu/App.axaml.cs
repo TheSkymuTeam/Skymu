@@ -63,9 +63,9 @@ namespace Skymu
 		public static readonly BuildInfo BUILD_INFO = new BuildInfo(
 			major: 0,
 			update: 5,
-			revision: 5,
-			patch: 3,
-			codename: "Wyrmwood",
+			revision: 6,
+			patch: 0,
+			codename: "Dragonfire",
 			is_beta: false,
 			beta_number: 0
 		);
